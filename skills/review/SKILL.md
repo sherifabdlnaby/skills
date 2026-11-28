@@ -65,8 +65,11 @@ Scope: the files you were given, else the branch diff from its merge-base, worki
 
 ## Replies
 
-The **git** skill fetches the round and posts. Here, triage each comment as a finding at the level: you would raise it, fix it. You would not, push back with the cost. It asks to break a
-coding rule, push back and name the rule.
+The **git** skill fetches the round and posts. Here, triage each comment as a finding at the level:
+
+- **You would raise it**: fix it.
+- **You would not**: push back with the cost. When it asks to break a coding rule, name the rule.
+- **It asks for a decision** (a design choice, a one-way door): the user decides. Change no code for it, give the user the options, and leave the thread open.
 
 ## Unattended
 
