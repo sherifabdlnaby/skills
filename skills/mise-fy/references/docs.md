@@ -1,4 +1,4 @@
-# Project Docs (README & AGENTS.md)
+# Project docs (README & AGENTS.md)
 
 mise-fy-ing or auditing a project isn't finished until the docs teach a **human** and an **agent** how to install mise, set the project up, drive it, and (for agents) extend it. Two audiences, two
 files:
@@ -6,7 +6,7 @@ files:
 - **README.md**: onboard a human. Refer to [assets/README.md](../assets/README.md) for inspiration.
 - **AGENTS.md / CLAUDE.md** -> onboard an agent. Refer to [assets/AGENTS.md](../assets/AGENTS.md) for inspiration.
 
-## Rules and Best Practices:
+## Rules and best practices:
 
 - **Teach discovery, don't enumerate everything.** Show one or two examples (`mise run check`, `mise run test`) and point at the discovery path: `mise tasks` lists all, `mise run <task> --help` shows
   a task's flags.
@@ -21,7 +21,7 @@ files:
   running (each prerequisite is a `[doctor.checks]` probe). mise sets up the
   toolchain; these are the things `mise run setup` can't.
 
-## Notes & Gotchas:
+## Notes & gotchas:
 
 1. If the Repo have a different structure to expose these information, and it's clean, then use it.
 

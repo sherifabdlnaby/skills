@@ -20,7 +20,7 @@ CI/CD patterns and the why behind them. Flex them to fit the app and the user's 
   the philosophy holds on any CI system.
 - This skill uses `mise` as the task runner; substitute the project's own (e.g. Make), the patterns hold.
 
-# How to use the Skill
+# How to use the skill
 
 The skill uses progressive disclosure: each area routes to a `references/` file holding the actual rules and recipes.
 Read the matching one **before** planning or building that pipeline, not after.
@@ -79,7 +79,7 @@ References every other doc.
 
 **Local tool / pre-commit-hook setup**: if available, use mise-fy skill
 
-## Principles & Doctrine
+## Principles & doctrine
 
 1. **CI reuses local commands.** CI runs the same tasks you run locally (e.g `mise run build` or `make build`), args aside.
    If you must diverge, articulate to the user why. ([`checks.md`](references/checks.md))

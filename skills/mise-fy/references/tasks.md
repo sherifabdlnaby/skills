@@ -2,7 +2,7 @@
 
 How to build or improve mise Tasks.
 
-## Rules and Best Practices:
+## Rules and best practices:
 
 1. **Tasks are the single source of truth** for lint/test/build. The same names drive local dev, hk pre-commit, and CI. Expose the consistent contract every repo shares: `setup`, `check` (alias
    `lint`), `test`, `build`, `dev`.
@@ -39,7 +39,7 @@ How to build or improve mise Tasks.
     and `db:seed`, list all three, even though the last two already depend on `db:migrate`. A minor transitive step may stay out; one that changes what the others see (migrations under a seed)
     may not. mise runs a shared dependency once and the rest in parallel. (verified on mise 2026.11.9)
 
-## Notes & Gotchas:
+## Notes & gotchas:
 
 - **`skip_if = "<shell test>"` skips a task whose "done" state a shell test can see** (exit 0 = skip), e.g. a one-off `setup:*` step. It skips the task's own `run` only: its `depends` and
   `depends_post` still run, and `--force` bypasses it.
@@ -79,7 +79,7 @@ How to build or improve mise Tasks.
   _as_ steps, in position.
 - Mise has Tera function "task_source_files" read at [`additional mise functions`](https://mise.jdx.dev/templates.html#additional-mise-functions)
 
-## Syntax Hints
+## Syntax hints
 
 TOML task:
 
@@ -109,7 +109,7 @@ set -euo pipefail
 cargo build ${usage_release:+--release}
 ```
 
-## Task Arguments
+## Task arguments
 
 Take input via the [`usage`](https://usage.jdx.dev) spec: `usage = '''…'''` (TOML) or `#USAGE` lines (file task). The parser is built-in; don't add `usage` to `[tools]`. Values arrive as
 `$usage_<name>` env vars (dashes to underscores), and inside a TOML `run` also as Tera `{{usage.<name>}}` (variadics are arrays). Precedence: CLI > `env="VAR"` > `default`. The spec grammar

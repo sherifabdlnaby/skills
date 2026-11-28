@@ -4,7 +4,7 @@ The lint / test / validation workflows that gate every PR. These rules are platf
 reference workflows live in [`assets/`](../assets/.github/workflows/), their mechanics and caveats in
 [`platforms/github.md`](platforms/github.md#check-workflows).
 
-## Rules and Best Practices:
+## Rules and best practices:
 
 1. **Same command as local.** The lint workflow runs the project's own check task (`mise run check`), the
    test workflow its test task: thin YAML wrappers, nothing re-encoded. why: when local, the pre-commit
@@ -36,7 +36,7 @@ A test workflow is the same thin shape: checkout -> tools -> `mise run test`. An
 gate is [`build-test-scan.yml`](../assets/.github/workflows/build-test-scan.yml)
 ([`artifacts/docker.md`](artifacts/docker.md)).
 
-## Notes & Gotchas:
+## Notes & gotchas:
 
 - **Don't gate on a whole-tree pass until the tree is clean.** An existing repo carries lint debt; run
   the mise-fy skill's retrospective lint pass first, or the first scheduled sweep fails on legacy debt.

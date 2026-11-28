@@ -1,4 +1,4 @@
-# Rebase, Merge and Conflicts
+# Rebase, merge and conflicts
 
 Bringing trunk into a branch, and resolving the conflicts of a rebase or merge. Stacked-PR restack procedures
 (bottom merged, chain of 3+, mid-stack push) and the cascade form of the conflict and verify steps

@@ -1,4 +1,4 @@
-# Prove a Skill with an Eval
+# Prove a skill with an eval
 
 Covers: what to test, the suite, running it, reading the result, gotchas, on failure.
 

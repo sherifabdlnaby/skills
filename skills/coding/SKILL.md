@@ -11,7 +11,7 @@ metadata:
 
 # Coding
 
-## Making Changes
+## Making changes
 
 **Note:** These rules are defaults; deviate only when you can state what following the rule would cost here. Each rule has a stable ID (`M1`, `T2`, `C7`): a finding or a check cites it. The change
 rules below are grouped by what a breach costs after merge.
@@ -56,7 +56,7 @@ A breach here is a two-way door: it costs each reader time, and a later rename, 
   returns over nesting.
 - `M16` **Refactor apart from feature work**: an opportunistic refactor is in its own commit, so each commit stays reviewable.
 
-## Debugging and Verifying
+## Debugging and verifying
 
 - `V1` **Fix the root cause**: the first place the system did something wrong. Ask whether the triggering state is legitimate: if yes, handle it where it broke; if not, a guard there hides the bug, so
   fix what produced it. The fix goes in the layer that owns the behavior, not in the caller that noticed it. Look for other instances of the pattern, list them, and ask before you fix them.
@@ -66,7 +66,7 @@ A breach here is a two-way door: it costs each reader time, and a later rename, 
 - `V5` **Encode a repeated correction**: a rule that needed saying twice becomes a type, lint, or check whose error names the fix. Prose is for judgment calls only.
 - `V6` **Explain the number**: before you trust a measured number, name what limits it and rule out that it measured errors, cached or skipped work, or noise. Report it with run count and spread.
 
-## Human-Review-Ready
+## Human-review-ready
 
 Work is **human-review-ready** when its owner, the person who runs you, gets it to review: a PR opens (a draft too), a draft goes ready, or you say the work is finished. **Slop** is comments,
 docs, tests, and code that break this skill's rules.
@@ -89,7 +89,7 @@ skill to add the hook.
   is a bug to fix, not to retry.
 - `T4` **Lowest layer that shows it, few mocks**: test where the behavior lives. Mock only what you do not own (network, clock, a third-party service).
 
-## Code Comments
+## Code comments
 
 Default to no comment: the code is the documentation and git is the history. Write a comment only for an item on the keep list, in 1 to 4 lines. When you are not sure an item applies, delete
 the comment.

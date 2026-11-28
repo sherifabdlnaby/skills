@@ -1,4 +1,4 @@
-# Project Docs (README, AGENTS.md & CONTRIBUTING.md)
+# Project docs (README, AGENTS.md & CONTRIBUTING.md)
 
 A cicd-fy or audit isn't finished until the docs teach a **human** how releases work, an **agent** the
 PR flow it must follow, and an **outside contributor** how to land a change. The surfaces:
@@ -8,7 +8,7 @@ PR flow it must follow, and an **outside contributor** how to land a change. The
 - **CONTRIBUTING.md** -> the outside contributor. Refer to [assets/CONTRIBUTING.md](../assets/CONTRIBUTING.md) for inspiration.
 - **Github Releases** -> How to install/download/pull and how to Attest/Verify.
 
-## Rules and Best Practices:
+## Rules and best practices:
 
 - **Update in place; never generate AGENTS.md/CLAUDE.md or README.md from scratch.** This skill
   contributes *sections* to docs the repo already has, and only modify **its own sections**

@@ -6,7 +6,7 @@ leak detection, SAST) port to any forge; the features named are GitHub's. Comple
 hardening in [SKILL.md's `## Always`](../SKILL.md#always) and the artifact scan in
 [`artifacts/docker.md`](artifacts/docker.md#scan).
 
-## Rules and Best Practices:
+## Rules and best practices:
 
 1. **Report-only by default; offer the gates to the user.** Scanners report to the Security tab without
    failing PRs. why: findings in existing code must not brick unrelated work. The blocking upgrades —
@@ -32,7 +32,7 @@ hardening in [SKILL.md's `## Always`](../SKILL.md#always) and the artifact scan 
    Other scanners join the same Security tab via SARIF upload (Trivy —
    [`artifacts/docker.md`](artifacts/docker.md#scan); zizmor has a SARIF mode too).
 
-## Notes & Gotchas:
+## Notes & gotchas:
 
 - **First enable on an existing repo meets the whole backlog**: expect a burst of alerts and
   security-update PRs; triage before enabling any gate.

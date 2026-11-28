@@ -14,7 +14,7 @@ metadata:
 
 # mise-fy
 
-# How to use the Skill
+# How to use the skill
 
 The skill uses progressive disclosure: each area routes to a `references/` file holding the actual rules and best practices.
 Read the matching one **before** planning or acting, not after. SKILL.md alone is not enough. Plan ahead, and read all references you'll need!
@@ -69,7 +69,7 @@ What to put in README.md and AGENTS.md/CLAUDE.md so a human and an agent can ins
 **Build a standard task or lay out a project** (`setup`, `deps`, `check`, `test`, `build`, `dev`) -> [`references/reference-setup-and-patterns.md`](references/reference-setup-and-patterns.md)
 Canonical file tree, the fast path vs slow path lane map, setup stamp and `enter` nag, `[doctor.checks]` prerequisites, the `deps` task and `[deps]` providers, `check` on hk, adapting the assets.
 
-### Complementary Skills
+### Complementary skills
 
 **CI/CD** (checks/release/publish workflows, gating, signing, and community hygiene) -> load **cicd-fy** skill, if installed (from same author).
 This skill covers running mise *in* CI; the pipeline's shape is cicd-fy's domain.

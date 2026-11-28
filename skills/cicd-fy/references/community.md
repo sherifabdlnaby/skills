@@ -5,7 +5,7 @@ stale PRs and issues, necro-comments on old threads, abandoned branches — plus
 [community files](#community-files) GitHub recognizes. They complement [`hygiene.md`](hygiene.md)
 (settings & upkeep);
 
-## Rules and Best Practices:
+## Rules and best practices:
 
 1. **Land every janitor in dry-run, then arm it.** These workflows close, lock, and delete; ship the
    first version observe-only and discuss with user.
@@ -29,7 +29,7 @@ stale PRs and issues, necro-comments on old threads, abandoned branches — plus
    closed unmerged one), prefer a thin scheduled task over `gh api` — there is no first-party action,
    and a janitor with delete rights is a poor place for a third-party dep.
 
-## Notes & Gotchas:
+## Notes & gotchas:
 
 - **First run on an old repo meets the whole backlog.** `actions/stale` caps mutations per sweep
   (`operations-per-run`) to stay under API rate limits, so an old repo drains over several sweeps —

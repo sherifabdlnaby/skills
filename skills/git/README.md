@@ -25,7 +25,7 @@ The skill selects detailed guidance for the operation in progress:
 GitHub operations use `gh`. Independent reads are batched, while large bodies and GraphQL requests travel through files. Open PR body edits preserve current content unless a fresh generated or cached
 body is known to be safe to replace.
 
-## Safety Boundaries
+## Safety boundaries
 
 The workflow does not commit to the default branch without approval, skip verification hooks, discard uncommitted work, or use a plain force-push without explicit approval. History rewrites use
 `--force-with-lease` only after verification. Review feedback is judged by the `review` skill.

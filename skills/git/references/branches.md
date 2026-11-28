@@ -1,4 +1,4 @@
-# Branches and Stacked PRs
+# Branches and stacked PRs
 
 `<trunk>` below is resolved once per session, see [SKILL.md](../SKILL.md).
 

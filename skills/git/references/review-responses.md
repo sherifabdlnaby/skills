@@ -1,4 +1,4 @@
-# Responding to Review Comments
+# Responding to review comments
 
 The mechanics of a review round on your own PR: fetch, fix, reply, resolve. What each reply says (fix, push back, or escalate) is the **review** skill's call; load it first.
 Apply [SKILL.md](../SKILL.md) voice rules to every reply.

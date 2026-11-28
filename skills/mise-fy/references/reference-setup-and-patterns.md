@@ -1,4 +1,4 @@
-# Reference Setup Canonical Layout
+# Reference setup canonical layout
 
 This is notes and comments on the canonical layout under [../assets](../assets)
 
@@ -18,20 +18,20 @@ This is notes and comments on the canonical layout under [../assets](../assets)
 └── README.md                  # install mise, trust, setup, everyday commands
 ```
 
-## Bare Root mise.toml
+## Bare root mise.toml
 
 Include all the [mise.toml](../assets/mise.toml) main top-level fields, alongside comment decorators.
 Don't blindly copy the content under each top-level field. apply only what's relevant, and respect the sorting.
 
-### Configuration Sorting
+### Configuration sorting
 
 The order of settings and options
 
-#### Top Level Settings
+#### Top level settings
 
 Order lives in SKILL.md "Always applies".
 
-#### In Tools
+#### In tools
 
 1. Runtime
 2. <<anything>>
@@ -43,7 +43,7 @@ Order lives in SKILL.md "Always applies".
 - **`check.yml`/`check.autofix.yml`'s mise `version:` input** is pinned to whatever was current when this template was last touched; when copying either workflow, replace it with the mise version
   current at setup time instead of keeping the template's pin.
 
-## Standard Tasks
+## Standard tasks
 
 Each project should start with: `setup` `check (alias lint)` `test` `build`(when applicable), and `dev`(when applicable).
 These are root tasks. We can include sub-tasks under their namespace if needed. The root task is expected to run the most common.
@@ -98,7 +98,7 @@ fresh clone, since `deps` runs after it.
 templates**: `{{ vars.x }}` works, and literal braces such as `docker info --format '{{.ServerVersion}}'`
 break the check until wrapped in `{% raw %}…{% endraw %}`.
 
-#### Setup Check & Versioning
+#### Setup check & versioning
 
 Setup should include a hidden `setup:stamp` task that records the setup version, and an `enter` hook that compares it with the expected version.
 This allows us to version the setup, so we can notify (AND NAG!) users to re-run `mise run setup` again if expected version is not equal to saved version.
@@ -142,7 +142,7 @@ Offer it when the team accepts `experimental = true`; keep classic as the defaul
 - **Custom providers are the extension point** the classic task has no equivalent for — project-specific steps
   with their own staleness engine, and `depends` between providers.
 
-### Check (Lint)
+### Check (lint)
 
 A command that runs all Linters, Formatters, and Static Validators. This is every check we expect to run pre-commit and in CI, NOT unit/integration tests. It is the **one command CI runs**, every gate
 at once; the git hooks run subsets of it by cost (commit gates on commit, push gates on push, see [`hk.md`](hk.md)), so a lint step outside `check` is invisible to CI. Tests run at push from their own

@@ -4,7 +4,7 @@ Repo-level settings and upkeep that keep the pipelines honest. Distinct from the
 in [SKILL.md's `## Always`](../SKILL.md#always): these live in the repo's settings and support files,
 not inside the workflow YAML. GitHub mechanics named; the concepts port to any forge.
 
-## Rules and Best Practices:
+## Rules and best practices:
 
 1. **Protect the default branch with the checks you built.** A ruleset (or branch protection) requiring
    a PR + the check and test jobs to pass.

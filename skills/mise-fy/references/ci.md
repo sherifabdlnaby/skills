@@ -6,7 +6,7 @@ Platform-specific setup lives under [`ci/`](ci/):
 
 - **GitHub Actions** -> [`ci/github.md`](ci/github.md)
 
-## Rules and Best Practices:
+## Rules and best practices:
 
 1. **Drive work through `mise run <task>` or `mise x` for consistent results**,
    even when the tools are already on `PATH` via shims. It guarantees the
@@ -21,7 +21,7 @@ Platform-specific setup lives under [`ci/`](ci/):
 5. **`mise audit` checks tool versions for known vulnerabilities** (mise 2026.11.12+): it looks up each configured tool version in OSV.dev and exits 1 on a match. It needs network, so it belongs
    in CI, never in the commit gate.
 
-## Notes & Gotchas:
+## Notes & gotchas:
 
 - **Color is off in CI by default.** Set `CLICOLOR_FORCE: "1"` / `FORCE_COLOR: "1"` to keep linter output readable in the logs.
 - **No mise in the image?** Prefer the official integration (e.g. GitHub Action); otherwise commit an install script (`mise generate install-script`). See

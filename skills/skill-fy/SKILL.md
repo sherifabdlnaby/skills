@@ -24,7 +24,7 @@ Don't copy an example's shape verbatim into a skill it doesn't fit just to follo
 
 Both give the user a draft unless asked otherwise. Build it talking with the user, expect the user to hand edit parts, A skill gets good when its owner cuts it down to what they actually mean.
 
-# How to use THIS Skill
+# How to use THIS skill
 
 The skill uses progressive disclosure: each mode routes to a `references/` file holding the procedure.
 Read the matching one **before** planning or acting, not after. SKILL.md alone is not enough.

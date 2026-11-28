@@ -1,8 +1,8 @@
-# Mise-Fy an Existing Project
+# Mise-fy an existing project
 
 Guidance on converting an existing project to be Mise-managed, or auditing one that already is.
 
-## Rules and Best Practices:
+## Rules and best practices:
 
 1. **Know the target.** The ideal end-state layout (file tree + every supporting file) is in [`reference-setup-and-patterns.md`](reference-setup-and-patterns.md); the canonical config is
    [`assets/mise.toml`](../assets/mise.toml). Convert _toward_ that picture.
@@ -10,7 +10,7 @@ Guidance on converting an existing project to be Mise-managed, or auditing one t
 3. **Lay down the structure**: Some project might have no need for specific sections but we include them so the path of least resistance is extending the patterns we embedded.
 4. **No Global Config Workarounds**: Your goal is to make a project portable, working around problems by modifying user global settings is not a good strategy.
 
-## Notes & Gotchas:
+## Notes & gotchas:
 
 - **`~/.tool-versions` is not global** in mise (unlike asdf); global config is `~/.config/mise/config.toml`.
 - **Trust trips fresh clones**, `mise trust` (or `trusted_config_paths`) is needed before `[env]`/tasks load. If Repo has automated work-tree initiation, add the trust step.
@@ -24,7 +24,7 @@ Guidance on converting an existing project to be Mise-managed, or auditing one t
 #### Development
 Explore Development and or Contribution section in README.md, AGENTS.md, or CLAUDE.md and trace references to understand how running the project locally, in the CI, in testing, or in Production.
 
-#### Tools & Runtimes
+#### Tools & runtimes
 1. Explore how the repo local dependencies are installed. Read its README.md or AGENTS/CLAUDE.md look for installation instructions, and or (`.tool-versions` (asdf), `.nvmrc`/`.node-version`,
    `.python-version`, `.ruby-version`, `Brewfile`).
 2. Explore existing tools versions (node version, npm version, mise version)
@@ -43,11 +43,11 @@ you're here: any existing watch/rerun loop (`nodemon`, `webpack --watch`, `cargo
 Find what the project runs next to its code: a compose file, a Procfile, `docker run` lines in docs or scripts, `DATABASE_URL`/`REDIS_URL` in `.env.example`, "start Postgres" steps in the README, etc.
 Note each service's version and how the app finds it (an env var, or a hard-coded port).
 
-#### CI & Hooks
+#### CI & hooks
 
 Explore the CI, and Local Validations / Tests / Setup / Linters and identify what's already being done, and what can we add. Read [`ci.md`](ci.md) (and Github's if using github actions).
 
-### 2. Plan: Map Each to Its Mise Target
+### 2. Plan: map each to its mise target
 
 For each, we need to identify the path to convert to mise. You need to ask the user how open are we to big-bang changes, vs gradual iterative changes.
 Iterative changes mean we can have interim phase where mise live side by side with other system (e.g asdf, .tool-versions, .ruby-version, whatever) with a plan to migrate.

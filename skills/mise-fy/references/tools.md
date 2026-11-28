@@ -1,8 +1,8 @@
-# Dev Tools / Runtimes
+# Dev tools / runtimes
 
 Guidance on Installing Tools and Runtimes via Mise.
 
-## Rules and Best Practices:
+## Rules and best practices:
 
 1. **Default to pure mise**: add tools to `mise.toml` `[tools]` via `mise use`
    (core/aqua). Don't author `.tool-versions`, idiomatic files
@@ -28,7 +28,7 @@ Guidance on Installing Tools and Runtimes via Mise.
     just the file itself; `mise lock --sidecars` lists those paths. Set `lockfile_platforms` to where the project runs (default: macOS arm64 and Linux glibc, see
   [assets/mise.toml](../assets/mise.toml)).
 
-## Notes & Gotchas:
+## Notes & gotchas:
 
 - **An existing `mise.lock` is not read-only.** Plain installs, `mise use`, and first-run auto-installs from `mise run`/`mise x` rebuild it from the current requests (adding missing entries, dropping
   stale ones); only locked mode (`--locked`, `MISE_LOCKED=1`, or `[tool_config] locked = true` from mise 2026.11.10) leaves it alone. `lockfile = true` also creates the file, unset only updates an
@@ -82,7 +82,7 @@ Safety, high -> low:
   only as a plugin.
 - **`asdf`**; ⚠️ legacy plugins: arbitrary code, no checksums, often broken on Windows. Last resort.
 
-## Blocked Backends
+## Blocked backends
 
 It's recommended Block unsafe/legacy backends globally with `disable_backends` so a tool is never _silently_ installed through one.
 A blocked backend errors instead of falling back, forcing an explicit, verified choice.
@@ -96,7 +96,7 @@ Suggest, never default, the stricter allowlist `enable_backends = ["core", "pack
 and a tool on any other backend fails. It must name every backend the project's tools use. Always keep `packslip`: without it, the tools the registry serves from it (e.g. hk, pitchfork)
 fall back to `aqua`.
 
-## Runtime Integration
+## Runtime integration
 
 Runtimes have extra integration features (package managers, virtualenvs, idiomatic files, dep install). When adding/configuring one of these, **read its file first**; the general rules above still
 apply:
@@ -106,7 +106,7 @@ apply:
 Key shared fact: **mise installs the runtime and can create/activate a venv, but it does not install project deps out of the box** (`npm ci`/`uv sync`). That's the cached `deps` task or the
 experimental `[deps]` providers, which can auto-install before every `mise run`. Both engines: [`reference-setup-and-patterns.md`](reference-setup-and-patterns.md#deps).
 
-## External Services & Daemons (Docker, DBs, clusters)
+## External services & daemons (Docker, DBs, clusters)
 
 mise owns **user-space client binaries**, not **system daemons/services**. The line:
 
@@ -144,7 +144,7 @@ A tool everyone is expected to use (e.g. every pre-commit linter) is none of the
 
 **Stubs work with any backend, not just http.** The format takes a `tool` field — `tool = "github:cli/cli"`, `"aqua:…"`, `"cargo:…"`, or a core tool like `"python"`, same notation as `[tools]`.
 
-### Notes & Gotchas
+### Notes & gotchas
 
 - **First use needs the network.** The deferred download lands in a fast-path moment (the first commit, the first task run); keep anything a hook or a routine task calls out of the lazy set.
 - **Install everything now** (a laptop before going offline, a CI image, a devcontainer): `mise install --include-lazy --include-task-tools`. Naming a tool (`mise install foo`) also installs it.

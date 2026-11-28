@@ -1,8 +1,8 @@
-# Cicd-fy an Existing Project
+# Cicd-fy an existing project
 
 Guidance on converting a repo's CI/CD to the recommended shape, or auditing one that already is.
 
-## Rules and Best Practices:
+## Rules and best practices:
 
 1. **Know the target.** The ideal end-state is the [`assets/`](../assets/.github/workflows/) workflows
    plus the topic references ([`checks.md`](checks.md), [`releases.md`](releases.md),

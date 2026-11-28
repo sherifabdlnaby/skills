@@ -7,7 +7,7 @@ project changes.
 
 [Read the canonical skill instructions.](SKILL.md)
 
-## How It Works
+## How it works
 
 Change rules are grouped by what a breach costs after merge (behavior and contracts, design, readability), so a reviewer can weigh a finding by where its rule sits. They are defaults: take the simple,
 idiomatic path and the smallest diff, ask before adding code for unlikely edge cases, keep one source of truth, separate concerns, tolerate limited duplication until the shared concept is clear, and

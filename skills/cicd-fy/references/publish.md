@@ -4,7 +4,7 @@ Artifact-agnostic rules for shipping what a release built. Per-artifact mechanic
 [`artifacts/docker.md`](artifacts/docker.md) (image digest), [`artifacts/go.md`](artifacts/go.md)
 (binary checksums), and [`artifacts/packaged.md`](artifacts/packaged.md) (bundle checksums).
 
-## Rules and Best Practices:
+## Rules and best practices:
 
 1. **Keyless, via OIDC when possible.** Sign with `cosign` using the workflow's OIDC identity, no private key to hold
    or rotate.
@@ -24,7 +24,7 @@ a draft public only after. why: a half-published release must never look final. 
 only in the auto-tag model ([`releases.md`](releases.md#alternative-the-release-drafter-draft-model));
 GitHub's trigger variants in [`artifacts/docker.md`](artifacts/docker.md#triggering-the-publish).
 
-## The Verify + Install footer
+## The verify + install footer
 
 Generated notes say *what changed*; the release job appends a fixed footer saying how to *trust and use*
 the artifact. why: an unverifiable signature protects no one, and a consumer who can't find the

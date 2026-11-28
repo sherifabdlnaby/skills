@@ -23,7 +23,7 @@ Keep track of deferred items in a TODO List tool if it's available to you. And i
 While in this mode you also try to talk as little as possible. If user ask you to move a button, do it and say done.
 Unless you have a question, want to explain a gotcha, or took a tricky decision. Do not state what changed everytime.
 
-## While On
+## While on
 
 State that the mode is on. Tell the user to say "finalize" or similar word to end a turn, then wait for the first request from them.
 

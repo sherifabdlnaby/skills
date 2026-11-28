@@ -4,7 +4,7 @@ Guidance on managing git hooks with hk, the mise-native pre-commit tool.
 
 Read [assets/mise.toml](../assets/mise.toml) and [assets/.config/hk.pkl](../assets/.config/hk.pkl)
 
-## Rules and Best Practices:
+## Rules and best practices:
 
 1. All linters should be managed by mise.
 2. Do not install `pkl`; hk bundles a Pkl evaluator (`pklr`), so no separate install is needed
@@ -22,7 +22,7 @@ Read [assets/mise.toml](../assets/mise.toml) and [assets/.config/hk.pkl](../asse
    command where it has none. Then prove the config is read: a config the tool cannot find falls back to defaults and the step stays green, a **vacuous green**, the check that passes
    because it checked nothing. Every wiring below ends with the test that rules one out.
 
-## Notes & Gotchas:
+## Notes & gotchas:
 
 - **`hk check` and `hk fix` are the same command** the subcommand only sets the default mode;
   `-c/--check` and `-f/--fix` flip it (so `hk check --fix` mutates, `hk fix --check` is dry-run).
@@ -80,19 +80,19 @@ Read [assets/mise.toml](../assets/mise.toml) and [assets/.config/hk.pkl](../asse
 - **`recheck_after_fix = true` when a pre-commit hook has `fix = true`** (hk 2.14.0+, off by default). Fix steps run in parallel, so a check can pass on a file that another step's fixer then
   rewrites, and the rewrite is committed unchecked. The asset sets it.
 
-## Setup & Templates.
+## Setup & templates.
 
 Install via mise, setup via postinstall hook in reference mise.toml.
 Check the hk.pkl to baseline scaffold.
 
 ## Linters
 
-### Defining Linters
+### Defining linters
 
 hk ships [builtins](https://hk.jdx.dev/builtins.html), ready-made configs for popular linters. Always prefer a builtin over hand-rolled config (they're maintained and pre-tuned), so check the builtins
 list first. run `hk builtins` to list all linters builtins (or grep for the one you're looking for).
 
-### Recommended Linters
+### Recommended linters
 
 Beyond Popular Runtime Linters (check that yourself, and take a look at builtins). The following Linters are highly recommended and you should always suggest to the user:
 
@@ -106,7 +106,7 @@ Beyond Popular Runtime Linters (check that yourself, and take a look at builtins
 
 You can recommend to the user other linters based on the project. Use Builtins list of inspiration.
 
-#### Specific Linters Notes
+#### Specific linters notes
 
 ##### lychee (https://github.com/lycheeverse/lychee)
 
@@ -250,7 +250,7 @@ with a static `env { ["PINACT_KEYRING_ENABLED"] = "true" }`. The keyring auto-di
 when `GITHUB_TOKEN` is set, so CI still uses its token. This fits the env-route (builtin
 command untouched) but requires each dev to store a token in their keychain.
 
-### Linter Config Lives in `.config/` (default)
+### Linter config lives in `.config/` (default)
 
 **When the `.config/` layout applies:**
 

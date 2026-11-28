@@ -20,7 +20,7 @@ Coding agents run each command in a non-interactive shell too. [Coding agents](h
 `mise hook-env` before each command, which gives `[env]` and follows `cd`, unlike shims.
 
 
-## 3. Install Completions
+## 3. Install completions
 
 Read [completion](https://mise.jdx.dev/cli/completion.html).
 

@@ -17,7 +17,7 @@ sides accept a major, a shared major is enough.
 If the mise pin and the `packageManager` field diverge, the mise shell runs one and any Corepack-shim path runs the other, re-introducing exactly the nondeterminism this setup removes.
 If `packageManager` is absent, add it; if it's already present, pin mise to match it (the field is the more portable source of truth, since non-mise users still read it).
 
-## Notes & Gotchas:
+## Notes & gotchas:
 
 ### Corepack precedence: the reason `packageManager` is mandatory
 

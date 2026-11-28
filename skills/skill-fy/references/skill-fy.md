@@ -1,4 +1,4 @@
-# Skill-fy an Existing Skill
+# Skill-fy an existing skill
 
 Covers: rules, inventory, trace, findings, convert, verify, checklist.
 

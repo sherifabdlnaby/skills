@@ -93,7 +93,7 @@ Carry `<OWNER/REPO>` and `<trunk>` through the session from that.
 - Dry, low-key humor.
 - A user-supplied Human Note is exempt: it goes in the PR body verbatim.
 
-## AI Disclosure
+## AI disclosure
 
 Load the **ai-disclosure** skill before the first post: it owns the disclosure line, its tier, and
 where it goes in each kind of post. Without that skill, end every post with this line:

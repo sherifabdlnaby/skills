@@ -64,7 +64,7 @@ sections and a `version-resolver`, published by a human ->
 taxonomies must align. Trade-off: a human publishing is what triggers the build, so the release is
 public before its assets land ([publish gate](publish.md#the-publish-gate)).
 
-## Notes & Gotchas:
+## Notes & gotchas:
 
 - **Rollback is per-artifact**, never a rewritten release: Go `retract`, image alias re-point, delete
   release + tag for a Release asset. Each [artifact page](artifacts/) carries its own.
