@@ -65,6 +65,9 @@ How to build or improve mise Tasks.
   missing/deleted explicit output resolves to no mtime -> task re-runs. Rule of
   thumb: `sources` alone for "re-run when inputs change"; explicit `outputs` for
   artifact tasks.
+- **`cache = { enabled = true, sandbox = true }` proves a cached task's `sources` are complete** (mise 2026.11.14+, experimental, Linux only; macOS and Windows run it unsandboxed). A read
+  outside `sources`, or a write outside `outputs`, fails the task instead of storing a cache entry that is wrong for inputs mise never hashed. The sandbox also blocks network and `/tmp`, and
+  outputs cannot share a directory with sources.
 - **`depends` run in parallel** (default 4 jobs; `--jobs`/`MISE_JOBS`); `depends_post` run after. `wait_for` only waits _if_ that task is already in the run. A task's `env` is **not** seen by its
   `depends`.
 - **`lock` is a mutex (a semaphore of 1) between task runs** (mise 2026.11.0+). Tasks that name the same lock run one at a time: a string name is shared by every task on the machine (from mise

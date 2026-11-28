@@ -76,10 +76,10 @@ Read [assets/mise.toml](../assets/mise.toml) and [assets/.config/hk.pkl](../asse
   version, so a matching pair validates offline on a cold cache.
 - **The `jactionlint` builtin needs `shellcheck` pinned.** jactionlint shells out to shellcheck to lint workflow `run:` blocks; unpinned, the shim errors and the step fails. Add both to
   `[tools]`.
-- **Lint `hk.pkl` itself with `hk validate --deny-warnings`.** A misspelled property or a glob that never matches is a step that checks nothing, and `hk check` stays green. The asset runs it as
-  the `hk-validate` commit gate; on hk 2.14.0+ use `Builtins.hk_validate` instead, which runs the same command when `hk.pkl` or `.config/hk.pkl` changes.
-- **`recheck_after_fix = true` in `hk.pkl` when a pre-commit hook has `fix = true`** (hk 2.14.0+). Steps in a fix run go in parallel, so a check can pass on a file before another step's fixer
-  rewrites it, and the new contents are committed unchecked. The setting re-runs such a check once after all steps finish; it costs extra file reads, so it is off by default.
+- **Lint `hk.pkl` itself with `Builtins.hk_validate`** (hk 2.14.0+, `hk validate --deny-warnings`). A misspelled property or a glob that never matches is a step that checks nothing, and
+  `hk check` stays green. The asset mounts it as the `hk-validate` commit gate.
+- **`recheck_after_fix = true` when a pre-commit hook has `fix = true`** (hk 2.14.0+, off by default). Fix steps run in parallel, so a check can pass on a file that another step's fixer then
+  rewrites, and the rewrite is committed unchecked. The asset sets it.
 
 ## Setup & Templates.
 
