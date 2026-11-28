@@ -4,7 +4,7 @@ What each skill costs an agent's context window. The [project README](../README.
 
 <p>
   <img src="https://img.shields.io/badge/All%20SKILL.md-37%2C703%20tokens-2f80ed?style=flat-square" alt="All SKILL.md: 37,703 tokens" />
-  <img src="https://img.shields.io/badge/All%20Markdown-119%2C548%20tokens-2ea44f?style=flat-square" alt="All Markdown: 119,548 tokens" />
+  <img src="https://img.shields.io/badge/All%20Markdown-119%2C159%20tokens-2ea44f?style=flat-square" alt="All Markdown: 119,159 tokens" />
 </p>
 
 Token estimates use tiktoken's `o200k_base` encoding. `SKILL.md` is the entry prompt; the total adds every
@@ -22,7 +22,7 @@ than read, so they are left out.
 | [`git`](git/)                                               |  `1,949` | `12,506` |
 | [`grill-me`](grill-me/)                                     |     `61` |     `61` |
 | [`grilling`](grilling/)                                     |    `642` |    `642` |
-| [`mise-fy`](mise-fy/)                                       |  `2,237` | `38,814` |
+| [`mise-fy`](mise-fy/)                                       |  `2,237` | `38,425` |
 | [`no-comments`](no-comments/)                               |    `380` |    `380` |
 | [`no-docs`](no-docs/)                                       |    `258` |    `258` |
 | [`review`](review/)                                         |  `1,173` |  `1,782` |
@@ -87,7 +87,7 @@ than read, so they are left out.
 | `mise-fy`                    | [`references/reference-setup-and-patterns.md`](mise-fy/references/reference-setup-and-patterns.md) | `2,598` |
 | `mise-fy`                    | [`references/runtimes/node.md`](mise-fy/references/runtimes/node.md)                               | `1,241` |
 | `mise-fy`                    | [`references/tasks.md`](mise-fy/references/tasks.md)                                               | `3,543` |
-| `mise-fy`                    | [`references/tools.md`](mise-fy/references/tools.md)                                               | `4,386` |
+| `mise-fy`                    | [`references/tools.md`](mise-fy/references/tools.md)                                               | `3,997` |
 | `no-comments`                | [`SKILL.md`](no-comments/SKILL.md)                                                                 |   `380` |
 | `no-docs`                    | [`SKILL.md`](no-docs/SKILL.md)                                                                     |   `258` |
 | `review`                     | [`SKILL.md`](review/SKILL.md)                                                                      | `1,173` |
