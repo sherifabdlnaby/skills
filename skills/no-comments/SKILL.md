@@ -13,6 +13,8 @@ The rules live in the **coding** skill, under Code Comments. Load it first. This
 
 Scope: the files or diff you were given, else the current diff against the base branch, working tree included.
 
+Report only (the caller asks, e.g. a reviewer who is not the author): make no edits. Tell comment-sicko to report and not edit, and return each deletion and reshape as a finding.
+
 1. Run the `comment-sicko` subagent on the scope, on the Sonnet model (a plugin may prefix its name, e.g. `skills:comment-sicko`). If it is not available, or the caller asks for the pass in its own
    context, do its pass yourself: every comment off the keep list is deleted.
 2. Audit its report and diff. Revert any edit to code (not comments) or to files outside the scope. Restore a deleted comment only when a keep item clearly applies (comment-sicko's list is narrower

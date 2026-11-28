@@ -19,7 +19,8 @@ The rules are not here. They live in [`coding`](../coding/README.md), so a rule 
 - An opinion that no rule covers is marked as one, raised only at `strict`, and never blocks.
 - Every report starts with the verdict and the blocking findings, and points to the draft or the commits for the rest.
 
-It also runs [`no-comments`](../no-comments/README.md) and [`no-docs`](../no-docs/README.md) when they have not run yet. Apart from the subagent `no-comments` runs, it starts none, so a review is one
-pass in the current session.
+Bugs get their own reader: a subagent with a fresh context sees only the task and the diff, loads no skills, and looks for wrong behavior while the main agent applies `coding`. Your own work
+and others' PRs get it at every level; replies do not. It also runs [`no-comments`](../no-comments/README.md) and [`no-docs`](../no-docs/README.md) at every level; `no-comments` starts its
+comment-sicko subagent only at `strict`. A reviewer that did not write the code gets findings from them, never edits.
 
 Needs: `coding`, `no-comments`, `no-docs`, and `git` for the PR jobs. Other skills can call it, because it is model-invocable.

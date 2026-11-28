@@ -7,13 +7,13 @@ license: MIT
 argument-hint: "[loose|balanced|strict] [PR number or URL]"
 metadata:
   author: sherifabdlnaby
-  version: "0.3.0"
+  version: "0.4.0"
 ---
 
 # review
 
-**Load the coding skill now**, before you read the diff: it holds every rule, and this skill holds none. This skill sets how hard to apply them. A finding names the coding rule it breaks and does not
-restate it.
+**Load the coding skill now** if it is not loaded, before you read the diff: it holds every rule, and this skill holds none. This skill sets how hard to apply them. A finding names the coding rule it
+breaks and does not restate it.
 
 ## Use
 
@@ -25,15 +25,18 @@ restate it.
 
 ## Every review
 
-Replies run only step 4, on each comment.
+Replies run only the last step, on each comment.
 
-1. **Comments and docs**, unless this session already did them. Run the **no-comments** and **no-docs** skills at every level. At `strict`, no-comments runs its comment-sicko subagent, a
-   fresh reader the author cannot bias. At `loose` and `balanced`, tell no-comments to do the pass in this context, without the subagent. A reviewer (not the author) turns the edits into
-   findings, then discards them.
-2. **Past the diff.** A deleted line is a Chesterton's fence: name what it guaranteed and where the new code still does. For a changed signature, return shape, or precondition, read its callers.
-3. **Tests.** Hold the diff's tests, and the ones it lacks, to coding's Tests rules. Run them.
-4. **Repro, then raise.** Each finding has a repro: the input, state, or next change that fails, confirmed in the code. Drop one only on proof (a quoted line, a guard). "Unlikely" is not proof.
-   The fix it asks for obeys coding too: when a rule rejects that code (a guard the spec does not demand), the finding is an opinion at most. Then judge it at the level.
+1. **Correctness, in a fresh context.** Start one subagent with only the task and the diff, and no skills. It looks for bugs: wrong behavior, broken callers, lost guarantees, each with the input or
+   state that fails. Run it in parallel with the next steps; its findings join yours at the last step. Without a subagent tool, make a separate bug-only pass yourself.
+2. **Comments and docs**, unless this session already did them. Run the **no-comments** and **no-docs** skills at every level. At `strict`, no-comments runs its comment-sicko subagent, a
+   fresh reader the author cannot bias. At `loose` and `balanced`, tell no-comments to do the pass in this context, without the subagent. A reviewer (not the author) asks both for a report
+   only: findings, no edits.
+3. **Past the diff.** A deleted line is a Chesterton's fence: name what it guaranteed and where the new code still does. For a changed signature, return shape, or precondition, read its callers.
+4. **Tests.** Hold the diff's tests, and the ones it lacks, to coding's Tests rules. Run them.
+5. **Name the failure, then raise.** Each finding names its failure: the input, state, or next change that breaks. Reproduce it when that is cheap (a test, a command); otherwise point to the lines
+   that show it. Drop a finding only on proof (a quoted line, a guard). "Unlikely" is not proof. The fix it asks for obeys coding too: when a rule rejects that code (a guard the spec does not demand),
+   the finding is an opinion at most. Then judge it at the level.
 
 ## Levels
 
