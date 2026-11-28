@@ -27,9 +27,9 @@ restate it.
 
 Replies run only step 4, on each comment.
 
-1. **Comments and docs**, unless this session already did them. At `strict`, run the **no-comments** and **no-docs** skills: no-comments' comment-sicko subagent is a fresh reader the
-   author cannot bias, so do not do its pass yourself. At `loose` and `balanced`, apply coding's comment and docs rules by reading. A reviewer (not the author) turns the edits into findings,
-   then discards them.
+1. **Comments and docs**, unless this session already did them. Run the **no-comments** and **no-docs** skills at every level. At `strict`, no-comments runs its comment-sicko subagent, a
+   fresh reader the author cannot bias. At `loose` and `balanced`, tell no-comments to do the pass in this context, without the subagent. A reviewer (not the author) turns the edits into
+   findings, then discards them.
 2. **Past the diff.** A deleted line is a Chesterton's fence: name what it guaranteed and where the new code still does. For a changed signature, return shape, or precondition, read its callers.
 3. **Tests.** Hold the diff's tests, and the ones it lacks, to coding's Tests rules. Run them.
 4. **Repro, then raise.** Each finding has a repro: the input, state, or next change that fails, confirmed in the code. Drop one only on proof (a quoted line, a guard). "Unlikely" is not proof.
