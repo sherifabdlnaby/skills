@@ -165,7 +165,7 @@ rules. See this repo's `.config/rumdl.toml`.
 
 ##### ruff (https://github.com/astral-sh/ruff)
 
-Python lint (`ruff`) + format (`ruff_format`).
+Python lint (`ruff`) + format (`ruff_format`), native binary, no Python runtime needed.
 
 - **It drops a `.ruff_cache/` in the repo root.** hk hands it a few staged files per run, so the
   cache buys ~nothing and costs a root dir. Turn it off with a step `env { ["RUFF_NO_CACHE"] = "true" }`.

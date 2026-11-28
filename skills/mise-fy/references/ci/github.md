@@ -85,7 +85,7 @@ Caveats (why it's opt-in):
 
 - Needs `contents: write` + `pull-requests: write`, exactly what some repos won't grant, hence the `contents: read` default.
 - **No fork support** (by design): a fork PR carries a read-only token and can't push, so it detects the fork and falls back to the `::error::` annotation, staying off `pull_request_target`.
-- **The fix PR runs no CI of its own** under `GITHUB_TOKEN`. That's fine since it's clean `--fix` output, and it also blocks recursion; a `bot/ci/*`
+- **The fix PR runs no CI of its own** under `GITHUB_TOKEN` (token-made PRs don't trigger `on: pull_request`). That's fine since it's clean `--fix` output, and it also blocks recursion; a `bot/ci/*`
   guard backs that up for PAT users.
 
 ## Notes & Gotchas:
