@@ -1,12 +1,6 @@
 #!/usr/bin/env python3
-"""Skill reminder after a push or a PR command.
-
-Wired to the post-shell hook (PostToolUse:Bash / Cursor postToolUse:Shell). After
-`gh pr create`, `gh pr ready`, or `gh stack submit` the work is human-review-ready, so
-it reminds the agent to run coding rule H1 if it has not; after `git push` it reminds
-that a large new diff runs H1 again. A commit gets no reminder. It never blocks and
-keeps no state. stdlib only. Exit 0.
-"""
+"""Post-shell hook (PostToolUse:Bash, Cursor postToolUse:Shell): after a PR command or a push, it reminds
+the agent of coding rule H1. It never blocks."""
 
 from __future__ import annotations
 

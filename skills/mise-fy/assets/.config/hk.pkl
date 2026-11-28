@@ -48,7 +48,7 @@ local commitGates: Mapping<String, Step> = new Mapping<String, Step> {
 // Logic lives in mise tasks (runnable standalone, identical in CI); steps here only route to them.
 local pushGates: Mapping<String, Step> = new Mapping<String, Step> {}
 
-// Test gates: tests are not lint, so they stay out of `check`. Pre-push runs them; CI runs `mise run test` itself.
+// Test gates: run before a push. Tests are not lint, so they stay out of `check`; CI runs `mise run test` itself.
 local testGates: Mapping<String, Step> = new Mapping<String, Step> {
   ["test"] { check = "mise run test" }
 }
@@ -80,7 +80,7 @@ hooks {
   }
 
   // `git push`: push gates and tests (every commit already passed the commit gates). Best-effort
-  // locally (`--no-verify` skips); CI's union run is the authoritative gate.
+  // locally (`--no-verify` skips); CI is the authoritative gate.
   ["pre-push"] {
     steps {
       ...pushGates

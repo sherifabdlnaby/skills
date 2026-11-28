@@ -14,7 +14,7 @@ Read [assets/mise.toml](../assets/mise.toml) and [assets/.config/hk.pkl](../asse
    own version, so a matching pair validates offline on a cold cache.) Bump by editing both URLs; `hk init` only creates a file for a repo without one, and `--force` overwrites the tiers.
 5. Prefer hk's builtin linter settings.
 6. **Steps live in tier mappings named by moment** (`commitGates` / `pushGates` / `testGates`, see `assets/.config/hk.pkl`); hooks only compose tiers. Linters run at commit and tests at
-   push, so an agent leaves both runs to the hooks. The scaffold stubs `pushGates` empty to be filled late, and mounts `mise run test` in `testGates`.
+   push. The scaffold stubs `pushGates` empty to be filled late, and mounts `mise run test` in `testGates`.
 7. **`check` mounts the union of the lint tiers** (`steps { ...commitGates; ...pushGates }`) and is the one lint command CI runs; tests stay out of it, and CI runs `mise run test` on its own.
    Local hooks mount subsets by cost (`pre-commit` = commitGates, `pre-push` = pushGates + testGates). Anything outside those, e.g. an inline hook step or an unmounted tier, is invisible to
    CI.
