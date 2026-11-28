@@ -7,14 +7,13 @@ Use `jdx/mise-action@v5`: it installs mise + tools and runs `mise install`. The 
 
 ## Rules and Best Practices:
 
-1. **Pin actions to a commit SHA**, with the version in a trailing comment (`uses: owner/action@<sha> # v1.2.3`). Tags are mutable; SHAs aren't.
+1. **Pin actions to a commit SHA**, with the version in a trailing comment (`uses: owner/action@<sha> # v1.2.3`).
 2. **Pin mise itself via the `version:` input**, not just the action SHA.
 3. **`sha256:` is optional hardening.** It pins the mise binary's bytes (per platform, a new hash every mise bump). The reference workflows omit it; add it when a poisoned Actions cache is
    in your threat model.
 4. **Scope `permissions`** to the minimum, on the job, with `permissions: {}` at the workflow level. Report-only linting needs `contents: read`, plus `pull-requests: write` to post the fix-hint
    comment. The opt-in [auto-fix variant](#optional-auto-fix-prs) additionally needs `contents: write` to push the fix branch.
-5. **Cancel superseded runs** with a `concurrency` group keyed on the PR number or ref so a new push stops the old run.
-6. Set the GitHub token via `GITHUB_TOKEN` env / `github_token` input so tool installs don't hit API rate limits. The action keeps it to its own step; set `persist_github_token: true` only
+5. Set the GitHub token via `GITHUB_TOKEN` env / `github_token` input so tool installs don't hit API rate limits. The action keeps it to its own step; set `persist_github_token: true` only
    when a later `mise run` install hits a rate limit.
 
 ## The lint workflow pattern
@@ -86,7 +85,7 @@ Caveats (why it's opt-in):
 
 - Needs `contents: write` + `pull-requests: write`, exactly what some repos won't grant, hence the `contents: read` default.
 - **No fork support** (by design): a fork PR carries a read-only token and can't push, so it detects the fork and falls back to the `::error::` annotation, staying off `pull_request_target`.
-- **The fix PR runs no CI of its own** under `GITHUB_TOKEN` (token-made PRs don't trigger `on: pull_request`). That's fine since it's clean `--fix` output, and it also blocks recursion; a `bot/ci/*`
+- **The fix PR runs no CI of its own** under `GITHUB_TOKEN`. That's fine since it's clean `--fix` output, and it also blocks recursion; a `bot/ci/*`
   guard backs that up for PAT users.
 
 ## Notes & Gotchas:
@@ -96,7 +95,6 @@ Caveats (why it's opt-in):
   and rewrite `mise.lock`, which an auto-fix job then commits. The reference workflows set `MISE_LOCKED: "1"` in the job env instead of passing `install_args: "--locked"`.
 - **`cache: true` caches installed tools**, and `--locked` never re-checks a tool that is already installed. The reference workflows set `cache: false` and cache
   `~/.cache/mise/downloads-cas` with `actions/cache` before the mise step (see [`../ci.md`](../ci.md#caching)).
-- **`persist-credentials: false`** on checkout unless a later step pushes with the checkout token.
 - **`check --pr` checks the wrong files in CI unless you set `origin/HEAD`.**
   hk's `--pr` is shorthand for `--from-ref DEFAULT_BRANCH --to-ref HEAD`, and it
   resolves `DEFAULT_BRANCH` from the remote's `origin/HEAD` symbolic ref.
@@ -114,14 +112,7 @@ Caveats (why it's opt-in):
   The reference workflow does this inline at the top of the `Run check` step —
   the `|| true` covers a manual `--pr` dispatch on the default branch, where the
   diff is an empty no-op.
-- **Never interpolate `${{ … }}` straight into a `run:` block.**
-  Values like `github.ref_name`, branch names, or PR titles can carry shell
-  metacharacters; zizmor flags this `template-injection` (High).
-  Pass them via the step's `env:` and reference the shell var instead:
-  `env: { REF_NAME: ${{ github.ref_name }} }`, then `$REF_NAME` in the script.
-  The reference workflow does exactly this.
-  zizmor's auto-fix for it is held back as "unsafe", so apply the env
-  indirection by hand.
+- **zizmor's `template-injection` auto-fix is held back as "unsafe"**, so move `${{ … }}` out of `run:` into the step's `env:` by hand.
 - **Pin `shellcheck` next to `jactionlint`.** jactionlint shells out to shellcheck to lint `run:` blocks; unpinned, the mise shim errors and the step fails. Add both to `[tools]`.
 
 ## Minimal job

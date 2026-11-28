@@ -60,7 +60,7 @@ Then add the shims dir to `PATH` as the fallback net (see [Getting tools on PATH
 
 ## Getting tools on PATH
 
-The mise binary on `PATH` only gives you the `mise` command; the *managed* tools (node, linters) still need one of:
+Managed tools (node, linters) reach a step through one of:
 
 - **`mise x` / `mise run` is the correct path.** Resolve tools at call time; no shims or activation, nothing to break, and you get pinned versions + mise's `[env]`.
 - **Shims on `PATH` are a fallback safety net, not the primary mechanism.** Add

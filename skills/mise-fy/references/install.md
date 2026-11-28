@@ -5,19 +5,9 @@ Prefer a package manager. Always Latest instructions: [installing-mise](https://
 
 ## 1. Install
 
-- macOS/Linux: `brew install mise`
-- Windows: `winget install jdx.mise` (or `scoop install mise`)
-- If no package manager, refer to installation steps from the docs above.
+Install with the OS package manager, then add `mise activate` to the interactive shell rc.
 
-## 2. Activate (interactive shell)
-
-Add to your interactive shell rc (`~/.zshrc` / `~/.bashrc`), swap `zsh`→`bash` as needed:
-
-```sh
-eval "$(mise activate zsh)"
-```
-
-## 3. Shims for non-interactive shells
+## 2. Shims for non-interactive shells
 
 Non-interactive shells (scripts, IDEs, CI-like) need the shims dir on `PATH`. Add this to `~/.zshenv`
 (bash: `~/.bash_profile` or `BASH_ENV`):
@@ -30,12 +20,12 @@ Coding agents run each command in a non-interactive shell too. [Coding agents](h
 `mise hook-env` before each command, which gives `[env]` and follows `cd`, unlike shims.
 
 
-## 4. Install Completions
+## 3. Install Completions
 
 Read [completion](https://mise.jdx.dev/cli/completion.html).
 
 
-## 5. Confirm
+## 4. Confirm
 
 Run `mise doctor` in new subshell to ensure config got reloaded. Validate the two activation methods. Validate completions are loaded and working.
 

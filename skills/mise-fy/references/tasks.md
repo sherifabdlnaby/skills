@@ -6,37 +6,33 @@ How to build or improve mise Tasks.
 
 1. **Tasks are the single source of truth** for lint/test/build. The same names drive local dev, hk pre-commit, and CI. Expose the consistent contract every repo shares: `setup`, `check` (alias
    `lint`), `test`, `build`, `dev`.
-2. **Namespace with colons** (`test:unit`, `gen:docs`). The bare group name runs the common case (`test` = fast tests); a **quoted** glob runs the group (`mise run 'test:*'`; quote it or the shell
-   expands it).
+2. **Namespace with colons** (`test:unit`, `gen:docs`). The bare group name runs the common case (`test` = fast tests); a **quoted** glob runs the group (`mise run 'test:*'`).
 3. **`depends` for ordering; `sources`/`outputs` for caching**. `sources` alone already
    skips-if-unchanged (mise auto-tracks an internal marker); add explicit `outputs` when the
    artifact's existence is itself a correctness condition (a deleted output must re-run).
-   `--force` bypasses for a clean run.
 4. **Identify a task's lane**: fast path (e.g. `check`, the `enter` hook, pre-commit)
    runs many times a day: cheap, offline-safe, non-interactive, and never `depends` on
    slow path (`setup`, `setup:*`). Membership: [lane map](reference-setup-and-patterns.md#fast-path-vs-slow-path).
-5. **TOML for <= 5-line tasks; longer logic use an executable file task** with a shebang + `set -euo pipefail` (unless the repo already has a scripts dir).
+5. **TOML for <= 5-line tasks; longer logic use an executable file task** (unless the repo already has a scripts dir).
 6. **File tasks must be executable** in a discovered dir. Prefer to use `.config/mise/tasks` over `.mise` to keep repo root directories few.
 7. **Scope `env`/`tools` to the task** (`[tasks.x] env.FOO` / `tools = [...]`) instead of global when only it needs them.
-8. **Invoke `mise run <task>` (alias `mise r`)**, never bare `mise <task>` (avoids command/tool conflicts).
-9. **Take input via the `usage` spec**; never the deprecated `{{arg()}}/{{option()}}/{{flag()}}` (deprecated since 2026.5.0; scheduled for removal in 2027.5.0). Built-in; `help=` + `choices` make
+8. **Take input via the `usage` spec**; never the deprecated `{{arg()}}/{{option()}}/{{flag()}}` (deprecated since 2026.5.0; scheduled for removal in 2027.5.0). Built-in; `help=` + `choices` make
    `--help` and completion free. See Task Arguments below.
-10. **Give every task a `description`**;
-11. add `choices`/simple `complete` when useful and it's a short one-liner command. Avoid hardcoding/enumerating lists that are expected to extend in the future.
-12. Handwritten completion scripts only on request by user; keep them under **`.config/mise/completion/`** (Convention only;
+9. **Give every task a `description`**;
+10. add `choices`/simple `complete` when useful and it's a short one-liner command. Avoid hardcoding/enumerating lists that are expected to extend in the future.
+11. Handwritten completion scripts only on request by user; keep them under **`.config/mise/completion/`** (Convention only;
     mise does **not** auto-load that dir; it's just where we standardize these scripts.).
-13. **Gate destructive tasks with `confirm = "…"`** and `hide = true` on internal
+12. **Gate destructive tasks with `confirm = "…"`** and `hide = true` on internal
     helpers. In CI pass `-y`/`--yes` **before** the task name (`mise run -y deploy
     prod`); after it, a task with a `usage` spec parses it as a task arg and errors
     (`unexpected word: -y`). Otherwise the prompt aborts the task (`ERROR aborted by
     user`). Beware: `depends` run **before** the prompt, so keep side effects out of
     a gated task's deps.
-14. **Prefer config to runtime flags**. Put reused settings in `mise.toml`, not ad-hoc `--flags`.
-15. **Share static values via `[vars]`, not `[env]`** (vars stay template-only; they don't leak into the process environment).
-16. **Building a standard task** (`setup`/`check`(=lint)/`test`/`build`/`dev`)? Unless project already have a pattern, then refer to
+13. **Share static values via `[vars]`, not `[env]`** (vars stay template-only; they don't leak into the process environment).
+14. **Building a standard task** (`setup`/`check`(=lint)/`test`/`build`/`dev`)? Unless project already have a pattern, then refer to
     [`reference-setup-and-patterns.md`](reference-setup-and-patterns.md#standard-tasks). If user ask for a `check`/`lint`, check if **hk** is set up and use it (refer to -> [`hk.md`](hk.md)).
     A `dev` that starts local services (a database, a cache, workers) follows [`dev.md`](dev.md).
-17. **A grouping task lists its important steps in its own `depends`**, transitive ones too, so the reader sees what runs without walking the graph. If `dev:setup` needs `db:migrate`, `jobs:setup`
+15. **A grouping task lists its important steps in its own `depends`**, transitive ones too, so the reader sees what runs without walking the graph. If `dev:setup` needs `db:migrate`, `jobs:setup`
     and `db:seed`, list all three, even though the last two already depend on `db:migrate`. A minor transitive step may stay out; one that changes what the others see (migrations under a seed)
     may not. mise runs a shared dependency once and the rest in parallel. (verified on mise 2026.11.9)
 
@@ -89,8 +85,6 @@ How to build or improve mise Tasks.
   overrides); `{ tasks = [...] }` runs them in parallel. Unlike `depends`, these run
   _as_ steps, in position.
 - Mise has Tera function "task_source_files" read at [`additional mise functions`](https://mise.jdx.dev/templates.html#additional-mise-functions)
-
-Still stuck? Check the docs below.
 
 ## Syntax Hints
 
@@ -153,9 +147,7 @@ Tasks joined with `:::` share one watcher: a change to any one's sources reruns 
 
 Worth wiring watch for: tight edit -> rebuild/retest loops, dev servers, doc/asset rebuilds.
 
-**`mise watch` is a command you run, not a task**; it's a long-lived foreground process
-(Ctrl-C to stop) that takes a task as its argument; mise never starts it on its own. Wrap
-it in a task so it has a standard name and `mise run <task>` starts the watcher:
+Wrap `mise watch` in a task so it has a standard name:
 
 ```toml
 [tasks."test:watch"]
@@ -165,7 +157,6 @@ run = "mise watch test"        # `mise run test:watch` starts the watcher; someo
 
 **Notes & Gotchas:**
 
-- **watchexec is a real dependency**, not bundled. pin it in `[tools]` if the team relies on `mise watch`.
 - **A server that should run in the background, restart after a crash, or start with its services** is a mise daemon, not a watch: see [`dev.md`](dev.md). pitchfork's `watch` reloads it on change.
 
 ## Checklist

@@ -5,11 +5,10 @@
 **Goal:** the package manager (pnpm/yarn) runs at one fixed version for everyone, whether or not a contributor has Corepack enabled.
 Corepack's on/off state is **global to a Node version, not project-scoped**.
 A project can't force it either way, so the setup must be correct in *both* states.
-Pinning `node` in mise fixes the *runtime* but not the *PM*: Node bundles only `npm`, and Corepack (when on) shadows bundled yarn/pnpm with its own shims.
+Pinning `node` in mise fixes the *runtime* but not the *PM*: Corepack (when on) shadows bundled yarn/pnpm with its own shims.
 Two moves, each covering one failure mode:
 
-1. **Pin the PM in mise**: add `pnpm`/`yarn` to `[tools]` at the version `packageManager` names. Covers **Corepack off**: without it there is no pnpm/yarn on the machine at all (Node bundles only
-   npm).
+1. **Pin the PM in mise**: add `pnpm`/`yarn` to `[tools]` at the version `packageManager` names. Covers **Corepack off**: without it there is no pnpm/yarn on the machine at all.
 2. **Set `packageManager` in package.json** to that same version. Covers every invocation that resolves through a Corepack shim instead of the mise shell: non-mise contributors, editors, CI steps that
    call Node directly.
 
@@ -17,8 +16,6 @@ Two moves, each covering one failure mode:
 sides accept a major, a shared major is enough.
 If the mise pin and the `packageManager` field diverge, the mise shell runs one and any Corepack-shim path runs the other, re-introducing exactly the nondeterminism this setup removes.
 If `packageManager` is absent, add it; if it's already present, pin mise to match it (the field is the more portable source of truth, since non-mise users still read it).
-The lockfile pins *dependency* versions, never the PM.
-Only `packageManager` does.
 
 ## Notes & Gotchas:
 
@@ -48,8 +45,6 @@ Each shim then decides **which version of the PM to run** by reading the `packag
 **Net:** pinning `node` in mise fixes the *runtime* but not the *package manager*.
 The `packageManager` field is what pins the PM.
 Set it so Corepack-on and Corepack-off contributors (and CI) all converge on one version.
-The lockfile (`package-lock.json` / `pnpm-lock.yaml`) pins *dependency* versions; it does **not** pin the PM.
-Only `packageManager` does.
 
 ### Other
 
