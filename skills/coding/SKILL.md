@@ -71,8 +71,9 @@ A breach here is a two-way door: it costs each reader time, and a later rename, 
 Work is **human-review-ready** when its owner, the person who runs you, gets it to review: a PR opens (a draft too), a draft goes ready, or you say the work is finished. **Slop** is comments,
 docs, tests, and code that break this skill's rules.
 
-**The loop.** Between edits, run only the test that proves what you are changing (`V3`). The repo's commit hook runs the linters and its push hook runs the tests; leave those runs to them. A repo
-without the hooks: run its check and test commands once, before the work is human-review-ready, and suggest the **mise-fy** skill to add them.
+**The loop.** Between edits, run only the test that proves what you are changing (`V3`). Leave the linters to the repo's commit hook and the full test suite to its push hook, when the
+`git commit` or `git push` output shows that hook ran. When it shows none, run that part yourself (the repo's check, or its full test suite), once, before the work is human-review-ready, and
+suggest the **mise-fy** skill to add the hook.
 
 - `H1` **Clean the diff before it is human-review-ready**: run the **no-comments** and **no-docs** skills on the whole diff once, right before, then the **review** skill on your own work, and say that
   you did. A later small fix (a review round, a rebase) does not run them again; a large new diff does.

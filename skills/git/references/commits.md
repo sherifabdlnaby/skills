@@ -4,6 +4,7 @@
 
 - **Never `--no-verify`** unless the user asked. Hooks catch leaks, formatting, and typos at the cheapest moment; skipping just defers them to CI or review.
 - **Never blanket-add** (`git add -A`, `git add .`) without checking `git status` first. It stages files you didn't intend, the common path to leaking secrets or committing scratch files.
+- **Amend only an unpushed commit.** After a push, a fix is a new commit.
 - **Never `--amend` a hook-failed commit.** The failed commit didn't happen, so amending would modify the previous one. Make a new commit.
 
 ## Before staging

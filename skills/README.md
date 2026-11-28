@@ -3,8 +3,8 @@
 What each skill costs an agent's context window. The [project README](../README.md) says what each one does.
 
 <p>
-  <img src="https://img.shields.io/badge/All%20SKILL.md-39%2C383%20tokens-2f80ed?style=flat-square" alt="All SKILL.md: 39,383 tokens" />
-  <img src="https://img.shields.io/badge/All%20Markdown-122%2C417%20tokens-2ea44f?style=flat-square" alt="All Markdown: 122,417 tokens" />
+  <img src="https://img.shields.io/badge/All%20SKILL.md-39%2C408%20tokens-2f80ed?style=flat-square" alt="All SKILL.md: 39,408 tokens" />
+  <img src="https://img.shields.io/badge/All%20Markdown-122%2C465%20tokens-2ea44f?style=flat-square" alt="All Markdown: 122,465 tokens" />
 </p>
 
 Token estimates use tiktoken's `o200k_base` encoding. `SKILL.md` is the entry prompt; the total adds every
@@ -17,9 +17,9 @@ than read, so they are left out.
 | [`ai-disclosure`](ai-disclosure/)                           |  `1,141` |  `1,141` |
 | [`ask-me`](ask-me/)                                         |    `437` |    `437` |
 | [`cicd-fy`](cicd-fy/)                                       |  `1,781` | `16,109` |
-| [`coding`](coding/)                                         |  `3,541` |  `3,541` |
+| [`coding`](coding/)                                         |  `3,566` |  `3,566` |
 | [`fast-feedback-mode`](fast-feedback-mode/)                 |    `420` |    `420` |
-| [`git`](git/)                                               |  `1,980` | `12,599` |
+| [`git`](git/)                                               |  `1,980` | `12,622` |
 | [`grill-me`](grill-me/)                                     |     `61` |     `61` |
 | [`grilling`](grilling/)                                     |    `642` |    `642` |
 | [`mise-fy`](mise-fy/)                                       |  `2,242` | `38,573` |
@@ -58,12 +58,12 @@ than read, so they are left out.
 | `cicd-fy`                    | [`references/publish.md`](cicd-fy/references/publish.md)                                           |   `630` |
 | `cicd-fy`                    | [`references/releases.md`](cicd-fy/references/releases.md)                                         | `1,297` |
 | `cicd-fy`                    | [`references/security.md`](cicd-fy/references/security.md)                                         |   `808` |
-| `coding`                     | [`SKILL.md`](coding/SKILL.md)                                                                      | `3,541` |
+| `coding`                     | [`SKILL.md`](coding/SKILL.md)                                                                      | `3,566` |
 | `fast-feedback-mode`         | [`SKILL.md`](fast-feedback-mode/SKILL.md)                                                          |   `420` |
 | `git`                        | [`SKILL.md`](git/SKILL.md)                                                                         | `1,980` |
 | `git`                        | [`references/attach.md`](git/references/attach.md)                                                 |   `528` |
 | `git`                        | [`references/branches.md`](git/references/branches.md)                                             | `1,779` |
-| `git`                        | [`references/commits.md`](git/references/commits.md)                                               |   `869` |
+| `git`                        | [`references/commits.md`](git/references/commits.md)                                               |   `892` |
 | `git`                        | [`references/pr-body.md`](git/references/pr-body.md)                                               | `1,925` |
 | `git`                        | [`references/pull-requests.md`](git/references/pull-requests.md)                                   | `1,551` |
 | `git`                        | [`references/rebase.md`](git/references/rebase.md)                                                 |   `777` |
