@@ -23,14 +23,11 @@ not inside the workflow YAML. GitHub mechanics named; the concepts port to any f
 7. Enable Auto Delete on Merge.
 8. Add a Auto-Close PR Rule and Auto Clean Branches that are merged or too old. Check [community](community.md) for details.
 
-## Notes & Gotchas:
-
-
 ## Label taxonomy
 
 A Repo label taxonomy has to be intuitive and have no overlapping meaning, or ambiguous meanings.
-An example of ambiguity: a label that just says `major` can be ambiguous; does it mean this is a major release ?
-or did dependabot bump major version of dependency (that doesn't necessarily mean it causes a major version).
+Example: a bare `major` label can mean a major release, or a dependency's own major bump (which does not make the
+release major).
 
 Below is a recommended label taxonomy; use if the repo doesn't have an established pattern already.
 If the repo has one that's coherent and already consumed by CI and past PRs, keep it (deleting the

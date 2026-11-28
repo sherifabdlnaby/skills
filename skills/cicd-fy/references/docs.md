@@ -1,7 +1,7 @@
 # Project Docs (README, AGENTS.md & CONTRIBUTING.md)
 
 A cicd-fy or audit isn't finished until the docs teach a **human** how releases work, an **agent** the
-PR flow it must follow, and an **outside contributor** how to land a change. Three surfaces:
+PR flow it must follow, and an **outside contributor** how to land a change. The surfaces:
 
 - **README.md** -> the human: how a release is cut, how to trust the artifact.
 - **AGENTS.md / CLAUDE.md** -> the agent: the release/label concept, and CI it can't discover, the mise -> hk -> ci linkage.
@@ -37,7 +37,8 @@ Introduce the concept of labels, how releases are created, how bumps are determi
 **Opt-out**: scaffold it by default when landing the release contract (skip only if the user
 declines) — it's the file GitHub shows on the new-PR screen, so it carries the Impact-label
 instruction. Every section is conditional on the repo actually having the feature; prefer
-placeholder links to the repo's source of truth over restating it. Sections
+placeholder links to the repo's source of truth over restating it. Each `<link: …>` code span in the
+asset is a fill-in: replace it with a real link. Sections
 ([assets/CONTRIBUTING.md](../assets/CONTRIBUTING.md)):
 
 1. **Setup** — one line linking the README's setup section.

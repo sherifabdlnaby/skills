@@ -5,9 +5,9 @@ in `assets/`; lint the workflows themselves with `jactionlint` (the maintained a
 
 ## Mechanics
 
-- **Pin**: `uses: owner/action@<40-char-sha> # vX.Y.Z`. Tags are mutable, SHAs aren't; `pinact`
+- **Pin**: `uses: owner/action@<40-char-sha> # vX.Y.Z`. `pinact`
   maintains the pins and `zizmor` flags a version comment that doesn't match its SHA.
-- **Permissions**: top-level `permissions: contents: read`, widened per job. A check job adds
+- **Permissions**: top-level `permissions: contents: read` at most (`{}` in the check workflows), widened per job. A check job adds
   `pull-requests: write` (the fix-hint comment). A release job adds `contents: write` (tag + release).
   Sign/attest/push adds `id-token: write` + `attestations: write` + `packages: write`.
 - **Credentials**: `persist-credentials: false` on every checkout; only jobs that push with the checkout

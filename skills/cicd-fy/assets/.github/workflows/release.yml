@@ -1,9 +1,9 @@
 name: Release
 # Default (hand-rolled) release front-end: PR merge -> semver tag -> build -> publish, notes generated.
-# Copy and adapt. The build/publish back-end here is the "packaged artifact" shape (`mise run build`
+# The build/publish back-end here is the "packaged artifact" shape (`mise run build`
 # + attach to the Release). Container images FOLD publish-sign.yml's push/sign/attest steps into the
 # release job below (a GITHUB_TOKEN-created release does not fire `release: published`, so the two
-# files won't chain on their own); Go binaries use GoReleaser — see the cicd runtime references.
+# files won't chain on their own); Go binaries use GoReleaser.
 # Linting is a separate workflow (check.yml).
 #
 # The version contract (this file is the single source of truth for it):
@@ -325,7 +325,7 @@ jobs:
           gh release create "$TAG" build/* "${args[@]}"
 
       # Generated notes say what changed; append a footer telling consumers how to install and verify
-      # the artifact (SKILL.md#publish-sign-attest). Per-repo install steps live in
+      # the artifact. Per-repo install steps live in
       # .github/release-footer.md; the Verify block is generated. Idempotent via a marker.
       - name: Append Install + Verify footer to the release notes
         env:
