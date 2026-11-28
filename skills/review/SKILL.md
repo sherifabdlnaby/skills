@@ -91,10 +91,12 @@ Common cases:
 
 For someone else's PR and for replies: what a person will read.
 
-- **Attended: the user vouches first.** Keep the draft. Give the user one line per item that will post, then put each open call to them with the ask-user tool. Post after their answers,
-  with their changes.
-- **Unattended: post.** A thread that waits on the user's decision gets no reply; it goes in the final report.
+- **Attended: the user vouches first.** Keep the draft. Give the user one line per item that will post, then put each open call to them with the ask-user tool; with nothing open, ask one
+  "post these?". Post after their answers, with their changes.
+- **Unattended:** replies on the user's PR post. A review on someone else's PR posts only when the prompt that started the run says to post; otherwise it goes to a file, named in the report.
+- **A decision holds the round.** While one thread waits on the user's decision, nothing in that round posts, attended or not. The report lists the decision and the ready replies.
 
 ## Unattended
 
-A cron, an afk run, a trigger. Act where a coding rule decides. What a use sends to the user (an opinion, a redesign) stays **open**: unapplied, and in the final report.
+No one can answer this turn (a cron, a trigger, an afk run, a background watch), or the user handed over the whole task to finish without them ("get it done", "handle the reviews"). Act where a
+coding rule decides. What a use sends to the user (an opinion, a redesign) stays **open**: unapplied, and in the final report.
