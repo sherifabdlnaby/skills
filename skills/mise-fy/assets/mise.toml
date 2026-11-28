@@ -22,7 +22,7 @@ pinact = "4"   # pin GitHub Actions to SHAs; needs a GitHub token for the API (s
 # rumdl = "0.2"  # markdown lint/format (disabled by default; config in .config/rumdl.toml)
 
 # pre-commit
-hk = "2.13.0"  # full MAJOR.MINOR.PATCH pin, must match hk.pkl's amends/import URLs
+hk = "2.14.0"   # full MAJOR.MINOR.PATCH pin, must match hk.pkl's amends/import URLs
 
 # ── 🌳 environment variables ──────────────────────────────────────────────────────────────────────────────────────────
 [env]

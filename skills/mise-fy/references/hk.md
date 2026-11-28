@@ -75,8 +75,10 @@ Read [assets/mise.toml](../assets/mise.toml) and [assets/.config/hk.pkl](../asse
 - **CI "must be already formatted" gate**: `fail_on_fix = true` + `stage = false` makes a fixing hook fail (without staging) when it changes anything, so CI rejects unformatted code.
 - **The `jactionlint` builtin needs `shellcheck` pinned.** jactionlint shells out to shellcheck to lint workflow `run:` blocks; unpinned, the shim errors and the step fails. Add both to
   `[tools]`.
-- **Lint `hk.pkl` itself with `hk validate --deny-warnings`.** A misspelled property or a glob that never matches is a step that checks nothing, and `hk check` stays green. The asset runs it as
-  the `hk-validate` commit gate.
+- **Lint `hk.pkl` itself with `Builtins.hk_validate`** (hk 2.14.0+, `hk validate --deny-warnings`). A misspelled property or a glob that never matches is a step that checks nothing, and
+  `hk check` stays green. The asset mounts it as the `hk-validate` commit gate.
+- **`recheck_after_fix = true` when a pre-commit hook has `fix = true`** (hk 2.14.0+, off by default). Fix steps run in parallel, so a check can pass on a file that another step's fixer then
+  rewrites, and the rewrite is committed unchecked. The asset sets it.
 
 ## Setup & Templates.
 
@@ -214,6 +216,8 @@ rules) plus a fully commented-out `[allowlist]`.
   contain at least one check for: commits, paths, regexes, or stopwords`), so the usual
   "scaffold with everything commented" shape kills the step the first time the config is
   actually read. Uncomment the block and at least one entry together.
+- **A file scan misses a secret that a later commit removed**, but the push still sends that commit. In `pre-push`, mount `(Builtins.betterleaks) { scan = "commits" }` with the same `env` (hk
+  2.14.0+), which scans each commit in the ref range. It fails without a ref range (`pre-push`, `--from-ref`, `--pr`), so keep the default file scan in `check`, unless every `check` run passes `--pr`.
 
 ##### pinact (https://github.com/suzuki-shunsuke/pinact)
 

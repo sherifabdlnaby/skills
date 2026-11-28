@@ -1,7 +1,7 @@
 // hk.pkl: git hooks for hk.
 // Both URLs pin the hk version; keep them equal to the hk in mise.toml [tools] and bump them together.
-amends "package://github.com/jdx/hk/releases/download/v2.13.0/hk@2.13.0#/Config.pkl"
-import "package://github.com/jdx/hk/releases/download/v2.13.0/hk@2.13.0#/Builtins.pkl"
+amends "package://github.com/jdx/hk/releases/download/v2.14.0/hk@2.14.0#/Config.pkl"
+import "package://github.com/jdx/hk/releases/download/v2.14.0/hk@2.14.0#/Builtins.pkl"
 
 // Repo-wide ignores: committed paths only (.gitignore is already honored). Per-step `exclude` stacks on top.
 local commonIgnores =
@@ -19,10 +19,7 @@ local commonIgnores =
 // Commit gates: run on every commit. File-scoped, fast, auto-fixable.
 local commitGates: Mapping<String, Step> = new Mapping<String, Step> {
   // A typo in hk.pkl leaves a step that checks nothing and passes.
-  ["hk-validate"] {
-    glob = ".config/hk.pkl"
-    check = "hk validate --deny-warnings"
-  }
+  ["hk-validate"] = Builtins.hk_validate
   // A [tools] change without `mise lock` fails here, not later at a locked install in CI.
   ["mise-lock"] {
     glob = List("mise.toml", "mise.lock")
@@ -54,6 +51,9 @@ local pushGates: Mapping<String, Step> = new Mapping<String, Step> {
 }
 
 exclude = commonIgnores
+
+// pre-commit fix steps run in parallel: re-run a check whose file a later fixer rewrote.
+recheck_after_fix = true
 
 hooks {
   // `hk check` / `mise run check`: the union, everything this repo enforces, and the only
