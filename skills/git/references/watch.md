@@ -28,7 +28,7 @@ python3 <git-skill-dir>/scripts/pr-watch.py watch --pr <N> --repo <OWNER/REPO> -
     --until closed --on review,comment,state    # reviews, CI is not mine
 ```
 
-- `--pr` and `--repo` default to the current branch's PR.
+- `--pr` defaults to the current branch's PR, `--repo` to the current repo.
 - `--until quiet` also waits for pending review-bot requests (Copilot shows up as one), then for a
   short silence. So a bot review that lands right after the last check is not missed.
 - No mode waits for review threads to be answered. Answering them is your work, as events arrive.
@@ -70,7 +70,7 @@ Each review or comment comes as a block: author, `(bot|human)`, id, URL, and the
 
 - **The sub-agent runs in the background**, so the user can keep talking to you and ask for status
   while it watches. Its return is the ping.
-- **Its shell call runs in the background when possible, then fall back to foreground**, with the tool timeout at its maximum. In some harnesses
+- **Its shell call runs in the background where the harness keeps it alive, else in the foreground**, with the tool timeout at its maximum. In some harnesses
   (Cursor), a background shell started by a sub-agent ends when the sub-agent's turn ends.
 - It relays. It does not read the PR or the diff.
 - It holds back noise and judges only what the lines themselves show.
@@ -79,16 +79,17 @@ Each review or comment comes as a block: author, `(bot|human)`, id, URL, and the
 Give it a short brief: what to hold back from this conversation (known-flaky checks, expected noise,
 a reviewer the user handles), and this:
 
-> From `<git-skill-dir>`, run `python3 scripts/pr-watch.py watch --pr <N> --repo <OWNER/REPO>
-> --watcher <id> [--max-total <s>]` in the foreground, tool timeout at its maximum, same
-> `WATCH_STATE_DIR` as mine if I set one. The `>>` line's "run watch again" is written for me. You:
+> Run `<the mode command you picked, in full>`: in the background if your harness keeps that shell
+> alive until it exits, else in the foreground, tool timeout at its maximum, same
+> `WATCH_STATE_DIR` as mine if I set one. The last line starts with `>>` and is the verdict. Its
+> "run watch again" is written for me. You:
 >
-> - On `QUIET`: run it again. The budget or the PR closing ends this.
-> - On `EVENT`: return with the lines that need action: a red check, a `BOTREVIEW`, a human review
+> - On `>> QUIET`: run it again. The budget or the PR closing ends this.
+> - On `>> EVENT`: return with the lines that need action: a red check, a `BOTREVIEW`, a human review
 >   that requests changes or asks a question, anything you cannot call noise. Hold bot greetings,
 >   label and coverage chatter, and a bare LGTM, and run again.
-> - On `STALE` or `DONE`: return with the line and a digest: what you surfaced, what you held
->   (counts), the final state.
+> - On `>> STALE` or `>> DONE`: return with the line and a digest: what you surfaced, what you held
+>   (counts), the final state. A `DONE` tag above the verdict only says that the checks finished.
 > - A comment you cannot read on its face: fetch that one item by its id,
 >   `gh api repos/<OWNER/REPO>/pulls/<N>/comments/<id>` (inline) or `.../pulls/<N>/reviews/<id>`,
 >   nothing more.
@@ -108,8 +109,8 @@ python3 <git-skill-dir>/scripts/pr-watch.py flick --pr <N> --repo <OWNER/REPO>
 
 What a flick does:
 
-- Marks the PR ready, waits ten seconds, and sets it back to draft.
-- Removes the human review requests that the flip caused. Marking ready still notifies reviewers once (we accept that).
+- Marks the PR ready, holds a few seconds, and sets it back to draft.
+- Removes the human review requests that the flip caused. Marking ready still notifies reviewers once.
 - Runs once per head commit.
 - Add `--wip` when you flick on the user's nudge and a human may see the PR. It puts `[WIP]` on the
   title while the PR is ready.
@@ -128,8 +129,8 @@ One flick is usually enough:
 
 ## The stale nudge
 
-- `STALE` comes when nothing changed for 30% of the budget (every 30 minutes with no budget). It
-  resets on any activity.
+- `STALE` comes when nothing changed for a share of the budget, or for a fixed time with no budget
+  (`--stale-pct` and `--stale` in [`watch-flags.md`](./watch-flags.md)). It resets on any activity.
 - Print one line for the user and keep watching:
 
   ```

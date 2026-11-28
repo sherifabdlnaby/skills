@@ -1,6 +1,3 @@
-<!-- Template — adapt per repo (see references/docs.md). Every section is CONDITIONAL: delete what
-     the repo doesn't have. Prefer linking the repo's source of truth over restating it; each
-     `<link: …>` code span is a fill-in — replace it with a real link. -->
 # Contributing
 
 Thanks for pitching in! This page covers what's specific to contributing — project setup and everyday

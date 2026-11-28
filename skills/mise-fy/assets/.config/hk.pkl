@@ -41,7 +41,7 @@ local commitGates: Mapping<String, Step> = new Mapping<String, Step> {
         "sh",
       )
   }
-  // ["rumdl"] = Builtins.rumdl // markdown lint/format (needs `rumdl` in [tools] plus a rumdl.toml)
+  // ["rumdl"] = Builtins.rumdl // markdown lint/format (needs `rumdl` in [tools] plus a .config/rumdl.toml)
 }
 
 // Push gates: run before a push. Slower or branch-scoped checks that would drag the commit loop.

@@ -17,8 +17,7 @@ Platform-specific setup lives under [`ci/`](ci/):
    behavior can't drift.
 3. Pin tool versions, commit `mise.lock`, and set `MISE_LOCKED=1` for the whole job, so no install drifts off the lockfile or rewrites it (see [`tools.md`](tools.md)). `--locked` on the install
    step alone misses lazy and task tools, which `mise run` installs later without it.
-4. Set a CI token (e.g. `GITHUB_TOKEN`) so tool installs don't hit provider API rate limits. Locally the same is achieved via `[settings] github.gh_cli_tokens`/`github.use_git_credentials` (see
-   SKILL.md "Always applies").
+4. Set a CI token (e.g. `GITHUB_TOKEN`) so tool installs don't hit provider API rate limits (the local settings are in SKILL.md "Always applies").
 5. **`mise audit` checks tool versions for known vulnerabilities** (mise 2026.11.12+): it looks up each configured tool version in OSV.dev and exits 1 on a match. It needs network, so it belongs
    in CI, never in the commit gate.
 

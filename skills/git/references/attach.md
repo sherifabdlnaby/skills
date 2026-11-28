@@ -8,8 +8,7 @@ the flag as unknown is this `gh` older than 2.99.0.
 
 When to attach a picture, and where it sits in the body: [`pr-body.md`](./pr-body.md#visuals).
 
-A thread reply cannot take a file; put the picture on the PR-level comment or in the body, and link it
-from the thread. That constraint is [`review-responses.md`](./review-responses.md).
+A thread reply takes no file: see [`review-responses.md`](./review-responses.md) for where the picture goes.
 
 ## How it works
 

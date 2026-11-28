@@ -16,28 +16,29 @@ metadata:
 CI/CD patterns and the why behind them. Flex them to fit the app and the user's requests.
 
 - The principles are platform-agnostic; **GitHub Actions is the reference implementation**
-- Check `references/`](references/) recipes and [`assets/`](assets/.github/workflows/) workflows are GHA,
+- The [`references/`](references/) recipes and [`assets/`](assets/.github/workflows/) workflows are GHA;
   the philosophy holds on any CI system.
-- This skill uses `mise` as the task runner; substitute the project's own (e.g. Make) the patterns hold tho.
+- This skill uses `mise` as the task runner; substitute the project's own (e.g. Make), the patterns hold.
 
 # How to use the Skill
 
 The skill uses progressive disclosure: each area routes to a `references/` file holding the actual rules and recipes.
 Read the matching one **before** planning or building that pipeline, not after.
+SKILL.md alone is not enough. Plan ahead, and read all references you'll need!
 
 **Versions.** Checked against mise 2026.10.24, hk 2.10.0, mise-action 5.2.4, zizmor 1.31.1, pinact 5.0.2, cosign 3.1.4, syft 1.55.0, goreleaser 2.19.0,
 trivy 0.76.1, gh 2.103.3 and the GitHub changelog on 2026-10-31.
-SKILL.md alone is not enough. Plan ahead, and read all references you'll need!
 
 ## When to read references
 
 Always read at-least 1 reference from the router below. Depending on your goal you might want to read more than 1 reference.
 Be eager to load local .md references. Do not load online links/references unless you really need to, default to trust your knowledge. Only load online reference when you need to learn more.
+Commands and keys in the references are the usual call, not the full surface: `--help` and the current docs win.
 
 ## Router
 
-**CI checks** (lint / test / validation workflows) -> [`references/checks.md`](references/checks.md)
-CI Tasks best practices.
+**Add or fix a CI check workflow** (lint / test / validation) -> [`references/checks.md`](references/checks.md)
+Same command as local, hook alignment, PR + push + schedule + dispatch triggers, sticky fix-hint comment or auto-fix PR, the two check workflow shapes, lint-debt and fork-PR gotchas.
 
 **Releases** (versioning, tagging, notes, RCs) -> [`references/releases.md`](references/releases.md)
 Label-driven bump, auto-tag on merge, the gate + preview comment, generated notes and label taxonomy,
@@ -107,3 +108,16 @@ each live in [`platforms/github.md`](references/platforms/github.md); demonstrat
   check **queue, never cancel**. why: cancelling mid-publish leaves a half-pushed tag or image, and a
   run cancelled mid-job leaves a cancelled required check that blocks the merge.
 - **Authenticate tool installs and API calls** so they dodge anonymous rate limits.
+
+## Unattended
+
+A cron, an afk run, a trigger. Where a page says to ask or converse with the user, take the reversible option (e.g. report-only gates, janitors in dry-run, the old release path kept).
+The open call stays **open**: unapplied, and in the final report.
+
+## Compatibility
+
+Assume everything below is present; do not probe for it. Stop early only on a host listed as unsupported.
+
+Needs: `gh` (authenticated, with admin rights on the repo for labels, rulesets, and settings), git, network.
+Hosts: Claude Code CLI yes. Sandbox no (no network: every `gh` call fails). A CI system other than GitHub Actions partly (the principles hold, the assets do not). Autonomous runs yes (see
+Unattended).

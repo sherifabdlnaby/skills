@@ -23,9 +23,7 @@ job and a local `mise run build` produce the identical artifact.
   [`build.yml`](../../assets/.github/workflows/build.yml). release-drafter keeps a curated draft; a human
   publishes it, and `on: release: published` fires `build.yml` to build + attach. Use this when you want
   to eyeball notes before shipping. Trade-off: publishing is the trigger, so the release is public and
-  asset-less for the minute the build takes — the strict
-  [publish gate](../publish.md#the-publish-gate) holds only in the auto-tag model, where
-  `gh release create` runs after the build.
+  asset-less for the minute the build takes ([publish gate](../publish.md#the-publish-gate)).
 
 ## Attest the bundle too
 
@@ -39,8 +37,7 @@ signature.
 
 ## Notes
 
-- **`cache: false` on the build's mise setup.** A one-shot release build has no cache to reuse and a
-  poisoned cache would taint the artifact (zizmor `cache-poisoning`).
+- **`cache: false` on the build's mise setup** (why: [`platforms/github.md`](../platforms/github.md#gotchas)).
 - **`gh release upload --clobber`** so re-running the job replaces assets instead of erroring.
 - **RC of a bundle** just tags `-rc.N` and publishes `--prerelease`; the same `build` task runs. There is
   nothing image-like to re-point, so no extra care beyond not marking it `--latest` (release.yml handles

@@ -1,7 +1,6 @@
 # Branches and Stacked PRs
 
-`<trunk>` below is the repo's default branch, usually `main`. Resolve it once per session, see
-[SKILL.md](../SKILL.md).
+`<trunk>` below is resolved once per session, see [SKILL.md](../SKILL.md).
 
 ## Safety rules
 

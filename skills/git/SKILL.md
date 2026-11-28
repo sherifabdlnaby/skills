@@ -9,13 +9,16 @@ license: MIT
 argument-hint: "[commit|branch|pr|attach|rebase|review|watch]"
 metadata:
   author: sherifabdlnaby
-  version: "0.5.3"
+  version: "0.6.0"
 ---
 
 # Git
 
 Route first: each action's actual rules live in a `references/` file. Open the matching one before planning or acting; rules like commit grouping and branch naming shape the plan, so reading them late
 means redoing it. Several actions, several references.
+
+Commands and synopses in this skill are the usual call, cached for speed, not the tool's surface.
+For anything they do not cover, read `--help` or the current docs, then act.
 
 **Versions.** Checked against gh 2.103.3 and gh-stack 0.3.0 on 2026-10-31.
 
@@ -36,18 +39,16 @@ agent decisions, visuals on the landing, markers and the structure hook, repo te
 **Attach a screenshot or video** -> [`references/attach.md`](references/attach.md)
 `--attach` on create/edit/comment, body-file placement, screenshot framing guidance.
 
-**Responding to review comments** (on your own/target PR) -> [`references/review-responses.md`](references/review-responses.md) Classify the reviewer (automated bot/AI tool, an AI-disclosed agent
-behind a human account, or a human), then fix / push back / escalate; in-thread replies, thread resolution, re-requesting review, batching a round into one GraphQL query and one aliased mutation,
-where a PR stands.
+**Responding to review comments** (on the PR you are working on) -> [`references/review-responses.md`](references/review-responses.md) The mechanics of a round: commits, in-thread replies,
+thread resolution, re-requesting review, batching a round into one GraphQL query and one aliased mutation, where a PR stands. What each reply says is the **review** skill's call; load it too.
 
 **Rebasing, merging, pulling, resolving conflicts** -> [`references/rebase.md`](references/rebase.md)
 Rebase vs merge, how to pull, who resolves which hunk, conflict guidance, force-with-lease, verification.
 Stacked-PR restack live in [`references/branches.md`](references/branches.md); read it too when the branch is in a stack.
 
-**Reviewing someone else's PR** -> [`references/reviewing.md`](references/reviewing.md)
-Procedure: gather context, check out locally, trace the change, deliver a summary and review guide.
+**Reviewing a PR, or your own work** -> the **review** skill. It loads this one for posting.
 
-**Watch a PR's CI and reviews** -> [`references/watch.md`](references/watch.md) The four verdicts, the three modes (green CI / green and quiet / reviews only), the cheap
+**Watch a PR's CI and reviews** -> [`references/watch.md`](references/watch.md) The verdicts, the modes (green CI / green and quiet / reviews only), the cheap
 sub-agent that runs the loop, the stale nudge. Uses the harness's PR-watch tool when it has one, else `scripts/pr-watch.py`, never a sleep loop; its flags are in `references/watch-flags.md`.
 
 **Stuck CI check with no manual retry** -> [`references/commits.md`, Empty commits](references/commits.md#empty-commits)
@@ -61,13 +62,9 @@ none.
 **Reach for `gh` first.** Every GitHub action goes through the `gh` CLI; the GitHub MCP server is
 the fallback for what `gh` cannot do.
 
-**Parallelize read-only calls.** Batch independent read-only `git`/`gh` calls
-(`status`, `diff`, `log`, `gh pr view/diff/checks`) into a single tool call; each
-sequential read is a roundtrip for nothing. Mutating commands (`commit`, `push`,
-`rebase`, `gh pr create/edit/merge`) stay sequential.
+**Mutating commands stay sequential** (`commit`, `push`, `rebase`, `gh pr create/edit/merge`). Independent read-only `git`/`gh` calls batch into one tool call.
 
-**Fewer round-trips, smaller payloads.** Batching is the first lever; these are the next four,
-your call when a one-off is cheaper:
+**Fewer round-trips, smaller payloads.** Your call when a one-off is cheaper:
 
 - **One wide fetch, many narrow reads.** Anything you'll consult more than once in a task (PR JSON, `gh stack view --json`, a review-thread query) goes to a temp file once, and each step reads its
   slice with `jq`. Re-fetch after anything you did that changes it (push, edit, reply, resolve); or if time passed and you've been idle, a snapshot is not a live view.
@@ -88,13 +85,12 @@ Carry `<OWNER/REPO>` and `<trunk>` through the session from that.
 
 **Voice** for everything public (commit messages, PR titles and bodies, comments, issues):
 
-- Omit needless words. Concise sentences, no padding paragraphs.
+- Short sentences, no padding. Light formatting.
 - Point first, in plain words: Simplified Technical English, no jargon, no names you made up. Use the project's own terms.
 - Emojis sparingly, to draw the eye to the pieces that matter when the reader glances, or to celebrate. Never one per line.
 - NO em dashes in any public-facing text. Use commas, parentheses, or periods. (why: em dashes are a classic AI tell and repel readers.)
 - No vague reaffirmations like "for accountability", "for performance", "for resiliency" unless that reason is already in the conversation. (why: invented justification misrepresents the change.)
 - Dry, low-key humor.
-- Don't overdo formatting. Keep it balanced. (why: visual noise crowds out the content.)
 - A user-supplied Human Note is exempt: it goes in the PR body verbatim.
 
 ## AI Disclosure
@@ -109,3 +105,16 @@ _<sub>🤖 Agent Decided: <TOOL> · <MODEL> (<EFFORT>)</sub>_
 `<TOOL>` is the harness you run in (e.g. Claude Code, Cursor); `<MODEL>` is your model's friendly
 name (e.g. `Opus 5.5`); `<EFFORT>` is the reasoning effort when the harness exposes it (Claude Code:
 `$CLAUDE_EFFORT`), else drop ` (<EFFORT>)`.
+
+## Unattended
+
+No one can answer this turn (a cron, a trigger, an afk run, a background watch), or the user handed over the whole task. Where a rule says ask, confirm or surface, take the reversible option
+and continue. The open call goes in the final report.
+
+## Compatibility
+
+Assume everything below is present; do not probe for it. Stop early only on a host listed as unsupported.
+
+Needs: `gh` (authenticated), network, `python3` 3.10 or later for `scripts/pr-watch.py`.
+Hosts: Claude Code yes. Cursor yes (a background shell that a sub-agent starts ends with its turn, see `references/watch.md`).
+A sandbox without network no (`gh` cannot reach GitHub). Autonomous runs yes, per [Unattended](#unattended).

@@ -121,7 +121,7 @@ Caveats (why it's opt-in):
   The reference workflow does exactly this.
   zizmor's auto-fix for it is held back as "unsafe", so apply the env
   indirection by hand.
-- **Pin `shellcheck` next to `jactionlint`.** jactionlint shells out to shellcheck to lint `run:` blocks; unpinned, the mise shim errors and the step fails. Add both to `[tools]`.
+- **Pin `shellcheck` next to `jactionlint`** (why: [`../hk.md`](../hk.md)).
 
 ## Minimal job
 

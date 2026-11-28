@@ -14,7 +14,7 @@ jobs:
   build:
     name: Build & attach
     runs-on: ubuntu-latest
-    # Publish jobs queue, never cancel (see SKILL.md "Always"); keyed per tag so distinct releases
+    # Publish jobs queue, never cancel; keyed per tag so distinct releases
     # can still run in parallel.
     concurrency:
       group: build-${{ github.event.release.tag_name }}

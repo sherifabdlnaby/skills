@@ -10,4 +10,4 @@ to edit. This skill loads `coding` and enforces those rules on the diff.
 It reads each changed line as that layer's reader would. It cuts what the reader takes for granted, what belongs to another layer, and history. It rewrites stale text instead of adding to it. It
 reports what is left for a human to decide.
 
-Needs: `coding`. Other skills can call it, because it is model-invocable.
+Needs: `coding` and `unslop`. Other skills can call it, because it is model-invocable.

@@ -56,9 +56,6 @@ Every project has its shape and requirements. Converse with the user on what to 
 ### 3. Convert
 
 Per area, follow the matching reference; copy from [`assets/`](../assets/.github/workflows/) and adapt.
-Asset headers that address *you* ("Copy and adapt", `See references/…`, `SKILL.md` pointers) are
-skill-facing — strip them from the landed file; keep the contract comments meant for the repo's
-future readers.
 Converse with the user where a reference says to (unlabeled-PR policy, autolabeler taxonomy, draft vs
 auto-tag model).
 

@@ -1,7 +1,6 @@
 name: Build, Test, and Scan
 # Multi-arch image build, smoke test, and vulnerability scan on every push/PR. Builds natively on
 # amd64 + arm64 runners (no QEMU), never pushes here (push happens in publish-sign.yml on release).
-# Copy and adapt: set the image target/name and replace the smoke test with a real health check.
 on:
   push:
     branches: [main]
@@ -11,7 +10,7 @@ on:
     - cron: "41 5 * * 5" # weekly, so base-image CVEs surface without a push
   workflow_dispatch: {}
 
-# CI runs cancel superseded (unlike publish jobs, which must queue). See SKILL.md "Always".
+# CI runs cancel superseded (unlike publish jobs, which must queue).
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true

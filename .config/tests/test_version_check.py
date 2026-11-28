@@ -15,6 +15,9 @@ NESTED_MANIFESTS = (
     "skills/.cursor-plugin/plugin.json",
 )
 
+# A git hook exports GIT_DIR, which would point every git call below at the real repo.
+ENV = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+
 
 class VersionCheckTest(unittest.TestCase):
     def setUp(self):
@@ -58,7 +61,9 @@ class VersionCheckTest(unittest.TestCase):
         self.git("update-ref", "refs/remotes/origin/main", "HEAD")
 
     def git(self, *args):
-        subprocess.run(["git", *args], cwd=self.repo, check=True, capture_output=True)
+        subprocess.run(
+            ["git", *args], cwd=self.repo, env=ENV, check=True, capture_output=True
+        )
 
     def write(self, path, text):
         file = self.repo / path
@@ -74,7 +79,7 @@ class VersionCheckTest(unittest.TestCase):
     def run_task(self, fix=False, bump=None):
         env = {
             k: v
-            for k, v in os.environ.items()
+            for k, v in ENV.items()
             if not k.startswith("usage_") and k != "BASE_REF"
         }
         if fix:

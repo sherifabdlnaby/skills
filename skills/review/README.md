@@ -4,10 +4,22 @@
 
 [Canonical skill instructions](SKILL.md)
 
-Use `/review` to require a local review panel before work is considered complete. By default, one reviewer sees the full session context and one starts fresh with only the task and branch diff. Larger
-panels add independent reviewers with distinct concerns, and strong cross-model review may be used when available.
+One review skill. What you ask for picks the job:
 
-Reviews run in parallel. Valid findings are fixed, unsupported findings are rejected with reasons, and disputed points are raised to you. Fixes receive one focused re-review before the gate opens.
+- **Your own work** (`/review`): before handoff, the agent that wrote the code reviews it and fixes what it finds.
+- **Someone else's PR** (`/review #123`): a verdict first, then what needs your hands, the PR's description rewritten in our PR-body shape with what the author left out marked, and the findings as
+  Conventional Comments. It posts one review once you OK it.
+- **Comments on your PR**: per comment, fix it, push back, or leave the decision to you; the `git` skill posts the replies. `watch-pr` uses it too.
 
-Invoke `/review` for the default two reviewers, or pass a count such as `/review 3`. More reviewers provide broader scrutiny but cost more time and model usage; fresh reviewers also lack conversation
-context by design.
+The rules are not here. They live in [`coding`](../coding/README.md), so a rule you add there applies to every review the same day. This skill only sets how strict to be:
+
+- **`loose`, `balanced`, `strict`** (`/review loose #123`): every rule applies at every level; the level sets how costly a breach must be to raise. Defaults: `strict` on your own work,
+  `balanced` on others' PRs and on replies.
+- An opinion that no rule covers is raised only at `strict`, and never blocks.
+
+Your own work and others' PRs also get a fresh-context subagent that hunts bugs while the main agent applies `coding`, plus [`no-comments`](../no-comments/README.md) and
+[`no-docs`](../no-docs/README.md) at every level (comment-sicko only at `strict`). A reviewer that did not write the code reports findings and makes no edits.
+
+In an attended run, nothing reaches a person before you vouch for it. Unattended runs post replies on your PR, and a review on someone else's PR only when the run's prompt says to post.
+
+Needs: `coding`, `no-comments`, `no-docs`, and `git` for the PR jobs. Other skills can call it, because it is model-invocable.

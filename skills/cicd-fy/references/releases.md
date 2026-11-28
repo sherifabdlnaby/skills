@@ -6,6 +6,8 @@ the full case table).
 
 ## The default model: label -> bump -> tag
 
+- **Copy [`release.yml`](../assets/.github/workflows/release.yml) whole, then adjust.** The PR gate, the preview comment and the release job are one model. A workflow
+  that keeps only the release job turns every unlabeled PR into a silent minor release.
 - **Label decides the bump.** On merge to the default branch, the merged PR's Impact label decides the
   bump (`release:major` > `release:minor` > `release:patch`; `release:skip` aborts); the pipeline tags and pushes as the CI
   identity (`github-actions[bot]`). Release runs queue so back-to-back merges tag serially (rapid-merge
@@ -60,16 +62,12 @@ When you want curated notes over auto-generated ones: a continuous draft prerele
 sections and a `version-resolver`, published by a human ->
 [`auto-release.yml`](../assets/.github/workflows/auto-release.yml). The bump and category label
 taxonomies must align. Trade-off: a human publishing is what triggers the build, so the release is
-public before its assets land — the [publish gate](publish.md#the-publish-gate) holds strictly only in
-the auto-tag model.
+public before its assets land ([publish gate](publish.md#the-publish-gate)).
 
 ## Notes & Gotchas:
 
 - **Rollback is per-artifact**, never a rewritten release: Go `retract`, image alias re-point, delete
   release + tag for a Release asset. Each [artifact page](artifacts/) carries its own.
-- **Rapid merges can drop a queued release run** (one pending slot per concurrency group without `queue: max`): its changes
-  still land in the next release's notes, but its bump label isn't consumed
-  ([`platforms/github.md`](platforms/github.md#gotchas)).
 - **Token-created tags and releases fire no workflows** on GitHub (recursion guard) — plan what the
   release job must do inline vs what an `on: release` workflow can pick up
   ([`platforms/github.md`](platforms/github.md#gotchas)).

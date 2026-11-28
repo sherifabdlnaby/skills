@@ -1,8 +1,8 @@
 name: 🔍 Dependency Review
 # Reviews the dependency delta a PR *adds* (vulnerabilities + licenses) — Dependabot only watches
-# what's already in the tree. Copy and adapt.
+# what's already in the tree.
 # Policy lives in .github/dependency-review-config.yml — tune THERE; report-only until `warn-only`
-# is deleted (see the config header + the cicd security reference).
+# is deleted (see the config header).
 # Requires the dependency graph: default-on for public repos; private repos need GitHub Code Security.
 on:
   pull_request: {}

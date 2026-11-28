@@ -6,6 +6,9 @@ Apply [SKILL.md](../SKILL.md) voice. The body is a handoff: the session, compact
 who were not in it. One decides the merge. The other picks the work up later, a person or their
 agent. Both arrive cold, and neither is an expert on the project.
 
+Rewriting the body of an open PR? Read [Updating an open PR](./pull-requests.md#updating-an-open-pr)
+first: `gh pr edit` replaces the whole body, so the edit starts from the current one.
+
 - **Open what needs the reader. Fold what informs the reader.** Work nobody asked for, a gap in
   the checks or a thing left out is a *Decide* line when it waits on the reader's answer, and
   stays in its fold when it does not. The open part, everything outside a collapsible, fits one
