@@ -7,8 +7,8 @@
 One review skill. What you ask for picks the job:
 
 - **Your own work** (`/review`): before handoff, the agent that wrote the code reviews it and fixes what it finds.
-- **Someone else's PR** (`/review #123`): a verdict first, then what needs your hands, a summary that checks the description against the diff, and the findings as Conventional Comments. It
-  posts one review once you OK it.
+- **Someone else's PR** (`/review #123`): a verdict first, then what needs your hands, the PR's description rewritten in our PR-body shape with what the author left out marked, and the findings as
+  Conventional Comments. It posts one review once you OK it.
 - **Comments on your PR**: per comment, fix it, push back, or leave the decision to you; the `git` skill posts the replies. `watch-pr` uses it too.
 
 The rules are not here. They live in [`coding`](../coding/README.md), so a rule you add there applies to every review the same day. This skill only sets how strict to be:

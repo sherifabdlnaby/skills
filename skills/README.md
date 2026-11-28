@@ -4,7 +4,7 @@ What each skill costs an agent's context window. The [project README](../README.
 
 <p>
   <img src="https://img.shields.io/badge/All%20SKILL.md-39%2C244%20tokens-2f80ed?style=flat-square" alt="All SKILL.md: 39,244 tokens" />
-  <img src="https://img.shields.io/badge/All%20Markdown-122%2C035%20tokens-2ea44f?style=flat-square" alt="All Markdown: 122,035 tokens" />
+  <img src="https://img.shields.io/badge/All%20Markdown-122%2C083%20tokens-2ea44f?style=flat-square" alt="All Markdown: 122,083 tokens" />
 </p>
 
 Token estimates use tiktoken's `o200k_base` encoding. `SKILL.md` is the entry prompt; the total adds every
@@ -25,7 +25,7 @@ than read, so they are left out.
 | [`mise-fy`](mise-fy/)                                       |  `2,242` | `38,438` |
 | [`no-comments`](no-comments/)                               |    `438` |    `438` |
 | [`no-docs`](no-docs/)                                       |    `288` |    `288` |
-| [`review`](review/)                                         |  `1,612` |  `2,146` |
+| [`review`](review/)                                         |  `1,612` |  `2,194` |
 | [`skill-fy`](skill-fy/)                                     |  `3,405` |  `8,405` |
 | [`variants/afk-careful`](variants/afk-careful/)             |     `97` |     `97` |
 | [`variants/afk-soon`](variants/afk-soon/)                   |    `152` |    `152` |
@@ -91,7 +91,7 @@ than read, so they are left out.
 | `no-comments`                | [`SKILL.md`](no-comments/SKILL.md)                                                                 |   `438` |
 | `no-docs`                    | [`SKILL.md`](no-docs/SKILL.md)                                                                     |   `288` |
 | `review`                     | [`SKILL.md`](review/SKILL.md)                                                                      | `1,612` |
-| `review`                     | [`references/others-pr.md`](review/references/others-pr.md)                                        |   `534` |
+| `review`                     | [`references/others-pr.md`](review/references/others-pr.md)                                        |   `582` |
 | `skill-fy`                   | [`SKILL.md`](skill-fy/SKILL.md)                                                                    | `3,405` |
 | `skill-fy`                   | [`assets/SKILL-skeleton.md`](skill-fy/assets/SKILL-skeleton.md)                                    |   `427` |
 | `skill-fy`                   | [`assets/reference-skeleton.md`](skill-fy/assets/reference-skeleton.md)                            |   `433` |
