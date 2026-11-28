@@ -56,6 +56,8 @@ Every task belongs to a lane; the lane sets its budget:
 - **Fast path** — `check`, `test`, `dev`, `build`, the `enter` hook, pre-commit. Runs many
   times a day: cheap, offline-safe, non-interactive, and never `depends` on a slow-path
   task. Staleness is *reported* here (the `enter` hook nag), never repaired.
+  (why: `test depends = ["setup"]` "so it always works" puts slow, online work into a loop
+  that runs dozens of times a day, and breaks offline.)
 - **Slow path** — `setup` and its `setup:*` sub-tasks. Run deliberately (onboarding, after
   the nag): may be slow, online, interactive. Nothing on the fast path waits on it.
 - **The one crossing: `deps`.** Fast-path tasks may depend on `deps` because its

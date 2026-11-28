@@ -1,6 +1,8 @@
 ---
 name: review
-description: Review code against the coding skill: your own work before handoff, someone else's PR, or the review comments on your PR.
+description: >
+  Load when asked to review a diff, a branch or a PR, before you hand off your own work, or when review comments on the user's PR need an answer.
+  Sets how hard to apply the coding skill's rules.
 license: MIT
 argument-hint: "[loose|balanced|strict] [PR number or URL]"
 metadata:

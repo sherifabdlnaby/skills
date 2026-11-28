@@ -13,12 +13,12 @@ hardening in [SKILL.md's `## Always`](../SKILL.md#always) and the artifact scan 
    push protection, a dependency-review check failing PRs that add a known-vulnerable dep, CodeQL as a
    required check — are worth having: suggest them, let the user consciously arm each.
 2. Version and Deps Upkeep:
-   2. **Use Dependabot: for alerts, security updates, version updates.** Enable alerts + security
-      updates and configure version updates in `.github/dependabot.yml` per ecosystem including `github-actions` itself for action pin upkeep.
-   3. Renovate is the alternative to Dependabot when its grouping rules or regex managers
-      are needed.
-   3. Regardless of tool you use, make it open PR according to Label taxonomy of the repo (so deps PR don't get auto-closed, etc)..
-      check ([`hygiene.md`](hygiene.md)).
+   - **Use Dependabot: for alerts, security updates, version updates.** Enable alerts + security
+     updates and configure version updates in `.github/dependabot.yml` per ecosystem including `github-actions` itself for action pin upkeep.
+   - Renovate is the alternative to Dependabot when its grouping rules or regex managers
+     are needed.
+   - Regardless of tool you use, make it open PR according to Label taxonomy of the repo (so deps PR don't get auto-closed, etc)..
+     check ([`hygiene.md`](hygiene.md)).
 3. **Cooldown new releases; group the noise.** `cooldown` (days, settable per semver level) waits out
    the compromised-fresh-release window before adopting a version; `groups` collapse related bumps into
    one PR. why: day-zero adoption is how supply-chain attacks spread, and a flood of single-dep PRs

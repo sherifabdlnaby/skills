@@ -8,7 +8,7 @@
 fail-on-severity: critical
 
 # License policy — pick ONE of allow-licenses / deny-licenses (mutually exclusive; SPDX ids).
-# Derive it from the repo's own LICENSE (see the cicd security + hygiene references): a permissive
+# Derive it from the repo's own LICENSE: a permissive
 # project usually denies strong copyleft; a copyleft project rarely needs a list at all; an
 # allow-list is the strict posture for policy-heavy orgs.
 # deny-licenses:

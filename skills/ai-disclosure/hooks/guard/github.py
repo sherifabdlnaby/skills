@@ -88,9 +88,9 @@ _OPAQUE_FLAGS = {
     "-e",
 }
 
-# Nothing the agent wrote reaches GitHub: --dry-run prints, --delete-last removes,
-# --web hands a browser to a person.
-_EXEMPT_FLAGS = {"--dry-run", "--delete-last", "--web", "-w"}
+# Nothing the agent wrote reaches GitHub: --help and --dry-run print, --delete-last
+# removes, --web hands a browser to a person.
+_EXEMPT_FLAGS = {"--help", "-h", "--dry-run", "--delete-last", "--web", "-w"}
 
 # REST path segments under which a `body` field is written text: issues, PRs,
 # comments, reviews, discussions, etc. Releases and other bodies fall outside.

@@ -51,6 +51,15 @@ metadata:
 
 `name` matches the folder.
 
+Keys beyond these change how the skill runs, and they are host-specific: Claude Code reads them ([frontmatter reference](https://code.claude.com/docs/en/skills.md#frontmatter-reference)),
+and other hosts may not. Use one only in a skill that ships to Claude Code alone, e.g.:
+
+- `paths`: file globs that load the skill.
+- `context: fork` with `agent` and `model`: the skill runs in a subagent, for a pass that needs no chat history and can run on a cheaper model.
+- `allowed-tools`: tools the skill may use without a prompt.
+
+In the body, `${CLAUDE_SKILL_DIR}` is the skill's own folder; use it for a path to a bundled script, not a path the agent must work out.
+
 ## Build order
 
 1. **Copy [`../assets/SKILL-skeleton.md`](../assets/SKILL-skeleton.md)** in as SKILL.md; fill the cross-cutting doctrine, then the router with planned entries. Keep or delete the Compatibility section
@@ -66,7 +75,8 @@ metadata:
 
 Start a page from [`../assets/reference-skeleton.md`](../assets/reference-skeleton.md). Patterns that serve it well:
 
-- **Standalone over DRY.** A page is loaded alone; a short trap restated with a link to the authoritative page beats forcing a hop. Dedupe only long-form or drifted duplication.
+- **Standalone over DRY, once.** A page is loaded alone; a short trap restated with a link to the authoritative page beats forcing a hop. One restatement per page that needs it: the same
+  rule in full at several sites has drifted or will, so it goes back to one home and the rest link.
 - **Pages link sideways.** References cite other references wherever a rule leans on another page's
   mechanics: in place, anchored to the exact `#section`, with a read cue ("restack mechanics live
   in `branches.md#restacking`, read that too"). A hub page (a `-fy`/audit flow) references every

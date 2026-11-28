@@ -10,7 +10,8 @@ Read [assets/mise.toml](../assets/mise.toml) and [assets/.config/hk.pkl](../asse
 2. Do not install `pkl`; hk bundles a Pkl evaluator (`pklr`), so no separate install is needed
    (exception: the `pkl`/`pkl_format` lint builtins shell out to the `pkl` CLI).
 3. **For custom linters/tests, delegate to a mise task.** Avoid putting logic in `hk.pkl` where possible.
-4. Pin the version in both `amends`/`import` URLs to the hk in `[tools]`. Bump by editing both URLs; `hk init` only creates a file for a repo without one, and `--force` overwrites the tiers.
+4. Pin hk to a full `MAJOR.MINOR.PATCH` in `[tools]` and match it in both `amends`/`import` URLs of `hk.pkl`. (why: the URLs need the exact release tag, and hk ships the Pkl package for its
+   own version, so a matching pair validates offline on a cold cache.) Bump by editing both URLs; `hk init` only creates a file for a repo without one, and `--force` overwrites the tiers.
 5. Prefer hk's builtin linter settings.
 6. **Steps live in tier mappings named by moment** (`commitGates` / `pushGates`, see `assets/.config/hk.pkl`); hooks only compose tiers. The scaffold
    stubs `pushGates` empty to be filled late if no gates defined.
@@ -72,8 +73,6 @@ Read [assets/mise.toml](../assets/mise.toml) and [assets/.config/hk.pkl](../asse
 - **`cache = true` skips a check that passed on the same file contents** (hk 2.13.0+), e.g. when `pre-commit` re-runs what `hk check` just passed. The key holds only the step's own files, not
   tool versions: a step that reads more (a workspace build, `cargo clippy`) lists those inputs in `cache_inputs`, plus `mise.toml` for the tool pin. Otherwise a stale pass hides a failure.
 - **CI "must be already formatted" gate**: `fail_on_fix = true` + `stage = false` makes a fixing hook fail (without staging) when it changes anything, so CI rejects unformatted code.
-- **Pin hk to a full `MAJOR.MINOR.PATCH`** in `[tools]` _and_ match it in `hk.pkl`'s `amends`/`import` URLs. The URLs need the exact release tag, and hk ships the Pkl package for its own
-  version, so a matching pair validates offline on a cold cache.
 - **The `jactionlint` builtin needs `shellcheck` pinned.** jactionlint shells out to shellcheck to lint workflow `run:` blocks; unpinned, the shim errors and the step fails. Add both to
   `[tools]`.
 - **Lint `hk.pkl` itself with `hk validate --deny-warnings`.** A misspelled property or a glob that never matches is a step that checks nothing, and `hk check` stays green. The asset runs it as
@@ -111,7 +110,7 @@ You can recommend to the user other linters based on the project. Use Builtins l
 
 By default, make lychee check for local .md files, only check for online links after confirming with user. Configure this in `.config/lychee.toml` (wired by splicing `--config` into the builtin —
 see the [`.config/` table below](#linter-config-lives-in-config-default); a root `lychee.toml` auto-loads without wiring if the repo keeps a root layout): `offline = true` resolves
-local/relative links and skips http(s), which then show as `👻 Excluded` rather than checked. See this repo's `.config/lychee.toml`.
+local/relative links and skips http(s), which then show as `👻 Excluded` rather than checked.
 
 - **Set `include_fragments = "anchor-only"`.** Without it lychee only checks that a link's
   target *file* exists and ignores the `#anchor`, so a link to a renamed or deleted
@@ -141,12 +140,11 @@ local/relative links and skips http(s), which then show as `👻 Excluded` rathe
 
 Fast markdownlint-compatible Markdown linter **and formatter**. **Confirm with the user
 before enabling**: its default rule set turns on the whole markdownlint suite, which is
-noisy on prose/docs repos (`MD013` line-length alone flagged ~350 issues in this repo,
-pure noise). The builtin shells out to the `rumdl` CLI (add `rumdl` to `[tools]`) and
+noisy on prose/docs repos (`MD013` line-length alone floods a docs repo). The builtin shells out to the `rumdl` CLI (add `rumdl` to `[tools]`) and
 auto-discovers `.config/rumdl.toml` natively (a root `rumdl.toml`/`.rumdl.toml` also works). `check` reports; the
 `pre-commit`/`--fix` path runs `rumdl check --fix` and rewrites files. When enabled,
 **scaffold a `.config/rumdl.toml`** so the user has an obvious place to tune
-rules. See this repo's `.config/rumdl.toml`.
+rules.
 
 - **Ask the user whether they want table formatting** (and cell padding); it's a stylistic
   opt-in. That's `MD060` (`table-cell-alignment`, alias `table-format`), and it's **OFF
@@ -176,7 +174,7 @@ Spell-checks source. It produces project-specific false positives (jargon, ident
 example tokens), so **confirm with the user before enabling**. When enabled, **scaffold
 a `.config/typos.toml`** (wired by splicing `--config` into the builtin, see the table below) with commented `extend-exclude`, `extend-words`,
 `extend-identifiers`, and `extend-ignore-re` examples so the user has an obvious place
-to silence false positives. See this repo's `.config/typos.toml`.
+to silence false positives.
 
 ##### ryl (https://github.com/owenlamont/ryl)
 
@@ -202,7 +200,7 @@ Note: none of the generic YAML builtins do **JSON-Schema** validation.
 Secret scanner (gitleaks-compatible). Real codebases hit false positives (example keys,
 test fixtures), so **confirm with the user before enabling**. When enabled, **scaffold
 a `.config/betterleaks.toml`** with `[extend] useDefault = true` (keep the built-in
-rules) plus a fully commented-out `[allowlist]`. See this repo's `.config/betterleaks.toml`.
+rules) plus a fully commented-out `[allowlist]`.
 
 - **betterleaks never auto-discovers its config, at any path.** A `.betterleaks.toml`
   sitting in the repo root is decorative: scanning with it present is byte-identical to

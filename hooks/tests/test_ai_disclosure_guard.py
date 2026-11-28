@@ -123,6 +123,8 @@ class GhCli(Case):
                 (ALLOW, "gh pr merge 7 --squash --body 'commit message, not a post'"),
                 (ALLOW, "gh release create v1 --notes 'notes'"),
                 (ALLOW, "gh pr comment 7 --body x --dry-run"),
+                (ALLOW, "gh pr create --help"),
+                (ALLOW, "gh pr comment 7 -h"),
                 (ALLOW, "gh pr comment 7 --delete-last --yes"),
                 (ALLOW, "gh issue create --web"),
                 (ALLOW, "echo gh pr create"),

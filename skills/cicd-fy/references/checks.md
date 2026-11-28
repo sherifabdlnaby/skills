@@ -7,11 +7,11 @@ reference workflows live in [`assets/`](../assets/.github/workflows/), their mec
 ## Rules and Best Practices:
 
 1. **Same command as local.** The lint workflow runs the project's own check task (`mise run check`), the
-   test workflow its test task is thin YAML wrappers, nothing re-encoded. why: when local, the pre-commit
+   test workflow its test task: thin YAML wrappers, nothing re-encoded. why: when local, the pre-commit
    hook, and CI all call one task, behavior can't drift. You must explain to user why we can't do this to get an exception.
 2. **Align with the pre-commit hooks.** Wire the same checks as hooks (the mise-fy skill's hk reference);
    hook and CI differ only in scope: staged files (hook) vs branch diff (PR) vs whole tree (schedule).
-3. **Trigger on PR + a `schedule` sweep + `workflow_dispatch`.** Daily for lint, weekly for heavy builds.
+3. **Trigger on PR + push to the default branch + a `schedule` sweep + `workflow_dispatch`.** Daily for lint, weekly for heavy builds.
    why: the cron catches rot on the default branch (a dep, base image, or pinned action going bad)
    between PRs; manual dispatch is the escape hatch.
 4. **Failing checks help the author.** When fixable: an auto-fix PR (bot branch, self-closing) and/or
@@ -29,6 +29,9 @@ Ship **one** of the two check shapes, not both (mechanics in
 - [`check.autofix.yml`](../assets/.github/workflows/check.autofix.yml) — auto-fix PR: pushes fixes to a
   self-closing bot PR; needs write access, no fork support by design.
 
+Both files are the mise-fy skill's check workflows, copied unchanged. They need a check task that takes `--pr`, `--all`, `--fix` and `--sarif <path>` (the mise-fy one does). With another
+task, remove `--sarif hk.sarif` and the "Annotate findings" step. Set the push branch to the repo's default branch.
+
 A test workflow is the same thin shape: checkout -> tools -> `mise run test`. An image's build/test/scan
 gate is [`build-test-scan.yml`](../assets/.github/workflows/build-test-scan.yml)
 ([`artifacts/docker.md`](artifacts/docker.md)).
@@ -41,5 +44,4 @@ gate is [`build-test-scan.yml`](../assets/.github/workflows/build-test-scan.yml)
   ([`platforms/github.md`](platforms/github.md#gotchas)).
 - **Color is off in CI by default.** Set `CLICOLOR_FORCE: "1"` / `FORCE_COLOR: "1"` so linter output
   stays readable in the logs.
-- **Required checks are wired by job name; keep names stable.** Renaming a workflow or job orphans the
-  required check.
+- **Keep job names stable**: required checks are wired by job name ([`hygiene.md`](hygiene.md)).

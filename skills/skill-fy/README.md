@@ -31,7 +31,7 @@ The outcome of either mode is a draft, not a finished skill. It is handed back w
 - Progressive disclosure helps when tasks have distinct guidance. Speculative reference pages make discovery harder, and a split every task walks in full is theater.
 - Reference pages work on their own even when that requires a small amount of duplication.
 - Claims learned only from external documentation are verified before they become durable rules.
-- The audit reads files only. It does not run the skill, and it edits nothing until the owner approves.
+- The audit reads files first and edits nothing until the owner approves. A finding the files cannot settle (does the skill load, does a rule change anything) goes to an eval run.
 
 ## Example requests
 

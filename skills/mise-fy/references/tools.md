@@ -41,7 +41,7 @@ Guidance on Installing Tools and Runtimes via Mise.
 - **`[tool_config] locked = true` makes `mise use` fail** for a tool not yet in `mise.lock`, and `MISE_LOCKED=0` does not override it. Add a tool by editing `[tools]`, then `mise lock`, then
   `mise install`. Suggest it only for a repo that wants that friction.
 - **Lockfile format is versioned** (`lockfile_version` at the top). An older mise fails `install --locked` on a newer revision, so keep `min_version` and CI's pinned mise at or above the version that
-  wrote it (revision 2 needs mise 2026.9.7, revision 3 needs 2026.9.16, revision 4 needs 2026.11.1). mise keeps an existing revision when it rewrites the file and warns when a newer one would store
+  wrote it (revision 4 needs mise 2026.11.1). mise keeps an existing revision when it rewrites the file and warns when a newer one would store
   more; `mise lock --upgrade` moves it to the current one. From revision 2, `npm:` and `pypi:` tools also get a dependency graph in `.mise/locks/` (commit it), and a `pypi:` tool then installs only
   from wheels for the resolved Python, so a package without one fails until `python` is pinned to a version it ships wheels for.
 - **Unknown tool options fail the install.** A misspelled key in a tool's table form (`asset_glob`) stops `mise install` with `option … is not used by the <backend> backend`.
@@ -49,7 +49,7 @@ Guidance on Installing Tools and Runtimes via Mise.
   `would change the recorded signer`. `mise backends switch` moves it.
 - **`mise use` edits the closest config**. It may not be the one you expect in a nested/monorepo tree.
 - **A backend spec goes in the KEY, never the value.** `ripgrep = "aqua:BurntSushi/ripgrep"` is a parse error (`invalid tool: invalid prefix: aqua`) that breaks the whole config; write
-  `"aqua:BurntSushi/ripgrep" = "15"` (see Syntax Reminder).
+  `"aqua:BurntSushi/ripgrep" = "15"`.
 - **`prefix:`/fuzzy/`latest` need version listing**. They work on backends that enumerate versions (core, aqua, github/gitlab, cargo, go, npm, pypi) but not on fixed-artifact specifiers (direct URLs,
   git `ref:`).
 - **Per-tool options exist** (`os`, `depends`, `install_env`, `postinstall` via the `name = { ... }` table form) reach for them only when you actually need them; plain `name = "version"` is the norm.
@@ -127,42 +127,6 @@ mise owns **user-space client binaries**, not **system daemons/services**. The l
 a prerequisite** (see [`docs.md`](docs.md)) — README/AGENTS, not `[tools]`.
 Declare it as a `[doctor.checks.<name>]` probe too, so setup fails fast with the fix when the service is
 unreachable (see [`reference-setup-and-patterns.md`](reference-setup-and-patterns.md#prerequisite-checks)).
-
-## Syntax Reminder
-
-```toml
-[tools]
-# --- runtimes (core backend) -----------------------------------------------
-node = "22"                              # >=1.0 → pin major; tracks patches within it
-python = "3.12"                          # exception: minor releases break, pin minor
-ruff = "0.15"                            # <1.0 (0.x) → pin minor (0.x breaks on minor)
-
-# --- everything else (aqua preferred) --------------------------------------
-ripgrep = "15"                           # registry shorthand (resolves via aqua)
-"aqua:sharkdp/fd" = "10"                 # explicit backend as KEY, version as value
-"github:koalaman/shellcheck" = "0.11"    # provenance when not in aqua
-
-# --- table form: per-tool options ------------------------------------------
-deno = { version = "2" }                                   # plain pin, table form
-rust = { version = "1", os = ["linux", "macos"] }          # restrict OS
-my-cli = { version = "1", depends = ["node"] }             # install after node
-some-tool = { version = "3", install_env = { CC = "clang" } }  # env at install
-patched = { version = "1", postinstall = "./fix.sh" }       # run after install
-
-
-# --- lazy: skipped by `mise install`, installed on first use, still locked ---
-terraform = { version = "1", lazy = true }
-
-# --- scope a tool to ONE task: lazy-installed, not seen by `depends` ---
-[tasks.build]
-tools.rust = "1"
-run = "cargo build"
-
-
-[settings]
-lockfile = true                          # write mise.lock (records exact versions + checksums)
-minimum_release_age = "7d"               # skip releases newer than 7 days
-```
 
 ## Lazy-install for uncommon tools
 

@@ -8,7 +8,8 @@ Audit a skill against the doctrine in [`SKILL.md`](../SKILL.md), show the findin
 
 - **Findings before edits.** No file changes until the user picks which findings to apply. (why: the owner is the eval; an audit that edits as it reads mixes its judgment with theirs.)
 - **Disagree in the open.** Where the skill's choice contradicts the doctrine on purpose, report it as a disagreement, not a defect, and let the owner decide.
-- **Files are the evidence.** Read the skill's files. The audit does not run the skill and does not collect transcripts.
+- **Files first, then a run.** The audit reads every file. A finding the files cannot settle (does the skill load, does this rule change anything) goes to an eval, per
+  [`evals.md`](evals.md); the audit never argues it.
 - **Copied assets stay silent about this skill.** A skeleton copied into a skill never mentions skill-fy; the skill must read standalone.
 
 ## Procedure
@@ -17,6 +18,8 @@ Audit a skill against the doctrine in [`SKILL.md`](../SKILL.md), show the findin
 
 Read every file of the skill: SKILL.md, each `references/` page, `assets/`, `scripts/`. Note per file: the task that reads it, what it links to, what it needs from the environment.
 Mark each line that fails a doctrine section with that section's anchor.
+
+In Claude Code, `claude -p "/skill-doctor"` prints each installed skill's listing cost and how often it ran. A skill that never ran is a cut candidate for the owner.
 
 ### 2. Trace
 
@@ -61,12 +64,16 @@ Re-run the trace after a structural move.
 
 ### 5. Verify
 
-Every box below is accounted for: done, or the owner's stated disagreement.
+Every box below is accounted for: done, or the owner's stated disagreement. Where the skill has an eval suite, or a finding was disputed, run it before and after the convert
+([`evals.md`](evals.md)) and report both scores.
 
 ## Checklist
 
 - [ ] Description: concrete verbs first, trigger branches only, anti-trigger only for a common misfire; one neutral line if manual-only ([descriptions](../SKILL.md#descriptions))
 - [ ] Invocation matches who fires it: model-invoked only when the agent or another skill must reach it
+- [ ] A model-invoked skill loads on a small, plain-worded task (measured, [evals](evals.md))
+- [ ] No intro for humans in SKILL.md
+- [ ] `## Unattended` present exactly when the skill has a step that asks ([interactive vs autonomous](../SKILL.md#interactive-vs-autonomous))
 - [ ] Delta, not manual: no feature enumeration the model already knows ([delta](../SKILL.md#encode-the-delta-not-the-whole-manual))
 - [ ] Examples only where output must be consistent or the model demonstrably errs ([examples](../SKILL.md#examples-and-overfitting))
 - [ ] No pre-checks; the first real command is the check ([fast path](../SKILL.md#fast-path))

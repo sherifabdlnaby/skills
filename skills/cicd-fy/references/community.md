@@ -20,11 +20,11 @@ stale PRs and issues, necro-comments on old threads, abandoned branches — plus
 4. The close comment states how to  reopen.
 5. Exempt `dependencies` PRs too: Dependabot rebases and supersedes its own PRs, and a
    stale-close makes it stop recreating that update.
-4. **Lock closed threads after a quiet period.** Necro-comments on long-closed issues go unseen and
+6. **Lock closed threads after a quiet period.** Necro-comments on long-closed issues go unseen and
    drag dead context; locking pushes people to open a fresh issue that links back. Tool:
    [`dessant/lock-threads`](https://github.com/dessant/lock-threads) (issues, PRs, discussions). Lock,
    never delete; give the inactivity window months (locking a week-old close reads as a slammed door).
-5. **Branch cleanup: the setting first, a sweep second.** Auto-delete-on-merge
+7. **Branch cleanup: the setting first, a sweep second.** Auto-delete-on-merge
    ([`hygiene.md`](hygiene.md)) already handles the main flow. For abandoned branches (no PR, or a
    closed unmerged one), prefer a thin scheduled task over `gh api` — there is no first-party action,
    and a janitor with delete rights is a poor place for a third-party dep.
@@ -38,7 +38,7 @@ stale PRs and issues, necro-comments on old threads, abandoned branches — plus
   ([`platforms/github.md`](platforms/github.md#gotchas)) — a stale-bot comment won't re-run CI, and the
   janitors can't loop each other.
 - **The schedule itself can go stale.** Scheduled workflows auto-disable after 60 days without repo
-  activity ([`hygiene.md`](hygiene.md)) — the exact repos quiet enough to need janitors are the ones
+  activity — the exact repos quiet enough to need janitors are the ones
   whose janitors stop.
 - **Least privilege still applies**: stale + lock need `issues: write` + `pull-requests: write`; only
   the branch sweep needs `contents: write`. Separate jobs, separate grants.

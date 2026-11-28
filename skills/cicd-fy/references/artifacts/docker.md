@@ -3,6 +3,7 @@
 Deliverable is a multi-arch image in a registry (e.g GHCR), signed and attested. Two workflows:
 [`build-test-scan.yml`](../../assets/.github/workflows/build-test-scan.yml) gates every PR;
 [`publish-sign.yml`](../../assets/.github/workflows/publish-sign.yml) ships on release.
+In `build-test-scan.yml`, set the image target and name, and replace the smoke test with a real health check.
 
 ## Multi-arch: native for CI, QEMU for the push
 
@@ -24,11 +25,10 @@ stable release, detected from the tag string itself (a `-` marks a pre-release â
 
 ## Sign & attest (the how; principles in [`publish.md`](../publish.md))
 
-- **cosign, keyless.** `cosign sign --yes <registry>/<image>@<digest>` signs by digest using the
-  workflow's OIDC identity. No key. The signer is the workflow, provable at verify time.
+- **cosign.** `cosign sign --yes <registry>/<image>@<digest>`.
 - **Digest comes from the build.** `docker/build-push-action` exposes `steps.build.outputs.digest`; sign
-  and attest that, not a tag (tags move, digests don't).
-- **Provenance + SBOM.** `actions/attest-build-provenance` (SLSA) and `actions/attest-sbom` on
+  and attest that.
+- **Provenance + SBOM.** `actions/attest-build-provenance` and `actions/attest-sbom` on
   `subject-name` + `subject-digest`, `push-to-registry: true` so the attestations live beside the image.
   SBOM is Syft `spdx-json`.
 - **Verify (put in the Release body / README):**
@@ -47,8 +47,8 @@ stable release, detected from the tag string itself (a `-` marks a pre-release â
 ## Triggering the publish
 
 `publish-sign.yml` runs on `release: published`. In the **draft model** a human publishes and it fires
-normally. With **auto-tag-on-merge**, the release is created by `GITHUB_TOKEN`, and token-made events do
-not trigger further workflows (recursion guard), so it will NOT fire on its own. Options: fold the
+normally. With **auto-tag-on-merge**, the release is created by `GITHUB_TOKEN`, so it will NOT fire on its
+own ([recursion guard](../platforms/github.md#gotchas)). Options: fold the
 push/sign/attest steps into [`release.yml`](../../assets/.github/workflows/release.yml)'s release job,
 publish via the draft model, or push the tag with a PAT/app token. The `workflow_dispatch` input is there
 for manual re-runs.

@@ -11,6 +11,13 @@ metadata:
 
 I'm going away and can't answer questions or review. Work the rest of the session to completion under this contract.
 
+## Ceiling
+
+What you may do with nobody watching. A variant loaded with this skill (the **afk-careful** or **afk-yolo** skill) moves it.
+
+- **Allowed:** work you can undo: local edits, commits, branches, pushing a branch.
+- **Blocked:** destructive or data-losing actions, deploy/publish, force-push to shared branches, deleting remote data, and replying to people (review comments, issues).
+
 ## Ambiguity
 
 - A question you'd have asked me -> take the most reversible sensible default and log it.
