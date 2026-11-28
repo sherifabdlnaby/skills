@@ -12,3 +12,6 @@ hk.sarif
 
 # Python bytecode the tooling in .config/ leaves behind; kept out of the auto-fix patch too
 __pycache__/
+
+# claude plugin eval output
+evals/results/

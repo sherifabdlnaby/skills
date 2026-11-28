@@ -162,6 +162,10 @@ run = [
 ]
 tools.python = "3.9" # the oldest python the hooks support
 
+[tasks.eval]
+description = "Run the skill evals in evals/ (paid, not in CI): each case several times, with and without the plugin; extra args go to `claude plugin eval`"
+run = "claude plugin eval . --no-publish --allow-tools Write Edit -j 6"
+
 [tasks.setup] # one-time, idempotent bootstrap; re-run when `enter` warns it's stale
 description = "One-time, idempotent project bootstrap: check prerequisites, install tools, then runtime deps"
 depends_post = ["setup:stamp"] # stamp the version only after a successful setup
