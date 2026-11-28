@@ -43,9 +43,10 @@ Cover, in order (mirror [assets/README.md](../assets/README.md)):
 Everything the README covers, plus how to *work in* and *extend* the setup. Keep it to one dense block (reference [assets/AGENTS.md](../assets/AGENTS.md)):
 
 - **Setup**: `mise trust && mise run setup`. Tools/tasks/env all come from `mise.toml`. Never install a tool by hand or add an ad-hoc script; add a mise tool/task instead.
-- **Run via mise**: `mise run check` before declaring done, `mise run test`; discover with `mise tasks`, inspect flags with `mise run <task> --help`.
-- **Hooks** (hk only): commits run the commit gates through `hk`, pushes run the push gates, and CI runs both as `check`, so a green commit is not yet a green CI. Fix with `mise run check --fix`;
-  don't disable steps to get a commit through. State that setup installs them and where they land — on Git 2.54+ that's git *config*, so an empty `.git/hooks/` doesn't mean no hooks.
+- **Run via mise**: `mise run check` and `mise run test` when you need a run outside the hooks; discover with `mise tasks`, inspect flags with `mise run <task> --help`.
+- **Hooks** (hk only): commits run the commit gates through `hk`, pushes run the push gates and the tests, and CI runs the gates as `check` and the tests as `test`, so a green commit is not yet a
+  green CI. Fix with `mise run check --fix`; don't disable steps to get a commit through. State that setup installs them and where they land — on Git 2.54+ that's git *config*, so an empty
+  `.git/hooks/` doesn't mean no hooks.
 - **How to run a specific hk step**: Agent needs to learn to use --step or --skip-step flags for mise run check when they need shorter feedback loop.
 - **Local services** (only with `[daemons]`): `mise run dev` before running the app or the tests that need services, and it is the repair command; connect through env, never hard-coded ports; the
   services outlive the shell (`dev:status`, `dev:logs <name> -n 50`, `dev:down`); how schema changes land; adding a service is one `[daemons.<name>]` block (rules in [`dev.md`](dev.md)), and the
