@@ -9,9 +9,10 @@ project changes.
 
 ## How It Works
 
-Changes follow a small set of defaults: take the simple, idiomatic path and the smallest diff, ask before adding code for unlikely edge cases, keep one source of truth, separate concerns, tolerate
-limited duplication until the shared concept is clear, and make established extension points easy to extend. Opportunistic cleanup stays separate from feature work so each change remains reviewable.
-State changes converge safely on rerun, validation sits at system boundaries, and a repeated correction becomes a check rather than more prose.
+Change rules are grouped by what a breach costs after merge (behavior and contracts, design, readability), so a reviewer can weigh a finding by where its rule sits. They are defaults: take the simple,
+idiomatic path and the smallest diff, ask before adding code for unlikely edge cases, keep one source of truth, separate concerns, tolerate limited duplication until the shared concept is clear, and
+make established extension points easy to extend. Opportunistic cleanup stays separate from feature work so each change remains reviewable. State changes converge safely on rerun, validation sits at
+system boundaries, and a repeated correction becomes a check rather than more prose.
 
 Debugging fixes the first place the system went wrong, not where the symptom surfaced, and work counts as done only when the real artifact shows it. Tests check what callers can observe, so they fail
 when behavior breaks and survive a refactor.

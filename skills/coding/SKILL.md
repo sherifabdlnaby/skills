@@ -5,14 +5,30 @@ description: >
 license: MIT
 metadata:
   author: sherifabdlnaby
-  version: "0.6.0"
+  version: "0.7.0"
 ---
 
 # Coding
 
 ## Making Changes
 
-**Note:** These rules are defaults; deviate only when you can state what following the rule would cost here.
+**Note:** These rules are defaults; deviate only when you can state what following the rule would cost here. They are grouped by what a breach costs after merge.
+
+### Behavior and contracts
+
+A breach here is often a one-way door: callers, stored data, or other people depend on it before anyone can fix it.
+
+- **Guard at the boundary, trust inside**: validate and parse raw data into domain types where it enters (CLI args, config, network, external APIs); inside, no re-validation and no redundant nil
+  checks. The parse holds the input to what the spec demands; normalizing the spec does not ask for (trimming, defaults, coercion) is new behavior, not a guard.
+- **Fix the type, don't silence it**: no cast or ignore (`as any`, `# type: ignore`) only to make the checker pass.
+- **Migrate callers, then delete the old API**: in the same change, when no external user depends on it. No compatibility shim kept "just in case".
+- **Converge, don't replay**: a state-changing operation reads the current state and applies only the difference, so it is safe to run twice or after a crash at any point. Leftovers (locks, temp
+  files, claimed jobs) are recognizable as stale; write to a temp path and rename into place.
+- **Separate before you serialize**: concurrent writers get their own file, key, or branch, merged where read. A lock or single writer only when one shared target is a real invariant.
+
+### Design
+
+A breach here gets costly as code builds on it: cheap to fix in this change, expensive once other code depends on the shape.
 
 - **Simple and idiomatic**: fit the existing system and take the idiomatic way first. Keep sane system defaults; override one only when the gain is worth the extra code. Before writing a helper,
   search the shared modules and the files next to the change, and use the one that exists.
@@ -21,24 +37,22 @@ metadata:
 - **Do not overfit** (adding a new system or functionality): design for the problem, not only the cases in this chat.
 - **Speculative edge cases need buy-in**: before adding code for an unlikely race or security case, tell the user the concrete failure, how likely it is, and what the code costs. Widen scope only on
   their go-ahead.
-- **Minimize reader load**: inline wrappers with one caller and layers that only forward. Returns over mutation, locals over fields over globals; derive state instead of syncing it. Early returns over
-  nesting.
 - **DRY**: a string, a threshold, a supported-values list has one authoritative home, easy to change/update/extend.
 - **Separation of concerns**: split code where its parts change for different reasons. Add an extension point only when the axis is promised (below).
 - **Duplication over the wrong abstraction governs structure**: tolerate two similar blocks until the shared concept is obvious (rule of three); a helper/component that needs a `mode` flag to serve
   both callers is the wrong abstraction.
-- **Extend along the promised axis**: at three cases the axis is promised (rule of three); shape code to make the fourth easy to add, without overfitting to just today's use-cases.
-- **Don't name a general structure after its first occupant**: once something is a shared slot or grouping, name it for the axis it opens — not for today's only member. Specificity belongs on the
+- **Extend along the promised axis**: at three cases the axis is promised (rule of three); shape code to make the fourth easy to add, without overfitting to just today's use-cases. A case is a
+  variant the code switches on or repeats (a handler, a format, a provider), not a field or an argument.
+- **Don't name a general structure after its first occupant**: once something is a shared slot or grouping, name it for the axis it opens, not for today's only member. Specificity belongs on the
   leaves.
+
+### Readability
+
+A breach here is a two-way door: it costs each reader time, and a later rename, refactor, or sweep fixes it.
+
+- **Minimize reader load**: inline wrappers with one caller and layers that only forward. Returns over mutation, locals over fields over globals; derive state instead of syncing it. Early returns over
+  nesting.
 - **Tidy/Refactor separate from feature work**: an opportunistic refactor is in its own commit. Each stays reviewable.
-- **Fix the type, don't silence it**: no cast or ignore (`as any`, `# type: ignore`) only to make the checker pass.
-- **Guard at the boundary, trust inside**: validate and parse raw data into domain types where it enters (CLI args, config, network, external APIs); inside, no re-validation and no redundant nil
-  checks.
-- **Migrate callers, then delete the old API**: in the same change, when no external user depends on it. No compatibility shim kept "just in case".
-- **Converge, don't replay**: a state-changing operation reads the current state and applies only the difference, so it is safe to run twice or after a crash at any point. Leftovers (locks, temp
-  files, claimed jobs) are recognizable as stale; write to a temp path and rename into place.
-- **Separate before you serialize**: concurrent writers get their own file, key, or branch, merged where read. A lock or single writer only when one shared target is a real invariant.
-- **Encode a repeated correction**: a rule that needed saying twice becomes a type, lint, or check whose error names the fix. Prose is for judgment calls only.
 
 ## Debugging and Verifying
 
@@ -50,13 +64,15 @@ metadata:
 - **Clean the diff before handoff**: the handoff is the finalize step: the code is finished (code-ready), and you hand the PR or the change to the user or to review. It is not each commit or push. Run
   the **no-comments** and **no-docs** skills on the whole diff once, right before it, then the **review** skill on your own work, and say in the handoff that you did. A later small fix (a review
   round, a rebase) does not run them again; a large new diff does.
+- **Encode a repeated correction**: a rule that needed saying twice becomes a type, lint, or check whose error names the fix. Prose is for judgment calls only.
 - **Explain the number**: before you trust a measured number, name what limits it and rule out that it measured errors, cached or skipped work, or noise. Report it with run count and spread.
 
 ## Tests
 
 - **Test behavior, not implementation**: a test fails when the behavior breaks and passes when only the internals change. Drive it through the public interface of the unit that owns the behavior, and
   derive the expected value from the requirement, never from the code under test. A tautological test is a checksum: correct and broken code pass it alike.
-- **Cover the change**: new or changed behavior gets a test. A bug fix gets a regression test you saw fail without the fix.
+- **Cover the change**: each behavior the change adds or changes gets a test. An input variant gets its own test only when the spec names it or the code handles it on its own
+  path. A bug fix gets a regression test you saw fail without the fix.
 - **Deterministic**: the test sets every input, the time included: pass the clock in or patch it, and read no `now()` in a test. No sleeps, live network, or test-order dependence. A flaky test
   is a bug to fix, not to retry.
 - **Lowest layer that shows it, few mocks**: test where the behavior lives. Mock only what you do not own (network, clock, a third-party service).
@@ -125,7 +141,8 @@ explain its callers.
   effect, an irreversible step, a default that differs from the norm. A customer doc says "deleted projects stay restorable for 30 days", not "click Delete to delete a project".
 - **Write for what the reader lacks, not what you learned** (curse of knowledge): what you discovered while building it is not what the reader needs. Before adding a line, ask what its reader would
   get wrong without it. If nothing, or the code or UI already shows it, leave it out.
-- **How it works now**: history belongs in the commit message. Give today's change only the space it takes in the whole system; touch outer-layer text only where what its reader sees changed.
+- **How it works now**: present tense, not every case; what to include is the job of the surprise and reader-lacks rules. History belongs in the commit message. Give today's change only the space it
+  takes in the whole system; touch outer-layer text only where what its reader sees changed.
 - **Rewrite, don't append**: when a fact changes, rewrite or remove the text that states it. Do not add a second account next to the old one.
 - **Link the source, don't copy it**: a doc points to the code, config, or command that holds a fact. A copy drifts.
 - **One doc, one mode** (Diátaxis): tutorial, how-to, reference, or explanation. Split a doc that mixes them, and link the parts.
