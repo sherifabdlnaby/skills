@@ -136,8 +136,9 @@ delete it.
 - `C10` a lint or type suppression with no reason. A rule that guards correctness or safety gets fixed, not suppressed.
 - `C11` an empty `@param` or `@returns`, or a JSDoc `{type}` in typed code.
 - `C12` an emoji.
-- `C13` a figurative verb or stock AI word: `lands`, `ships` (outside a release), `surfaces`, `wires up`, `bakes in`, `plumbs`, `threads through`, `unblocks`, `additionally`, `crucial`,
-  `delve`, `enhance`, `foster`, `pivotal`, `showcase`, `underscore`, `robust`, `seamless`. Use the literal word.
+- `C13` a figurative verb, metaphor noun, or stock AI word: `lands`, `ships` (outside a release), `surfaces`, `wires up`, `bakes in`, `plumbs`, `threads through`, `unblocks`, `substrate`,
+  `wedge`, `nexus`, `scaffolding`, `paradigm`, `ratchet`, `north star`, `flywheel`, `additionally`, `crucial`, `delve`, `enhance`, `foster`, `landscape`, `pivotal`, `showcase`, `testament`,
+  `underscore`, `vibrant`, `robust`, `seamless`, `utilize`, `leverage`. Use the literal word.
 
 `C1` and `C9` match some real uses (`now()`, a `Note:` before an external quirk), so a check reports them as warnings.
 
