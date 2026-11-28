@@ -41,7 +41,8 @@ Own work and someone else's PR run every step. Replies run only the last step, w
 
 Every coding rule applies at every level. The level sets how much a breach must cost, to change after merge, before you raise it:
 
-- **One-way door**: persisted state, migrations, released contracts (an API, a CLI flag, a config key, an event), a structure later changes must work around.
+- **One-way door**: persisted state, migrations, released behavior others rely on (an API, a CLI flag, a config key, an event), a structure later changes must work around. A doc or a name
+  that describes it is a two-way door.
 - **Two-way door**: a rename or refactor an agent sweeps in one pass.
 
 The levels add up:
@@ -51,7 +52,7 @@ The levels add up:
 - **`strict`**: every breach, and your opinions.
 
 A finding is a **breach** (the rule and its cost here) or an **opinion** (no rule covers it; `opinion:`, `strict` only, never blocks). It is **overall** (the approach, the scope, a missing piece)
-or **inline**. It is **blocking** when it breaks behavior or is a one-way door; at `strict`, every breach blocks.
+or **inline**. It is **blocking** when it breaks behavior or is a one-way door; at `strict`, every breach in your own work blocks.
 
 The report starts with the verdict or the state, then each blocking finding in one line, overall first. Point to the draft, file, or commit for the rest. Leave out what passed.
 
