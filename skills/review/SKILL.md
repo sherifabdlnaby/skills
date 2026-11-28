@@ -10,7 +10,8 @@ metadata:
 
 # review
 
-The rules live in the **coding** skill; load it first. This skill sets how hard to apply them. A finding names the rule it breaks and does not restate it.
+**Load the coding skill now**, before you read the diff: it holds every rule, and this skill holds none. This skill sets how hard to apply them. A finding names the coding rule it breaks and does not
+restate it.
 
 ## Use
 
