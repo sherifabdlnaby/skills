@@ -6,6 +6,8 @@ the full case table).
 
 ## The default model: label -> bump -> tag
 
+- **Copy [`release.yml`](../assets/.github/workflows/release.yml) whole, then adjust.** The PR gate, the preview comment and the release job are one model. A workflow
+  that keeps only the release job turns every unlabeled PR into a silent minor release.
 - **Label decides the bump.** On merge to the default branch, the merged PR's Impact label decides the
   bump (`release:major` > `release:minor` > `release:patch`; `release:skip` aborts); the pipeline tags and pushes as the CI
   identity (`github-actions[bot]`). Release runs queue so back-to-back merges tag serially (rapid-merge
