@@ -57,7 +57,7 @@ repeat it. Leave out what passed and what you checked.
 
 ## Own work
 
-Scope: the files you were given, else the branch diff from its merge-base, working tree included.
+Scope: the files you were given, else the branch diff from its merge-base, working tree included. Review in the current checkout.
 
 - **The author fixes, a non-author reports.** You wrote the code: fix each breach. You did not (e.g. a subagent, a cron run on someone's branch): report and edit nothing. The user's ask
   overrides.
