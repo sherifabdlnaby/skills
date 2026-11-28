@@ -6,7 +6,7 @@
 
 One review skill. What you ask for picks the job:
 
-- **Your own work** (`/review`): before handoff, the agent that wrote the code reviews it and fixes what it finds.
+- **Your own work** (`/review`): before the work is human-review-ready (a PR opens, a draft too), the agent that wrote the code reviews it and fixes what it finds.
 - **Someone else's PR** (`/review #123`): a verdict first, then what needs your hands, the PR's description rewritten in our PR-body shape with what the author left out marked, and the findings as
   Conventional Comments. It posts one review once you OK it.
 - **Comments on your PR**: per comment, fix it, push back, or leave the decision to you; the `git` skill posts the replies. `watch-pr` uses it too.

@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Skill reminder after git and PR commands.
+"""Skill reminder after a push or a PR command.
 
 Wired to the post-shell hook (PostToolUse:Bash / Cursor postToolUse:Shell). After
-`git commit`, `git push`, `gh pr create`, `gh pr ready`, or `gh stack submit`, it adds
-one short note to the agent's context. It never blocks and keeps no state.
-stdlib only. Exit 0.
+`gh pr create`, `gh pr ready`, or `gh stack submit` the work is human-review-ready, so
+it reminds the agent to run coding rule H1 if it has not; after `git push` it reminds
+that a large new diff runs H1 again. A commit gets no reminder. It never blocks and
+keeps no state. stdlib only. Exit 0.
 """
 
 from __future__ import annotations
@@ -14,24 +15,37 @@ import sys
 
 import hooklib
 
-TRIGGER = re.compile(
-    r"(?:^|[;&|(]\s*|\s)(?:git(?:\s+-[cC]\s+\S+|\s+-{1,2}(?![cC]\s)\w[\w-]*(?:=\S+)?)*\s+(?:commit|push)|gh\s+pr\s+(?:create|ready)|gh\s+stack\s+submit)\b"
+_START = r"(?:^|[;&|(]\s*|\s)"
+PR = re.compile(_START + r"gh\s+(?:pr\s+(?:create|ready)|stack\s+submit)\b")
+PUSH = re.compile(
+    _START + r"git(?:\s+-[cC]\s+\S+|\s+-{1,2}(?![cC]\s)\w[\w-]*(?:=\S+)?)*\s+push\b"
 )
 
-MESSAGE = (
-    "Reminder: load the git and coding skills if not loaded. Run coding rule V4 "
-    "(no-comments, no-docs, then review) once at handoff, when the PR is code-ready, not on every commit or push."
+PR_MESSAGE = (
+    "Reminder: a PR, a draft too, is human-review-ready. Load the coding and git skills if not loaded. "
+    "If coding rule H1 (no-comments, no-docs, then review, on the whole diff) did not run before this, run it now and push the fixes."
+)
+PUSH_MESSAGE = (
+    "Reminder: load the coding and git skills if not loaded. If this push makes the work human-review-ready, "
+    "or adds a large new diff to a PR, run coding rule H1 (no-comments, no-docs, then review). A small fix does not."
 )
 
 
-def triggered(command: str | None) -> bool:
-    return bool(command) and bool(TRIGGER.search(command))
+def reminder(command: str | None) -> str | None:
+    if not command:
+        return None
+    if PR.search(command):
+        return PR_MESSAGE
+    if PUSH.search(command):
+        return PUSH_MESSAGE
+    return None
 
 
 def main() -> int:
     data = hooklib.load()
-    if data is not None and triggered(hooklib.command(data)):
-        hooklib.post_context(data, MESSAGE)
+    message = reminder(hooklib.command(data)) if data is not None else None
+    if message:
+        hooklib.post_context(data, message)
     return 0
 
 

@@ -26,10 +26,8 @@ For each staged file, articulate why it's there. Can't explain one? Unstage it, 
 
 ## Scoping
 
-A commit is a coherent set: one milestone of the work, whatever size that turns out to be. Commit as
-you go, using them as checkpoints. Neither extreme is the goal, so don't collapse a branch into one
-mega-commit, and don't split a single change into commits too small to mean anything on their own.
-A PR is not the unit; several commits per PR is normal.
+A commit is a milestone: a coherent step that stands on its own and passes the commit hook, whatever size that turns out to be. No WIP or checkpoint commits, and no squash to cut the count;
+several commits per PR is normal. A refactor goes in its own commit (the **coding** skill's `M16`).
 
 ## Pre-commit hooks
 

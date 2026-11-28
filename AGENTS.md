@@ -2,6 +2,7 @@
 
 Agent skills written by hand (`skills/`), other people's skills (`skills/vendor/`), hooks (`hooks/`), and the plugin manifests that ship them. [**mise**](https://mise.jdx.dev) pins the tools,
 exposes the tasks, and wires the git hooks; `mise.toml` is the source of truth.
+The terms the skills share (e.g. human-review-ready, slop) are in [`GLOSSARY.md`](GLOSSARY.md).
 
 ## Every change
 

@@ -1,13 +1,13 @@
 ---
 name: review
 description: >
-  Load when asked to review a diff, a branch or a PR, before you hand off your own work, or when review comments on the user's PR need an answer.
+  Load when asked to review a diff, a branch or a PR, before your own work is human-review-ready (a PR, a draft too), or when review comments on the user's PR need an answer.
   Sets how hard to apply the coding skill's rules.
 license: MIT
 argument-hint: "[loose|balanced|strict] [PR number or URL]"
 metadata:
   author: sherifabdlnaby
-  version: "0.8.0"
+  version: "0.8.1"
 ---
 
 # review
@@ -18,7 +18,7 @@ metadata:
 
 The ask picks the use; `$ARGUMENTS` may add a level and a PR.
 
-- **Own work** (review my work, a handoff): `strict`. See [Own work](#own-work).
+- **Own work** (review my work, coding's `H1`): `strict`. See [Own work](#own-work).
 - **Someone else's PR**: `balanced`. Read [`references/others-pr.md`](references/others-pr.md) **before** you act.
 - **Replies** (answer the review comments on the user's PR, e.g. for watch-pr): `balanced`. See [Replies](#replies).
 
@@ -67,7 +67,7 @@ Scope: the files you were given, else the branch diff from its merge-base, worki
 - **The author fixes, a non-author reports.** You wrote the code: fix each breach. You did not (a subagent, a cron run on someone's branch): report only. The user's ask overrides.
 - **Redesign first.** When an overall finding means a different approach, fix no line it would replace, except broken behavior. Present the redesign and wait.
 - **Opinions** go to the user to pick.
-- **Handoff note**, one short block: the level, what was fixed, what is open, the opinions.
+- **Review note**, one short block: the level, what was fixed, what is open, the opinions.
 
 ## Replies
 
