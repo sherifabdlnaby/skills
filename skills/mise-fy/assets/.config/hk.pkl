@@ -14,7 +14,7 @@ local commonIgnores =
   )
 
 // Gates by moment; each step lives in exactly one tier, hooks below only compose tiers.
-// `check` mounts the union: the repo's full contract and the only hook CI runs.
+// `check` mounts the lint union: every lint gate, and the only hook CI runs. Tests stay out (testGates).
 
 // Commit gates: run on every commit. File-scoped, fast, auto-fixable.
 local commitGates: Mapping<String, Step> = new Mapping<String, Step> {
@@ -59,7 +59,7 @@ exclude = commonIgnores
 recheck_after_fix = true
 
 hooks {
-  // `hk check` / `mise run check`: the union, everything this repo enforces, and the only
+  // `hk check` / `mise run check`: the lint union, every lint gate, and the only
   // hook CI runs. Read-only; `--fix` applies to the tree and never stages. (No ["fix"] hook on
   // purpose; `hk fix` errors, shunting to the one blessed entry point, a fix hook would be a second
   // mapping to keep in sync.)

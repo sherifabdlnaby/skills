@@ -38,7 +38,7 @@ several commits per PR is normal. A refactor goes in its own commit (the **codin
 
 ## Squash
 
-`git rebase -i` opens an editor and hangs the tool call.
+Only when the user asks. `git rebase -i` opens an editor and hangs the tool call.
 `GIT_SEQUENCE_EDITOR=:` accepts the generated plan without opening anything.
 
 ## Empty commits

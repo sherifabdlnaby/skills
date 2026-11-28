@@ -7,7 +7,7 @@ ad-hoc scripts; add a mise tool or task instead.
 
 **Setup** (once, and per new worktree): `mise trust && mise run setup`.
 
-**Run via mise.** Run `mise run check` before you call work done. A few examples, not the full list:
+**Run via mise.** The git hooks run `mise run check` and the tests; run them by hand only outside the hooks. A few examples, not the full list:
 
 ```sh
 mise run check          # all linters/formatters/validators (alias: lint); add --fix to auto-fix
@@ -33,8 +33,8 @@ Prefer `mise run <task>` over calling the tool directly, so local, hooks, and CI
 
 ## Git hooks (hk)
 
-Commits run [hk](https://hk.jdx.dev) commit gates on staged files, and a push runs the push gates and the tests; CI runs the gates as `mise run check` and the tests as `mise run test`. Leave lint and
-full test runs to the hooks. Fix failures with `mise run check --fix`. Don't disable steps to push a commit through; `git commit --no-verify` skips hooks for a WIP commit.
+Commits run [hk](https://hk.jdx.dev) commit gates on staged files, and a push runs the push gates and the tests; CI runs the gates as `mise run check`. Leave lint and
+full test runs to the hooks. Fix failures with `mise run check --fix`. Don't disable steps to push a commit through; `git commit --no-verify` skips hooks for a WIP commit the user asked for.
 
 ## Extending the setup
 

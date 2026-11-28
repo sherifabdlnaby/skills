@@ -27,6 +27,7 @@ class Triggers(unittest.TestCase):
             "gh pr create --draft --title t --body-file b.md",
             "gh pr ready 12",
             "gh stack submit --auto",
+            "gh stack link a b c",
             "git push -u origin HEAD && gh pr create --draft",
         ):
             with self.subTest(command=command):
@@ -41,6 +42,8 @@ class Triggers(unittest.TestCase):
             "git -c user.email=a@b -c user.name=a push",
             "git --no-pager -C repo push --force-with-lease",
             "mise run check && git push -q",
+            "gh stack push",
+            "gh stack sync",
         ):
             with self.subTest(command=command):
                 self.assertEqual(
@@ -51,6 +54,9 @@ class Triggers(unittest.TestCase):
         for command in (
             "git commit -m 'x'",
             "git -C repo commit --amend",
+            'git commit -m "fix: git push docs"',
+            "echo 'run gh pr create later'",
+            "gh pr ready --undo 12",
             "git status",
             "git log --oneline",
             "gh pr view 3",

@@ -145,8 +145,8 @@ Offer it when the team accepts `experimental = true`; keep classic as the defaul
 ### Check (Lint)
 
 A command that runs all Linters, Formatters, and Static Validators. This is every check we expect to run pre-commit and in CI, NOT unit/integration tests. It is the **one command CI runs**, every gate
-at once; the git hooks run subsets of it by cost (commit gates on commit, push gates on push, see [`hk.md`](hk.md)), so a step outside `check` is invisible to CI. Alias it `lint`. The canonical CI
-wiring for this task lives at [.github/workflows/check.yml](../assets/.github/workflows/check.yml) (see [`ci.md`](ci.md)).
+at once; the git hooks run subsets of it by cost (commit gates on commit, push gates on push, see [`hk.md`](hk.md)), so a lint step outside `check` is invisible to CI. Tests run at push from their own
+tier, not from `check`. Alias it `lint`. The canonical CI wiring for this task lives at [.github/workflows/check.yml](../assets/.github/workflows/check.yml) (see [`ci.md`](ci.md)).
 
 If using hk for pre-commit linters then delegate the actual steps to **hk** (one source of truth; see [`hk.md`](hk.md)) and have the task just forward flags. See the `check` task in the reference
 [mise.toml](../assets/mise.toml). Key points:

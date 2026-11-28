@@ -15,9 +15,9 @@ Read [assets/mise.toml](../assets/mise.toml) and [assets/.config/hk.pkl](../asse
 5. Prefer hk's builtin linter settings.
 6. **Steps live in tier mappings named by moment** (`commitGates` / `pushGates` / `testGates`, see `assets/.config/hk.pkl`); hooks only compose tiers. Linters run at commit and tests at
    push. The scaffold stubs `pushGates` empty to be filled late, and mounts `mise run test` in `testGates`.
-7. **`check` mounts the union of the lint tiers** (`steps { ...commitGates; ...pushGates }`) and is the one lint command CI runs; tests stay out of it, and CI runs `mise run test` on its own.
-   Local hooks mount subsets by cost (`pre-commit` = commitGates, `pre-push` = pushGates + testGates). Anything outside those, e.g. an inline hook step or an unmounted tier, is invisible to
-   CI.
+7. **`check` mounts the union of the lint tiers** (`steps { ...commitGates; ...pushGates }`) and is the one lint command CI runs; tests stay out of it. Local hooks mount subsets by cost
+   (`pre-commit` = commitGates, `pre-push` = pushGates + testGates). `testGates` holds only `mise run test`, so CI runs the same tests by calling that task; a second test step goes in
+   the task, not the tier. Anything outside those, e.g. an inline hook step or an unmounted tier, is invisible to CI.
 8. Avoid adding linter files to root directory when they can live elsewhere (e.g .config/); to keep using Builtins prefer the linter's config env var, and splice `--config` into the builtin's own
    command where it has none. Then prove the config is read: a config the tool cannot find falls back to defaults and the step stays green, a **vacuous green**, the check that passes
    because it checked nothing. Every wiring below ends with the test that rules one out.

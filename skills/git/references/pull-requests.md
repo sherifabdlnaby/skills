@@ -9,10 +9,10 @@ Apply [SKILL.md](../SKILL.md) voice rules to every title, body, and comment.
 
 ## Opening a PR: pre-flight
 
-**Clean the diff first.** Opening a PR (a draft too), `gh stack submit`, and `gh pr ready` make the work human-review-ready: run the **coding** skill's `H1` before them, unless it already ran on
-this diff.
+**Clean the diff first.** Opening a PR (a draft too), `gh stack submit` or `gh stack link`, and `gh pr ready` make the work human-review-ready: run the **coding** skill's `H1` before them, unless it
+already ran on this diff.
 
-In a stack, `gh stack submit --auto` opens the PRs and this section does not run; see
+In a stack, `gh stack submit --auto` opens the PRs and the rest of this section does not run; see
 [After `gh stack submit`](#after-gh-stack-submit). By hand, one call:
 
 ```bash

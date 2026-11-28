@@ -10,9 +10,14 @@ import sys
 import hooklib
 
 _START = r"(?:^|[;&|(]\s*|\s)"
-PR = re.compile(_START + r"gh\s+(?:pr\s+(?:create|ready)|stack\s+submit)\b")
+QUOTED = re.compile(r"'[^']*'|\"[^\"]*\"")
+PR = re.compile(
+    _START
+    + r"gh\s+(?:pr\s+(?:create|ready(?![^;&|]*--undo))|stack\s+(?:submit|link))\b"
+)
 PUSH = re.compile(
-    _START + r"git(?:\s+-[cC]\s+\S+|\s+-{1,2}(?![cC]\s)\w[\w-]*(?:=\S+)?)*\s+push\b"
+    _START
+    + r"(?:git(?:\s+-[cC]\s+\S+|\s+-{1,2}(?![cC]\s)\w[\w-]*(?:=\S+)?)*\s+push|gh\s+stack\s+(?:push|sync))\b"
 )
 
 PR_MESSAGE = (
@@ -28,6 +33,7 @@ PUSH_MESSAGE = (
 def reminder(command: str | None) -> str | None:
     if not command:
         return None
+    command = QUOTED.sub("", command)
     if PR.search(command):
         return PR_MESSAGE
     if PUSH.search(command):
