@@ -19,8 +19,8 @@ TRIGGER = re.compile(
 )
 
 MESSAGE = (
-    "Reminder: load the git and coding skills if not loaded. Run coding's handoff pass "
-    "(no-comments, no-docs, review) once at handoff, when the PR is code-ready, not on every commit or push."
+    "Reminder: load the git and coding skills if not loaded. Run coding rule V4 "
+    "(no-comments, no-docs, then review) once at handoff, when the PR is code-ready, not on every commit or push."
 )
 
 

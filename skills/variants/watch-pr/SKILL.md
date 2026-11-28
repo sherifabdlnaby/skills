@@ -14,8 +14,8 @@ Load the **git** skill, then read its watch and review-responses references befo
 `<git-skill-dir>` below is the base directory the harness printed when the git skill loaded.
 
 Goal: get the PR to green with every review answered, without blocking your turn. Fix CI failures,
-address bot reviews, answer human comments per the review skill, and escalate only what needs my
-input while you keep making progress on everything else. Block waiting on me only once CI is green
+answer bot and human comments per the review skill, and escalate only what needs my
+input while you keep making progress on everything else (a round that waits on my decision posts nothing). Block waiting on me only once CI is green
 and every bot review is addressed.
 
 The sibling skills narrow this: `watch-pr-ci` (CI only) and `watch-pr-comments` (reviews only).
@@ -43,7 +43,7 @@ Use the harness's PR-watch tool when it has one, per the watch reference. Else:
 python3 <git-skill-dir>/scripts/pr-watch.py watch --pr <N> --repo <OWNER/REPO> --watcher <id> --until quiet --max-total <s>
 ```
 
-Run it through the cheap sub-agent the watch reference describes, and react per its verdict table.
+Run it through the cheap subagent the watch reference describes, and react per its verdict table.
 On `DONE`: digest and stop.
 
 ## Time Budget
@@ -56,5 +56,5 @@ On `DONE`: digest and stop.
 
 ## Human comments
 
-Human reviews and comments are judged per the review skill and posted per review-responses; a real design trade-off goes to me. With `humans` in
-`$ARGUMENTS`, decide the trade-offs too and post the reply as Agent Decided.
+Reviews and comments, bot or human, are judged per the review skill and posted per review-responses; a decision goes to me. With `humans` in
+`$ARGUMENTS`, make the decisions too and post the reply as Agent Decided.

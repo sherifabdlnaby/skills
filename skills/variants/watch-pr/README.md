@@ -9,8 +9,8 @@ and asks for input only when a decision needs human judgment. Two siblings narro
 
 ## Workflow
 
-The target can be a PR number or URL; without one, the current branch's pull request is used. The Git skill supplies the underlying review, response, disclosure, and safety rules. Its stateful watcher
-reports changes instead of replaying the full PR state, and the same watcher state continues after a fix is pushed.
+The target can be a PR number or URL; without one, the current branch's pull request is used. The `review` skill judges each comment; the `git` skill supplies the posting, disclosure, and safety
+rules. Its stateful watcher reports changes instead of replaying the full PR state, and the same watcher state continues after a fix is pushed.
 
 A timed watch runs for the requested duration and defaults to 30 minutes. Pushing a fix restarts the time budget so the new CI run has a full window. Indefinite mode continues through quiet periods
 and completed checks, stopping only when the pull request is merged or closed.

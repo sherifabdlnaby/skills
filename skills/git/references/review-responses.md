@@ -6,7 +6,7 @@ Apply [SKILL.md](../SKILL.md) voice rules to every reply.
 ## A round
 
 1. Read every comment of the round before acting on any; one query gets them all, see [Batching](#batching).
-2. Fixes from the same round go together, as one coherent commit per [`commits.md`](./commits.md).
+2. Commit the round's fixes per [`commits.md`](./commits.md); a refactor goes in its own commit.
 3. Reply to every comment, including ones you push back on. **Replies go into the thread** (`addPullRequestReviewThreadReply`). `gh pr comment` posts to the PR-level conversation, which leaves
    the thread looking unanswered.
 4. Resolve a thread only after its fix is pushed and the reply is posted. **Leave threads you pushed back on unresolved**; the reviewer closes those.

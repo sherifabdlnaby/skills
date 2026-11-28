@@ -18,8 +18,8 @@ The rules are not here. They live in [`coding`](../coding/README.md), so a rule 
 - An opinion that no rule covers is raised only at `strict`, and never blocks.
 
 Your own work and others' PRs also get a fresh-context subagent that hunts bugs while the main agent applies `coding`, plus [`no-comments`](../no-comments/README.md) and
-[`no-docs`](../no-docs/README.md) at every level (comment-sicko only at `strict`). A reviewer that did not write the code gets findings, never edits.
+[`no-docs`](../no-docs/README.md) at every level (comment-sicko only at `strict`). A reviewer that did not write the code reports findings and makes no edits.
 
-Nothing reaches a person before you vouch for it. Unattended runs post replies on your PR, and a review on someone else's PR only when the run's prompt says to post.
+In an attended run, nothing reaches a person before you vouch for it. Unattended runs post replies on your PR, and a review on someone else's PR only when the run's prompt says to post.
 
 Needs: `coding`, `no-comments`, `no-docs`, and `git` for the PR jobs. Other skills can call it, because it is model-invocable.

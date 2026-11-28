@@ -39,8 +39,8 @@ agent decisions, visuals on the landing, markers and the structure hook, repo te
 **Attach a screenshot or video** -> [`references/attach.md`](references/attach.md)
 `--attach` on create/edit/comment, body-file placement, screenshot framing guidance.
 
-**Responding to review comments** (on your own/target PR) -> [`references/review-responses.md`](references/review-responses.md) The mechanics of a round: one commit, in-thread replies,
-thread resolution, re-requesting review, batching a round into one GraphQL query and one aliased mutation, where a PR stands. What each reply says is the **review** skill; load it too.
+**Responding to review comments** (on the PR you are working on) -> [`references/review-responses.md`](references/review-responses.md) The mechanics of a round: commits, in-thread replies,
+thread resolution, re-requesting review, batching a round into one GraphQL query and one aliased mutation, where a PR stands. What each reply says is the **review** skill's call; load it too.
 
 **Rebasing, merging, pulling, resolving conflicts** -> [`references/rebase.md`](references/rebase.md)
 Rebase vs merge, how to pull, who resolves which hunk, conflict guidance, force-with-lease, verification.
@@ -108,7 +108,7 @@ name (e.g. `Opus 5.5`); `<EFFORT>` is the reasoning effort when the harness expo
 
 ## Unattended
 
-A cron, an afk run, a trigger. Where a rule says ask, confirm or surface, take the reversible option
+No one can answer this turn (a cron, a trigger, an afk run, a background watch), or the user handed over the whole task. Where a rule says ask, confirm or surface, take the reversible option
 and continue. The open call goes in the final report.
 
 ## Compatibility

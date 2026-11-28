@@ -13,7 +13,7 @@ The rules live in the **coding** skill, under Docs and UI strings. Load it first
 
 Scope: the docs and UI strings you were given, else those in the current diff against the base branch, working tree included.
 
-Report only (the caller asks, e.g. a reviewer who is not the author): make no edits, and return each cut and rewrite as a finding.
+When the caller asks for a report only (e.g. a non-author): make no edits, and return each cut and rewrite as a finding.
 
 1. Read each changed line as its layer's reader. Name that reader: a user, an API caller, a maintainer.
 2. Cut what that reader takes for granted, what belongs to another layer, what repeats the code, and history. Rewrite text that a change made stale, instead of adding to it.

@@ -6,15 +6,15 @@ description: >
 license: MIT
 metadata:
   author: sherifabdlnaby
-  version: "0.8.0"
+  version: "0.8.1"
 ---
 
 # Coding
 
 ## Making Changes
 
-**Note:** These rules are defaults; deviate only when you can state what following the rule would cost here. Each rule has a stable ID (`M1`, `T2`, `C7`): a finding or a check cites it. They are
-grouped by what a breach costs after merge.
+**Note:** These rules are defaults; deviate only when you can state what following the rule would cost here. Each rule has a stable ID (`M1`, `T2`, `C7`): a finding or a check cites it. The change
+rules below are grouped by what a breach costs after merge.
 
 ### Behavior and contracts
 
@@ -39,11 +39,11 @@ A breach here gets costly as code builds on it: cheap to fix in this change, exp
 - `M8` **Do not overfit** (adding a new system or functionality): design for the problem, not only the cases in this chat.
 - `M9` **Speculative edge cases need buy-in**: before adding code for an unlikely race or security case, tell the user the concrete failure, how likely it is, and what the code costs. Widen scope only
   on their go-ahead.
-- `M10` **DRY**: a string, a threshold, a supported-values list has one authoritative home, easy to change/update/extend.
-- `M11` **Separation of concerns**: split code where its parts change for different reasons. Add an extension point only when the axis is promised (below).
-- `M12` **Duplication over the wrong abstraction governs structure**: tolerate two similar blocks until the shared concept is obvious (rule of three); a helper/component that needs a `mode` flag to
+- `M10` **DRY**: a string, a threshold, a supported-values list has one authoritative home, easy to change or extend.
+- `M11` **Separation of concerns**: split code where its parts change for different reasons. Add an extension point only when the axis is promised (`M13`).
+- `M12` **Duplication over the wrong abstraction**: tolerate two similar blocks until the shared concept is obvious (rule of three); a helper/component that needs a `mode` flag to
   serve both callers is the wrong abstraction.
-- `M13` **Extend along the promised axis**: at three cases the axis is promised (rule of three); shape code to make the fourth easy to add, without overfitting to just today's use-cases. A case is a
+- `M13` **Extend along the promised axis**: at three cases the axis is promised (rule of three); shape code to make the fourth easy to add. A case is a
   variant the code switches on or repeats (a handler, a format, a provider), not a field or an argument.
 - `M14` **Don't name a general structure after its first occupant**: once something is a shared slot or grouping, name it for the axis it opens, not for today's only member. Specificity belongs on the
   leaves.
@@ -54,7 +54,7 @@ A breach here is a two-way door: it costs each reader time, and a later rename, 
 
 - `M15` **Minimize reader load**: inline wrappers with one caller and layers that only forward. Returns over mutation, locals over fields over globals; derive state instead of syncing it. Early
   returns over nesting.
-- `M16` **Tidy/Refactor separate from feature work**: an opportunistic refactor is in its own commit. Each stays reviewable.
+- `M16` **Refactor apart from feature work**: an opportunistic refactor is in its own commit, so each commit stays reviewable.
 
 ## Debugging and Verifying
 
@@ -63,9 +63,9 @@ A breach here is a two-way door: it costs each reader time, and a later rename, 
 - `V2` **Attack the premise**: when two fixes that share one assumption fail the same check, write the assumption down and test it before a third fix.
 - `V3` **Prove it on the real artifact**: run the feature, read the actual value, inspect the diff. "It compiles", a self-report, or cached output is not proof. When a check passes too easily, suspect
   the check.
-- `V4` **Clean the diff before handoff**: the handoff is the finalize step: the code is finished (code-ready), and you hand the PR or the change to the user or to review. It is not each commit or
-  push. Run the **no-comments** and **no-docs** skills on the whole diff once, right before it, then the **review** skill on your own work, and say in the handoff that you did. A later small fix (a
-  review round, a rebase) does not run them again; a large new diff does.
+- `V4` **Clean the diff before handoff**: the handoff is when the code is finished and you give the PR or the change to the user or to review. It is not each commit, push, or draft PR. Run the
+  **no-comments** and **no-docs** skills on the whole diff once, right before it, then the **review** skill on your own work, and say in the handoff that you did. A later small fix (a review round, a
+  rebase) does not run them again; a large new diff does.
 - `V5` **Encode a repeated correction**: a rule that needed saying twice becomes a type, lint, or check whose error names the fix. Prose is for judgment calls only.
 - `V6` **Explain the number**: before you trust a measured number, name what limits it and rule out that it measured errors, cached or skipped work, or noise. Report it with run count and spread.
 
@@ -105,13 +105,13 @@ To enforce these rules on a diff, use the **no-comments** skill.
 
 A surprise in our own code is not on the list. Rename, extract, or type it until the behavior is obvious.
 
-**Write a kept comment for the stranger**: the reader has only the file and the project, not this session or its history. Describe the code as it is now. Name the set, not its members
+`C14` **Write a kept comment for the stranger**: the reader has only the file and the project, not this session or its history. Describe the code as it is now. Name the set, not its members
 (`// sanitize PII fields`, not `// sanitize email, phone, SSN`).
 
-**Verify "do not remove"**: an `IMPORTANT` or `do not remove` comment is a claim. Check it in the code and its history. True: encode it as a type, test, or lint, then delete the comment. False:
+`C15` **Verify "do not remove"**: an `IMPORTANT` or `do not remove` comment is a claim. Check it in the code and its history. True: encode it as a type, test, or lint, then delete the comment. False:
 delete it.
 
-**Explain a detail where it lives**: when a function gets a new behavior, say so in the function, not at its call sites.
+`C16` **Explain a detail where it lives**: when a function gets a new behavior, say so in the function, not at its call sites.
 
 **Checkable rules.** Each ID is stable, so a check can report it. A comment fails when it has:
 
@@ -144,7 +144,7 @@ explain its callers.
   side effect, an irreversible step, a default that differs from the norm. A customer doc says "deleted projects stay restorable for 30 days", not "click Delete to delete a project".
 - `D3` **Write for what the reader lacks, not what you learned** (curse of knowledge): what you discovered while building it is not what the reader needs. Before adding a line, ask what its reader
   would get wrong without it. If nothing, or the code or UI already shows it, leave it out.
-- `D4` **How it works now**: present tense, not every case; what to include is the job of the surprise and reader-lacks rules. History belongs in the commit message. Give today's change only the space
+- `D4` **How it works now**: present tense, not every case; what to include is the job of `D2` and `D3`. History belongs in the commit message. Give today's change only the space
   it takes in the whole system; touch outer-layer text only where what its reader sees changed.
 - `D5` **Rewrite, don't append**: when a fact changes, rewrite or remove the text that states it. Do not add a second account next to the old one.
 - `D6` **Link the source, don't copy it**: a doc points to the code, config, or command that holds a fact. A copy drifts.
@@ -152,4 +152,4 @@ explain its callers.
 - `D8` **Plain words**: no `C13` words.
 - `D9` **Real names**: write the real symbol, file, flag, or command, not a synonym or a description of it.
 - `D10` **Match the voice** the doc already has.
-- `D11` **Nothing that rots**: name the set, not its members; no hard-coded counts, versions, or file lists. A count or tree the doc needs ships with the command that regenerates it.
+- `D11` **Nothing that rots**: name the set, not its members; no hard-coded counts, versions, or file lists. A count or tree the doc needs comes with the command that regenerates it.

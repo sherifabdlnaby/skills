@@ -30,7 +30,7 @@ claude plugin eval . --ablation none --runs 4 --case '<glob>'    # with-skill ar
 - **The prompt is what a user types.** Paste the input (a diff, a config file) into the prompt body and ask for the result in the reply.
 - **A `regex` grader for a literal the skill demands** (a marker, a flag, a key). An `llm` grader for a judgment, written as `PASS if ... FAIL if ...`.
 - **A `tool_used` grader on `Skill`** with `input_match: <skill name>` reports the load. It is an indicator, outside the score.
-- **A manual-only skill** gets a prompt that names it ("Use the afk skill: ..."). The baseline arm reads the same words and has no skill to load.
+- **A manual-only skill** gets a prompt that names it ("Use the wait-what skill: ..."). The baseline arm reads the same words and has no skill to load.
 
 ## Reading the result
 

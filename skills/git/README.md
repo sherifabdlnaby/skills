@@ -18,7 +18,7 @@ The skill selects detailed guidance for the operation in progress:
   only when a small view (a tree, a diagram, a shaped `diff`, a screenshot) makes a point clearer than prose. The same ideas exist as on-demand skills: [wait-what](../wait-what/) for plain
   language and the vendored [show-me](../vendor/show-me/) for visuals.
 - Rebases preserve a recovery point when conflicts occur and use `range-diff` to verify content before a force-push.
-- Reviews trace the whole change, classify feedback by source, answer in the original thread, and separate clear fixes from decisions that need human input.
+- Review replies go in the original thread, one round in one batched call; the `review` skill decides what each reply says.
 - PR watching uses the harness's own PR-watch tool when it has one (e.g. T3 Code). Otherwise it uses the included standard-library Python script to report only new CI, review, comment, and state
   events. Saved watcher state and adaptive polling avoid noisy sleep loops. The states of a watch are drawn in the [watch-pr README](../variants/watch-pr/README.md).
 
@@ -28,8 +28,7 @@ body is known to be safe to replace.
 ## Safety Boundaries
 
 The workflow does not commit to the default branch without approval, skip verification hooks, discard uncommitted work, or use a plain force-push without explicit approval. History rewrites use
-`--force-with-lease` only after verification. Review feedback is judged on correctness and proportion; automated suggestions can be fixed or rejected, while unclear human design choices return to the
-user.
+`--force-with-lease` only after verification. Review feedback is judged by the `review` skill.
 
 ## Use
 
