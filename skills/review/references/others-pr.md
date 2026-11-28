@@ -24,7 +24,7 @@ Start the correctness subagent on `pr.diff` now, then:
 
 1. **Verdict**: approve, request changes, or comment, then each blocking finding in one line.
 2. **Needs the user's hands**: failing CI and its cause, manual checks, missing proof.
-3. **Summary**: what changed, and what stays as it was. Each gap between the description and the diff (a change it does not mention, a claim the diff does not keep) is an overall finding. Then
+3. **Description vs diff**: each change the description does not mention, and each claim the diff does not keep, is an overall finding. Then what changed, what stays as it was,
    where to start reading, and what carries risk.
 4. **Findings**: overall, then inline, drafted as they will post.
 

@@ -29,7 +29,7 @@ Own work and someone else's PR run every step. Replies run only the last step, w
 1. **Correctness, in a fresh context.** Save the diff to a file and start one subagent with the task and that file. Tell it to focus on correctness: wrong behavior, broken callers, lost
    guarantees, each with the input or state that fails. It runs while you do the next steps. Without a subagent tool, make a separate bug-only pass yourself.
 2. **Comments and docs**, unless this session already did them. Run **no-comments** and **no-docs** on the diff under review, at every level. At `strict`, no-comments runs its comment-sicko
-   subagent; at `loose` and `balanced`, it does the pass in this context. A non-author asks both for a report only.
+   subagent; at `loose` and `balanced`, load them anyway and tell no-comments to skip the subagent. A non-author asks both for a report only.
 3. **Past the diff.** A deleted line is a Chesterton's fence: name what it guaranteed and where the new code still does. For a changed signature, return shape, or precondition, read its callers.
 4. **Tests.** Hold the diff's tests, and the ones it lacks, to coding's Tests rules, and run the tests for the changed area. When it is cheap, break the code a new test covers (flip a condition,
    return a constant), run it, and revert at once: a test that still passes is tautological.
@@ -70,7 +70,7 @@ Scope: the files you were given, else the branch diff from its merge-base, worki
 The **git** skill fetches the round and posts. Triage each comment, by merit and cost, as a finding at the level. A bot and a person get the same test.
 
 - **You would raise it**: fix it. A right nit costs less to fix than to argue.
-- **You would not**: push back once, with the cost or the coding rule it breaks. On a two-way door (taste, style), follow them if they insist.
+- **You would not**: push back once, with the cost; when it asks to break a coding rule, name the rule. On a two-way door (taste, style), follow them if they insist.
 - **"Handle this corner case"**: name the input that reaches it. Reachable: fix it, with a test. Not reachable: push back per coding's speculative edge cases rule, and offer a follow-up.
 - **It asks for a decision** (a design choice, a one-way door): the user decides, unless they told you to (e.g. watch-pr's `humans`). Change no code for it.
 
