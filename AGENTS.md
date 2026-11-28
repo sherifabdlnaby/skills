@@ -9,6 +9,8 @@ exposes the tasks, and wires the git hooks; `mise.toml` is the source of truth.
 - **Work through mise.** `mise tasks` lists every task, `mise run <task> --help` its flags. A missing tool or script becomes a mise tool or task, so local runs, hooks, and CI stay in sync.
 - **Finish** with `mise run check --fix`, `mise run version:check --fix`, then `mise run check`. The first formats and regenerates the token tables, the second bumps the plugin versions
   the change needs. A failure names its fix. `mise run test` runs the tests.
+- **Evals** (`evals/`): `mise run eval` runs each case with and without the plugin and scores both; `--tag <skill>` narrows it. It spends model credit, so run it when a change alters
+  what a skill tells the agent to do. A case is a `prompt.md` and its `graders/`; a new behavior worth keeping gets a case.
 - **Hooks** ([hk](https://hk.jdx.dev)): a commit runs the commit gates on staged files, a push runs the push gates and the tests, CI runs all of them. Fix a failing step;
   `git commit --no-verify` is for a WIP commit the user asked for. The hooks live in git config (`hook.<name>.command`), so an empty `.git/hooks/` is normal.
 - **Machine-owned files** change through their command, also when they conflict in a rebase:
