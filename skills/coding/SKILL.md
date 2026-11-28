@@ -1,7 +1,8 @@
 ---
 name: coding
 description: >
-  The user's coding and docs conventions and taste. Load FIRST, at the start of any task that touches code or docs.
+  Load before the first line of code, test, comment or doc you write or change, also for a one-line fix or a rename.
+  The user's rules for fixes, comments, tests and docs differ from your defaults, and work done without them is sent back.
 license: MIT
 metadata:
   author: sherifabdlnaby
