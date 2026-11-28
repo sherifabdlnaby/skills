@@ -14,8 +14,9 @@ idiomatic path and the smallest diff, ask before adding code for unlikely edge c
 make established extension points easy to extend. Opportunistic cleanup stays separate from feature work so each change remains reviewable. State changes converge safely on rerun, and validation sits
 at system boundaries. Each rule has a stable ID that a review finding cites.
 
-Debugging fixes the first place the system went wrong, not where the symptom showed, and work counts as done only when the real artifact shows it. A repeated correction becomes a check. Tests check
-what callers can observe, so they fail when behavior breaks and survive a refactor.
+Debugging fixes the first place the system went wrong, not where the symptom showed, and work counts as done only when the real artifact shows it. A repeated correction becomes a check. While working,
+the agent runs the tests of the code it changes and of its callers, and the repo's commit and push hooks run the linters and the rest of the suite. Before the owner gets the work to review, a draft PR
+included, the diff gets one pass for comments, docs, and review. Tests check what callers can observe, so they fail when behavior breaks and survive a refactor.
 
 Comments and documentation describe the steady state for a reader who knows the project but not the conversation that produced the change. Explanations are reserved for facts the code cannot show,
 such as a workaround's cause, a deliberate limit and its threshold, or the event that ends a TODO. Lists that can drift are replaced by the rule that defines the set.

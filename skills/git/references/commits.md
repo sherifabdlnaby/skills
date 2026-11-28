@@ -4,6 +4,7 @@
 
 - **Never `--no-verify`** unless the user asked. Hooks catch leaks, formatting, and typos at the cheapest moment; skipping just defers them to CI or review.
 - **Never blanket-add** (`git add -A`, `git add .`) without checking `git status` first. It stages files you didn't intend, the common path to leaking secrets or committing scratch files.
+- **Amend only an unpushed commit.** After a push, a fix is a new commit.
 - **Never `--amend` a hook-failed commit.** The failed commit didn't happen, so amending would modify the previous one. Make a new commit.
 
 ## Before staging
@@ -26,10 +27,8 @@ For each staged file, articulate why it's there. Can't explain one? Unstage it, 
 
 ## Scoping
 
-A commit is a coherent set: one milestone of the work, whatever size that turns out to be. Commit as
-you go, using them as checkpoints. Neither extreme is the goal, so don't collapse a branch into one
-mega-commit, and don't split a single change into commits too small to mean anything on their own.
-A PR is not the unit; several commits per PR is normal.
+A commit is a milestone: a coherent step that stands on its own and passes the commit hook, whatever size that turns out to be. No WIP or checkpoint commits, and no squash to cut the count;
+several commits per PR is normal. A refactor goes in its own commit (the **coding** skill's `M16`).
 
 ## Pre-commit hooks
 
@@ -40,7 +39,7 @@ A PR is not the unit; several commits per PR is normal.
 
 ## Squash
 
-`git rebase -i` opens an editor and hangs the tool call.
+Only when the user asks. `git rebase -i` opens an editor and hangs the tool call.
 `GIT_SEQUENCE_EDITOR=:` accepts the generated plan without opening anything.
 
 ## Empty commits

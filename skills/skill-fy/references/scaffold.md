@@ -68,8 +68,8 @@ In the body, `${CLAUDE_SKILL_DIR}` is the skill's own folder; use it for a path 
    link pages sideways as their rules touch.
 3. **Voice strip pass** over everything (the Voice doctrine in SKILL.md).
 4. **Description last**, once the tasks are real. (why: written first, it bakes in branches the body ends up not having.)
-5. **Trace the draft**: one walk per task the description names, per [`skill-fy.md#2-trace`](skill-fy.md#2-trace). Fix orphans, dead links, and a performative split before handoff.
-6. **Hand off as a draft.** Tell the user what you'd cut first; the distilling is theirs to do.
+5. **Trace the draft**: one walk per task the description names, per [`skill-fy.md#2-trace`](skill-fy.md#2-trace). Fix orphans, dead links, and a performative split before review.
+6. **Give the user a draft.** Tell the user what you'd cut first; the distilling is theirs to do.
 
 ## Reference pages
 

@@ -6,7 +6,7 @@ description: >
 license: MIT
 metadata:
   author: sherifabdlnaby
-  version: "0.8.1"
+  version: "0.9.0"
 ---
 
 # Coding
@@ -63,11 +63,20 @@ A breach here is a two-way door: it costs each reader time, and a later rename, 
 - `V2` **Attack the premise**: when two fixes that share one assumption fail the same check, write the assumption down and test it before a third fix.
 - `V3` **Prove it on the real artifact**: run the feature, read the actual value, inspect the diff. "It compiles", a self-report, or cached output is not proof. When a check passes too easily, suspect
   the check.
-- `V4` **Clean the diff before handoff**: the handoff is when the code is finished and you give the PR or the change to the user or to review. It is not each commit, push, or draft PR. Run the
-  **no-comments** and **no-docs** skills on the whole diff once, right before it, then the **review** skill on your own work, and say in the handoff that you did. A later small fix (a review round, a
-  rebase) does not run them again; a large new diff does.
 - `V5` **Encode a repeated correction**: a rule that needed saying twice becomes a type, lint, or check whose error names the fix. Prose is for judgment calls only.
 - `V6` **Explain the number**: before you trust a measured number, name what limits it and rule out that it measured errors, cached or skipped work, or noise. Report it with run count and spread.
+
+## Human-Review-Ready
+
+Work is **human-review-ready** when its owner, the person who runs you, gets it to review: a PR opens (a draft too), a draft goes ready, or you say the work is finished. **Slop** is comments,
+docs, tests, and code that break this skill's rules.
+
+**The loop.** Between edits, run the tests of the code you changed and of its callers (`V3`). Leave the linters to the repo's commit hook and the rest of the suite to its push hook: commit or
+push, then read the output. When it shows no hook ran, run that part yourself (the repo's check, or its full test suite), once, before the work is human-review-ready, and suggest the **mise-fy**
+skill to add the hook.
+
+- `H1` **Clean the diff before it is human-review-ready**: once, right before, on the whole diff: 1. the **no-comments** skill, 2. the **no-docs** skill, 3. the **review** skill on your own work.
+  Say that you did. A later diff that adds a function, a file, or a command runs them again on that diff, a review round too; a one-line nit or a rebase does not.
 
 ## Tests
 

@@ -9,7 +9,7 @@ license: MIT
 argument-hint: "[commit|branch|pr|attach|rebase|review|watch]"
 metadata:
   author: sherifabdlnaby
-  version: "0.6.0"
+  version: "0.6.2"
 ---
 
 # Git
@@ -30,8 +30,8 @@ here, mechanics via the gh-stack skill), the gh-stack/manual path probe, cascade
 **Committing** -> [`references/commits.md`](references/commits.md)
 Pre-staging walk, file confirmation, message style, hook-failure handling, scoping, editor-free squash, empty commits.
 
-**Pull Requests** (open, update) -> [`references/pull-requests.md`](references/pull-requests.md) Pre-flight survey, title format (including the stacked `[n/N]` marker), `gh pr create` flags,
-the post-create link, finishing PRs after `gh stack submit`, updating a body without clobbering it.
+**Pull Requests** (open, update) -> [`references/pull-requests.md`](references/pull-requests.md) Pre-flight survey (coding's `H1` clean first), title format (including the stacked `[n/N]` marker),
+`gh pr create` flags, the post-create link, finishing PRs after `gh stack submit`, updating a body without clobbering it.
 
 **PR body** (write or rewrite a description) -> [`references/pr-body.md`](references/pr-body.md) The cold reader and the one-screen limit, the skeleton, what stays open and what folds, human and
 agent decisions, visuals on the landing, markers and the structure hook, repo templates, linking.

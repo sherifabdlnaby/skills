@@ -13,11 +13,11 @@ Read [assets/mise.toml](../assets/mise.toml) and [assets/.config/hk.pkl](../asse
 4. Pin hk to a full `MAJOR.MINOR.PATCH` in `[tools]` and match it in both `amends`/`import` URLs of `hk.pkl`. (why: the URLs need the exact release tag, and hk ships the Pkl package for its
    own version, so a matching pair validates offline on a cold cache.) Bump by editing both URLs; `hk init` only creates a file for a repo without one, and `--force` overwrites the tiers.
 5. Prefer hk's builtin linter settings.
-6. **Steps live in tier mappings named by moment** (`commitGates` / `pushGates`, see `assets/.config/hk.pkl`); hooks only compose tiers. The scaffold
-   stubs `pushGates` empty to be filled late if no gates defined.
-7. **`check` mounts the union of all tiers** (`steps { ...commitGates; ...pushGates }`) and is the one command CI runs; local hooks mount
-   subsets by cost (`pre-commit` = commitGates, `pre-push` = pushGates). Anything outside the union — an inline hook step, an unmounted tier —
-   is invisible to CI.
+6. **Steps live in tier mappings named by moment** (`commitGates` / `pushGates` / `testGates`, see `assets/.config/hk.pkl`); hooks only compose tiers. Linters run at commit and tests at
+   push. The scaffold stubs `pushGates` empty to be filled late, and mounts `mise run test` in `testGates`.
+7. **`check` mounts the union of the lint tiers** (`steps { ...commitGates; ...pushGates }`) and is the one lint command CI runs; tests stay out of it. Local hooks mount subsets by cost
+   (`pre-commit` = commitGates, `pre-push` = pushGates + testGates). `testGates` holds only `mise run test`, so CI runs the same tests by calling that task; a second test step goes in
+   the task, not the tier. Anything outside those, e.g. an inline hook step or an unmounted tier, is invisible to CI.
 8. Avoid adding linter files to root directory when they can live elsewhere (e.g .config/); to keep using Builtins prefer the linter's config env var, and splice `--config` into the builtin's own
    command where it has none. Then prove the config is read: a config the tool cannot find falls back to defaults and the step stays green, a **vacuous green**, the check that passes
    because it checked nothing. Every wiring below ends with the test that rules one out.

@@ -7,7 +7,7 @@ license: MIT
 argument-hint: "Skill-fy this skill | Audit this skill | Scaffold a skill <name>"
 metadata:
   author: sherifabdlnaby
-  version: "0.2.0"
+  version: "0.2.1"
 ---
 
 # skill-fy
@@ -22,7 +22,7 @@ Don't copy an example's shape verbatim into a skill it doesn't fit just to follo
 1. **Scaffold** and write the first version of a new skill.
 2. **Skill-fy** an existing skill: audit it against the doctrine below, trace how an agent reads it, transform it on approval.
 
-Both hand off a draft unless asked otherwise. Build it talking with the user, expect the user to hand edit parts, A skill gets good when its owner cuts it down to what they actually mean.
+Both give the user a draft unless asked otherwise. Build it talking with the user, expect the user to hand edit parts, A skill gets good when its owner cuts it down to what they actually mean.
 
 # How to use THIS Skill
 
@@ -36,7 +36,7 @@ Load the **writing-for-agents** skill tool first when it is installed. It carrie
 ## Router
 
 **Scaffold a new skill, or add a reference page to one** -> [`references/scaffold.md`](references/scaffold.md)
-Intake, invocation decision, layout, the skeletons, frontmatter, build order (description last), reference-page shapes (commands, inventory, on-failure), the trace before handoff.
+Intake, invocation decision, layout, the skeletons, frontmatter, build order (description last), reference-page shapes (commands, inventory, on-failure), the trace before review.
 
 **Skill-fy an existing skill** (audit + transform) -> [`references/skill-fy.md`](references/skill-fy.md)
 Inventory, the trace (one walk per task, a verdict per hop), findings with disagreements, convert on approval, the checklist. References every doctrine section below.
@@ -192,8 +192,8 @@ For model-invoked:
 Process floor for both modes; hold to it even when fixated on one task.
 
 1. **The owner decides.** Put every shaping call to the user; the audit argues, it does not overrule.
-2. **Trace before handoff.** Every draft and every audit walks the graph once ([`skill-fy.md`](references/skill-fy.md#2-trace)); an orphan page or a performative split never ships.
+2. **Trace before review.** Every draft and every audit walks the graph once ([`skill-fy.md`](references/skill-fy.md#2-trace)); an orphan page or a performative split never ships.
 3. **A disputed rule is settled by a run**, not by debate ([`evals.md`](references/evals.md)).
 4. **Strip pass, then description.** Voice strip over everything, then the description, last.
 5. **Copy shapes from the skeletons**, never retype them from prose. A copied file doesn't drift.
-6. **Hand off as a draft** with a note on what you'd cut first.
+6. **Give the user a draft** with a note on what you'd cut first.

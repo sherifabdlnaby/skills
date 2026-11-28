@@ -22,31 +22,50 @@ def run_hook(payload):
 
 
 class Triggers(unittest.TestCase):
-    def test_handoff_and_commit_commands_trigger(self):
+    def test_pr_commands_get_the_pr_reminder(self):
         for command in (
-            "git commit -m 'x'",
-            "git -C repo push -u origin HEAD",
-            "git -c user.email=a@b -c user.name=a commit -m x",
-            "git --no-pager -C repo commit --amend",
-            "mise run check && git commit -q -m x",
             "gh pr create --draft --title t --body-file b.md",
             "gh pr ready 12",
             "gh stack submit --auto",
+            "gh stack link a b c",
+            "git push -u origin HEAD && gh pr create --draft",
         ):
             with self.subTest(command=command):
-                self.assertTrue(skill_reminder.triggered(command))
+                self.assertEqual(
+                    skill_reminder.reminder(command), skill_reminder.PR_MESSAGE
+                )
 
-    def test_other_commands_do_not(self):
+    def test_push_gets_the_push_reminder(self):
         for command in (
+            "git push",
+            "git -C repo push -u origin HEAD",
+            "git -c user.email=a@b -c user.name=a push",
+            "git --no-pager -C repo push --force-with-lease",
+            "mise run check && git push -q",
+            "gh stack push",
+            "gh stack sync",
+        ):
+            with self.subTest(command=command):
+                self.assertEqual(
+                    skill_reminder.reminder(command), skill_reminder.PUSH_MESSAGE
+                )
+
+    def test_other_commands_get_none(self):
+        for command in (
+            "git commit -m 'x'",
+            "git -C repo commit --amend",
+            'git commit -m "fix: git push docs"',
+            "echo 'run gh pr create later'",
+            "gh pr ready --undo 12",
             "git status",
             "git log --oneline",
             "gh pr view 3",
-            "echo commit",
-            "git log --grep commit",
+            "echo push",
+            "git log --grep push",
             None,
         ):
             with self.subTest(command=command):
-                self.assertFalse(skill_reminder.triggered(command))
+                self.assertIsNone(skill_reminder.reminder(command))
 
 
 class Output(unittest.TestCase):
@@ -59,7 +78,7 @@ class Output(unittest.TestCase):
             }
         )
         self.assertIn('"additionalContext"', out)
-        self.assertIn("once at handoff", out)
+        self.assertIn("human-review-ready", out)
 
     def test_cursor_shape(self):
         out = run_hook(
