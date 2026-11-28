@@ -6,8 +6,8 @@ live in [`branches.md`](./branches.md); this file holds the rules those rely on.
 
 ## Rules
 
-- **Rebase when you can.** At the first logic hunk (see [Conflicts](#conflicts))
-- **`git pull --ff-only`.** A diverged branch stops and is surfaced
+- **Rebase when you can.** A logic hunk stops it, see [Conflicts](#conflicts).
+- **`git pull --ff-only`.** A diverged branch stops and is surfaced.
 - **Run the rebase bare.** No backup up front. A clean replay never needs one, and `ORIG_HEAD` holds
   the pre-rebase tip either way. Snapshot at the conflict, see [Conflicts](#conflicts).
 - **Force-push only with `--force-with-lease`**, never plain `--force` without the user's confirmation.
@@ -58,15 +58,13 @@ repo's tests and checks before you push.
 
 ### After a rebase
 
-A rebase isn't done when it exits 0; it's done when the content provably survived. Run this after
-every rebase, conflict or not:
+Run this after every rebase, conflict or not:
 
 ```
 git range-diff ORIG_HEAD...HEAD
 ```
 
-`=` marks a commit that came through identically, `!` one whose content changed, and a lone `<` or
-`>` a commit that exists on only one side. Context-line drift behind a `!` is normal. Vanished
+Context-line drift behind a `!` is normal. Vanished
 commits (except the ones a squash folds on purpose) and unexplained diffs are not: stop and surface them, `ORIG_HEAD` still has the original.
 
 A clean exit is not evidence on its own. `rerere` replays a resolution you made once without

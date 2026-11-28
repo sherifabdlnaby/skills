@@ -3,8 +3,8 @@
 What each skill costs an agent's context window. The [project README](../README.md) says what each one does.
 
 <p>
-  <img src="https://img.shields.io/badge/All%20SKILL.md-37%2C919%20tokens-2f80ed?style=flat-square" alt="All SKILL.md: 37,919 tokens" />
-  <img src="https://img.shields.io/badge/All%20Markdown-120%2C503%20tokens-2ea44f?style=flat-square" alt="All Markdown: 120,503 tokens" />
+  <img src="https://img.shields.io/badge/All%20SKILL.md-37%2C991%20tokens-2f80ed?style=flat-square" alt="All SKILL.md: 37,991 tokens" />
+  <img src="https://img.shields.io/badge/All%20Markdown-120%2C524%20tokens-2ea44f?style=flat-square" alt="All Markdown: 120,524 tokens" />
 </p>
 
 Token estimates use tiktoken's `o200k_base` encoding. `SKILL.md` is the entry prompt; the total adds every
@@ -19,7 +19,7 @@ than read, so they are left out.
 | [`cicd-fy`](cicd-fy/)                                       |  `1,542` | `15,981` |
 | [`coding`](coding/)                                         |  `3,186` |  `3,186` |
 | [`fast-feedback-mode`](fast-feedback-mode/)                 |    `410` |    `410` |
-| [`git`](git/)                                               |  `1,831` | `12,439` |
+| [`git`](git/)                                               |  `1,949` | `12,506` |
 | [`grill-me`](grill-me/)                                     |     `61` |     `61` |
 | [`grilling`](grilling/)                                     |    `642` |    `642` |
 | [`mise-fy`](mise-fy/)                                       |  `2,525` | `39,790` |
@@ -30,7 +30,7 @@ than read, so they are left out.
 | [`variants/afk-careful`](variants/afk-careful/)             |     `97` |     `97` |
 | [`variants/afk-soon`](variants/afk-soon/)                   |    `152` |    `152` |
 | [`variants/afk-yolo`](variants/afk-yolo/)                   |    `110` |    `110` |
-| [`variants/watch-pr`](variants/watch-pr/)                   |    `646` |    `646` |
+| [`variants/watch-pr`](variants/watch-pr/)                   |    `600` |    `600` |
 | [`variants/watch-pr-ci`](variants/watch-pr-ci/)             |    `256` |    `256` |
 | [`variants/watch-pr-comments`](variants/watch-pr-comments/) |    `251` |    `251` |
 | [`wait-what`](wait-what/)                                   |    `185` |    `185` |
@@ -60,16 +60,16 @@ than read, so they are left out.
 | `cicd-fy`                    | [`references/security.md`](cicd-fy/references/security.md)                                         |   `814` |
 | `coding`                     | [`SKILL.md`](coding/SKILL.md)                                                                      | `3,186` |
 | `fast-feedback-mode`         | [`SKILL.md`](fast-feedback-mode/SKILL.md)                                                          |   `410` |
-| `git`                        | [`SKILL.md`](git/SKILL.md)                                                                         | `1,831` |
-| `git`                        | [`references/attach.md`](git/references/attach.md)                                                 |   `546` |
-| `git`                        | [`references/branches.md`](git/references/branches.md)                                             | `1,791` |
+| `git`                        | [`SKILL.md`](git/SKILL.md)                                                                         | `1,949` |
+| `git`                        | [`references/attach.md`](git/references/attach.md)                                                 |   `528` |
+| `git`                        | [`references/branches.md`](git/references/branches.md)                                             | `1,779` |
 | `git`                        | [`references/commits.md`](git/references/commits.md)                                               |   `873` |
-| `git`                        | [`references/pr-body.md`](git/references/pr-body.md)                                               | `1,876` |
-| `git`                        | [`references/pull-requests.md`](git/references/pull-requests.md)                                   | `1,531` |
-| `git`                        | [`references/rebase.md`](git/references/rebase.md)                                                 |   `835` |
+| `git`                        | [`references/pr-body.md`](git/references/pr-body.md)                                               | `1,925` |
+| `git`                        | [`references/pull-requests.md`](git/references/pull-requests.md)                                   | `1,486` |
+| `git`                        | [`references/rebase.md`](git/references/rebase.md)                                                 |   `777` |
 | `git`                        | [`references/review-responses.md`](git/references/review-responses.md)                             |   `643` |
-| `git`                        | [`references/watch-flags.md`](git/references/watch-flags.md)                                       |   `666` |
-| `git`                        | [`references/watch.md`](git/references/watch.md)                                                   | `1,847` |
+| `git`                        | [`references/watch-flags.md`](git/references/watch-flags.md)                                       |   `657` |
+| `git`                        | [`references/watch.md`](git/references/watch.md)                                                   | `1,889` |
 | `grill-me`                   | [`SKILL.md`](grill-me/SKILL.md)                                                                    |    `61` |
 | `grilling`                   | [`SKILL.md`](grilling/SKILL.md)                                                                    |   `642` |
 | `mise-fy`                    | [`SKILL.md`](mise-fy/SKILL.md)                                                                     | `2,525` |
@@ -100,7 +100,7 @@ than read, so they are left out.
 | `variants/afk-careful`       | [`SKILL.md`](variants/afk-careful/SKILL.md)                                                        |    `97` |
 | `variants/afk-soon`          | [`SKILL.md`](variants/afk-soon/SKILL.md)                                                           |   `152` |
 | `variants/afk-yolo`          | [`SKILL.md`](variants/afk-yolo/SKILL.md)                                                           |   `110` |
-| `variants/watch-pr`          | [`SKILL.md`](variants/watch-pr/SKILL.md)                                                           |   `646` |
+| `variants/watch-pr`          | [`SKILL.md`](variants/watch-pr/SKILL.md)                                                           |   `600` |
 | `variants/watch-pr-ci`       | [`SKILL.md`](variants/watch-pr-ci/SKILL.md)                                                        |   `256` |
 | `variants/watch-pr-comments` | [`SKILL.md`](variants/watch-pr-comments/SKILL.md)                                                  |   `251` |
 | `wait-what`                  | [`SKILL.md`](wait-what/SKILL.md)                                                                   |   `185` |

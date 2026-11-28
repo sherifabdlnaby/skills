@@ -30,21 +30,21 @@ gh pr view --json number,url,headRefName,state,isDraft
 
 ## Start
 
-1. **Draft PR:** run `flick` once, alongside the watch, not before it. Chase beyond that (hold it
-   open, flick again) only if I told you this repo has a review bot; me naming the bot counts.
+1. **Draft PR:** flick it once, per the watch reference's draft rules.
 2. **Existing review threads:** unresolved threads already on the PR are not news to the watch.
    Fetch them per the **git** skill's review-responses Batching rules
    and address them first.
 
 ## The watch
 
+Use the harness's PR-watch tool when it has one, per the watch reference. Else:
+
 ```
 python3 <git-skill-dir>/scripts/pr-watch.py watch --pr <N> --repo <OWNER/REPO> --watcher <id> --until quiet --max-total <s>
 ```
 
-Run it through the cheap sub-agent the watch reference describes. React per the verdict: `EVENT`
-means act and relaunch, `STALE` means one ⚠️ line for me and relaunch, `QUIET` means relaunch, `DONE`
-means digest and stop.
+Run it through the cheap sub-agent the watch reference describes, and react per its verdict table.
+On `DONE`: digest and stop.
 
 ## Time Budget
 

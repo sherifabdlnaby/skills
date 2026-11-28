@@ -7,8 +7,6 @@ Read it before you draft.
 
 Apply [SKILL.md](../SKILL.md) voice rules to every title, body, and comment.
 
-`<trunk>` is the repo's default branch, usually `main`.
-
 ## Opening a PR: pre-flight
 
 In a stack, `gh stack submit --auto` opens the PRs and this section does not run; see
@@ -62,8 +60,7 @@ so keep it. A literal `N` stays literal. A merged stack keeps `[2/N]` forever
 ## Running `gh pr create`
 
 - Body via `--body-file`, so quoting never eats backticks or `$`, and the file stays editable for the next update.
-- `--attach <file>` uploads a picture or video into the body. Repeatable, also on `gh pr edit` and `gh pr comment`. Use it; a version number is not a preflight.
-  When to attach: [Visuals](./pr-body.md#visuals). How the upload works: [`attach.md`](./attach.md).
+- `--attach <file>` for a picture or video. When to attach: [Visuals](./pr-body.md#visuals). The flag and how the upload works: [`attach.md`](./attach.md).
 - `--assignee @me`, so PRs land in the user's assigned queue.
 - `--draft` by default unless told otherwise; lets the user inspect first.
 - `--base <branch>` for any PR above the bottom of a stack. The stack relationship lives in `--base`; without it the PR targets `<trunk>` and the stack collapses.

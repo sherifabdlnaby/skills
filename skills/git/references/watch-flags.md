@@ -1,15 +1,14 @@
 # pr-watch flags
 
 Every knob of [`scripts/pr-watch.py`](../scripts/pr-watch.py). The commands in
-[`watch.md`](./watch.md) are the happy path; come here when they do not fit. `--help` on each
-subcommand is the authority when the two disagree.
+[`watch.md`](./watch.md) are the happy path; come here when they do not fit.
 
 ## `watch`
 
 | flag                               | default             | what it does                                                                                                                                                                                                           |
 | ---------------------------------- | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `--pr`                             | current branch's PR | number or URL                                                                                                                                                                                                          |
-| `--repo`                           | from the PR URL     | `owner/repo`; needed when `--pr` is a number outside the repo                                                                                                                                                          |
+| `--repo`                           | current repo        | `owner/repo`; needed when `--pr` is a number outside the repo. A `--pr` URL carries its own                                                                                                                            |
 | `--watcher`                        | `default`           | state namespace; one per concurrent watcher on the same PR                                                                                                                                                             |
 | `--state`                          | derived             | explicit snapshot path, overrides `--watcher`                                                                                                                                                                          |
 | `--until`                          | `quiet`             | `green`: all checks passed. `quiet`: green, no bot review pending, silence for `--comment-grace`. `closed`: only merge/close                                                                                           |
