@@ -7,7 +7,7 @@ license: MIT
 argument-hint: "[loose|balanced|strict] [PR number or URL]"
 metadata:
   author: sherifabdlnaby
-  version: "0.8.1"
+  version: "0.9.0"
 ---
 
 # review
@@ -39,23 +39,20 @@ Own work and someone else's PR run every step. Replies run only step 5, with no 
 
 ## Levels
 
-Every coding rule applies at every level. The level sets how costly a breach must be to fix after merge before you raise it:
+Every coding rule applies at every level. coding marks each rule firm, default, or loose; the level sets which breaches you raise. The levels add up:
 
-- **One-way door**: persisted state, migrations, released behavior others rely on (an API, a CLI flag, a config key, an event), a structure later changes must work around. A doc or a name
-  that describes one is a two-way door.
-- **Two-way door**: a rename or refactor an agent sweeps in one pass.
-
-coding's change groups map to the doors: Behavior and contracts is often a one-way door, Design becomes one once other code builds on it, Readability is a
-two-way door.
-
-The levels add up:
-
-- **`loose`**: broken behavior and one-way doors, when you are sure.
-- **`balanced`**: also likely findings, and two-way breaches that cost every reader time. One finding per pattern, its sites named.
+- **`loose`**: broken behavior, and breaches of firm and default rules, when you are sure.
+- **`balanced`**: also likely findings, and breaches of loose rules that cost every reader time. One finding per pattern, its sites named.
 - **`strict`**: every breach, and your opinions.
 
-A finding is a **breach** (the rule and its cost here) or an **opinion** (no rule covers it; `opinion:`, `strict` only, never blocks). It is **overall** (the approach, the scope, a missing piece)
-or **inline**. It is **blocking** when it breaks behavior or is a one-way door; at `strict`, every breach in code you wrote blocks.
+| Level       | Rules                                                                | A skip needs                       | **review** `loose`        | `balanced`                        | `strict`                   |
+| ----------- | -------------------------------------------------------------------- | ---------------------------------- | ------------------------- | --------------------------------- | -------------------------- |
+| **Firm**    | `M1`-`M5`, `M17`, `M9`, `H1`, `T1`, `T3`, `C0`, and any one-way door | a human reviewer's approval        | raised; blocks            | raised; blocks                    | raised; blocks             |
+| **Default** | Design, Tests                                                        | the user's approval, or a yolo run | raised; fixed in own code | raised; blocks in own code        | raised; blocks in own code |
+| **Loose**   | Readability, comments, docs, human-facing text                       | a stated cost                      | not raised                | raised when it costs every reader | raised; blocks in own code |
+
+A finding is a **breach** (the rule and its cost here) or an **opinion** (no rule covers it; `opinion:`, `strict` only, never blocks). It is **overall** (the approach, the scope, a missing piece) or
+**inline**. It is **blocking** as the table says, or when it breaks behavior. A deviation the author wrote down does not clear a breach; only the approval in "A skip needs" does.
 
 The report starts with the verdict or the state, then each blocking finding in one line, overall first. Point to the draft, file, or commit for the rest. Leave out what passed.
 
@@ -74,9 +71,9 @@ Scope: the files you were given, else the branch diff from its merge-base, worki
 The **git** skill fetches the round and posts. Triage each comment, by merit and cost, as a finding at the level. A bot and a person get the same test.
 
 - **You would raise it**: fix it. A right nit costs less to fix than to argue.
-- **You would not**: push back once, with the cost; when it asks to break a coding rule, name the rule. On a two-way door (taste, style), follow the reviewer if they insist.
+- **You would not**: push back once, with the cost; when it asks to break a coding rule, name the rule. On a loose rule (taste, style), follow the reviewer if they insist.
 - **"Handle this corner case"**: name the input that reaches it. Reachable: fix it, with a test. Not reachable: push back per `M9`, and offer a follow-up.
-- **It asks for a decision** (a design choice, a one-way door): the user decides, unless they told you to decide (e.g. watch-pr's `humans`). Change no code for it.
+- **It asks for a decision** (a design choice, a firm rule): the user decides, unless they told you to decide (e.g. watch-pr's `humans`). Change no code for it.
 
 ## Attended and unattended
 

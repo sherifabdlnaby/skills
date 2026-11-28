@@ -9,12 +9,17 @@ project changes.
 
 ## How it works
 
-Rules are grouped by what a breach costs after merge, and that cost sets how firm each one is. A firm rule (behavior and contracts, and a few others such as asking before code for an unlikely edge
-case) bends only with a human reviewer's approval. A default rule (design, tests) bends with a reason the reviewer can see. A loose rule (readability, comments, docs) bends when following it costs
-more than it saves. Take the simple,
-idiomatic path and the smallest diff, ask before adding code for unlikely edge cases, keep one source of truth, separate concerns, tolerate limited duplication until the shared concept is clear, and
-make established extension points easy to extend. Opportunistic cleanup stays separate from feature work so each change remains reviewable. State changes converge safely on rerun, and validation sits
-at system boundaries. Each rule has a stable ID that a review finding cites.
+Rules are grouped by what a breach costs after merge, and that cost sets how firm each one is and how [`review`](../review/README.md) treats a breach at each of its levels:
+
+| Rule level (`coding`) | Rules                                                                      | A skip needs                       | `/review loose`                  | `/review balanced`                  | `/review strict`                  |
+| --------------------- | -------------------------------------------------------------------------- | ---------------------------------- | -------------------------------- | ----------------------------------- | --------------------------------- |
+| **Firm**              | behavior and contracts, any one-way door, and `M9`, `H1`, `T1`, `T3`, `C0` | a human reviewer's approval        | reported, blocks                 | reported, blocks                    | reported, blocks                  |
+| **Default**           | design, tests                                                              | the user's approval, or a yolo run | reported; fixed in your own code | reported; blocks in your own code   | reported; blocks in your own code |
+| **Loose**             | readability, comments, docs, human-facing text                             | a stated cost                      | not reported                     | reported when it costs every reader | reported; blocks in your own code |
+
+In short: take the simple, idiomatic path and the smallest diff, ask before adding code for unlikely edge cases, keep one source of truth, separate concerns, tolerate limited duplication until the
+shared concept is clear, and make established extension points easy to extend. Opportunistic cleanup stays separate from feature work so each change remains reviewable. State changes converge safely
+on rerun, and validation sits at system boundaries. Each rule has a stable ID that a review finding cites.
 
 Debugging fixes the first place the system went wrong, not where the symptom showed, and work counts as done only when the real artifact shows it. A repeated correction leads to a suggested check.
 While working, the agent runs the tests of the code it changes and of its callers, and the repo's commit and push hooks run the linters and the rest of the suite. Before the owner gets the work to

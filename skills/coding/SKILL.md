@@ -13,12 +13,15 @@ metadata:
 
 Each rule has a stable ID (`M1`, `T2`, `C7`) that a finding or a check cites. A retired ID is never reused.
 
-**How firm a rule is** follows what a breach costs after merge:
+**How firm a rule is** follows what a breach costs after merge: firm is a one-way door (callers, stored data, or people depend on it before anyone can fix it), default gets costly once code
+builds on it, loose is a two-way door a later rename or sweep fixes. A breach of any rule is firm when it persists state, changes released behavior (an API, a CLI flag, a config key, an event), or
+shapes a structure later changes must work around. The author cannot approve their own skip of a firm rule.
 
-- **Firm**: a one-way door (callers, stored data, or people depend on it before anyone can fix it): `M1`-`M5` and `M17`, plus `M9`, `H1`, `T1`, `T3`, and `C0`. Deviate only with a
-  human reviewer's approval; the author cannot approve their own deviation.
-- **Default**: costly once code builds on it (Design, Tests). Deviate only with the reason written where the reviewer sees it, e.g. the PR body's decisions.
-- **Loose**: a two-way door that a later rename, refactor, or sweep fixes (Readability, comments, docs, human-facing text). Deviate when you can state what following the rule would cost here.
+| Level       | Rules                                                                | A skip needs                       | **review** `loose`        | `balanced`                        | `strict`                   |
+| ----------- | -------------------------------------------------------------------- | ---------------------------------- | ------------------------- | --------------------------------- | -------------------------- |
+| **Firm**    | `M1`-`M5`, `M17`, `M9`, `H1`, `T1`, `T3`, `C0`, and any one-way door | a human reviewer's approval        | raised; blocks            | raised; blocks                    | raised; blocks             |
+| **Default** | Design, Tests                                                        | the user's approval, or a yolo run | raised; fixed in own code | raised; blocks in own code        | raised; blocks in own code |
+| **Loose**   | Readability, comments, docs, human-facing text                       | a stated cost                      | not raised                | raised when it costs every reader | raised; blocks in own code |
 
 The process rules (Debugging and verifying, Human-review-ready) have no door: follow them.
 

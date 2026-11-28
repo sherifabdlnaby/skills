@@ -13,8 +13,17 @@ One review skill. What you ask for picks the job:
 
 The rules are not here. They live in [`coding`](../coding/README.md), so a rule you add there applies to every review the same day. This skill only sets how strict to be:
 
-- **`loose`, `balanced`, `strict`** (`/review loose #123`): every rule applies at every level; the level sets how costly a breach must be to raise. Defaults: `strict` on your own work,
-  `balanced` on others' PRs and on replies.
+- **`loose`, `balanced`, `strict`** (`/review loose #123`): every rule applies at every level; `coding` marks each rule firm, default, or loose, and the level sets which of those breaches to raise.
+  Defaults: `strict` on your own work, `balanced` on others' PRs and on replies.
+
+| Rule level (`coding`) | Rules                                                                      | A skip needs                       | `/review loose`                  | `/review balanced`                  | `/review strict`                  |
+| --------------------- | -------------------------------------------------------------------------- | ---------------------------------- | -------------------------------- | ----------------------------------- | --------------------------------- |
+| **Firm**              | behavior and contracts, any one-way door, and `M9`, `H1`, `T1`, `T3`, `C0` | a human reviewer's approval        | reported, blocks                 | reported, blocks                    | reported, blocks                  |
+| **Default**           | design, tests                                                              | the user's approval, or a yolo run | reported; fixed in your own code | reported; blocks in your own code   | reported; blocks in your own code |
+| **Loose**             | readability, comments, docs, human-facing text                             | a stated cost                      | not reported                     | reported when it costs every reader | reported; blocks in your own code |
+
+A reason the author wrote down does not clear a breach; only the approval in the "A skip needs" column does.
+
 - An opinion that no rule covers is raised only at `strict`, and never blocks.
 
 Your own work and others' PRs also get a fresh-context subagent that hunts bugs while the main agent applies `coding`, plus [`no-comments`](../no-comments/README.md) and
