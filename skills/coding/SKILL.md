@@ -71,7 +71,8 @@ A breach here is a two-way door: it costs each reader time, and a later rename, 
 ## Tests
 
 - **Test behavior, not implementation**: a test fails when the behavior breaks and passes when only the internals change. Drive it through the public interface of the unit that owns the behavior, and
-  derive the expected value from the requirement, never from the code under test. A tautological test is a checksum: correct and broken code pass it alike.
+  derive the expected value from the requirement, never from the code under test. A tautological test is a checksum: correct and broken code pass it alike. Signs: it asserts the value a mock was told
+  to return, computes the expected value with the code under test, snapshots what the code just wrote, or only checks that nothing throws.
 - **Cover the change**: each behavior the change adds or changes gets a test. An input variant gets its own test only when the spec names it or the code handles it on its own
   path. A bug fix gets a regression test you saw fail without the fix.
 - **Deterministic**: the test sets every input, the time included: pass the clock in or patch it, and read no `now()` in a test. No sleeps, live network, or test-order dependence. A flaky test

@@ -7,7 +7,7 @@ license: MIT
 argument-hint: "[loose|balanced|strict] [PR number or URL]"
 metadata:
   author: sherifabdlnaby
-  version: "0.4.0"
+  version: "0.5.0"
 ---
 
 # review
@@ -33,7 +33,8 @@ Replies run only the last step, on each comment.
    fresh reader the author cannot bias. At `loose` and `balanced`, tell no-comments to do the pass in this context, without the subagent. A reviewer (not the author) asks both for a report
    only: findings, no edits.
 3. **Past the diff.** A deleted line is a Chesterton's fence: name what it guaranteed and where the new code still does. For a changed signature, return shape, or precondition, read its callers.
-4. **Tests.** Hold the diff's tests, and the ones it lacks, to coding's Tests rules. Run them.
+4. **Tests.** Hold the diff's tests, and the ones it lacks, to coding's Tests rules. Run them. When it is cheap, break the code a new test covers (flip a condition, return a constant):
+   a test that still passes is tautological, a finding.
 5. **Name the failure, then raise.** Each finding names its failure: the input, state, or next change that breaks. Reproduce it when that is cheap (a test, a command); otherwise point to the lines
    that show it. Drop a finding only on proof (a quoted line, a guard). "Unlikely" is not proof. The fix it asks for obeys coding too: when a rule rejects that code (a guard the spec does not demand),
    the finding is an opinion at most. Then judge it at the level.
@@ -77,6 +78,14 @@ The **git** skill fetches the round and posts. Here, triage each comment as a fi
 - **You would raise it**: fix it.
 - **You would not**: push back with the cost. When it asks to break a coding rule, name the rule.
 - **It asks for a decision** (a design choice, a one-way door): the user decides. Change no code for it, give the user the options, and leave the thread open.
+
+Common cases:
+
+- **A nit that is right and cheap**: fix it. A fix costs less than a thread.
+- **A nit of taste, or against the repo's style**: push back once and name the style. It is a two-way door, so follow it if they insist.
+- **"Handle this corner case"**: name the input that reaches it. Reachable: fix it, with a test. Not reachable: push back per coding's speculative edge cases rule (how likely, what the code
+  costs), and offer a follow-up.
+- **A bot's corner case**: the same test, on merit only.
 
 ## Posting
 
