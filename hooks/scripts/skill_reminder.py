@@ -26,7 +26,8 @@ PR_MESSAGE = (
 )
 PUSH_MESSAGE = (
     "Reminder: load the coding and git skills if not loaded. If this push makes the work human-review-ready, "
-    "or adds a large new diff to a PR, run coding rule H1 (no-comments, no-docs, then review). A small fix does not."
+    "or adds a function, a file, or a command to a PR (a review round too), run coding rule H1 (no-comments, no-docs, then review). "
+    "A one-line nit or a rebase does not."
 )
 
 
