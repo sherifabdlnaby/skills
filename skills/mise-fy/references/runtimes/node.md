@@ -45,6 +45,7 @@ Each shim then decides **which version of the PM to run** by reading the `packag
 **Net:** pinning `node` in mise fixes the *runtime* but not the *package manager*.
 The `packageManager` field is what pins the PM.
 Set it so Corepack-on and Corepack-off contributors (and CI) all converge on one version.
+The lockfile (`package-lock.json` / `pnpm-lock.yaml`) pins *dependency* versions; it does **not** pin the PM.
 
 ### Other
 

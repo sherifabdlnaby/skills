@@ -95,6 +95,7 @@ Caveats (why it's opt-in):
   and rewrite `mise.lock`, which an auto-fix job then commits. The reference workflows set `MISE_LOCKED: "1"` in the job env instead of passing `install_args: "--locked"`.
 - **`cache: true` caches installed tools**, and `--locked` never re-checks a tool that is already installed. The reference workflows set `cache: false` and cache
   `~/.cache/mise/downloads-cas` with `actions/cache` before the mise step (see [`../ci.md`](../ci.md#caching)).
+- **`persist-credentials: false`** on checkout unless a later step pushes with the checkout token.
 - **`check --pr` checks the wrong files in CI unless you set `origin/HEAD`.**
   hk's `--pr` is shorthand for `--from-ref DEFAULT_BRANCH --to-ref HEAD`, and it
   resolves `DEFAULT_BRANCH` from the remote's `origin/HEAD` symbolic ref.
@@ -112,7 +113,14 @@ Caveats (why it's opt-in):
   The reference workflow does this inline at the top of the `Run check` step —
   the `|| true` covers a manual `--pr` dispatch on the default branch, where the
   diff is an empty no-op.
-- **zizmor's `template-injection` auto-fix is held back as "unsafe"**, so move `${{ … }}` out of `run:` into the step's `env:` by hand.
+- **Never interpolate `${{ … }}` straight into a `run:` block.**
+  Values like `github.ref_name`, branch names, or PR titles can carry shell
+  metacharacters; zizmor flags this `template-injection` (High).
+  Pass them via the step's `env:` and reference the shell var instead:
+  `env: { REF_NAME: ${{ github.ref_name }} }`, then `$REF_NAME` in the script.
+  The reference workflow does exactly this.
+  zizmor's auto-fix for it is held back as "unsafe", so apply the env
+  indirection by hand.
 - **Pin `shellcheck` next to `jactionlint`.** jactionlint shells out to shellcheck to lint `run:` blocks; unpinned, the mise shim errors and the step fails. Add both to `[tools]`.
 
 ## Minimal job

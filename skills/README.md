@@ -4,7 +4,7 @@ What each skill costs an agent's context window. The [project README](../README.
 
 <p>
   <img src="https://img.shields.io/badge/All%20SKILL.md-36%2C597%20tokens-2f80ed?style=flat-square" alt="All SKILL.md: 36,597 tokens" />
-  <img src="https://img.shields.io/badge/All%20Markdown-119%2C320%20tokens-2ea44f?style=flat-square" alt="All Markdown: 119,320 tokens" />
+  <img src="https://img.shields.io/badge/All%20Markdown-119%2C476%20tokens-2ea44f?style=flat-square" alt="All Markdown: 119,476 tokens" />
 </p>
 
 Token estimates use tiktoken's `o200k_base` encoding. `SKILL.md` is the entry prompt; the total adds every
@@ -22,7 +22,7 @@ than read, so they are left out.
 | [`git`](git/)                                               |  `1,858` | `13,469` |
 | [`grill-me`](grill-me/)                                     |     `61` |     `61` |
 | [`grilling`](grilling/)                                     |    `642` |    `642` |
-| [`mise-fy`](mise-fy/)                                       |  `2,525` | `39,535` |
+| [`mise-fy`](mise-fy/)                                       |  `2,525` | `39,691` |
 | [`no-comments`](no-comments/)                               |    `370` |    `370` |
 | [`no-docs`](no-docs/)                                       |    `258` |    `258` |
 | [`review`](review/)                                         |    `325` |    `325` |
@@ -76,7 +76,7 @@ than read, so they are left out.
 | `mise-fy`                    | [`SKILL.md`](mise-fy/SKILL.md)                                                                     | `2,525` |
 | `mise-fy`                    | [`assets/AGENTS.md`](mise-fy/assets/AGENTS.md)                                                     |   `859` |
 | `mise-fy`                    | [`assets/README.md`](mise-fy/assets/README.md)                                                     | `1,185` |
-| `mise-fy`                    | [`references/ci/github.md`](mise-fy/references/ci/github.md)                                       | `2,435` |
+| `mise-fy`                    | [`references/ci/github.md`](mise-fy/references/ci/github.md)                                       | `2,543` |
 | `mise-fy`                    | [`references/ci.md`](mise-fy/references/ci.md)                                                     | `2,121` |
 | `mise-fy`                    | [`references/dev.md`](mise-fy/references/dev.md)                                                   | `6,069` |
 | `mise-fy`                    | [`references/docs.md`](mise-fy/references/docs.md)                                                 | `1,296` |
@@ -84,9 +84,9 @@ than read, so they are left out.
 | `mise-fy`                    | [`references/hk.md`](mise-fy/references/hk.md)                                                     | `6,252` |
 | `mise-fy`                    | [`references/hooks.md`](mise-fy/references/hooks.md)                                               |   `470` |
 | `mise-fy`                    | [`references/install.md`](mise-fy/references/install.md)                                           |   `361` |
-| `mise-fy`                    | [`references/mise-fy.md`](mise-fy/references/mise-fy.md)                                           | `2,461` |
+| `mise-fy`                    | [`references/mise-fy.md`](mise-fy/references/mise-fy.md)                                           | `2,479` |
 | `mise-fy`                    | [`references/reference-setup-and-patterns.md`](mise-fy/references/reference-setup-and-patterns.md) | `2,558` |
-| `mise-fy`                    | [`references/runtimes/node.md`](mise-fy/references/runtimes/node.md)                               | `1,391` |
+| `mise-fy`                    | [`references/runtimes/node.md`](mise-fy/references/runtimes/node.md)                               | `1,421` |
 | `mise-fy`                    | [`references/tasks.md`](mise-fy/references/tasks.md)                                               | `3,656` |
 | `mise-fy`                    | [`references/tools.md`](mise-fy/references/tools.md)                                               | `4,410` |
 | `no-comments`                | [`SKILL.md`](no-comments/SKILL.md)                                                                 |   `370` |
