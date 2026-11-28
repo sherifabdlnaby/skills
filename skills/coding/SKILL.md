@@ -6,78 +6,79 @@ description: >
 license: MIT
 metadata:
   author: sherifabdlnaby
-  version: "0.7.0"
+  version: "0.8.0"
 ---
 
 # Coding
 
 ## Making Changes
 
-**Note:** These rules are defaults; deviate only when you can state what following the rule would cost here. They are grouped by what a breach costs after merge.
+**Note:** These rules are defaults; deviate only when you can state what following the rule would cost here. Each rule has a stable ID (`M1`, `T2`, `C7`): a finding or a check cites it. They are
+grouped by what a breach costs after merge.
 
 ### Behavior and contracts
 
 A breach here is often a one-way door: callers, stored data, or other people depend on it before anyone can fix it.
 
-- **Guard at the boundary, trust inside**: validate and parse raw data into domain types where it enters (CLI args, config, network, external APIs); inside, no re-validation and no redundant nil
+- `M1` **Guard at the boundary, trust inside**: validate and parse raw data into domain types where it enters (CLI args, config, network, external APIs); inside, no re-validation and no redundant nil
   checks. The parse holds the input to what the spec demands; normalizing the spec does not ask for (trimming, defaults, coercion) is new behavior, not a guard.
-- **Fix the type, don't silence it**: no cast or ignore (`as any`, `# type: ignore`) only to make the checker pass.
-- **Migrate callers, then delete the old API**: in the same change, when no external user depends on it. No compatibility shim kept "just in case".
-- **Converge, don't replay**: a state-changing operation reads the current state and applies only the difference, so it is safe to run twice or after a crash at any point. Leftovers (locks, temp
+- `M2` **Fix the type, don't silence it**: no cast or ignore (`as any`, `# type: ignore`) only to make the checker pass.
+- `M3` **Migrate callers, then delete the old API**: in the same change, when no external user depends on it. No compatibility shim kept "just in case".
+- `M4` **Converge, don't replay**: a state-changing operation reads the current state and applies only the difference, so it is safe to run twice or after a crash at any point. Leftovers (locks, temp
   files, claimed jobs) are recognizable as stale; write to a temp path and rename into place.
-- **Separate before you serialize**: concurrent writers get their own file, key, or branch, merged where read. A lock or single writer only when one shared target is a real invariant.
+- `M5` **Separate before you serialize**: concurrent writers get their own file, key, or branch, merged where read. A lock or single writer only when one shared target is a real invariant.
 
 ### Design
 
 A breach here gets costly as code builds on it: cheap to fix in this change, expensive once other code depends on the shape.
 
-- **Simple and idiomatic**: fit the existing system and take the idiomatic way first. Keep sane system defaults; override one only when the gain is worth the extra code. Before writing a helper,
+- `M6` **Simple and idiomatic**: fit the existing system and take the idiomatic way first. Keep sane system defaults; override one only when the gain is worth the extra code. Before writing a helper,
   search the shared modules and the files next to the change, and use the one that exists.
-- **Subtract before you add** (extending an existing feature): the smallest diff that solves the problem, where possible. Remove what the change makes dead before you build. No guards,
+- `M7` **Subtract before you add** (extending an existing feature): the smallest diff that solves the problem, where possible. Remove what the change makes dead before you build. No guards,
   validators, or parsers beyond what the spec demands.
-- **Do not overfit** (adding a new system or functionality): design for the problem, not only the cases in this chat.
-- **Speculative edge cases need buy-in**: before adding code for an unlikely race or security case, tell the user the concrete failure, how likely it is, and what the code costs. Widen scope only on
-  their go-ahead.
-- **DRY**: a string, a threshold, a supported-values list has one authoritative home, easy to change/update/extend.
-- **Separation of concerns**: split code where its parts change for different reasons. Add an extension point only when the axis is promised (below).
-- **Duplication over the wrong abstraction governs structure**: tolerate two similar blocks until the shared concept is obvious (rule of three); a helper/component that needs a `mode` flag to serve
-  both callers is the wrong abstraction.
-- **Extend along the promised axis**: at three cases the axis is promised (rule of three); shape code to make the fourth easy to add, without overfitting to just today's use-cases. A case is a
+- `M8` **Do not overfit** (adding a new system or functionality): design for the problem, not only the cases in this chat.
+- `M9` **Speculative edge cases need buy-in**: before adding code for an unlikely race or security case, tell the user the concrete failure, how likely it is, and what the code costs. Widen scope only
+  on their go-ahead.
+- `M10` **DRY**: a string, a threshold, a supported-values list has one authoritative home, easy to change/update/extend.
+- `M11` **Separation of concerns**: split code where its parts change for different reasons. Add an extension point only when the axis is promised (below).
+- `M12` **Duplication over the wrong abstraction governs structure**: tolerate two similar blocks until the shared concept is obvious (rule of three); a helper/component that needs a `mode` flag to
+  serve both callers is the wrong abstraction.
+- `M13` **Extend along the promised axis**: at three cases the axis is promised (rule of three); shape code to make the fourth easy to add, without overfitting to just today's use-cases. A case is a
   variant the code switches on or repeats (a handler, a format, a provider), not a field or an argument.
-- **Don't name a general structure after its first occupant**: once something is a shared slot or grouping, name it for the axis it opens, not for today's only member. Specificity belongs on the
+- `M14` **Don't name a general structure after its first occupant**: once something is a shared slot or grouping, name it for the axis it opens, not for today's only member. Specificity belongs on the
   leaves.
 
 ### Readability
 
 A breach here is a two-way door: it costs each reader time, and a later rename, refactor, or sweep fixes it.
 
-- **Minimize reader load**: inline wrappers with one caller and layers that only forward. Returns over mutation, locals over fields over globals; derive state instead of syncing it. Early returns over
-  nesting.
-- **Tidy/Refactor separate from feature work**: an opportunistic refactor is in its own commit. Each stays reviewable.
+- `M15` **Minimize reader load**: inline wrappers with one caller and layers that only forward. Returns over mutation, locals over fields over globals; derive state instead of syncing it. Early
+  returns over nesting.
+- `M16` **Tidy/Refactor separate from feature work**: an opportunistic refactor is in its own commit. Each stays reviewable.
 
 ## Debugging and Verifying
 
-- **Fix the root cause**: the first place the system did something wrong. Ask whether the triggering state is legitimate: if yes, handle it where it broke; if not, a guard there hides the bug, so fix
-  what produced it. The fix goes in the layer that owns the behavior, not in the caller that noticed it. Look for other instances of the pattern, list them, and ask before you fix them.
-- **Attack the premise**: when two fixes that share one assumption fail the same check, write the assumption down and test it before a third fix.
-- **Prove it on the real artifact**: run the feature, read the actual value, inspect the diff. "It compiles", a self-report, or cached output is not proof. When a check passes too easily, suspect the
-  check.
-- **Clean the diff before handoff**: the handoff is the finalize step: the code is finished (code-ready), and you hand the PR or the change to the user or to review. It is not each commit or push. Run
-  the **no-comments** and **no-docs** skills on the whole diff once, right before it, then the **review** skill on your own work, and say in the handoff that you did. A later small fix (a review
-  round, a rebase) does not run them again; a large new diff does.
-- **Encode a repeated correction**: a rule that needed saying twice becomes a type, lint, or check whose error names the fix. Prose is for judgment calls only.
-- **Explain the number**: before you trust a measured number, name what limits it and rule out that it measured errors, cached or skipped work, or noise. Report it with run count and spread.
+- `V1` **Fix the root cause**: the first place the system did something wrong. Ask whether the triggering state is legitimate: if yes, handle it where it broke; if not, a guard there hides the bug, so
+  fix what produced it. The fix goes in the layer that owns the behavior, not in the caller that noticed it. Look for other instances of the pattern, list them, and ask before you fix them.
+- `V2` **Attack the premise**: when two fixes that share one assumption fail the same check, write the assumption down and test it before a third fix.
+- `V3` **Prove it on the real artifact**: run the feature, read the actual value, inspect the diff. "It compiles", a self-report, or cached output is not proof. When a check passes too easily, suspect
+  the check.
+- `V4` **Clean the diff before handoff**: the handoff is the finalize step: the code is finished (code-ready), and you hand the PR or the change to the user or to review. It is not each commit or
+  push. Run the **no-comments** and **no-docs** skills on the whole diff once, right before it, then the **review** skill on your own work, and say in the handoff that you did. A later small fix (a
+  review round, a rebase) does not run them again; a large new diff does.
+- `V5` **Encode a repeated correction**: a rule that needed saying twice becomes a type, lint, or check whose error names the fix. Prose is for judgment calls only.
+- `V6` **Explain the number**: before you trust a measured number, name what limits it and rule out that it measured errors, cached or skipped work, or noise. Report it with run count and spread.
 
 ## Tests
 
-- **Test behavior, not implementation**: a test fails when the behavior breaks and passes when only the internals change. Drive it through the public interface of the unit that owns the behavior, and
-  derive the expected value from the requirement, never from the code under test. A tautological test is a checksum: correct and broken code pass it alike. Signs: it asserts the value a mock was told
-  to return, computes the expected value with the code under test, snapshots what the code just wrote, or only checks that nothing throws.
-- **Cover the change**: each behavior the change adds or changes gets a test. An input variant gets its own test only when the spec names it or the code handles it on its own
+- `T1` **Test behavior, not implementation**: a test fails when the behavior breaks and passes when only the internals change. Drive it through the public interface of the unit that owns the behavior,
+  and derive the expected value from the requirement, never from the code under test. A tautological test is a checksum: correct and broken code pass it alike. Signs: it asserts the value a mock was
+  told to return, computes the expected value with the code under test, snapshots what the code just wrote, or only checks that nothing throws.
+- `T2` **Cover the change**: each behavior the change adds or changes gets a test. An input variant gets its own test only when the spec names it or the code handles it on its own
   path. A bug fix gets a regression test you saw fail without the fix.
-- **Deterministic**: the test sets every input, the time included: pass the clock in or patch it, and read no `now()` in a test. No sleeps, live network, or test-order dependence. A flaky test
+- `T3` **Deterministic**: the test sets every input, the time included: pass the clock in or patch it, and read no `now()` in a test. No sleeps, live network, or test-order dependence. A flaky test
   is a bug to fix, not to retry.
-- **Lowest layer that shows it, few mocks**: test where the behavior lives. Mock only what you do not own (network, clock, a third-party service).
+- `T4` **Lowest layer that shows it, few mocks**: test where the behavior lives. Mock only what you do not own (network, clock, a third-party service).
 
 ## Code Comments
 
@@ -135,20 +136,20 @@ delete it.
 
 Docs and UI strings are for the same stranger, and describe how things work now. To enforce these rules on changed docs, use the **no-docs** skill.
 
-**Document at the reader's level of abstraction** (information hiding): every layer (a UI, a CLI, an API, a module, a README) has a reader who uses it through its contract. Write what that reader
+`D1` **Document at the reader's level of abstraction** (information hiding): every layer (a UI, a CLI, an API, a module, a README) has a reader who uses it through its contract. Write what that reader
 needs to use it, and hide how it works below. This applies at every layer: the user guide does not explain the API, the API reference does not explain the database, and a module's doc does not
 explain its callers.
 
-- **Document the surprise, not the expected** (principle of least astonishment): leave out behavior the reader takes for granted or finds intuitive. Write what they would not predict: a limit, a side
-  effect, an irreversible step, a default that differs from the norm. A customer doc says "deleted projects stay restorable for 30 days", not "click Delete to delete a project".
-- **Write for what the reader lacks, not what you learned** (curse of knowledge): what you discovered while building it is not what the reader needs. Before adding a line, ask what its reader would
-  get wrong without it. If nothing, or the code or UI already shows it, leave it out.
-- **How it works now**: present tense, not every case; what to include is the job of the surprise and reader-lacks rules. History belongs in the commit message. Give today's change only the space it
-  takes in the whole system; touch outer-layer text only where what its reader sees changed.
-- **Rewrite, don't append**: when a fact changes, rewrite or remove the text that states it. Do not add a second account next to the old one.
-- **Link the source, don't copy it**: a doc points to the code, config, or command that holds a fact. A copy drifts.
-- **One doc, one mode** (Diátaxis): tutorial, how-to, reference, or explanation. Split a doc that mixes them, and link the parts.
-- **Plain words**: no `C13` words.
-- **Real names**: write the real symbol, file, flag, or command, not a synonym or a description of it.
-- **Match the voice** the doc already has.
-- **Nothing that rots**: name the set, not its members; no hard-coded counts, versions, or file lists. A count or tree the doc needs ships with the command that regenerates it.
+- `D2` **Document the surprise, not the expected** (principle of least astonishment): leave out behavior the reader takes for granted or finds intuitive. Write what they would not predict: a limit, a
+  side effect, an irreversible step, a default that differs from the norm. A customer doc says "deleted projects stay restorable for 30 days", not "click Delete to delete a project".
+- `D3` **Write for what the reader lacks, not what you learned** (curse of knowledge): what you discovered while building it is not what the reader needs. Before adding a line, ask what its reader
+  would get wrong without it. If nothing, or the code or UI already shows it, leave it out.
+- `D4` **How it works now**: present tense, not every case; what to include is the job of the surprise and reader-lacks rules. History belongs in the commit message. Give today's change only the space
+  it takes in the whole system; touch outer-layer text only where what its reader sees changed.
+- `D5` **Rewrite, don't append**: when a fact changes, rewrite or remove the text that states it. Do not add a second account next to the old one.
+- `D6` **Link the source, don't copy it**: a doc points to the code, config, or command that holds a fact. A copy drifts.
+- `D7` **One doc, one mode** (Diátaxis): tutorial, how-to, reference, or explanation. Split a doc that mixes them, and link the parts.
+- `D8` **Plain words**: no `C13` words.
+- `D9` **Real names**: write the real symbol, file, flag, or command, not a synonym or a description of it.
+- `D10` **Match the voice** the doc already has.
+- `D11` **Nothing that rots**: name the set, not its members; no hard-coded counts, versions, or file lists. A count or tree the doc needs ships with the command that regenerates it.

@@ -7,12 +7,12 @@ license: MIT
 argument-hint: "[loose|balanced|strict] [PR number or URL]"
 metadata:
   author: sherifabdlnaby
-  version: "0.6.0"
+  version: "0.7.0"
 ---
 
 # review
 
-**Load the coding skill now** if it is not loaded: it holds every rule, and this skill holds none. A finding names the coding rule it breaks; it does not restate it.
+**Load the coding skill now** if it is not loaded: it holds every rule, and this skill holds none. A finding cites the ID of the coding rule it breaks (e.g. `M7`); it does not restate it.
 
 ## Use
 
