@@ -4,7 +4,7 @@
 
 [Canonical skill instructions](SKILL.md)
 
-Use `/no-comments` to clean the comments out of a diff. The rules are not here: they live in [`coding`](../coding/README.md), under Code Comments, so there is one copy to edit. This skill loads
+Use `/no-comments` to clean the comments out of a diff. The rules are not here: they live in [`coding`](../coding/README.md), under Code comments, so there is one copy to edit. This skill loads
 `coding` and enforces those rules on the diff.
 
 It runs the vendored [`comment-sicko`](../../agents/vendor/comment-sicko.md) subagent, which reads only the diff and deletes by default. Then it checks the deletions against our keep list, which is

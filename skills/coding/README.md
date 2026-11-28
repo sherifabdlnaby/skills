@@ -9,17 +9,21 @@ project changes.
 
 ## How it works
 
-Change rules are grouped by what a breach costs after merge (behavior and contracts, design, readability), so a reviewer can weigh a finding by where its rule sits. They are defaults: take the simple,
+Rules are grouped by what a breach costs after merge, and that cost sets how firm each one is. A firm rule (behavior and contracts, and a few others such as asking before code for an unlikely edge
+case) bends only with a human reviewer's approval. A default rule (design, tests) bends with a reason the reviewer can see. A loose rule (readability, comments, docs) bends when following it costs
+more than it saves. Take the simple,
 idiomatic path and the smallest diff, ask before adding code for unlikely edge cases, keep one source of truth, separate concerns, tolerate limited duplication until the shared concept is clear, and
 make established extension points easy to extend. Opportunistic cleanup stays separate from feature work so each change remains reviewable. State changes converge safely on rerun, and validation sits
 at system boundaries. Each rule has a stable ID that a review finding cites.
 
-Debugging fixes the first place the system went wrong, not where the symptom showed, and work counts as done only when the real artifact shows it. A repeated correction becomes a check. While working,
-the agent runs the tests of the code it changes and of its callers, and the repo's commit and push hooks run the linters and the rest of the suite. Before the owner gets the work to review, a draft PR
-included, the diff gets one pass for comments, docs, and review. Tests check what callers can observe, so they fail when behavior breaks and survive a refactor.
+Debugging fixes the first place the system went wrong, not where the symptom showed, and work counts as done only when the real artifact shows it. A repeated correction leads to a suggested check.
+While working, the agent runs the tests of the code it changes and of its callers, and the repo's commit and push hooks run the linters and the rest of the suite. Before the owner gets the work to
+review, a draft PR included, the diff gets one pass for comments, docs, and review. Tests check what callers can observe, so they fail when behavior breaks and survive a refactor.
 
-Comments and documentation describe the steady state for a reader who knows the project but not the conversation that produced the change. Explanations are reserved for facts the code cannot show,
-such as a workaround's cause, a deliberate limit and its threshold, or the event that ends a TODO. Lists that can drift are replaced by the rule that defines the set.
+Comments, docs, and human-facing text share a few rules: write for a reader who knows the project but not the conversation that produced the change, and describe the steady state. Docs are read by
+agents more than by people. Human-facing text (UI, README, CLI help, release notes, user guides) uses the product's words, says what to do on an error, and hides what its layer hides. Explanations are
+reserved for facts the code cannot show, such as a workaround's cause, a deliberate limit and its threshold, or the event that ends a TODO. Lists that can drift are replaced by the rule that defines
+the set.
 
 ## Use
 

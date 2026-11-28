@@ -4,12 +4,12 @@ description: Apply the coding skill's comment rules to a diff.
 license: MIT
 metadata:
   author: sherifabdlnaby
-  version: "0.3.0"
+  version: "0.3.1"
 ---
 
 # no-comments
 
-The rules live in the **coding** skill, under Code Comments. Load it first. This skill only enforces them.
+The rules live in the **coding** skill, under Writing for the stranger and Code comments. Load it first. This skill only enforces them.
 
 Scope: the files or diff you were given, else the current diff against the base branch, working tree included.
 

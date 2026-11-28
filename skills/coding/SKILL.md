@@ -6,19 +6,27 @@ description: >
 license: MIT
 metadata:
   author: sherifabdlnaby
-  version: "0.9.0"
+  version: "0.10.0"
 ---
 
 # Coding
 
-## Making changes
+Each rule has a stable ID (`M1`, `T2`, `C7`) that a finding or a check cites. A retired ID is never reused.
 
-**Note:** These rules are defaults; deviate only when you can state what following the rule would cost here. Each rule has a stable ID (`M1`, `T2`, `C7`): a finding or a check cites it. The change
-rules below are grouped by what a breach costs after merge.
+**How firm a rule is** follows what a breach costs after merge:
+
+- **Firm**: a one-way door (callers, stored data, or people depend on it before anyone can fix it): `M1`-`M5` and `M17`, plus `M9`, `H1`, `T1`, `T3`, and `C0`. Deviate only with a
+  human reviewer's approval; the author cannot approve their own deviation.
+- **Default**: costly once code builds on it (Design, Tests). Deviate only with the reason written where the reviewer sees it, e.g. the PR body's decisions.
+- **Loose**: a two-way door that a later rename, refactor, or sweep fixes (Readability, comments, docs, human-facing text). Deviate when you can state what following the rule would cost here.
+
+The process rules (Debugging and verifying, Human-review-ready) have no door: follow them.
+
+## Making changes
 
 ### Behavior and contracts
 
-A breach here is often a one-way door: callers, stored data, or other people depend on it before anyone can fix it.
+Firm.
 
 - `M1` **Guard at the boundary, trust inside**: validate and parse raw data into domain types where it enters (CLI args, config, network, external APIs); inside, no re-validation and no redundant nil
   checks. The parse holds the input to what the spec demands; normalizing the spec does not ask for (trimming, defaults, coercion) is new behavior, not a guard.
@@ -27,34 +35,32 @@ A breach here is often a one-way door: callers, stored data, or other people dep
 - `M4` **Converge, don't replay**: a state-changing operation reads the current state and applies only the difference, so it is safe to run twice or after a crash at any point. Leftovers (locks, temp
   files, claimed jobs) are recognizable as stale; write to a temp path and rename into place.
 - `M5` **Separate before you serialize**: concurrent writers get their own file, key, or branch, merged where read. A lock or single writer only when one shared target is a real invariant.
+- `M17` **Derive state, don't sync it**: compute a value from its source instead of keeping a second copy up to date by hand. A copy goes stale.
 
 ### Design
 
-A breach here gets costly as code builds on it: cheap to fix in this change, expensive once other code depends on the shape.
+Default: cheap to fix in this change, expensive once other code depends on the shape.
 
 - `M6` **Simple and idiomatic**: fit the existing system and take the idiomatic way first. Keep sane system defaults; override one only when the gain is worth the extra code. Before writing a helper,
   search the shared modules and the files next to the change, and use the one that exists.
-- `M7` **Subtract before you add** (extending an existing feature): the smallest diff that solves the problem, where possible. Remove what the change makes dead before you build. No guards,
-  validators, or parsers beyond what the spec demands.
+- `M7` **Subtract before you add** (extending an existing feature): the smallest diff that solves the problem, where possible. Remove what the change makes dead before you build.
 - `M8` **Do not overfit** (adding a new system or functionality): design for the problem, not only the cases in this chat.
-- `M9` **Speculative edge cases need buy-in**: before adding code for an unlikely race or security case, tell the user the concrete failure, how likely it is, and what the code costs. Widen scope only
-  on their go-ahead.
+- `M9` **Speculative edge cases need buy-in** (firm): before adding code for an unlikely race or security case, tell the user the concrete failure, how likely it is, and what the code costs. Widen
+  scope only on their go-ahead.
 - `M10` **DRY**: a string, a threshold, a supported-values list has one authoritative home, easy to change or extend.
 - `M11` **Separation of concerns**: split code where its parts change for different reasons. Add an extension point only when the axis is promised (`M13`).
 - `M12` **Duplication over the wrong abstraction**: tolerate two similar blocks until the shared concept is obvious (rule of three); a helper/component that needs a `mode` flag to
   serve both callers is the wrong abstraction.
 - `M13` **Extend along the promised axis**: at three cases the axis is promised (rule of three); shape code to make the fourth easy to add. A case is a
   variant the code switches on or repeats (a handler, a format, a provider), not a field or an argument.
-- `M14` **Don't name a general structure after its first occupant**: once something is a shared slot or grouping, name it for the axis it opens, not for today's only member. Specificity belongs on the
-  leaves.
 
 ### Readability
 
-A breach here is a two-way door: it costs each reader time, and a later rename, refactor, or sweep fixes it.
+Loose: it costs each reader time, and a later rename, refactor, or sweep fixes it.
 
-- `M15` **Minimize reader load**: inline wrappers with one caller and layers that only forward. Returns over mutation, locals over fields over globals; derive state instead of syncing it. Early
-  returns over nesting.
-- `M16` **Refactor apart from feature work**: an opportunistic refactor is in its own commit, so each commit stays reviewable.
+- `M14` **Don't name a general structure after its first occupant**: once something is a shared slot or grouping, name it for the axis it opens, not for today's only member. Specificity belongs on the
+  leaves. A name others depend on (a config key, a public API) is firm under `M3`.
+- `M15` **Minimize reader load**: inline wrappers with one caller and layers that only forward. Returns over mutation, locals over fields over globals. Early returns over nesting.
 
 ## Debugging and verifying
 
@@ -63,7 +69,8 @@ A breach here is a two-way door: it costs each reader time, and a later rename, 
 - `V2` **Attack the premise**: when two fixes that share one assumption fail the same check, write the assumption down and test it before a third fix.
 - `V3` **Prove it on the real artifact**: run the feature, read the actual value, inspect the diff. "It compiles", a self-report, or cached output is not proof. When a check passes too easily, suspect
   the check.
-- `V5` **Encode a repeated correction**: a rule that needed saying twice becomes a type, lint, or check whose error names the fix. Prose is for judgment calls only.
+- `V5` **Suggest a check for a repeated correction**: when a rule needed saying twice, suggest a type, lint, or check whose error names the fix. Build it on the user's go; stop and report when it gets
+  hairy. Prose is for judgment calls only.
 - `V6` **Explain the number**: before you trust a measured number, name what limits it and rule out that it measured errors, cached or skipped work, or noise. Report it with run count and spread.
 
 ## Human-review-ready
@@ -71,28 +78,38 @@ A breach here is a two-way door: it costs each reader time, and a later rename, 
 Work is **human-review-ready** when its owner, the person who runs you, gets it to review: a PR opens (a draft too), a draft goes ready, or you say the work is finished. **Slop** is comments,
 docs, tests, and code that break this skill's rules.
 
-**The loop.** Between edits, run the tests of the code you changed and of its callers (`V3`). Leave the linters to the repo's commit hook and the rest of the suite to its push hook: commit or
-push, then read the output. When it shows no hook ran, run that part yourself (the repo's check, or its full test suite), once, before the work is human-review-ready, and suggest the **mise-fy**
-skill to add the hook.
-
 - `H1` **Clean the diff before it is human-review-ready**: once, right before, on the whole diff: 1. the **no-comments** skill, 2. the **no-docs** skill, 3. the **review** skill on your own work.
   Say that you did. A later diff that adds a function, a file, or a command runs them again on that diff, a review round too; a one-line nit or a rebase does not.
+- `H2` **The loop**: between edits, run the tests of the code you changed and of its callers (`V3`). Leave the linters to the repo's commit hook and the rest of the suite to its push hook: commit or
+  push, then read the output. When it shows no hook ran, run that part yourself (the repo's check, or its full test suite), once, before the work is human-review-ready, and suggest the **mise-fy**
+  skill to add the hook.
+- `M16` **Refactor apart from feature work**: an opportunistic refactor is in its own commit, so each commit stays reviewable.
 
 ## Tests
+
+Default, except `T1` and `T3` (firm): a weak test costs more as code builds on it.
 
 - `T1` **Test behavior, not implementation**: a test fails when the behavior breaks and passes when only the internals change. Drive it through the public interface of the unit that owns the behavior,
   and derive the expected value from the requirement, never from the code under test. A tautological test is a checksum: correct and broken code pass it alike. Signs: it asserts the value a mock was
   told to return, computes the expected value with the code under test, snapshots what the code just wrote, or only checks that nothing throws.
-- `T2` **Cover the change**: each behavior the change adds or changes gets a test. An input variant gets its own test only when the spec names it or the code handles it on its own
-  path. A bug fix gets a regression test you saw fail without the fix.
+- `T2` **Cover the behavior change**: each behavior the change adds or changes gets a test; a copy or config tweak does not. An input variant gets its own test only when the spec names it or the code
+  handles it on its own path. A bug fix gets a regression test you saw fail without the fix.
 - `T3` **Deterministic**: the test sets every input, the time included: pass the clock in or patch it, and read no `now()` in a test. No sleeps, live network, or test-order dependence. A flaky test
   is a bug to fix, not to retry.
-- `T4` **Lowest layer that shows it, few mocks**: test where the behavior lives. Mock only what you do not own (network, clock, a third-party service).
+- `T4` **Lowest layer that shows it, few mocks**: test where the behavior lives. Mock what is slow or not yours (network, clock, a third-party service).
+
+## Writing for the stranger
+
+Loose. These apply to comments, docs, and human-facing text alike.
+
+- `W1` **Write for the stranger**: the reader has only the file, the doc, or the screen, and the project; not this session or its history.
+- `W2` **Describe it as it is now**: present tense. History belongs in the commit message.
+- `W3` **Name the set, not its members**: `// sanitize PII fields`, not `// sanitize email, phone, SSN`. A list goes stale when a member is added.
 
 ## Code comments
 
-Default to no comment: the code is the documentation and git is the history. Write a comment only for an item on the keep list, in 1 to 4 lines. When you are not sure an item applies, delete
-the comment.
+- `C0` **Default to no comment** (firm): the code is the documentation and git is the history. Write a comment only for an item on the keep list, in 1 to 4 lines. When you are not sure an item
+  applies, delete the comment.
 
 To enforce these rules on a diff, use the **no-comments** skill.
 
@@ -114,15 +131,11 @@ To enforce these rules on a diff, use the **no-comments** skill.
 
 A surprise in our own code is not on the list. Rename, extract, or type it until the behavior is obvious.
 
-`C14` **Write a kept comment for the stranger**: the reader has only the file and the project, not this session or its history. Describe the code as it is now. Name the set, not its members
-(`// sanitize PII fields`, not `// sanitize email, phone, SSN`).
+- `C15` **Verify "do not remove"**: an `IMPORTANT` or `do not remove` comment is a claim. Check it in the code and its history. True: encode it as a type, test, or lint, then delete the comment.
+  False: delete it.
+- `C16` **Explain a detail where it lives**: when a function gets a new behavior, say so in the function, not at its call sites.
 
-`C15` **Verify "do not remove"**: an `IMPORTANT` or `do not remove` comment is a claim. Check it in the code and its history. True: encode it as a type, test, or lint, then delete the comment. False:
-delete it.
-
-`C16` **Explain a detail where it lives**: when a function gets a new behavior, say so in the function, not at its call sites.
-
-**Checkable rules.** Each ID is stable, so a check can report it. A comment fails when it has:
+**Checkable rules.** A comment fails when it has:
 
 - `C1` change narration: `Added`, `Updated`, `Changed`, `Now`, `previously`, `migrated from`, `moved to`, `for now`. Describe the code as it is, or delete.
 - `C2` only the words of the name below it (`// get user` above `getUser()`).
@@ -142,24 +155,29 @@ delete it.
 
 `C1` and `C9` match some real uses (`now()`, a `Note:` before an external quirk), so a check reports them as warnings.
 
-## Docs and UI strings
+## Docs
 
-Docs and UI strings are for the same stranger, and describe how things work now. To enforce these rules on changed docs, use the **no-docs** skill.
+Loose. Docs are read by agents more than by people: module and API docs, `AGENTS.md`, developer guides, skill files. To enforce these rules on changed docs and human-facing text, use the
+**no-docs** skill.
 
-`D1` **Document at the reader's level of abstraction** (information hiding): every layer (a UI, a CLI, an API, a module, a README) has a reader who uses it through its contract. Write what that reader
-needs to use it, and hide how it works below. This applies at every layer: the user guide does not explain the API, the API reference does not explain the database, and a module's doc does not
-explain its callers.
-
-- `D2` **Document the surprise, not the expected** (principle of least astonishment): leave out behavior the reader takes for granted or finds intuitive. Write what they would not predict: a limit, a
-  side effect, an irreversible step, a default that differs from the norm. A customer doc says "deleted projects stay restorable for 30 days", not "click Delete to delete a project".
-- `D3` **Write for what the reader lacks, not what you learned** (curse of knowledge): what you discovered while building it is not what the reader needs. Before adding a line, ask what its reader
-  would get wrong without it. If nothing, or the code or UI already shows it, leave it out.
-- `D4` **How it works now**: present tense, not every case; what to include is the job of `D2` and `D3`. History belongs in the commit message. Give today's change only the space
-  it takes in the whole system; touch outer-layer text only where what its reader sees changed.
+- `D1` **Document at the reader's level of abstraction** (information hiding): every layer (a UI, a CLI, an API, a module, a README) has a reader who uses it through its contract. Write what that
+  reader needs to use it, and hide how it works below. The user guide does not explain the API, the API reference does not explain the database, and a module's doc does not explain its callers.
+- `D2` **Write what the reader would get wrong without it**: leave out what they take for granted, what the code already shows, and what you learned while building it. Write what they would not
+  predict: a limit, a side effect, an irreversible step, a default that differs from the norm.
+- `D4` **Give today's change its real size**: only the space it takes in the whole system; touch outer-layer text only where what its reader sees changed.
 - `D5` **Rewrite, don't append**: when a fact changes, rewrite or remove the text that states it. Do not add a second account next to the old one.
 - `D6` **Link the source, don't copy it**: a doc points to the code, config, or command that holds a fact. A copy drifts.
 - `D7` **One doc, one mode** (Diátaxis): tutorial, how-to, reference, or explanation. Split a doc that mixes them, and link the parts.
 - `D8` **Plain words**: no `C13` words.
 - `D9` **Real names**: write the real symbol, file, flag, or command, not a synonym or a description of it.
-- `D10` **Match the voice** the doc already has.
-- `D11` **Nothing that rots**: name the set, not its members; no hard-coded counts, versions, or file lists. A count or tree the doc needs comes with the command that regenerates it.
+- `D10` **Match the voice** the doc already has, except heading case: headings are in sentence case.
+- `D11` **Nothing that rots**: no hard-coded counts, versions, or file lists. A count or tree the doc needs comes with the command that regenerates it.
+
+## Human-facing text
+
+Loose. UI elements, `README.md`, CLI help and output, release notes, and user guides: text a person reads without the code. The `W` and `D` rules apply, plus:
+
+- `U1` **The product's words**: name things as the product shows them (its labels, commands, and settings), not by code symbols or internal names. Here `U1` replaces `D9`.
+- `U2` **Errors say what to do**: an error or warning says what happened and what the person does next: "Can't save: that name is taken. Pick another name."
+- `U3` **Hide what the layer hides**: do not explain what the person finds intuitive, and do not show them the complexity this layer exists to hide from them. Put depth behind a link for those
+  who want it.

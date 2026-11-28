@@ -1,17 +1,17 @@
 ---
 name: no-docs
-description: Apply the coding skill's docs rules to changed docs.
+description: Apply the coding skill's docs rules to changed docs and human-facing text.
 license: MIT
 metadata:
   author: sherifabdlnaby
-  version: "0.3.0"
+  version: "0.3.1"
 ---
 
 # no-docs
 
-The rules live in the **coding** skill, under Docs and UI strings. Load it first. This skill enforces them, plus the prose rules in step 3.
+The rules live in the **coding** skill, under Writing for the stranger, Docs, and Human-facing text. Load it first. This skill enforces them, plus the prose rules in step 3.
 
-Scope: the docs and UI strings you were given, else those in the current diff against the base branch, working tree included.
+Scope: the docs and human-facing text you were given, else those in the current diff against the base branch, working tree included.
 
 When the caller asks for a report only (e.g. a non-author): make no edits, and return each cut and rewrite as a finding.
 
