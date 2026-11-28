@@ -87,7 +87,8 @@ mise daemons register | prune [--dry-run] | tui
    `env = { HTTP_PORT = "{{ daemons.api.port }}" }`, which reaches only that process. `[env]` holds what the shell, tasks and tests need; a daemon's `env` holds settings for that process only.
 5. **`proxy = false` on custom daemons.** Otherwise mise exports `<NAME>_URL` with a `https://<name>.<project>.localhost` hostname that only the machine-wide pitchfork proxy serves. (why: hostnames
    need global pitchfork config, a supervisor restart and certificate trust, none of which a project can set up.)
-   Such a daemon has no URL; when another field needs `{{ daemons.<name>.url }}`, set `url = "http://127.0.0.1:{{ port }}"` on it (pitchfork 2.36+).
+   Such a daemon has no URL until you set `url = "http://127.0.0.1:{{ port }}"` on it (pitchfork 2.36+). mise then exports it as `<NAME>_URL` (mise 2026.11.13+), for `[env]`
+   (`{{ env.API_URL }}`) and for fields that need `{{ daemons.<name>.url }}`.
 6. **Run the plain server process, and let pitchfork reload it.** `exec` the server itself and list its sources in `watch = ["src/**", …]`, not a dev server that runs its own watcher (`node --watch`,
    nodemon, etc.). The app must not exit 0 on SIGTERM. (why: pitchfork never retries a clean exit, and a watcher survives the crash and exits 0 when stopped, so the daemon never heals.)
 7. **Readiness, health, and a bounded retry** on every custom daemon:
@@ -194,8 +195,8 @@ services:
   when `mise.toml` sits one folder below the worktree root.
 - **Raise the stop timeout.** On stop, compose asks the engine to stop the containers (10s grace each). pitchfork kills the compose client after 5s; the engine still finishes, but `stop` returns
   before the containers are down, and an immediate `dev` races them. A `stop_signal` timeout above the slowest container's stop makes `stop` wait. (verified on mise 2026.11.6, Podman 5.8.2)
-- **One hostname per daemon, on its `port`.** Named ports get no `<NAME>_URL` and no proxy hostname, so the service the browser or other services call goes on `port`. Rule 5 (`proxy = false`)
-  holds here too.
+- **One hostname per daemon, on its `port`.** Named ports get no `<NAME>_URL` of their own and no proxy hostname, so the service the browser or other services call goes on `port`. Rule 5
+  (`proxy = false`) holds here too.
 - **It is a daemon like the others:** `depends`, `ready_cmd`, `retry`, `mise daemons logs` (every service's output, prefixed) and the `dev:*` tasks work with no compose-specific branch.
 - **Labelled ports in `dev:status`:** pitchfork's JSON has no names for named ports, so add compose's own view. `{% raw %}` keeps mise's templates off compose's `{{ }}`:
   `"docker compose ps --format 'table {% raw %}{{.Service}}\t{{.Status}}\t{{.Ports}}{% endraw %}'"`.
