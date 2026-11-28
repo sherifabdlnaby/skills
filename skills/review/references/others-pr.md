@@ -29,7 +29,6 @@ wt=$(mktemp -d) && git worktree add --detach "$wt" && cd "$wt" && gh pr checkout
 
 ## Post
 
-- **One review, event `COMMENT`** unless the user picks another. Overall findings in its body, inline ones on their lines. Load the **git** skill for the AI disclosure.
-- **Show the draft first** when the user asked, the verdict is request changes on a person's work, or a finding is a judgment the user may not share.
-- **Unattended**: post only when the prompt that started the run says to. Otherwise write the review to a file and name it in the report.
+- **One review, event `COMMENT`** unless the user picks another. Overall findings in its body, inline ones on their lines. Load the **git** skill for the AI disclosure. When to post:
+  [Posting](../SKILL.md#posting).
 - **[Conventional Comments](https://conventionalcomments.org)**, plus an `opinion` label. A code change goes in a `suggestion` block. Name the coding rule in words a stranger understands.

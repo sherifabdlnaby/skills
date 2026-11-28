@@ -27,8 +27,8 @@ breaks and does not restate it.
 
 Replies run only the last step, on each comment.
 
-1. **Correctness, in a fresh context.** Start one subagent with only the task and the diff, and no skills. It looks for bugs: wrong behavior, broken callers, lost guarantees, each with the input or
-   state that fails. Run it in parallel with the next steps; its findings join yours at the last step. Without a subagent tool, make a separate bug-only pass yourself.
+1. **Correctness, in a fresh context.** Start one subagent with only the task and the diff, and tell it to focus on correctness. It looks for bugs: wrong behavior, broken callers, lost guarantees,
+   each with the input or state that fails. Run it in parallel with the next steps; its findings join yours at the last step. Without a subagent tool, make a separate bug-only pass yourself.
 2. **Comments and docs**, unless this session already did them. Run the **no-comments** and **no-docs** skills at every level. At `strict`, no-comments runs its comment-sicko subagent, a
    fresh reader the author cannot bias. At `loose` and `balanced`, tell no-comments to do the pass in this context, without the subagent. A reviewer (not the author) asks both for a report
    only: findings, no edits.
@@ -77,6 +77,14 @@ The **git** skill fetches the round and posts. Here, triage each comment as a fi
 - **You would raise it**: fix it.
 - **You would not**: push back with the cost. When it asks to break a coding rule, name the rule.
 - **It asks for a decision** (a design choice, a one-way door): the user decides. Change no code for it, give the user the options, and leave the thread open.
+
+## Posting
+
+For someone else's PR and for replies: what a person will read.
+
+- **Attended: the user vouches first.** Keep the draft. Give the user one line per item that will post, then put each open call to them with the ask-user tool. Post after their answers,
+  with their changes.
+- **Unattended: post.** A thread that waits on the user's decision gets no reply; it goes in the final report.
 
 ## Unattended
 
