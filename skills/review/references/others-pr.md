@@ -22,7 +22,8 @@ git worktree add --detach ../review-<pr> && cd ../review-<pr> && gh pr checkout 
 
 1. **Verdict**: approve, request changes, or comment, then each blocking finding in one line.
 2. **Needs the user's hands**: failing CI and its cause, manual checks, missing proof.
-3. **Tour**: what the PR does, where to start reading, what carries risk.
+3. **Summary**: what changed, and what the PR leaves as it was. Then audit the description against the diff: what the diff does that the description does not say, and what the description
+   claims that the diff does not do. Each gap is an overall finding. Then where to start reading, and what carries risk.
 4. **Findings**: overall, then inline, drafted as they will post. A draft in a file is named, with a count of its other findings.
 
 ## Post

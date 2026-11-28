@@ -25,8 +25,9 @@ restate it.
 
 Replies run only step 4, on each comment.
 
-1. **no-comments, no-docs.** Run both skills on the scope, unless this session already did. When you may not edit (a reviewer, not the author), turn their edits into findings, then discard
-   the edits.
+1. **Comments and docs**, unless this session already did them. At `strict`, run the **no-comments** and **no-docs** skills: no-comments' comment-sicko subagent is a fresh reader the
+   author cannot bias, so do not do its pass yourself. At `loose` and `balanced`, apply coding's comment and docs rules by reading. A reviewer (not the author) turns the edits into findings,
+   then discards them.
 2. **Past the diff.** A deleted line is a Chesterton's fence: name what it guaranteed and where the new code still does. For a changed signature, return shape, or precondition, read its callers.
 3. **Tests.** Hold the diff's tests, and the ones it lacks, to coding's Tests rules. Run them.
 4. **Repro, then raise.** Each finding has a repro: the input, state, or next change that fails, confirmed in the code. Drop one only on proof (a quoted line, a guard). "Unlikely" is not proof.
@@ -60,7 +61,7 @@ Scope: the files you were given, else the branch diff from its merge-base, worki
 
 - **The author fixes, a non-author reports.** You wrote the code: fix each breach. You did not (e.g. a subagent, a cron run on someone's branch): report and edit nothing. The user's ask
   overrides.
-- **Redesign first.** When an overall finding means a different approach, fix no line it would replace. Present it and wait.
+- **Redesign first.** When an overall finding means a different approach, fix no line it would replace, except broken behavior: fix that now. Present the redesign and wait.
 - **Opinions** go to the user to pick.
 - **Handoff note**, one short block: the level, what the review fixed, what is open (overall first), the opinions.
 
