@@ -28,6 +28,12 @@ Read at least one; a task that spans several reads several.
 **<Task the agent is about to do>** -> `references/<file>.md`
 <Keyword-dense line of the page's contents, so the agent picks without opening.>
 
+## Unattended
+
+<!-- Delete this section when no step asks or confirms. -->
+
+A cron, a trigger, an afk run. Where a step says ask or confirm: <take the reversible option | do nothing>. The call stays **open** and goes in the final report.
+
 ## Compatibility
 
 <!-- Delete this section when the skill needs nothing beyond the model and the filesystem. -->
