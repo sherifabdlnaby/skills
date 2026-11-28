@@ -1,9 +1,8 @@
 ---
 name: skill-fy
 description: >
-  Load when creating a new skill, scaffolding a SKILL.md, adding a reference page to a skill, writing or tuning a skill (or their description)
-  or restyling/auditing an existing skill. Carries the authoring patterns (progressive disclosure, router, voice, triggering logic) a skill is shaped with.
-  Optionally use the skill to audit and transform an existing skill to the recommended shape.
+  Load before you write or edit a SKILL.md, a skill description or a skill reference page, also for a small skill you could write unaided,
+  and to audit or restyle an existing skill. The user's skills have a set shape (router, cache line, Compatibility, voice); one written without it is redone.
 license: MIT
 argument-hint: "Skill-fy this skill | Audit this skill | Scaffold a skill <name>"
 metadata:
