@@ -8,8 +8,7 @@ A project can't force it either way, so the setup must be correct in *both* stat
 Pinning `node` in mise fixes the *runtime* but not the *PM*: Node bundles only `npm`, and Corepack (when on) shadows bundled yarn/pnpm with its own shims.
 Two moves, each covering one failure mode:
 
-1. **Pin the PM in mise**: add `pnpm`/`yarn` to `[tools]` at the version `packageManager` names. Covers **Corepack off**: without it there is no pnpm/yarn on the machine at all (Node bundles only
-   npm).
+1. **Pin the PM in mise**: add `pnpm`/`yarn` to `[tools]` at the version `packageManager` names. Covers **Corepack off**: without it there is no pnpm/yarn on the machine at all.
 2. **Set `packageManager` in package.json** to that same version. Covers every invocation that resolves through a Corepack shim instead of the mise shell: non-mise contributors, editors, CI steps that
    call Node directly.
 
@@ -21,11 +20,6 @@ The lockfile pins *dependency* versions, never the PM.
 Only `packageManager` does.
 
 ## Notes & Gotchas:
-
-- **Older mise lets Corepack's shim win on order.** Before mise 2026.9.13, both mise's pnpm and Node's Corepack shim sit on
-  `PATH` and the tool listed first in `[tools]` wins, so a PM listed below `node` runs Corepack's version. On an older
-  `min_version`, list the PM above `node` (`mise use` writes in call order). Verified for pnpm; yarn follows the same
-  `PATH` mechanics.
 
 ### Corepack precedence: the reason `packageManager` is mandatory
 
@@ -45,16 +39,10 @@ Each shim then decides **which version of the PM to run** by reading the `packag
   e.g. 11.17.0.) So the version that actually runs is dictated by Corepack, drifts from what mise provides, varies with the Corepack release, and silently differs between a contributor who has
   Corepack on and one who doesn't.
 
-**Net:** pinning `node` in mise fixes the *runtime* but not the *package manager*.
-The `packageManager` field is what pins the PM.
-Set it so Corepack-on and Corepack-off contributors (and CI) all converge on one version.
-The lockfile (`package-lock.json` / `pnpm-lock.yaml`) pins *dependency* versions; it does **not** pin the PM.
-Only `packageManager` does.
-
 ### Other
 
 - Add `node_modules/.bin` to `[env] _.path` so project bins (`vite`, `vitest`, `tsc`, `eslint`, `biome`) run without `npx`.
-- The `[tasks.setup]` below is a sketch. Follow the standard `setup` contract (idempotent, fast, stamped re-run check) in [`reference-setup-and-patterns.md`](../reference-setup-and-patterns.md#setup).
+- The `[tasks.deps]` below is a sketch. Follow the `deps` contract in [`reference-setup-and-patterns.md`](../reference-setup-and-patterns.md#deps).
 
 ## Syntax
 

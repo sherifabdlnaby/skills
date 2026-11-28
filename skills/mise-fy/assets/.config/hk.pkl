@@ -1,7 +1,7 @@
 // hk.pkl: git hooks for hk.
 // Both URLs pin the hk version; keep them equal to the hk in mise.toml [tools] and bump them together.
-amends "package://github.com/jdx/hk/releases/download/v2.8.1/hk@2.8.1#/Config.pkl"
-import "package://github.com/jdx/hk/releases/download/v2.8.1/hk@2.8.1#/Builtins.pkl"
+amends "package://github.com/jdx/hk/releases/download/v2.13.0/hk@2.13.0#/Config.pkl"
+import "package://github.com/jdx/hk/releases/download/v2.13.0/hk@2.13.0#/Builtins.pkl"
 
 // Repo-wide ignores: committed paths only (.gitignore is already honored). Per-step `exclude` stacks on top.
 local commonIgnores =
@@ -44,7 +44,7 @@ local commitGates: Mapping<String, Step> = new Mapping<String, Step> {
         "sh",
       )
   }
-  // ["rumdl"] = Builtins.rumdl // markdown lint/format (needs `rumdl` in [tools] plus a rumdl.toml)
+  // ["rumdl"] = Builtins.rumdl // markdown lint/format (needs `rumdl` in [tools] plus a .config/rumdl.toml)
 }
 
 // Push gates: run before a push. Slower or branch-scoped checks that would drag the commit loop.

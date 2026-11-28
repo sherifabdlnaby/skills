@@ -41,7 +41,7 @@ Guidance on Installing Tools and Runtimes via Mise.
 - **`[tool_config] locked = true` makes `mise use` fail** for a tool not yet in `mise.lock`, and `MISE_LOCKED=0` does not override it. Add a tool by editing `[tools]`, then `mise lock`, then
   `mise install`. Suggest it only for a repo that wants that friction.
 - **Lockfile format is versioned** (`lockfile_version` at the top). An older mise fails `install --locked` on a newer revision, so keep `min_version` and CI's pinned mise at or above the version that
-  wrote it (revision 2 needs mise 2026.9.7, revision 3 needs 2026.9.16, revision 4 needs 2026.11.1). mise keeps an existing revision when it rewrites the file and warns when a newer one would store
+  wrote it (revision 4 needs mise 2026.11.1). mise keeps an existing revision when it rewrites the file and warns when a newer one would store
   more; `mise lock --upgrade` moves it to the current one. From revision 2, `npm:` and `pypi:` tools also get a dependency graph in `.mise/locks/` (commit it), and a `pypi:` tool then installs only
   from wheels for the resolved Python, so a package without one fails until `python` is pinned to a version it ships wheels for.
 - **Unknown tool options fail the install.** A misspelled key in a tool's table form (`asset_glob`) stops `mise install` with `option … is not used by the <backend> backend`.

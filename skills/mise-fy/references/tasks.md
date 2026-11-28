@@ -11,15 +11,16 @@ How to build or improve mise Tasks.
 3. **`depends` for ordering; `sources`/`outputs` for caching**. `sources` alone already
    skips-if-unchanged (mise auto-tracks an internal marker); add explicit `outputs` when the
    artifact's existence is itself a correctness condition (a deleted output must re-run).
+   The marker tracks inputs only: after `rm -rf dist/`, mise still says `skipping`.
    `--force` bypasses for a clean run.
-4. **Identify a task's lane**: fast path (e.g. `check`, the `enter` hook, pre-commit)
-   runs many times a day: cheap, offline-safe, non-interactive, and never `depends` on
-   slow path (`setup`, `setup:*`). Membership: [lane map](reference-setup-and-patterns.md#fast-path-vs-slow-path).
+4. **Identify a task's lane**: fast path runs many times a day: cheap, offline-safe,
+   non-interactive, and never `depends` on slow path. Members and the why:
+   [lane map](reference-setup-and-patterns.md#fast-path-vs-slow-path).
 5. **TOML for <= 5-line tasks; longer logic use an executable file task** with a shebang + `set -euo pipefail` (unless the repo already has a scripts dir).
 6. **File tasks must be executable** in a discovered dir. Prefer to use `.config/mise/tasks` over `.mise` to keep repo root directories few.
 7. **Scope `env`/`tools` to the task** (`[tasks.x] env.FOO` / `tools = [...]`) instead of global when only it needs them.
 8. **Invoke `mise run <task>` (alias `mise r`)**, never bare `mise <task>` (avoids command/tool conflicts).
-9. **Take input via the `usage` spec**; never the deprecated `{{arg()}}/{{option()}}/{{flag()}}` (deprecated since 2026.5.0; scheduled for removal in 2027.5.0). Built-in; `help=` + `choices` make
+9. **Take input via the `usage` spec**; never the deprecated `{{arg()}}/{{option()}}/{{flag()}}` (scheduled for removal in 2027.5.0). Built-in; `help=` + `choices` make
    `--help` and completion free. See Task Arguments below.
 10. **Give every task a `description`**;
 11. add `choices`/simple `complete` when useful and it's a short one-liner command. Avoid hardcoding/enumerating lists that are expected to extend in the future.
@@ -32,7 +33,7 @@ How to build or improve mise Tasks.
     user`). Beware: `depends` run **before** the prompt, so keep side effects out of
     a gated task's deps.
 14. **Prefer config to runtime flags**. Put reused settings in `mise.toml`, not ad-hoc `--flags`.
-15. **Share static values via `[vars]`, not `[env]`** (vars stay template-only; they don't leak into the process environment).
+15. **Share static values via `[vars]`, not `[env]`** (see [`env.md`](env.md)).
 16. **Building a standard task** (`setup`/`check`(=lint)/`test`/`build`/`dev`)? Unless project already have a pattern, then refer to
     [`reference-setup-and-patterns.md`](reference-setup-and-patterns.md#standard-tasks). If user ask for a `check`/`lint`, check if **hk** is set up and use it (refer to -> [`hk.md`](hk.md)).
     A `dev` that starts local services (a database, a cache, workers) follows [`dev.md`](dev.md).
@@ -42,9 +43,6 @@ How to build or improve mise Tasks.
 
 ## Notes & Gotchas:
 
-- **Don't wire `setup` into the fast path "so it always works".** `test depends =
-  ["setup"]` puts slow, online (possibly interactive) work into a loop that runs dozens
-  of times a day, and breaks offline.
 - **`skip_if = "<shell test>"` skips a task whose "done" state a shell test can see** (exit 0 = skip), e.g. a one-off `setup:*` step. It skips the task's own `run` only: its `depends` and
   `depends_post` still run, and `--force` bypasses it.
 - **Tasks run from the config root, not your cwd.** Override per-task with `dir` (default `"{{config_root}}"`; set `dir = "{{cwd}}"` to follow the caller). Only reach for `{{config_root}}` when the
@@ -58,13 +56,6 @@ How to build or improve mise Tasks.
   git-ignored, untracked files; entries apply in order, so a later one can add a path back.
 - Explicit `outputs` compare make-style: outputs older than sources re-run the task
   every invocation until the outputs are refreshed.
-- **Auto outputs are blind to your real artifacts** — the marker only tracks
-  _inputs_; mise never stat's the files your task wrote. `rm -rf dist/` and mise
-  still says `skipping` — it won't regenerate a deleted output. Declare **explicit
-  `outputs`** whenever "the artifact must exist" is a correctness condition: a
-  missing/deleted explicit output resolves to no mtime -> task re-runs. Rule of
-  thumb: `sources` alone for "re-run when inputs change"; explicit `outputs` for
-  artifact tasks.
 - **`depends` run in parallel** (default 4 jobs; `--jobs`/`MISE_JOBS`); `depends_post` run after. `wait_for` only waits _if_ that task is already in the run. A task's `env` is **not** seen by its
   `depends`.
 - **`lock` is a mutex (a semaphore of 1) between task runs** (mise 2026.11.0+). Tasks that name the same lock run one at a time: a string name is shared by every task on the machine (from mise

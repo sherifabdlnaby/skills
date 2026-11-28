@@ -1,7 +1,3 @@
-# Canonical reference mise.toml. copy and adapt. See references/reference-setup-and-patterns.md.
-# Start of file below this line.
-# ----------------------------------------------------------------------------------------------------------------------
-
 # Minimum `mise` version. If not matched, will guide user to update.
 # -> Remember to update when relying on newly introduced setting.
 min_version = "2026.11.10" # oldest mise that supports everything in this file
@@ -23,10 +19,10 @@ jq = "1"        # task completions and dev:reset
 jactionlint = "2"
 shellcheck = "0.11" # jactionlint lints workflow `run:` blocks with it
 pinact = "4"   # pin GitHub Actions to SHAs; needs a GitHub token for the API (see hk.pkl pinact step)
-# rumdl = "0.2"  # markdown lint/format (disabled by default; config in rumdl.toml)
+# rumdl = "0.2"  # markdown lint/format (disabled by default; config in .config/rumdl.toml)
 
 # pre-commit
-hk = "2.8.1"   # full MAJOR.MINOR.PATCH pin, must match hk.pkl's amends/import URLs
+hk = "2.13.0"  # full MAJOR.MINOR.PATCH pin, must match hk.pkl's amends/import URLs
 
 # ── 🌳 environment variables ──────────────────────────────────────────────────────────────────────────────────────────
 [env]
@@ -62,7 +58,7 @@ hk check $ff ${usage_fix:+--fix} ${usage_all:+--all} ${usage_pr:+--pr} \
 
 [tasks.test]
 description = "Run fast unit tests"
-depends = ["lint"]                                    # ordering only; depends run in parallel, don't see this task's env
+wait_for = ["lint"]                                   # in `mise run lint test`, test after lint; alone, test runs only the tests
 run = "node --test {{vars.test_args}}"
 
 [tasks."test:integration"]

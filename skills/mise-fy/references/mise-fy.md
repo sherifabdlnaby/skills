@@ -111,7 +111,7 @@ The mise-fy isn't done until every box is accounted for:
 - [ ] `[env]` replaces `.envrc`/manual exports; secrets policy applied; shell `${VAR:-default}` fallbacks converted to `{ default = ... }`.
 - [ ] Secret redaction applied
 - [ ] Tasks migrated; lint/test/build runnable via `mise run`
-- [ ] Lanes respected: no fast-path task (e.g. `check`, the `enter` hook) depends on `setup`; only a cached `deps` crosses
+- [ ] Lanes respected: no fast-path task depends on `setup`; only a cached `deps` crosses
       ([`reference-setup-and-patterns.md`](reference-setup-and-patterns.md#fast-path-vs-slow-path))
 - [ ] Bespoke file-watchers (nodemon/`--watch`/cargo-watch) replaced by `mise watch` + `sources` (`watchexec` pinned if used), or by a daemon's `watch` for a background server
 - [ ] Local services run as `[daemons]` behind the `dev:*` tasks, and the app reads their connection env ([`dev.md`](dev.md#checklist))

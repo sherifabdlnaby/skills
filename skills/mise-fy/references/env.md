@@ -33,16 +33,10 @@ Guidance on managing project environment and variables via Mise `[env]`.
 - **Redaction is line-based.** `redact`/`redactions` scrub task output line-by-line; tasks with `raw = true` bypass it entirely and will leak secrets.
 - **`_.file` vs the `env_file` setting.** `_.file` paths resolve against the config that declares them. The `[settings] env_file` (or `MISE_ENV_FILE`) loads its dotenv names from the current
   directory and each parent, so what loads depends on where you stand: use `_.file` in a project. A top-level `env_file = …` key in `mise.toml` is **deprecated (removal 2027.4.0)**.
-- **Vars are not env.** `[vars]`/`{{vars.x}}` are shared across tasks but never exported to the process; use them for task config, `[env]` for the actual environment.
-  `[vars]` entries accept `required`/`redact` too, but redaction of `{{vars.x}}` substitution only takes effect on mise 2026.7.0+
-  (older versions parse it and print plaintext).
+- **`[vars]` entries accept `required`/`redact` too.**
 - **`default` empty == unset.** `{ default = ... }` applies when the var is unset *or* an empty string, and only accepts a string/integer.
   Combining it with `value`, `required`, or `age` is a parse-time error.
   `default` also works in `[vars]`, but there it reads the **process env only**, not `[env]` values.
-- **`default` needs mise `2026.6.10`.** On an older client it errors. Preferred path: have
-  the user upgrade and bump `min_version = "2026.6.10"` so the feature is guaranteed. If
-  you can't require that version, fall back to the self-referencing `${VAR:-default}` shell
-  form instead.
 
 ## Syntax
 
