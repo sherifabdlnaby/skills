@@ -12,6 +12,3 @@ hk.sarif
 
 # Python bytecode the tooling in .config/ leaves behind; kept out of the auto-fix patch too
 __pycache__/
-
-# Reports and traces that `mise run eval` writes
-evals/results/

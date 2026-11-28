@@ -162,19 +162,6 @@ run = [
 ]
 tools.python = "3.9" # the oldest python the hooks support
 
-[tasks.eval]
-description = "Run the eval cases in evals/ on each skill's behavior, with and without the plugin (spends model credit)"
-usage = '''
-    flag "--model <model>" default="sonnet" help="model that runs every case"
-    flag "--tag <tag>"     var=#true help="only cases with these tag(s); a case is tagged with its skill"
-    flag "--runs <n>"      help="runs per case and arm (default: the case's own)"
-    flag "--with-only"     help="skip the no-plugin baseline arm"
-'''
-run = '''
-claude plugin eval . --model "$usage_model" --trust-plugin --no-publish --concurrency 8 --threshold 0 \
-  ${usage_tag:+$(printf -- '--tag %s ' $usage_tag)} ${usage_runs:+--runs "$usage_runs"} ${usage_with_only:+--ablation none}
-'''
-
 [tasks.setup] # one-time, idempotent bootstrap; re-run when `enter` warns it's stale
 description = "One-time, idempotent project bootstrap: check prerequisites, install tools, then runtime deps"
 depends_post = ["setup:stamp"] # stamp the version only after a successful setup
