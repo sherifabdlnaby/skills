@@ -50,6 +50,9 @@ A finding is:
 - **Overall** (the approach, the scope, a missing piece) or **inline** (on a line). Overall first, the rest by cost.
 - **Blocking** when it breaks behavior or is a one-way door. At `strict`, every breach blocks.
 
+The report is for a reader who decides from its first lines: the verdict or the state, then each blocking finding in one line. Name the draft, file, or commit that holds the detail, and do not
+repeat it. Leave out what passed and what you checked.
+
 ## Own work
 
 Scope: the files you were given, else the branch diff from its merge-base, working tree included.
@@ -58,7 +61,7 @@ Scope: the files you were given, else the branch diff from its merge-base, worki
   overrides.
 - **Redesign first.** When an overall finding means a different approach, fix no line it would replace. Present it and wait.
 - **Opinions** go to the user to pick.
-- **Handoff note**, one short block: the level, what the review fixed, what is open (overall first), the opinions. Leave out what passed.
+- **Handoff note**, one short block: the level, what the review fixed, what is open (overall first), the opinions.
 
 ## Replies
 

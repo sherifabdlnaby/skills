@@ -20,10 +20,10 @@ git worktree add --detach ../review-<pr> && cd ../review-<pr> && gh pr checkout 
 
 ## Report
 
-1. **Verdict**: approve, request changes, or comment, with one to three reasons.
+1. **Verdict**: approve, request changes, or comment, then each blocking finding in one line.
 2. **Needs the user's hands**: failing CI and its cause, manual checks, missing proof.
 3. **Tour**: what the PR does, where to start reading, what carries risk.
-4. **Findings**: overall, then inline, drafted as they will post.
+4. **Findings**: overall, then inline, drafted as they will post. A draft in a file is named, with a count of its other findings.
 
 ## Post
 
