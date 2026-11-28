@@ -29,7 +29,7 @@ Replies run only step 4, on each comment.
 2. **Past the diff.** A deleted line is a Chesterton's fence: name what it guaranteed and where the new code still does. For a changed signature, return shape, or precondition, read its callers.
 3. **Tests.** Hold the diff's tests, and the ones it lacks, to coding's Tests rules. Run them.
 4. **Repro, then raise.** Each finding has a repro: the input, state, or next change that fails, confirmed in the code. Drop one only on proof (a quoted line, a guard). "Unlikely" is not proof.
-   Then judge it at the level.
+   The fix it asks for obeys coding too: when a rule rejects that code (a guard the spec does not demand), the finding is an opinion at most. Then judge it at the level.
 
 ## Levels
 
