@@ -1,11 +1,7 @@
 # afk-careful
 
-[All skills](../../)
+[All skills](../../) | [SKILL.md](SKILL.md)
 
-[Canonical skill instructions](SKILL.md)
+**Use:** `/afk-careful` before you leave, when a wrong call costs more than unfinished work.
 
-Use `/afk-careful` for a conservative version of [`/afk`](../../afk/README.md). Work continues only where there is one obvious right answer; every ambiguous choice is parked for your
-return.
-
-This reduces the risk of an unwanted decision while you are unavailable, but it can leave substantially more work unfinished than the base mode. It is best when caution matters more than maximum
-progress.
+Like [`/afk`](../../afk/README.md), but the agent goes on only where there is one obvious answer. Every other choice waits for you, so more work stays undone.

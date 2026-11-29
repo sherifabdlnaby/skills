@@ -1,151 +1,92 @@
 <p align="center">
-  <img src=".github/assets/logo.svg" alt="Hand-rolled sushi" width="240" />
+  <img src=".github/assets/logo.svg" alt="A gold sheriff star" width="160" />
 </p>
 
 <h1 align="center">Skills</h1>
 
-<p align="center"><em>My hand-rolled AI Skills I use every day.</em></p>
+<p align="center"><em>Sherif's stack: the agent skills and hooks I use every day.</em></p>
 
 <p align="center">
   <a href="https://skills.sh/sherifabdlnaby/skills"><img src="https://skills.sh/b/sherifabdlnaby/skills" alt="skills.sh" /></a>
-  <a href="https://github.com/sherifabdlnaby/skills/actions/workflows/check.yml"><img src="https://github.com/sherifabdlnaby/skills/actions/workflows/check.yml/badge.svg" alt="Checks" /></a>
+  <a href="https://github.com/sherifabdlnaby/skills/actions/workflows/check.yml"><img src="https://img.shields.io/github/actions/workflow/status/sherifabdlnaby/skills/check.yml?branch=main&label=checks" alt="checks" /></a>
 </p>
 
-Hand-rolled Skills, and other AI bits I build from my own day-to-day experience.
+## Install
 
-## Skills
+Install the skills combined as a plugin, or one at a time.
 
-Each line is a skill, then its variants, then what it does.
-
-1. [coding](skills/coding/) | My coding and docs conventions and taste. Loaded first on anything that touches code or docs.
-2. [mise-fy](skills/mise-fy/) | Encode `mise` best practices. And Transform projects into using mise + hk for a good dev setup!
-3. [cicd-fy](skills/cicd-fy/) | CI/CD patterns: build/test/scan, label-driven releases, changelogs from PRs, and publishing signed + attested artifacts.
-4. [git](skills/git/) | [watch-pr](skills/variants/watch-pr/) | [watch-pr-ci](skills/variants/watch-pr-ci/) | [watch-pr-comments](skills/variants/watch-pr-comments/) | My git conventions and PR
-   workflow. The variants babysit a PR until green and quiet: CI and reviews, CI only, or reviews only.
-5. [afk](skills/afk/) | [afk-careful](skills/variants/afk-careful/) | [afk-yolo](skills/variants/afk-yolo/) | [afk-soon](skills/variants/afk-soon/) | Letting the agent know I am no longer gonna be
-   there to answer questions (un-grill-me lol). Careful, max non-destructive, or "ask all ur questions now, I am leaving soon".
-6. [grilling](skills/grilling/) | [grill-me](skills/grill-me/) | [Matt Pocock](https://github.com/mattpocock/skills)'s relentless interview, forked to ask through the `AskUserQuestion` tool
-   instead of markdown. `grill-me` starts it by hand.
-7. [ask-me](skills/ask-me/) | How to ask me questions: in rounds, through the harness's question tool, with explanations where I can see them.
-8. [what-happened](skills/what-happened/) | Catch me up on what changed since my last message, and what waits on me.
-9. [wait-what](skills/wait-what/) | Say that again, plainer: I did not follow your last message.
-10. [fast-feedback-mode](skills/fast-feedback-mode/) | Act fast and keep me in the zone; tests, lints, and commits wait until I say finalize.
-11. [no-comments](skills/no-comments/) | [no-docs](skills/no-docs/) | Enforce `coding`'s comment and docs rules on a diff. The rules stay in `coding`.
-12. [review](skills/review/) | Review against `coding`, at `loose`, `balanced`, or `strict`: my own work before it is human-review-ready, someone else's PR, or the comments on mine.
-13. [skill-fy](skills/skill-fy/) | Author skills the way I like them: progressive disclosure, routers, voice, and descriptions that actually trigger.
-14. [ai-disclosure](skills/ai-disclosure/) | Adds an AI disclosure line to every GitHub post made as you: 🤖 Agent Decided, 📋 Human Planned, or 🤝 Human Guided, with the model and its thinking
-    effort.
-15. [... other vendored](skills/vendor/README.md) | Skills I didn't write but use daily, e.g. gh-stack, humanizer, and codebase-design, plus the [comment-sicko](agents/vendor/comment-sicko.md)
-    subagent, which deletes needless comments from a diff. Thanks to their authors.
-
-[`skills/`](skills/README.md) has what each skill costs in tokens.
-
-Skills can depend on each other: `watch-pr` runs on top of `git`, for example.
-
-## Plugins
-
-The `skills` plugin is the whole stack: every skill above, vendored ones included, plus the hooks. Other plugins carry one piece of it for when you want only that piece:
-
-- **`skills`**: everything.
-- **`ai-disclosure`**: the AI disclosure skill and its hook.
-
-Each plugin is complete on its own: it ships everything its skills need and depends on no other plugin.
-
-## Models
-
-I mostly use (`opus-4.8|5`,`gpt 5.5`,`gpt 5.6 sol|terra`, and `grok 4.5`), weaker models might not work as good, especially that I rely on model's world knowledge over explicit examples.
-
-## Installation
-
-`npx skills` for just the skills. The plugin to get my whole setup.
-
-### npx skills (recommended)
-
-Installs skills into any SKILL.md-aware agent. You don't need a plugin host.
-
-```bash
-npx skills add sherifabdlnaby/skills              # all skills
-npx skills add sherifabdlnaby/skills --skill git  # just one skill
-npx skills list sherifabdlnaby/skills             # see what's available
-```
-
-### Claude Code (plugin)
+### <img src="https://cdn.simpleicons.org/claude" alt="" width="18" /> Claude Code
 
 ```bash
 /plugin marketplace add sherifabdlnaby/skills
-/plugin install skills@sherif-plugins
-/plugin install ai-disclosure@sherif-plugins   # or just this one
+/plugin install sheriff@sherif-plugins   # or another plugin, see Plugins below
 ```
-
-Update with `/plugin marketplace update sherif-plugins`; manage from `/plugin`.
-
-### Cursor (plugin)
-
-```bash
-/plugin marketplace add sherifabdlnaby/skills
-/plugin install skills
-```
-
-Manage from `/plugin`. Same repo, same skills — Cursor reads `.cursor-plugin/`.
-
----
-
-## Development
-
-This repo is managed by [mise](https://mise.jdx.dev): it pins every tool, exposes the tasks, and
-wires the git hooks, so you only deal with mise once.
 
 <details>
-<summary><b>First time on this machine — install and activate mise</b></summary>
+<summary><img src="https://cdn.simpleicons.org/cursor/black/white" alt="" width="16" /> Cursor</summary>
 
 ```bash
-brew install mise                                  # or: apt/dnf/pacman install mise, winget install jdx.mise
-echo 'eval "$(mise activate zsh)"' >> ~/.zshrc     # bash: mise activate bash >> ~/.bashrc
-mise doctor                                        # confirm the install is healthy
+/plugin marketplace add sherifabdlnaby/skills
+/plugin install sheriff
 ```
-
-Other install methods: [installation docs](https://mise.jdx.dev/installing-mise.html).
 
 </details>
 
-You also need the [`gh` CLI](https://cli.github.com) logged in (`gh auth status`) — mise doesn't
-install it, and the `pinact` check step borrows its token to resolve action tags to SHAs. Without
-it that step runs unauthenticated and gets rate-limited.
-
-One-time setup, from the repo root:
+<details>
+<summary><img src="https://unpkg.com/@lobehub/icons-static-svg@1.106.0/icons/codex-color.svg" alt="" width="16" height="16" /> Codex</summary>
 
 ```bash
-mise trust && mise run setup   # trust config, install tools, self-install the pre-commit hook
+codex plugin marketplace add sherifabdlnaby/skills
 ```
 
-Linters, formatters, and validators run via [hk](https://hk.jdx.dev):
+Then install `sheriff` from the plugin list in Codex.
+
+</details>
+
+<details>
+<summary>One skill at a time, in any agent</summary>
 
 ```bash
-mise run check          # report on uncommitted changes (alias: mise run lint)
-mise run check --fix    # apply fixes
-mise run check --all    # whole repo
-mise tasks              # discover every task
+npx skills add sherifabdlnaby/skills --skill git
 ```
 
-Commits run the fast commit gates on staged files, a push runs the slower push gates, and CI runs both as `mise run check`. lychee checks local/relative links only by default (see
-`.config/lychee.toml`).
+</details>
 
-## Releases
+---
 
-Claude/Cursor marketplaces install straight from git and key each plugin on the `version` field in
-its `.claude-plugin/plugin.json` and `.cursor-plugin/plugin.json` — there's no published artifact.
-Each plugin versions on its own: `skills` tags `vX.Y.Z`, any other `<name>-vX.Y.Z`. Cutting a release:
+## Plugins
 
-1. Bump both of the plugin's manifests to the same `version` in your PR: `mise run version:check --fix`
-   writes the bump. `mise run version:check` (also an `hk` pre-push gate) fails if a plugin's shipped
-   content changed without it.
-2. Merge to `main`. CI notices the version moved past the plugin's latest tag and cuts the tag plus
-   a GitHub release, with notes generated from merged PRs and grouped by label: `skill`, `hooks`,
-   `fix`, `docs`, `ci`, `deps`.
-3. No version bump ships no release. A PR's sticky comment previews which outcome a merge would
-   produce.
+| Plugin          | You get                                                         |
+| --------------- | --------------------------------------------------------------- |
+| `sheriff`       | every skill below, and the hooks                                |
+| `ai-disclosure` | only the [disclosure](skills/ai-disclosure/) skill and its hook |
 
-There's nothing to verify or download: the marketplaces install the repo at the tag.
+## Skills
+
+| Skill                                                                                                                                               | What it does                                                                                                                                                                        |
+| --------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [coding](skills/coding/)                                                                                                                            | My rules for code, tests, comments, and docs. Loads itself before the agent writes any.                                                                                             |
+| [review](skills/review/)                                                                                                                            | Reviews a diff against `coding`, and runs `no-comments` and `no-docs` on it. `/review` on your work before a PR, `/review #123` on someone else's.                                  |
+| [no-comments](skills/no-comments/), [no-docs](skills/no-docs/)                                                                                      | Cuts the comments, or the docs, in a diff down to what a reader needs. `/no-comments`, `/no-docs`.                                                                                  |
+| [git](skills/git/)                                                                                                                                  | My git and GitHub conventions: commits, branches, PRs, rebases, review replies. Loads itself.                                                                                       |
+| [watch-pr](skills/variants/watch-pr/)<br>[watch-pr-ci](skills/variants/watch-pr-ci/) \| [watch-pr-comments](skills/variants/watch-pr-comments/)     | Watches a PR, fixes red CI, and answers review comments until it is green and quiet. `/watch-pr 123 1h`; the variants watch only CI or only reviews.                                |
+| [mise-fy](skills/mise-fy/)                                                                                                                          | Sets up a project's tools, tasks, and git hooks with mise. Loads itself on mise config changes; "mise-fy this project" converts a whole repo.                                       |
+| [cicd-fy](skills/cicd-fy/)                                                                                                                          | Builds or audits CI/CD: checks, label-driven releases, signed artifacts. "cicd-fy this repo".                                                                                       |
+| [skill-fy](skills/skill-fy/)                                                                                                                        | Writes and audits skills in my shape. Loads itself when the agent edits a skill; "skill-fy this skill" audits one.                                                                  |
+| [afk](skills/afk/)<br>[afk-careful](skills/variants/afk-careful/) \| [afk-yolo](skills/variants/afk-yolo/) \| [afk-soon](skills/variants/afk-soon/) | Keeps the agent working while you are away, then sums up what it did and what waits on you. `/afk`; `careful` decides less, `yolo` more, `soon` asks first.                         |
+| [ask-me](skills/ask-me/)                                                                                                                            | Makes the agent ask in rounds, through the question tool, with a recommended answer. Loads itself.                                                                                  |
+| [fast-feedback-mode](skills/fast-feedback-mode/)                                                                                                    | Builds just enough of each change for you to try it; tests, docs, and commits wait. `/fast-feedback-mode`, then `finalize`.                                                         |
+| [ai-disclosure](skills/ai-disclosure/)                                                                                                              | Adds a line to every GitHub post the agent makes as you, saying how much of it was you. Loads itself.                                                                               |
+| **Forked**                                                                                                                                          |                                                                                                                                                                                     |
+| [grilling](skills/grilling/)<br>[grill-me](skills/grill-me/)                                                                                        | Interviews you until every decision in a plan is made. `/grill-me <plan>`. From [mattpocock/skills](https://github.com/mattpocock/skills).                                          |
+| [what-happened](skills/what-happened/)                                                                                                              | Catches you up on what changed since your last message, and what waits on you. `/what-happened`. From `ketchup` in [cursor/plugins](https://github.com/cursor/plugins).             |
+| [wait-what](skills/wait-what/)                                                                                                                      | Says the agent's last message again, plainer. `/wait-what`. From [mattpocock/skills](https://github.com/mattpocock/skills) and [cursor/plugins](https://github.com/cursor/plugins). |
+| **Vendored**                                                                                                                                        |                                                                                                                                                                                     |
+| [all of them](skills/vendor/README.md)                                                                                                              | e.g. gh-stack, humanizer, domain-modeling, show-me, and the [comment-sicko](agents/vendor/comment-sicko.md) subagent                                                                |
+
+## Dependencies
+
+Skills depend on each other: `review` runs `no-comments` and `no-docs`, and `watch-pr-ci` builds on `watch-pr`. Plugins are standalone and include all their dependencies.
 
 ## Contributing
 

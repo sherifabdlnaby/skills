@@ -1,20 +1,17 @@
 # ai-disclosure
 
-[All skills](../)
+[All skills](../) | [SKILL.md](SKILL.md)
 
 Disclosing AI is etiquette. Sure, "You're absolutely right!" and three em dashes per sentence already gave it away.
 What readers can't tell is whether you were behind it, or just said "go handle this for me." Saying how involved you
 were is the least you owe the people who spend their time on it. Start with yourself.
 
-Adds one line to every PR, issue, comment, and review reply an agent posts as you: its tier, the
-model, and the thinking effort.
+**Use:** it loads itself before the agent posts on GitHub as you. It adds one line to every PR, issue, comment, and review reply: the tier, the model, and the thinking effort.
 
 ```markdown
 Fixed in a1b2c3d.
 <sub>&emsp;╰</sub> _<sub>🤝 Human Guided: Claude Code · Opus 5.5 (high)</sub>_
 ```
-
-[The skill itself.](SKILL.md)
 
 ## Tiers
 
@@ -32,5 +29,5 @@ skill is. No `python3`, no posts: it fails closed. To post without a line, tell 
 
 ## Install
 
-`ai-disclosure@sherif-plugins` on its own, or the `skills` plugin, which already has it. Claude Code, Codex, Cursor, on
+`ai-disclosure@sherif-plugins` on its own, or the `sheriff` plugin, which already has it. Claude Code, Codex, Cursor, on
 macOS and Linux, with `python3` 3.9+. `npx skills` gets you the skill without the hook.

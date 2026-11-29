@@ -1,29 +1,12 @@
 # grilling
 
-[All skills](../)
+[All skills](../) | [SKILL.md](SKILL.md)
 
-`grilling` turns an unclear plan, design, decision, or idea into a shared, explicit understanding through a rigorous interview. See [`SKILL.md`](SKILL.md) for the canonical agent instructions.
+**Use:** `/grill-me <plan>`, or ask the agent to grill you or stress-test an idea.
 
-## How it works
+- The agent maps the decisions as a tree and asks, in rounds, every question it can ask now, each with a recommended answer.
+- It looks facts up itself and asks you only for decisions.
+- It ends when no decision is left and you confirm. It does not start the work.
 
-The interview maps decisions as a tree and asks only the questions whose prerequisites are settled. Each round covers the current frontier, gives a recommended answer, accepts answers outside the
-suggested options, and uses the response to reveal the next set of decisions.
-
-Facts available from the project or tools are researched instead of being passed back as questions. The interview ends only when no branches remain and the user confirms the shared understanding. It
-is a clarification step, not approval to implement the result.
-
-## Use
-
-Invoke it directly with a request to grill or stress-test an idea, or use the manual entry point:
-
-```text
-/grill-me [what to stress-test]
-```
-
-## Fork
-
-Forked from **Matt Pocock**'s [`grilling`](https://github.com/mattpocock/skills/tree/main/skills/productivity/grilling) and
-[`grill-me`](https://github.com/mattpocock/skills/tree/main/skills/productivity/grill-me) in [`mattpocock/skills`](https://github.com/mattpocock/skills) (MIT).
-
-The fork preserves upstream's design tree, frontier rounds, fact-finding, and completion rule. It replaces upstream's fixed Markdown question format with the host's native ask-the-user interface,
-keeps free-text answers available, and uses an inline numbered format only when that interface is unavailable.
+Forked from **Matt Pocock**'s [`grilling`](https://github.com/mattpocock/skills/tree/main/skills/productivity/grilling) (MIT). The fork asks through the harness's question tool instead of
+Markdown.

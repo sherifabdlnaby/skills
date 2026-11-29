@@ -38,7 +38,7 @@ on:
         description: "Plugin an explicit version tags, by its marketplace name."
         required: false
         type: string
-        default: skills
+        default: sheriff
 
 # Top-level read-only; each job widens only what it needs.
 permissions:

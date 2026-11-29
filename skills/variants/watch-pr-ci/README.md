@@ -1,11 +1,9 @@
 # watch-pr-ci
 
-[All skills](../../)
+[All skills](../../) | [SKILL.md](SKILL.md)
 
-[Canonical skill instructions](SKILL.md)
+**Use:** `/watch-pr-ci [PR] [duration]` to watch only a PR's CI.
 
-Use `/watch-pr-ci` to babysit a pull request's CI and nothing else. It narrows the
-[`/watch-pr`](../watch-pr/README.md) contract to checks: a red check is debugged from its link,
-fixed, and pushed; reviews and comments do not wake it; the watch ends when every check is green.
+Like [`/watch-pr`](../watch-pr/README.md), but reviews and comments do not wake it. It fixes and pushes a red check, and the watch ends when every check is green.
 
-Needs: [`git`](../../git/README.md), which holds the PR-watch loop.
+Needs: [`watch-pr`](../watch-pr/README.md).

@@ -32,8 +32,8 @@ A skill is a folder with a `SKILL.md` that the `skills` list of a plugin manifes
   breaks when that skill is installed alone. To use another skill, name it so the agent loads it, which means the target must be model-invocable. A README is for humans and may link anywhere.
 - **Invocation follows use.** A skill only the user types (a typing-saver like `wait-what` or `afk-soon`) sets `disable-model-invocation: true`; a skill another skill loads (`afk`,
   `watch-pr`, `no-comments`) stays model-invocable. Both keep a short, neutral description, so the model loads it when told to and not on its own.
-- **`README.md` beside each `SKILL.md`**, for humans who decide whether and how to use the skill: the problem, the outcome, the operating shape, the tradeoffs. Write it from the skill,
-  without its prompt text and without token counts. It links to `SKILL.md` (the canonical agent instructions) and up to the nearest folder above it that holds a `README.md`.
+- **`README.md` beside each `SKILL.md`**, for humans who decide whether and how to use the skill: how to use it (the command, or when it loads itself), what you get, and what it needs, in a
+  few lines. Detail stays in `SKILL.md`; no prompt text, no token counts. It links to `SKILL.md` (the canonical agent instructions) and up to the nearest folder above it that holds a `README.md`.
 - **The root `README.md`** lists each skill by hand, variants on the same line.
 - **Versions line.** A skill that teaches third-party tools (e.g. mise-fy) says in `SKILL.md` which release of each tool it was checked against, and when. Update the line only when a
   change comes from reading newer release notes.
@@ -61,7 +61,7 @@ A skill is a folder with a `SKILL.md` that the `skills` list of a plugin manifes
 
 | Plugin          | Root      | Ships                                                          | Manifests                                                                |
 | --------------- | --------- | -------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| `skills`        | `./`      | every skill, vendored included, `agents/vendor/`, and `hooks/` | `.claude-plugin/plugin.json`, `.cursor-plugin/plugin.json`               |
+| `sheriff`       | `./`      | every skill, vendored included, `agents/vendor/`, and `hooks/` | `.claude-plugin/plugin.json`, `.cursor-plugin/plugin.json`               |
 | `ai-disclosure` | `skills/` | `skills/ai-disclosure/` only                                   | `skills/.claude-plugin/plugin.json`, `skills/.cursor-plugin/plugin.json` |
 
 - **A change to what a plugin ships needs both of its manifests bumped to the same version.** `skills/ai-disclosure/` ships in both plugins, so a change there bumps all four files.

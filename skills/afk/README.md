@@ -1,11 +1,10 @@
 # afk
 
-[All skills](../)
+[All skills](../) | [SKILL.md](SKILL.md)
 
-[Canonical skill instructions](SKILL.md)
+**Use:** `/afk` before you leave. The agent keeps working on the task.
 
-Use `/afk` when you need to leave but want the current task to continue. The skill favors momentum without silently making hard-to-reverse choices: sensible reversible defaults move the work forward,
-while genuinely undecidable or blocked work is parked.
+- It takes the reversible default where it can, and parks a hard-to-undo or blocked choice for you.
+- When you come back: what it did, the calls it made, what waits on you (with its pick), and how to try the result.
 
-On return, you get a return-to-computer summary covering completed work, judgment calls and rejected alternatives, parked decisions with recommendations, what to inspect first, and how to try the
-result when applicable. The tradeoff is that work continues without live clarification, so reversible defaults may differ from what you would have chosen.
+Variants: [`afk-careful`](../variants/afk-careful/README.md) parks more, [`afk-yolo`](../variants/afk-yolo/README.md) decides more, [`afk-soon`](../variants/afk-soon/README.md) asks first.

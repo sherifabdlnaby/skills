@@ -1,10 +1,9 @@
 # watch-pr-comments
 
-[All skills](../../)
+[All skills](../../) | [SKILL.md](SKILL.md)
 
-[Canonical skill instructions](SKILL.md)
+**Use:** `/watch-pr-comments [PR] [duration]` to answer a PR's reviews as they come.
 
-Use `/watch-pr-comments` to answer a pull request's reviews and comments as they land, while CI is
-someone else's concern. It narrows the [`/watch-pr`](../watch-pr/README.md) contract to reviews:
-automated reviews are addressed, human comments are judged per the `review` skill and posted per the `git` skill, and a red
-check does not wake it. Only a merge, a close, or the time budget ends the watch.
+Like [`/watch-pr`](../watch-pr/README.md), but a red check does not wake it. Only a merge, a close, or the time limit ends the watch.
+
+Needs: [`watch-pr`](../watch-pr/README.md).

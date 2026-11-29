@@ -4,12 +4,12 @@
     "name": "Sherif Abdel-Naby",
     "email": "sherifabdlnaby@gmail.com"
   },
-  "description": "Sherif's Hand-rolled Skills",
+  "description": "Sherif's skills, agents, and hooks for coding agents",
   "plugins": [
     {
-      "name": "skills",
+      "name": "sheriff",
       "source": "./",
-      "description": "Opinionated git and mise skills, plus agents and hooks."
+      "description": "My coding, git, review, and mise skills, plus agents and hooks."
     },
     {
       "name": "ai-disclosure",

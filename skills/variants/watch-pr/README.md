@@ -1,23 +1,15 @@
-# Watch PR
+# watch-pr
 
-[All skills](../../)
+[All skills](../../) | [SKILL.md](SKILL.md)
 
-This skill keeps an open pull request moving without repeated status checks. It watches CI, reviews, and comments in the background, fixes clear failures, addresses routine automated feedback,
-and asks for input only when a decision needs human judgment. Two siblings narrow it: `watch-pr-ci` (CI only) and `watch-pr-comments` (reviews only).
+**Use:** `/watch-pr [PR] [duration]`, e.g. `/watch-pr 123 1h` or `/watch-pr forever`. No PR means the current branch's; the default is 30 minutes.
 
-[Read the canonical skill instructions.](SKILL.md)
+- It watches CI, reviews, and comments in the background. It fixes a red check, answers routine review comments, and asks you only when a call needs you.
+- It ends when CI is green and the reviews are quiet, the PR merges or closes, or the time runs out. A pushed fix restarts the clock.
 
-## Workflow
+Variants: [`watch-pr-ci`](../watch-pr-ci/README.md) watches only CI, [`watch-pr-comments`](../watch-pr-comments/README.md) only reviews.
 
-The target can be a PR number or URL; without one, the current branch's pull request is used. The `review` skill judges each comment; the `git` skill supplies the posting, disclosure, and safety
-rules. Its stateful watcher reports changes instead of replaying the full PR state, and the same watcher state continues after a fix is pushed.
-
-A timed watch runs for the requested duration and defaults to 30 minutes. Pushing a fix restarts the time budget so the new CI run has a full window. Indefinite mode continues through quiet periods
-and completed checks, stopping only when the pull request is merged or closed.
-
-## States of a run
-
-Boxes are what the agent is doing; arrow labels are the script's `>>` verdict lines.
+<details><summary>How a watch moves</summary>
 
 ```mermaid
 stateDiagram-v2
@@ -29,7 +21,7 @@ stateDiagram-v2
 
     Watching --> Watching: QUIET (episode cap, run again)
     Watching --> Nudge: STALE (nothing changed for a stretch)
-    Nudge --> Watching: ⚠️ line printed, keep going
+    Nudge --> Watching: line printed, keep going
 
     Watching --> Fixing: EVENT, a red check
     Fixing --> Watching: push, same watcher
@@ -43,20 +35,13 @@ stateDiagram-v2
     Done --> [*]: digest
 ```
 
-| arrow     | watch-pr           | watch-pr-ci | watch-pr-comments       |
-| --------- | ------------------ | ----------- | ----------------------- |
-| Flick     | yes                | no          | yes                     |
-| Fixing    | yes                | yes         | no, CI does not wake it |
-| Answering | yes                | no          | yes                     |
-| mode end  | green and quiet    | green       | merge, close, or budget |
+| arrow     | watch-pr        | watch-pr-ci | watch-pr-comments       |
+| --------- | --------------- | ----------- | ----------------------- |
+| Flick     | yes             | no          | yes                     |
+| Fixing    | yes             | yes         | no, CI does not wake it |
+| Answering | yes             | no          | yes                     |
+| mode end  | green and quiet | green       | merge, close, or budget |
 
-## Use
+</details>
 
-Invoke it directly with a target and optional duration:
-
-```text
-/watch-pr 123 1h
-/watch-pr https://github.com/owner/repo/pull/123 forever
-```
-
-Use `/watch-pr` with no arguments to watch the current branch's pull request for the default duration.
+Needs: [`git`](../../git/README.md) and [`review`](../../review/README.md).
