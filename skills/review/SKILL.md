@@ -25,12 +25,13 @@ The ask picks the use; `$ARGUMENTS` may add a level and a PR.
 
 ## Every review
 
-Own work and someone else's PR run every step. Replies run only step 5, with no subagent.
+Own work and someone else's PR run every step. Replies run only step 5. **Subagents run only when the user asked for this review** (typed `/review`, or asked to review their work or a
+PR). When a rule or another skill loads this one (e.g. coding's `H1`), make every step yourself, with no subagent.
 
 1. **Correctness, in a fresh context.** Save the diff to a file and start one subagent with the task and that file. Tell it to focus on correctness: wrong behavior, broken callers, lost
-   guarantees, each with the input or state that fails. It runs while you do the next steps. Without a subagent tool, make a separate bug-only pass yourself.
-2. **Comments and docs**, unless this session already did them. Run **no-comments** and **no-docs** on the diff under review, at every level. At `strict`, no-comments runs its comment-sicko
-   subagent; at `loose` and `balanced`, load them anyway and tell no-comments to do the pass in its own context. A non-author asks both for a report only.
+   guarantees, each with the input or state that fails. It runs while you do the next steps. Without a subagent, make a separate bug-only pass yourself.
+2. **Comments and docs**, unless this session already did them. Run **no-comments** and **no-docs** on the diff under review, at every level. At `strict`, when the user asked for the review,
+   tell no-comments to run its comment-sicko subagent; otherwise load them anyway, and no-comments does the pass in its own context. A non-author asks both for a report only.
 3. **Past the diff.** A deleted line is a Chesterton's fence: name what it guaranteed and where the new code still does. For a changed signature, return shape, or precondition, read its callers.
 4. **Tests.** Hold the diff's tests, and the ones it lacks, to coding's Tests rules, and run the tests for the changed area. When it is cheap, break the code a new test covers (flip a condition,
    return a constant), run it, and revert at once: a test that still passes is tautological.

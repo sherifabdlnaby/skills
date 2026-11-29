@@ -25,8 +25,9 @@ The rules are not here. They live in [`coding`](../coding/README.md), so a rule 
 For firm and default rules, a reason the author wrote down does not clear a breach; only the approval in the "A skip needs" column does. An opinion that no rule covers is raised only at
 `strict`, and never blocks.
 
-Your own work and others' PRs also get a fresh-context subagent that hunts bugs while the main agent applies `coding`, plus [`no-comments`](../no-comments/README.md) and
-[`no-docs`](../no-docs/README.md) at every level (comment-sicko only at `strict`). A reviewer that did not write the code reports findings and makes no edits.
+When you ask for a review (`/review`), your own work and others' PRs also get a fresh-context subagent that hunts bugs while the main agent applies `coding`, plus
+[`no-comments`](../no-comments/README.md) and [`no-docs`](../no-docs/README.md) at every level (comment-sicko only at `strict`). When `coding` runs this skill itself before a PR opens, the main agent
+does every step, with no subagents. A reviewer that did not write the code reports findings and makes no edits.
 
 Every finding it posts opens with one emoji and a Conventional Comments label, then a one-paragraph why. One summary comment carries the verdict, the overall findings, and any finding that repeats;
 the threads link to it rather than repeat it.

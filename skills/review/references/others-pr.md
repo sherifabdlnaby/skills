@@ -12,7 +12,7 @@ d=$(mktemp -d) && echo "$d" &&
   gh pr checkout <pr> --detach --worktree "$d/wt"
 ```
 
-Start the correctness subagent on `pr.diff` now, then:
+Start the correctness subagent on `pr.diff` now (when the user asked for the review), then:
 
 1. **Trace** until each file has a what and a why-here. A file you cannot place is a finding.
 2. **Run it when cheap**: the tests for the changed area, and the changed path itself when the repo makes it one command. Say what you skipped (setup, secrets, a device).

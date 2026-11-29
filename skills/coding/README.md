@@ -23,7 +23,8 @@ on rerun, and validation sits at system boundaries.
 
 Debugging fixes the first place the system went wrong, not where the symptom showed, and work counts as done only when the real artifact shows it. For a repeated correction, the agent suggests a
 check. While working, the agent runs the tests of the code it changes and of its callers, and the repo's commit and push hooks run the linters and the rest of the suite. Before the owner gets the work
-to review, a draft PR included, the diff gets one pass for comments, docs, and review. Tests check what callers can observe, so they fail when behavior breaks and survive a refactor.
+to review, a draft PR included, the main agent makes one pass for comments, docs, and review; the review subagents run only when you type `/review`. Tests check what callers can observe, so they fail
+when behavior breaks and survive a refactor.
 
 Comments, docs, and human-facing text share the Writing for the stranger rules: write for a reader who knows the project but not the conversation that produced the change, and describe the steady
 state. Human-facing text (UI, README, CLI help, release notes, user guides) uses the product's words, says what to do on an error, and hides what its layer hides. Explanations are reserved for facts
