@@ -8,7 +8,7 @@ license: MIT
 argument-hint: "Cicd-fy this project | Audit CI/CD | Add a release pipeline"
 metadata:
   author: sherifabdlnaby
-  version: "0.6.1"
+  version: "0.6.2"
 ---
 
 # cicd-fy
@@ -111,8 +111,8 @@ each live in [`platforms/github.md`](references/platforms/github.md); demonstrat
 
 ## Unattended
 
-A cron, an afk run, a trigger. Where a page says to ask or converse with the user, take the reversible option (e.g. report-only gates, janitors in dry-run, the old release path kept).
-The open call stays **open**: unapplied, and in the final report.
+No one can answer this turn (a cron, a trigger, an afk run, a background watch), or the user handed over the whole task. Where a page says to ask or converse with the user, take the reversible option
+(e.g. report-only gates, janitors in dry-run, the old release path kept). The open call stays **open**: unapplied, and in the final report.
 
 ## Compatibility
 

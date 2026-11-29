@@ -9,7 +9,7 @@ license: MIT
 argument-hint: "Mise-fy this project | Audit this project | Add x tool via Mise"
 metadata:
   author: sherifabdlnaby
-  version: "0.9.2"
+  version: "0.9.3"
 ---
 
 # mise-fy
@@ -108,8 +108,8 @@ safety/correctness floor: apply them even on a one-tool change, not polish you'd
 
 ## Unattended
 
-A cron, an afk run, a trigger. Where a page says to ask or confirm with the user, take the reversible option (e.g. keep the old managers, leave a noisy linter off, install the report-only
-workflow). The open call stays **open**: unapplied, and in the final report.
+No one can answer this turn (a cron, a trigger, an afk run, a background watch), or the user handed over the whole task. Where a page says to ask or confirm with the user, take the reversible option
+(e.g. keep the old managers, leave a noisy linter off, install the report-only workflow). The open call stays **open**: unapplied, and in the final report.
 
 ## Compatibility
 
