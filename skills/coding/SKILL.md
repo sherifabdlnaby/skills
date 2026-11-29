@@ -182,7 +182,8 @@ leading words, steps mixed with reference) wins over `D7` and `D8`. To enforce t
 - `D9` **Real names**: write the real symbol, file, flag, or command, not a synonym or a description of it.
 - `D10` **Match the voice** the doc already has, except heading case: headings are in sentence case.
 - `D11` **Nothing that rots**: no hard-coded counts, versions, or file lists. A count or tree the doc needs comes with the command that regenerates it.
-- `D12` **An emoji draws the eye**: now and then, an emoji marks what the reader must not miss when they glance, or celebrates. Not in code comments (`C12`).
+- `D12` **An emoji draws the eye**: an emoji marks the one or two things the reader must not miss when they glance, or celebrates. If most lines, rows, or headings would get one, use none: an
+  emoji on every line draws the eye to nothing. A status column is fine when its icons differ. Not in code comments (`C12`).
 
 ## Human-facing text
 
