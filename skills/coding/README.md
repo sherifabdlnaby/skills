@@ -4,10 +4,10 @@
 
 **Use:** it loads itself before any code, test, comment, or doc the agent writes or changes, even a one-line fix.
 
-- **Code:** the simple, idiomatic path and the smallest diff. No extra code for an unlikely edge case without your OK.
-- **Tests:** they check what a caller can see, so they fail when behavior breaks and survive a refactor.
-- **Comments and docs:** only what the code cannot say, written for a reader who was not in the chat.
-- **Before you review it** (a PR opens, a draft too): the agent runs [`no-comments`](../no-comments/README.md), [`no-docs`](../no-docs/README.md), then [`review`](../review/README.md) on
+- The agent takes the simple, idiomatic path and the smallest diff. It adds no code for an unlikely edge case without your OK.
+- Tests check what a caller can see, so they fail when behavior breaks and survive a refactor.
+- Comments and docs say only what the code cannot, for a reader who was not in the chat.
+- Before you get the work to review (a PR opens, a draft too), the agent runs [`no-comments`](../no-comments/README.md), [`no-docs`](../no-docs/README.md), then [`review`](../review/README.md) on
   the whole diff.
 
 Each rule has an ID (`M1`, `T2`) and a level. The level says who can approve a skip, and how [`review`](../review/README.md) raises a breach:

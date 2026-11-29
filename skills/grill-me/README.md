@@ -4,6 +4,6 @@
 
 **Use:** `/grill-me <plan, design, or idea>`.
 
-It starts the [`grilling`](../grilling/README.md) interview. Nothing else.
+It only starts the [`grilling`](../grilling/README.md) interview.
 
 Forked from **Matt Pocock**'s [`grill-me`](https://github.com/mattpocock/skills/tree/main/skills/productivity/grill-me) (MIT).

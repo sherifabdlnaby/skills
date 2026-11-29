@@ -5,7 +5,7 @@
 **Use:** it loads itself when you change mise, hk, or their CI setup. Ask to "mise-fy this project" to move a whole dev setup to [mise](https://mise.jdx.dev).
 
 - A fresh clone sets up with one command, and the same task names run locally, in the git hooks, and in CI.
-- Tools pinned and locked, local services per worktree, and the trust and security defaults you would otherwise skip.
+- It pins and locks tools, gives each worktree its own local services, and sets the trust and security defaults you would otherwise skip.
 - Example asks: "pin Node and pnpm", "set up pre-commit checks", "run Postgres and our API locally", "audit this mise config".
 
 Works with [`cicd-fy`](../cicd-fy/README.md) for the pipeline side.

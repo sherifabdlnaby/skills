@@ -4,8 +4,8 @@
 
 **Use:** it loads itself when the agent writes or edits a skill. Ask to "skill-fy this skill" to audit one.
 
-- **Scaffold:** a first draft of a new skill, built with you: what it encodes, who fires it, how many tasks it covers.
-- **Skill-fy:** an audit of an existing skill, with a trace of how an agent reads it. It changes only the findings you pick.
-- Either way you get a draft and a note on what to cut first.
+- For a new skill, it writes a first draft with you: what the skill encodes, who fires it, and how many tasks it covers.
+- For an existing skill, it audits the text and traces how an agent reads it, then changes only the findings you pick.
+- You get a draft back, with a note on what to cut first.
 
 Works with the vendored `writing-for-agents` skill, when installed.
