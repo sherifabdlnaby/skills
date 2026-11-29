@@ -8,7 +8,7 @@
 
 <p align="center">
   <a href="https://skills.sh/sherifabdlnaby/skills"><img src="https://skills.sh/b/sherifabdlnaby/skills" alt="skills.sh" /></a>
-  <a href="https://github.com/sherifabdlnaby/skills/actions/workflows/check.yml"><img src="https://github.com/sherifabdlnaby/skills/actions/workflows/check.yml/badge.svg" alt="Checks" /></a>
+  <a href="https://github.com/sherifabdlnaby/skills/actions/workflows/check.yml"><img src="https://img.shields.io/github/actions/workflow/status/sherifabdlnaby/skills/check.yml?branch=main&label=checks" alt="checks" /></a>
 </p>
 
 ## Install
