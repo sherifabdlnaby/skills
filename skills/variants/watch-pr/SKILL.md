@@ -5,7 +5,7 @@ license: MIT
 argument-hint: "[PR number or URL] [duration|forever] [humans] (defaults to current branch's PR, 30m)"
 metadata:
   author: sherifabdlnaby
-  version: "0.3.0"
+  version: "0.3.1"
 ---
 
 # watch-pr

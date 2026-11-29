@@ -14,9 +14,9 @@ metadata:
 Each rule has a stable ID (`M1`, `T2`, `C7`) that a finding or a check cites. A retired ID is never reused.
 
 **How firm a rule is** follows what a breach costs after merge: firm is a one-way door (callers, stored data, or people depend on it before anyone can fix it), default gets costly once code builds on
-it, loose is a two-way door a later rename or sweep fixes. A breach of any rule is firm when it persists state, changes released behavior (an API, a CLI flag, a config key, an event), or shapes a
-structure later changes must work around. A **skip** is a breach you keep on purpose. An agent never approves its own skip. The owner's explicit OK, in chat or on the PR, counts as a human reviewer's
-approval.
+it, loose is a two-way door a later rename or sweep fixes. `M9`, `V3`, `H1`, `T1`, `T3`, and `C0` are firm by the user's choice. A breach of any rule is firm when it persists state, changes released
+behavior (an API, a CLI flag, a config key, an event), or ships a structure that other people's code must work around. A **skip** is a breach you keep on purpose. An agent never approves its own skip.
+The owner's explicit OK, in chat or on the PR, counts as a human reviewer's approval.
 
 A **yolo run**: the user started the **afk-yolo** skill, or told you in this task to decide everything yourself ("go yolo", "your call on everything"). An afk or afk-careful run, a cron run, and
 a run told only "get it done" are not yolo runs: they cannot skip a Default rule.
@@ -164,8 +164,8 @@ A surprise in our own code is not on the list. Rename, extract, or type it until
 
 ## Docs
 
-Loose. Docs are module and API docs, `AGENTS.md`, developer guides, and skill files. Agents read them more than people do. To enforce these rules on changed docs and human-facing text, use the
-**no-docs** skill.
+Loose. Docs are module and API docs, `AGENTS.md`, developer guides, and skill files. Agents read them more than people do. In skill files, the **skill-fy** skill's shape (router arrows, bold lead-ins,
+leading words, steps mixed with reference) wins over `D7` and `D8`. To enforce these rules on changed docs and human-facing text, use the **no-docs** skill.
 
 - `D1` **Document at the reader's level of abstraction** (information hiding): every layer (a UI, a CLI, an API, a module, a README) has a reader who uses it through its contract. Write what that
   reader needs to use it, and hide how it works below. The user guide does not explain the API, the API reference does not explain the database, and a module's doc does not explain its callers.

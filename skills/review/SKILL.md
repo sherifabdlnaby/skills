@@ -75,7 +75,8 @@ The **git** skill fetches the round and posts. Triage each comment, by merit and
 - **You would raise it**: fix it. A right nit costs less to fix than to argue.
 - **You would not**: push back once, with the cost; when it asks to break a coding rule, name the rule. On a loose rule, or on taste no rule covers, follow the reviewer if they insist.
 - **"Handle this corner case"**: name the input that reaches it. Reachable: fix it, with a test. Not reachable: push back per `M9`, and offer a follow-up.
-- **It asks for a decision** (a design choice, or a skip of a firm rule): the user decides, unless they told you to decide (e.g. watch-pr's `humans`). Change no code for it.
+- **It asks for a decision** (a design choice, or a skip of a firm rule): the user decides, unless they told you to decide (e.g. watch-pr's `humans`); a skip of a firm rule always goes to the user.
+  Change no code for it.
 
 ## Comment shape
 
@@ -95,8 +96,9 @@ Every comment a review posts (a reply on the user's PR, or a finding on someone 
   `keeping it`, `question`, or `decision needed`.
 - **One emoji, first**, by outcome: 🔴 blocking, 🟡 non-blocking, 💭 opinion, ❓ question, ✅ fixed, ↩️ keeping it, 🧑‍⚖️ decision needed.
 - **AI disclosure**: load the **ai-disclosure** skill; its line goes first in the summary and under the last line of every other comment.
-- **One summary.** The review body (someone else's PR) or one PR-level comment (a round on the user's PR) holds the verdict, the overall findings, and each pattern seen in
-  more than one place, with its sites listed. A thread on such a site links to the summary in place of its own Why. With many sites, comment on the first three; the summary's list covers the rest.
+- **One summary.** The review body (someone else's PR) or one PR-level comment (a round on the user's PR) holds the verdict, the overall findings, and each pattern seen in more than one place, with
+  its sites listed. A thread on such a site points to the summary in place of its own Why: its URL in a round on the user's PR (post the summary first), "see the review summary" inside one review.
+  With many sites, comment on the first three; the summary's list covers the rest.
 
 ## Attended and unattended
 
