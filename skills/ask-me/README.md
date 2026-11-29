@@ -1,24 +1,10 @@
 # ask-me
 
-[All skills](../)
+[All skills](../) | [SKILL.md](SKILL.md)
 
-`ask-me` sets how an agent asks you questions in any task, not only when it plans. See [`SKILL.md`](SKILL.md) for the canonical agent instructions.
+**Use:** it loads itself before the agent asks you something. `/ask-me` loads it by hand.
 
-## How it works
+- Questions come in rounds, through the harness's question tool, recommended answer first. You can always answer in your own words.
+- Context you must read goes where you can see it: in the question, at the end of the turn, or in a tool that shows text mid-turn. Text between tool calls can end up hidden.
 
-The agent asks in rounds: every question it can ask now goes out together, and a question that depends on an open answer waits for the next round. Each question goes through the harness's question
-tool, with a recommended answer first, and you can always answer in your own words. The agent looks up facts itself and asks you only for decisions.
-
-Newer models sometimes write text that sits between two tool calls into their thinking instead of the chat, and you then see only a summary of it, or nothing. The question call and the last text of
-a turn always reach you. So short context goes in the question text and option descriptions, and a longer explanation ends the turn, with the question in the next turn. The agent does not pack a
-whole plan into the question. Where the harness has a tool that shows text mid-turn, the agent explains and asks in one turn.
-
-## Use
-
-The agent loads it on its own before it asks you something. You can also call it:
-
-```text
-/ask-me
-```
-
-For a full interview that stress-tests a plan, use [`grilling`](../grilling/).
+For an interview that stress-tests a plan, use [`grilling`](../grilling/README.md).

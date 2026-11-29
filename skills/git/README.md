@@ -1,39 +1,12 @@
-# Git
+# git
 
-[All skills](../)
+[All skills](../) | [SKILL.md](SKILL.md)
 
-This skill makes Git and GitHub work predictable across branches, commits, pull requests, rebases, reviews, and CI. It combines project-facing writing conventions with safeguards for operations that
-can lose work, rewrite history, or publish unintended content.
+**Use:** it loads itself for git and GitHub work: commits, branches, PRs, rebases, review replies, watching a PR.
 
-[Read the canonical skill instructions.](SKILL.md)
+- **Commits** are milestones, built from a staged set the agent read. A failing hook gets fixed, never skipped.
+- **PRs** open as drafts, with a short title and a body that starts with the point. Every post carries the [`ai-disclosure`](../ai-disclosure/README.md) line.
+- **Rebases** keep a recovery point and check the result before `--force-with-lease`. Never a plain force-push.
+- **Review replies** go in the thread, one round in one call. [`review`](../review/README.md) decides what they say.
 
-## Workflow
-
-The skill selects detailed guidance for the operation in progress:
-
-- Branch work preserves a dirty tree, uses consistent ticket-based names, and supports both regular and stacked pull requests.
-- Commits are milestones, each a coherent step built from an inspected staging area. Hook failures are fixed and retried rather than bypassed.
-- Pull requests use concise titles, draft status by default, links where available, and an AI disclosure on every GitHub post. The body is a short handoff for a reader who was not in the session:
-  one screen stays open, and the record of who decided what (a person or the agent) is folded under it. It starts with the point, in plain words and the project's own terms, and carries a visual
-  only when a small view (a tree, a diagram, a shaped `diff`, a screenshot) makes a point clearer than prose. The same ideas exist as on-demand skills: [wait-what](../wait-what/) for plain
-  language and the vendored [show-me](../vendor/show-me/) for visuals.
-- Rebases preserve a recovery point when conflicts occur and use `range-diff` to verify content before a force-push.
-- Review replies go in the original thread, one round in one batched call; the `review` skill decides what each reply says.
-- PR watching uses the harness's own PR-watch tool when it has one (e.g. T3 Code). Otherwise it uses the included standard-library Python script to report only new CI, review, comment, and state
-  events. Saved watcher state and adaptive polling avoid noisy sleep loops. The states of a watch are drawn in the [watch-pr README](../variants/watch-pr/README.md).
-
-GitHub operations use `gh`. Independent reads are batched, while large bodies and GraphQL requests travel through files. Open PR body edits preserve current content unless a fresh generated or cached
-body is known to be safe to replace.
-
-## Safety boundaries
-
-The workflow does not commit to the default branch without approval, skip verification hooks, discard uncommitted work, or use a plain force-push (in the full plugin, a hook rewrites it to
-`--force-with-lease`). History rewrites use `--force-with-lease` only after verification. Review feedback is judged by the `review` skill.
-
-## Use
-
-The skill is intended to load whenever Git or GitHub work is planned. It can be requested with an
-operation such as `commit`, `branch`, `pr`, `attach`, `rebase`, `review`, or `watch`, plus a PR number or URL
-when relevant.
-
-Works with: [`ai-disclosure`](../ai-disclosure/README.md) for the disclosure line on every post, and the vendored `gh-stack` skill for stacked PRs. Both ship in this plugin.
+Works with the vendored `gh-stack` skill for stacked PRs. [`watch-pr`](../variants/watch-pr/README.md) builds on it.
