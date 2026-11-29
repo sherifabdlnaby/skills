@@ -76,6 +76,27 @@ The **git** skill fetches the round and posts. Triage each comment, by merit and
 - **"Handle this corner case"**: name the input that reaches it. Reachable: fix it, with a test. Not reachable: push back per `M9`, and offer a follow-up.
 - **It asks for a decision** (a design choice, a firm rule): the user decides, unless they told you to decide (e.g. watch-pr's `humans`). Change no code for it.
 
+## Comment shape
+
+Every comment a review posts, a reply on the user's PR or a finding on someone else's, uses this shape and the **git** skill's voice:
+
+````markdown
+<emoji> **<label>:** <the point in one line: what you did, found, or ask>
+
+**Why:** <one short paragraph: the failure or the cost, and the coding rule in words a stranger understands>.
+
+```suggestion
+<the code change, when there is one>
+```
+````
+
+- **Label**: a [Conventional Comments](https://conventionalcomments.org) label with `(blocking)` or `(non-blocking)`, plus `opinion`. A reply on the user's PR uses `fixed in <sha>`, `keeping it`,
+  `question`, or `decision needed`.
+- **One emoji, first**, by outcome: 🔴 blocking, 🟡 non-blocking, 💭 opinion, ❓ question, ✅ fixed, ↩️ keeping it, 🧑‍⚖️ decision needed.
+- **AI disclosure**: load the **ai-disclosure** skill; its line goes first in the summary and under the last line of every other comment.
+- **One summary for the big picture.** The review body (someone else's PR) or one PR-level comment (a round on the user's PR) holds the verdict, the overall findings, and each pattern seen in
+  more than one place, with its sites listed. A thread on such a site links to the summary in place of its own Why. With many sites, comment on the first few; the summary's list covers the rest.
+
 ## Attended and unattended
 
 **Unattended**: no one can answer this turn (a cron, a trigger, an afk run, a background watch), or the user handed over the whole task ("get it done", "handle the reviews"). Act where a coding

@@ -29,6 +29,9 @@ A reason the author wrote down does not clear a breach; only the approval in the
 Your own work and others' PRs also get a fresh-context subagent that hunts bugs while the main agent applies `coding`, plus [`no-comments`](../no-comments/README.md) and
 [`no-docs`](../no-docs/README.md) at every level (comment-sicko only at `strict`). A reviewer that did not write the code reports findings and makes no edits.
 
+Every comment it posts opens with one emoji and a Conventional Comments label, then a one-paragraph why. One summary comment carries the verdict, the big picture, and any finding that repeats;
+the threads link to it rather than repeat it.
+
 In an attended run, nothing reaches a person before you vouch for it. Unattended runs post replies on your PR, and a review on someone else's PR only when the run's prompt says to post.
 
 Needs: `coding`, `no-comments`, `no-docs`, and `git` for the PR jobs. Other skills can call it, because it is model-invocable.

@@ -31,6 +31,6 @@ Start the correctness subagent on `pr.diff` now, then:
 
 ## Post
 
-One review, event `COMMENT` unless the user picks another: overall findings in its body, inline ones on their lines, as [Conventional Comments](https://conventionalcomments.org) plus an `opinion`
-label. A code change goes in a `suggestion` block. Name the coding rule in words a stranger understands, not by its ID alone. Load the **ai-disclosure** skill for the disclosure line. When to post:
+One review, event `COMMENT` unless the user picks another: the summary and overall findings in its body, inline ones on their lines, each in the
+[comment shape](../SKILL.md#comment-shape). Load the **ai-disclosure** skill for the disclosure line. When to post:
 [Attended and unattended](../SKILL.md#attended-and-unattended).

@@ -8,7 +8,7 @@ Apply [SKILL.md](../SKILL.md) voice rules to every reply.
 1. Read every comment of the round before acting on any; one query gets them all, see [Batching](#batching).
 2. Commit the round's fixes per [`commits.md`](./commits.md); a refactor goes in its own commit.
 3. Reply to every comment, including ones you push back on. **Replies go into the thread** (`addPullRequestReviewThreadReply`). `gh pr comment` posts to the PR-level conversation, which leaves
-   the thread looking unanswered.
+   the thread looking unanswered; use it only for the round's one summary comment, and post it first so the thread replies can link to its URL.
 4. Resolve a thread only after its fix is pushed and the reply is posted. **Leave threads you pushed back on unresolved**; the reviewer closes those.
 5. After the round is fully addressed, re-request review from each person so it returns to their queue: `gh pr edit <num> --add-reviewer <login>`. Skip bots; they re-review on push.
 6. Every reply carries the AI disclosure line; load the **ai-disclosure** skill for it.
