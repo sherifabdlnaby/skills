@@ -28,7 +28,7 @@ Read [assets/mise.toml](../assets/mise.toml) and [assets/.config/hk.pkl](../asse
   `-c/--check` and `-f/--fix` flip it (so `hk check --fix` mutates, `hk fix --check` is dry-run).
   `check_first = true` runs check before fix (default `false` since hk 2.2); `{{files}}` expands to matched files.
 - **`fix = true` in pre-commit requires `stash = "git"`** to only check staged files.
-- **Profiles are runtime opt-in** (`profiles = List("slow")` + `--slow`/`--profile`), for expensive steps within a mounted tier — not a
+- **Profiles are runtime opt-in** (`profiles = List("slow")` + `--slow`/`--profile`), for expensive steps within a mounted tier, not a
   substitute for tier membership.
 - **Scope flags**: default is **uncommitted changes** (staged + unstaged). `--all` (whole tree), `--pr` (only files changed vs the default
   branch, `= --from-ref DEFAULT_BRANCH --to-ref HEAD`), `--staged` (staged files only, without stashing unstaged changes; conflicts with `--all`).
@@ -46,7 +46,7 @@ Read [assets/mise.toml](../assets/mise.toml) and [assets/.config/hk.pkl](../asse
   standard lint contract (same command CI and the pre-commit hook run); see
   [`reference-setup-and-patterns.md`](reference-setup-and-patterns.md#check-lint).
 - **`hk check` needs its own `check` hook**; it does _not_ fall back to `pre-commit` (`Hook 'check' not found`). Deliberately define **no**
-  `fix` hook — `hk check --fix` covers write mode.
+  `fix` hook: `hk check --fix` covers write mode.
 - **No top-level `steps` block in a tiered config.** hk 2 turns a top-level `steps` map into
   implicit `check`, `fix`, and `pre-commit` hooks, which brings back the `fix` hook and a
   second place to mount steps. Keep steps in the tier mappings.
@@ -110,7 +110,7 @@ You can recommend to the user other linters based on the project. Use Builtins l
 
 ##### lychee (https://github.com/lycheeverse/lychee)
 
-By default, make lychee check for local .md files, only check for online links after confirming with user. Configure this in `.config/lychee.toml` (wired by splicing `--config` into the builtin —
+By default, make lychee check for local .md files, only check for online links after confirming with user. Configure this in `.config/lychee.toml` (wired by splicing `--config` into the builtin;
 see the [`.config/` table below](#linter-config-lives-in-config-default); a root `lychee.toml` auto-loads without wiring if the repo keeps a root layout): `offline = true` resolves
 local/relative links and skips http(s), which then show as `👻 Excluded` rather than checked.
 
@@ -121,10 +121,10 @@ local/relative links and skips http(s), which then show as `👻 Excluded` rathe
   silently the agent lands at the top of the page and reads the wrong material.
   No Markdown linter covers this: rumdl's `MD051` resolves anchors only within the
   document it's linting, and `MD057` checks file existence while ignoring the
-  fragment — nothing joins the two. Cheap to enable, and it's the check that makes
+  fragment, and nothing joins the two. Cheap to enable, and it's the check that makes
   lychee worth having over a Markdown linter's link rules.
   **The value is an enum, not a bool.** `include_fragments = true` fails to parse
-  and takes the *entire* config file down with it — lychee reports only
+  and takes the *entire* config file down with it: lychee reports only
   `Error while loading config: Cannot load configuration file`, naming no key, and
   every other setting (`offline`, ...) is lost with it. Use `anchor-only` for
   `#section` links; `full` adds text fragments (`#:~:text=`) that docs repos don't
@@ -254,7 +254,7 @@ command untouched) but requires each dev to store a token in their keychain.
 
 **When the `.config/` layout applies:**
 
-- **Mise-fy-ing a project**: the default — scaffold `hk.pkl` and every linter config under `.config/` from the start.
+- **Mise-fy-ing a project** (the default): scaffold `hk.pkl` and every linter config under `.config/` from the start.
 - **Adding one linter to an existing repo**: follow the repo's existing layout; don't relocate anything as a side effect.
 - **Adding 3+ config-carrying linters at once**: offer the user to consolidate under `.config/` first, then add.
 - **Auditing**: 3+ relocatable config files at the root → raise migrating to `.config/` as a non-blocking suggestion.
@@ -272,7 +272,7 @@ by the binary name.
 | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `rumdl`         | **native**: auto-discovers `.config/rumdl.toml`, no wiring                                                                                       |
 | `ryl`           | **native**: auto-discovers `.config/ryl.toml`, no wiring                                                                                         |
-| `betterleaks`   | step `env { ["BETTERLEAKS_CONFIG"] = ".config/betterleaks.toml" }` (**required** — nothing is auto-discovered, see above)                        |
+| `betterleaks`   | step `env { ["BETTERLEAKS_CONFIG"] = ".config/betterleaks.toml" }` (**required**: nothing is auto-discovered, see above)                         |
 | `taplo`         | step `env { ["TAPLO_CONFIG"] = ".config/taplo.toml"; ["RUST_LOG"] = "warn" }` (re-add `RUST_LOG`; re-declaring `env` replaces the whole mapping) |
 | `typos`         | `withFlag` `--config=.config/typos.toml` into `fix`/`check_diff` (no env var)                                                                    |
 | `lychee`        | `withFlag` `--config=.config/lychee.toml` into `check` (no env var)                                                                              |

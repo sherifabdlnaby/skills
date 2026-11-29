@@ -45,14 +45,15 @@ Every coding rule applies at every level. coding marks each rule firm, default, 
 - **`balanced`**: also likely findings, and breaches of loose rules that cost every reader time. One finding per pattern, its sites named.
 - **`strict`**: every breach, and your opinions.
 
-| Level       | Rules                                                                | A skip needs                       | **review** `loose`        | `balanced`                        | `strict`                   |
-| ----------- | -------------------------------------------------------------------- | ---------------------------------- | ------------------------- | --------------------------------- | -------------------------- |
-| **Firm**    | `M1`-`M5`, `M17`, `M9`, `H1`, `T1`, `T3`, `C0`, and any one-way door | a human reviewer's approval        | raised; blocks            | raised; blocks                    | raised; blocks             |
-| **Default** | Design, Tests                                                        | the user's approval, or a yolo run | raised; fixed in own code | raised; blocks in own code        | raised; blocks in own code |
-| **Loose**   | Readability, comments, docs, human-facing text                       | a stated cost                      | not raised                | raised when it costs every reader | raised; blocks in own code |
+| Level       | Rules                                                                      | A skip needs                       | **review** `loose`        | `balanced`                        | `strict`                   |
+| ----------- | -------------------------------------------------------------------------- | ---------------------------------- | ------------------------- | --------------------------------- | -------------------------- |
+| **Firm**    | `M1`-`M5`, `M17`, `M9`, `V3`, `H1`, `T1`, `T3`, `C0`, and any one-way door | a human reviewer's approval        | raised; blocks            | raised; blocks                    | raised; blocks             |
+| **Default** | Design, Tests, `V1`, `V6`                                                  | the user's approval, or a yolo run | raised; fixed in own code | raised; blocks in own code        | raised; blocks in own code |
+| **Loose**   | Readability, `V2`, `V5`, `H2`, `M16`, comments, docs, human-facing text    | a stated cost                      | not raised                | raised when it costs every reader | raised; blocks in own code |
 
 A finding is a **breach** (the rule and its cost here) or an **opinion** (no rule covers it; `opinion:`, `strict` only, never blocks). It is **overall** (the approach, the scope, a missing piece) or
-**inline**. It is **blocking** as the table says, or when it breaks behavior. A deviation the author wrote down does not clear a breach; only the approval in "A skip needs" does.
+**inline**. It is **blocking** as the table says, or when it breaks behavior. For firm and default rules, a deviation the author wrote down does not clear a breach; only the approval in "A skip needs"
+does.
 
 The report starts with the verdict or the state, then each blocking finding in one line, overall first. Point to the draft, file, or commit for the rest. Leave out what passed.
 

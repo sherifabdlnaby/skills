@@ -27,8 +27,8 @@ body is known to be safe to replace.
 
 ## Safety boundaries
 
-The workflow does not commit to the default branch without approval, skip verification hooks, discard uncommitted work, or use a plain force-push without explicit approval. History rewrites use
-`--force-with-lease` only after verification. Review feedback is judged by the `review` skill.
+The workflow does not commit to the default branch without approval, skip verification hooks, discard uncommitted work, or use a plain force-push (in the full plugin, a hook rewrites it to
+`--force-with-lease`). History rewrites use `--force-with-lease` only after verification. Review feedback is judged by the `review` skill.
 
 ## Use
 

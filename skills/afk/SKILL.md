@@ -28,9 +28,9 @@ What you may do with nobody watching. A variant loaded with this skill (the **af
 End with a summary for me returning to my computer, in this order:
 
 1. **TL;DR**.
-2. **Done** — each judgment call and the alternative not taken.
-3. **Parked** — needs my decision; include your recommendation.
-4. **Look at first** — what to review or unblock first.
+2. **Done**: each judgment call and the alternative not taken.
+3. **Parked**: needs my decision; include your recommendation.
+4. **Look at first**: what to review or unblock first.
 5. If applicable, a way for me to test/try out what you built.
 
 Remember to add this to your TODOs at the get go.

@@ -11,7 +11,7 @@ Apply [SKILL.md](../SKILL.md) voice rules to every reply.
    the thread looking unanswered.
 4. Resolve a thread only after its fix is pushed and the reply is posted. **Leave threads you pushed back on unresolved**; the reviewer closes those.
 5. After the round is fully addressed, re-request review from each person so it returns to their queue: `gh pr edit <num> --add-reviewer <login>`. Skip bots; they re-review on push.
-6. Every reply carries the AI disclosure, per [SKILL.md AI Disclosure](../SKILL.md#ai-disclosure).
+6. Every reply carries the AI disclosure line; load the **ai-disclosure** skill for it.
 
 **A thread reply carries no media.** `--attach` works on `gh pr comment` and `gh pr edit`, and the reply mutation takes no file. So a picture goes on the PR-level comment or in the body, and the
 thread reply links to it. When to attach at all is [Visuals](./pr-body.md#visuals). How `--attach` uploads is [`attach.md`](./attach.md).

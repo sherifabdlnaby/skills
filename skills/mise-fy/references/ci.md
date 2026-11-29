@@ -48,13 +48,13 @@ Pin the action to a commit SHA **and** pin its mise `version:` input (why: [`ci/
 mise generate install-script -V <version> -w ./bin/mise   # commit the result
 ```
 
-CI (and contributors without mise) then call `./bin/mise install --locked`, `./bin/mise run check`, … — the script downloads the pinned version on first use, verifies it, and executes it.
+CI (and contributors without mise) then call `./bin/mise install --locked`, `./bin/mise run check`, …; the script downloads the pinned version on first use, verifies it, and executes it.
 
 The script embeds per-platform SHA256s for the pinned version and verifies the download against them. Bump by regenerating with the new `-V`.
 
 Then add the shims dir to `PATH` as the fallback net (see [Getting tools on PATH](#getting-tools-on-path)).
 
-**Last resort**: `curl https://mise.run | sh` with `MISE_VERSION` pinned — install.sh pins the binary SHA for the version it fetches; never "latest". Provenance on top:
+**Last resort**: `curl https://mise.run | sh` with `MISE_VERSION` pinned: install.sh pins the binary SHA for the version it fetches; never "latest". Provenance on top:
 `gh attestation verify <tarball> --repo jdx/mise`, or the GPG-signed `install.sh.sig` (release key `24853EC9F655CE80B48E6C3A8B81C9D17413A06D` on keys.openpgp.org).
 
 ## Getting tools on PATH
@@ -79,12 +79,12 @@ Managed tools (node, linters) reach a step through one of:
 
 Two independent layers
 
-**1. The mise binary** — covered by [Installing mise in CI](#installing-mise-in-ci)
+**1. The mise binary**: covered by [Installing mise in CI](#installing-mise-in-ci)
 (install script: embedded checksums; `mise-action`: the release's signed
 packslip, see [`ci/github.md`](ci/github.md)). Only a hand-rolled install
 verifies manually: against the release's `SHASUMS256.txt` (GPG `.asc` /
 minisign `.minisig`) or `gh attestation verify <tarball> --repo jdx/mise`;
-hashes are per-platform — grep the asset for *this* runner's os/arch.
+hashes are per-platform, so grep the asset for *this* runner's os/arch.
 
 **2. The tools mise installs** are handled by the lockfile, not the steps above.
 With `lockfile = true` + `mise install --locked`, mise checks each download

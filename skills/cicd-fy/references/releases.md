@@ -21,9 +21,9 @@ the full case table).
 - **Publish with generated notes.** `gh release create <tag> --generate-notes`. release-drafter's
   `autolabeler` ([config](../assets/.github/release-drafter.yml)) applies *Kind* labels
   (enhancement/bug/ci/documentation/...) on PRs, and [`.github/release.yml`](../assets/.github/release.yml)
-  (GitHub's native notes config) groups the notes — OR use conventional commits to infer. A PR lands
-  in its *first* matching category (verified; undocumented), so order matters: Breaking first — keyed
-  on `release:major`, no separate `breaking-change` label — and Dependencies before CI. Tailor the
+  (GitHub's native notes config) groups the notes. Or use conventional commits to infer. A PR lands
+  in its *first* matching category (verified; undocumented), so order matters: Breaking first (keyed
+  on `release:major`, no separate `breaking-change` label), and Dependencies before CI. Tailor the
   Kind taxonomy to the repo's real change types; the full roster is in
   [`hygiene.md`](hygiene.md#label-taxonomy). Impact and Kind are separate axes: one sizes the
   version, the other groups the notes.
@@ -40,15 +40,15 @@ However some other project might prefer manually triggered releases, or nightly 
 publish `--prerelease` and **not** `--latest`. why: an rc must never steal `latest` or a moving alias
 from the last stable. The next stable release passes `--notes-start-tag <last-stable>` so its notes
 cover the whole line, not just rc -> final. (GoReleaser projects need a regeneration step to keep that
-promise — [`artifacts/go.md`](artifacts/go.md).)
+promise; see [`artifacts/go.md`](artifacts/go.md).)
 
 ## Manual releases (dispatch)
 
 Every release workflow carries a `workflow_dispatch` with an explicit `version` input, whatever the
 model (label-driven, manifest-driven, drafted). The input wins over any computed bump and is used
 verbatim (v-prefixed if missing); a `-` in it marks a pre-release and follows the rc rules above. Pass
-it via `env`, never interpolated — it's user-controlled. Make the tag-existence check a clean no-op so
-a re-dispatch is idempotent, and guard the job to the default branch — a dispatch can be pointed at
+it via `env`, never interpolated, because it's user-controlled. Make the tag-existence check a clean no-op so
+a re-dispatch is idempotent, and guard the job to the default branch: a dispatch can be pointed at
 any ref, and a topic branch must not get tagged.
 
 **Dispatch permission is repo-wide, not per-actor**: anyone with write access can run it. When a
@@ -68,7 +68,7 @@ public before its assets land ([publish gate](publish.md#the-publish-gate)).
 
 - **Rollback is per-artifact**, never a rewritten release: Go `retract`, image alias re-point, delete
   release + tag for a Release asset. Each [artifact page](artifacts/) carries its own.
-- **Token-created tags and releases fire no workflows** on GitHub (recursion guard) — plan what the
+- **Token-created tags and releases fire no workflows** on GitHub (recursion guard). Plan what the
   release job must do inline vs what an `on: release` workflow can pick up
   ([`platforms/github.md`](platforms/github.md#gotchas)).
 - Prefer Immutable Releases. This changes how releases are prepared (e.g Artifact publishing has to finish first before publishing) so attestation would work.

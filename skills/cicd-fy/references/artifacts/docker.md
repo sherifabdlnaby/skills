@@ -19,7 +19,7 @@ In `build-test-scan.yml`, set the image target and name, and replace the smoke t
 ## Tags (metadata-action)
 
 One consistent scheme: the version tag (`1.2.3`) always; moving aliases (`1.2`, `1`, `latest`) only for a
-stable release, detected from the tag string itself (a `-` marks a pre-release — the release event's
+stable release, detected from the tag string itself (a `-` marks a pre-release; the release event's
 `prerelease` field is empty on manual dispatch, the tag never lies). why: an `-rc.N` must never steal
 `latest` or a major alias from the last stable image.
 
@@ -55,7 +55,7 @@ for manual re-runs.
 
 Mind the [publish gate](../publish.md#the-publish-gate): any `release: published` path makes the notes
 public *before* the image lands. To honor the gate strictly, fold the steps into `release.yml` so
-`gh release create` runs after the image is pushed and signed — or create the release as a draft, run the
+`gh release create` runs after the image is pushed and signed, or create the release as a draft, run the
 publish steps, then `gh release edit --draft=false`.
 
 ## Scan

@@ -7,14 +7,14 @@ description: >
 license: MIT
 metadata:
   author: sherifabdlnaby
-  version: "0.1.0"
+  version: "0.1.1"
 ---
 
 # ai-disclosure
 
 Every post on the user's behalf (PR body, issue, comment, review, review comment, thread reply)
 carries an **AI disclosure line**: how much human judgment stands behind it. Commit messages carry
-none.
+no disclosure line; a co-author trailer the harness adds stays.
 
 **Versions.** Checked against gh 2.105.0 on 2026-11-21.
 

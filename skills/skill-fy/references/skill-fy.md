@@ -87,4 +87,4 @@ Every box below is accounted for: done, or the owner's stated disagreement. Wher
 - [ ] Voice: bold lead-ins, one rule per bullet, why only as protection, no narration or session residue ([voice](../SKILL.md#voice))
 - [ ] Rot-resistant: sets not members, no counts / versions / file lists, stamps only on verified claims
 - [ ] Assets carry what must be consistent across runs; nothing retyped from prose
-- [ ] Handed off as a draft with a note on what to cut first
+- [ ] Given to the user as a draft, with a note on what to cut first

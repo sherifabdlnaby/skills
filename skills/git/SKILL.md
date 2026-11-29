@@ -9,7 +9,7 @@ license: MIT
 argument-hint: "[commit|branch|pr|attach|rebase|review|watch]"
 metadata:
   author: sherifabdlnaby
-  version: "0.6.2"
+  version: "0.6.3"
 ---
 
 # Git
@@ -57,7 +57,7 @@ The last-resort empty commit: when it beats retrying the check, and the zero-fil
 ## Always
 
 **Disclose AI.** Anything posted on GitHub on the user's behalf (PR body, comment, issue, ticket update) carries an **AI disclosure**, per [AI Disclosure](#ai-disclosure) below. Commit messages carry
-none.
+no disclosure line; a co-author trailer the harness adds stays.
 
 **Reach for `gh` first.** Every GitHub action goes through the `gh` CLI; the GitHub MCP server is
 the fallback for what `gh` cannot do.
@@ -73,7 +73,7 @@ the fallback for what `gh` cannot do.
 - **Same-shape mutations ride one request.** GraphQL aliases: every reply, resolve, or title edit of a round in one `gh api graphql`. Aliases fail independently, so read the per-alias `errors[].path`,
   not the exit code.
 - **Bodies travel by file.** PR body or GraphQL query to a file, then `--body-file` / `-F query=@file`. (why: shell quoting eats backticks and `$`, and a file stays editable for the next update.)
-  Hooks that ship beside this skill check PR bodies deterministically, and they refuse a body they cannot read from a file.
+  Hooks that ship beside this skill check PR bodies deterministically, and they refuse a body they cannot read: pass it as a file or an inline `--body`.
 
 **Resolve once per session, reuse everywhere.** One line for both:
 
@@ -88,7 +88,7 @@ Carry `<OWNER/REPO>` and `<trunk>` through the session from that.
 - Short sentences, no padding. Light formatting.
 - Point first, in plain words: Simplified Technical English, no jargon, no names you made up. Use the project's own terms.
 - Emojis sparingly, to draw the eye to the pieces that matter when the reader glances, or to celebrate. Never one per line.
-- NO em dashes in any public-facing text. Use commas, parentheses, or periods. (why: em dashes are a classic AI tell and repel readers.)
+- NO em dashes in any public-facing text. Use commas, colons, parentheses, or periods. (why: em dashes are a classic AI tell and repel readers.)
 - No vague reaffirmations like "for accountability", "for performance", "for resiliency" unless that reason is already in the conversation. (why: invented justification misrepresents the change.)
 - Dry, low-key humor.
 - A user-supplied Human Note is exempt: it goes in the PR body verbatim.
@@ -96,7 +96,7 @@ Carry `<OWNER/REPO>` and `<trunk>` through the session from that.
 ## AI disclosure
 
 Load the **ai-disclosure** skill before the first post: it owns the disclosure line, its tier, and
-where it goes in each kind of post. Without that skill, end every post with this line:
+where it goes in each kind of post. Without that skill, put this line first in a PR body, issue, or top-level comment, and under the last line of a review comment or thread reply:
 
 ```markdown
 _<sub>🤖 Agent Decided: <TOOL> · <MODEL> (<EFFORT>)</sub>_

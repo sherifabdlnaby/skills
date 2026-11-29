@@ -13,7 +13,7 @@ Guidance on converting a repo's CI/CD to the recommended shape, or auditing one 
    files. Cheap fixes first (naming, pins, permissions) before structural ones (release-model swap).
    Big-bang vs iterative is the user's call.
 4. **A release-model change needs the user.** Moving to label-driven auto-tag changes how every future
-   version is cut and what merging an unlabeled PR does — converse until the gate/fallback policy is
+   version is cut and what merging an unlabeled PR does. Converse until the gate/fallback policy is
    agreed ([`releases.md`](releases.md)).
 5. **Don't break the next release.** Keep the old release path working until the new one has cut a
    release (or a dry run proved it), then remove it.
@@ -34,18 +34,18 @@ Guidance on converting a repo's CI/CD to the recommended shape, or auditing one 
   it is signed or attested today.
 - **Repo settings.** Branch protection / rulesets and their required checks, merge method, existing
   labels, CODEOWNERS, update-bot config (Renovate / Dependabot) ([`hygiene.md`](hygiene.md)), and which
-  security features are already on (Dependabot, secret/code scanning — [`security.md`](security.md)).
+  security features are already on (Dependabot, secret/code scanning; see [`security.md`](security.md)).
 - Local Setup/Validations/Tests in a Makefile, Justfile, or Mise.
 - **On another CI system** (Jenkins, CircleCI, …): inventory it the same way, then rebuild on the target
-  platform via the greenfield path below — the references translate by concept, not per-platform.
+  platform via the greenfield path below. The references translate by concept, not per-platform.
 
 ### 2. Plan with the user
 
 Two starting states:
 
 - **Greenfield (no CI).** Lay down checks first ([`checks.md`](checks.md)), then the release contract
-  ([`releases.md`](releases.md)) — seeding its labels and protecting the branch as it lands
-  ([`hygiene.md`](hygiene.md)) — then the artifact pipeline ([artifact page](artifacts/) +
+  ([`releases.md`](releases.md)), seeding its labels and protecting the branch as it lands
+  ([`hygiene.md`](hygiene.md)), then the artifact pipeline ([artifact page](artifacts/) +
   [`publish.md`](publish.md)). Each lands as its own PR; checks alone is already a win.
 - **Reshape existing CI.** Map each existing workflow to its target (rename, pin, split, or fold),
   decide the release model, and sequence: hardening (pins, permissions, concurrency) -> checks aligned
@@ -69,7 +69,7 @@ before trusting it with a stable version.
 
 Follow [`docs.md`](docs.md): the README release paragraph + label table + Verify/Install text, the
 minimal AGENTS.md/CLAUDE.md pointers (updated in place, never generated from scratch), and the
-CONTRIBUTING.md scaffold (opt-out — skip only if the user declines).
+CONTRIBUTING.md scaffold (opt-out: skip only if the user declines).
 
 ## Checklist
 

@@ -5,7 +5,7 @@ license: MIT
 disable-model-invocation: true
 metadata:
   author: sherifabdlnaby
-  version: "0.1.1"
+  version: "0.1.2"
 ---
 
 # /fast-feedback-mode
@@ -29,7 +29,7 @@ State that the mode is on. Tell the user to say "finalize" or similar word to en
 
 - Change only the code to satisfy the user's requests and only their request.
 - Skip writing tests, running tests, linters, formatters, and other checks, or update docs. The **coding** skill's `H1` (clean the diff before it is human-review-ready) also waits for finalize.
-- After each change: say what changed minimally, then wait for another request, finalize, or turning off the mode.
+- After each change: say done (more only for a question, a gotcha, or a tricky decision), then wait for another request, finalize, or turning off the mode.
 - If user switched to a completely unrelated different feature, consider reminding them to finalize the previous work.
 - Do not commit changes unless you finalize.
 - Do not assume that finalize means commit.

@@ -84,13 +84,13 @@ References every other doc.
 1. **CI reuses local commands.** CI runs the same tasks you run locally (e.g `mise run build` or `make build`), args aside.
    If you must diverge, articulate to the user why. ([`checks.md`](references/checks.md))
 2. **Releases are label-driven and auto-tagged.** The merged PR's label decides the bump; the pipeline
-   tags and publishes from the merge, gated and previewed on the PR. Mechanics — and the unlabeled-PR
-   policy to settle with the user — in [`releases.md`](references/releases.md).
+   tags and publishes from the merge, gated and previewed on the PR. Mechanics (and the unlabeled-PR
+   policy to settle with the user) in [`releases.md`](references/releases.md).
 3. **Sign and attest what you publish.** Provenance attestation for every artifact; a keyless signature
    on top for what lives in a registry. why: consumers can prove where an artifact came from and pin to
    exact versions. ([`publish.md`](references/publish.md))
 4. **Releases are immutable.** Every artifact is uploaded and signed before the release goes public.
-   ([`publish.md` — the publish gate](references/publish.md#the-publish-gate))
+   ([`publish.md`: the publish gate](references/publish.md#the-publish-gate))
 5. **Build & publish are runtime-shaped.** Use the runtime's specialized releaser e.g. GoReleaser (Go),
    buildx/build-push (images), the registry's own publish for packages over hand-rolled scripts. The
    [artifact pages](references/artifacts/) carry each recipe.

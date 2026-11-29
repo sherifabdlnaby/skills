@@ -16,7 +16,7 @@ files:
 - **Only mention hk if the repo uses it.**
 - **Declare external prerequisites mise can't install.** If the project
   needs a daemon/service outside mise's scope (a running Docker engine, a
-  k8s cluster, a database the project doesn't run as a mise daemon — see [`tools.md`](tools.md)), say so up
+  k8s cluster, a database the project doesn't run as a mise daemon; see [`tools.md`](tools.md)), say so up
   front: what to install, and point at `mise doctor project` to confirm it's
   running (each prerequisite is a `[doctor.checks]` probe). mise sets up the
   toolchain; these are the things `mise run setup` can't.
@@ -30,7 +30,7 @@ files:
 Cover, in order (mirror [assets/README.md](../assets/README.md)):
 
 1. **Declare mise as dependency**, in a collapsible section show install steps (brew preferred), and then link to install steps. Guide user to also activate and confirm with doctor.
-2. **Prerequisites mise can't install** (only if any); external daemons/services like a Docker engine or DB server — what to install, and `mise doctor project` to confirm it's up. Skip the section
+2. **Prerequisites mise can't install** (only if any); external daemons/services like a Docker engine or DB server: what to install, and `mise doctor project` to confirm it's up. Skip the section
    entirely when there are none.
 3. **Set up the project**; `mise trust` then `mise run setup`, and whatever get the user running.
 4. **Run it locally** (only with `[daemons]`): `mise run dev` and what it starts; that it is safe to run again and outlives the terminal; the `dev:*` table; connection through env; many checkouts at
@@ -45,7 +45,7 @@ Everything the README covers, plus how to *work in* and *extend* the setup. Keep
 - **Setup**: `mise trust && mise run setup`. Tools/tasks/env all come from `mise.toml`. Never install a tool by hand or add an ad-hoc script; add a mise tool/task instead.
 - **Run via mise**: `mise run check` and `mise run test` when you need a run outside the hooks; discover with `mise tasks`, inspect flags with `mise run <task> --help`.
 - **Hooks** (hk only): commits run the commit gates through `hk`, pushes run the push gates and the tests, and CI runs the gates as `check`, so a green commit is not yet a
-  green CI. Fix with `mise run check --fix`; don't disable steps to get a commit through. State that setup installs them and where they land — on Git 2.54+ that's git *config*, so an empty
+  green CI. Fix with `mise run check --fix`; don't disable steps to get a commit through. State that setup installs them and where they land: on Git 2.54+ that's git *config*, so an empty
   `.git/hooks/` doesn't mean no hooks.
 - **How to run a specific hk step**: Agent needs to learn to use --step or --skip-step flags for mise run check when they need shorter feedback loop.
 - **Local services** (only with `[daemons]`): `mise run dev` before running the app or the tests that need services, and it is the repair command; connect through env, never hard-coded ports; the
@@ -56,7 +56,7 @@ Everything the README covers, plus how to *work in* and *extend* the setup. Keep
 ## Audit checklist
 
 - [ ] README: install mise, activate + `mise doctor`, `mise trust` + `mise run setup`, everyday commands.
-- [ ] External prerequisites (Docker engine, a DB server outside `[daemons]`, etc.) declared in README/AGENTS when the project depends on them — not stuffed into `[tools]`.
+- [ ] External prerequisites (Docker engine, a DB server outside `[daemons]`, etc.) declared in README/AGENTS when the project depends on them, not stuffed into `[tools]`.
 - [ ] With `[daemons]`: README "Run it locally" and AGENTS "Local services" sections.
 - [ ] AGENTS.md / CLAUDE.md: setup, run-via-mise + discovery, hk (if used), how to extend (where tools, tasks, and hooks live).
 - [ ] Examples not enumerations; `mise tasks` taught as the discovery path.

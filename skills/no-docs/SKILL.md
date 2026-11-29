@@ -18,12 +18,13 @@ When the caller asks for a report only (e.g. a non-author): make no edits, and r
 1. Read each changed line as its layer's reader. Name that reader: a user, an API caller, a maintainer.
 2. Cut what that reader takes for granted, what belongs to another layer, what repeats the code, and history. Rewrite text that a change made stale, instead of adding to it.
 3. Fix words and names: no `C13` words, real symbols and commands, no counts that rot. Then fix the changed prose:
-   - **No dashes**: no em dash, en dash, or hyphen used as one. Use a comma, a colon, or parentheses.
+   - **No dashes** (`W4`).
    - **Headings in sentence case.** An existing doc with other headings: convert all of them in a separate PR stacked on top.
    - **Say it plainly**: "is" or "has", not "serves as" or "boasts"; the plain word; active voice with the actor named; one idea per sentence; whole sentences, no arrows or abbreviations.
    - **Say the fact**: name the mechanism or the number. Cut a sentence that could sit unchanged in another project's docs, and the adverb a number can replace.
    - **Cut the tells**: a trailing "-ing" phrase that adds no fact, "not just X, but Y", "from X to Y" off a real scale, a forced triad, a vague attribution ("experts say"), filler ("in order
      to"), more than one hedge, a generic closing line, a chatbot phrase, a praise opener.
    - **One name per thing**: repeat it, do not vary it.
+   - **Skill files keep skill-fy's shape**: router arrows (`->`), bold lead-ins, a leading word, and steps mixed with reference stay.
    - **Light formatting**: bold only what the reader must not miss, never a label that restates its line or every proper noun. No decorative emoji. Straight quotes.
 4. Report: lines cut, lines rewritten, and anything left that needs a human decision.

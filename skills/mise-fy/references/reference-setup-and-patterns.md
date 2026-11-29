@@ -53,12 +53,12 @@ For example, we can have 4 different kinds of tests (test:x, test:y:, test:z, an
 
 Every task belongs to a lane; the lane sets its budget:
 
-- **Fast path** — `check`, `test`, `dev`, `build`, the `enter` hook, pre-commit. Runs many
+- **Fast path**: `check`, `test`, `dev`, `build`, the `enter` hook, pre-commit. Runs many
   times a day: cheap, offline-safe, non-interactive, and never `depends` on a slow-path
   task. Staleness is *reported* here (the `enter` hook nag), never repaired.
   (why: `test depends = ["setup"]` "so it always works" puts slow, online work into a loop
   that runs dozens of times a day, and breaks offline.)
-- **Slow path** — `setup` and its `setup:*` sub-tasks. Run deliberately (onboarding, after
+- **Slow path**: `setup` and its `setup:*` sub-tasks. Run deliberately (onboarding, after
   the nag): may be slow, online, interactive. Nothing on the fast path waits on it.
 - **The one crossing: `deps`.** Fast-path tasks may depend on `deps` because its
   `sources`/`outputs` cache makes it a no-op when fresh; when stale it self-heals (needs
@@ -75,7 +75,7 @@ fires on the `mise install` that setup runs (and on any future `mise install`). 
 parallelism). Setup should be:
 
 1. Idempotent.
-2. [Slow-path](#fast-path-vs-slow-path): the first run may be slow, online, or interactive — nothing waits on it.
+2. [Slow-path](#fast-path-vs-slow-path): the first run may be slow, online, or interactive; nothing waits on it.
 3. Cheap to re-run: skip work already done (hint, use Mise tasks source and output).
 
 #### Prerequisite checks
@@ -83,7 +83,7 @@ parallelism). Setup should be:
 Prerequisites mise can't install (Docker running, VPN reachable, supported OS) are
 `[doctor.checks.<name>]` entries: a `run` probe, a `description`, and a `hint` that says exactly
 how to fix it. Setup runs `mise doctor project` before anything slow, so a machine that can't
-finish fails in seconds. **Check-and-instruct only** — anything a script can fix is a regular
+finish fails in seconds. **Check-and-instruct only**: anything a script can fix is a regular
 setup step. With no checks declared the command prints a notice and passes, so setup keeps the
 call and a new check needs no wiring. Anyone can run `mise doctor project` later to diagnose a
 broken machine.
@@ -109,7 +109,7 @@ itself on the next `mise run`, and `deps` self-heals from its cache, so adding o
 The stamp is written to `.config/mise/setup`. Add a committed `.config/mise/` folder to the project so the directory exists for the stamp to write into. Inside it, commit a `.gitignore` (see
 [.config/mise/.gitignore](../assets/.config/mise/.gitignore)) that ignores just the generated `setup` file.
 
-Write the check as plain shell in the hook, not a `mise run` of a task: `mise run` installs missing tools first, on every `cd` — see [`hooks.md`](hooks.md).
+Write the check as plain shell in the hook, not a `mise run` of a task: `mise run` installs missing tools first, on every `cd`. See [`hooks.md`](hooks.md).
 
 Check the reference [mise.toml](../assets/mise.toml)
 
@@ -139,7 +139,7 @@ Offer it when the team accepts `experimental = true`; keep classic as the defaul
 - Prefer `auto = true` when adopting
 - **No lockfile init; provider counts as *fresh*** and silently does nothing. The lockfile must exist (commit it)
   before the provider ever runs.
-- **Custom providers are the extension point** the classic task has no equivalent for — project-specific steps
+- **Custom providers are the extension point** the classic task has no equivalent for: project-specific steps
   with their own staleness engine, and `depends` between providers.
 
 ### Check (lint)

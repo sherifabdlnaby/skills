@@ -110,8 +110,8 @@ Caveats (why it's opt-in):
   running check: `git remote set-head origin "$BASE_REF" >/dev/null 2>&1 || true`
   with `BASE_REF` from `github.event.pull_request.base.ref ||
   github.event.repository.default_branch` (passed via `env`, not interpolated).
-  The reference workflow does this inline at the top of the `Run check` step —
-  the `|| true` covers a manual `--pr` dispatch on the default branch, where the
+  The reference workflow does this inline at the top of the `Run check` step.
+  The `|| true` covers a manual `--pr` dispatch on the default branch, where the
   diff is an empty no-op.
 - **Never interpolate `${{ … }}` straight into a `run:` block.**
   Values like `github.ref_name`, branch names, or PR titles can carry shell

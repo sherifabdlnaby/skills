@@ -15,15 +15,16 @@ Each rule has a stable ID (`M1`, `T2`, `C7`) that a finding or a check cites. A 
 
 **How firm a rule is** follows what a breach costs after merge: firm is a one-way door (callers, stored data, or people depend on it before anyone can fix it), default gets costly once code
 builds on it, loose is a two-way door a later rename or sweep fixes. A breach of any rule is firm when it persists state, changes released behavior (an API, a CLI flag, a config key, an event), or
-shapes a structure later changes must work around. The author cannot approve their own skip of a firm rule.
+shapes a structure later changes must work around. An agent never approves its own skip; the owner's explicit OK, in chat or on the PR, counts as a human reviewer's.
 
-| Level       | Rules                                                                | A skip needs                       | **review** `loose`        | `balanced`                        | `strict`                   |
-| ----------- | -------------------------------------------------------------------- | ---------------------------------- | ------------------------- | --------------------------------- | -------------------------- |
-| **Firm**    | `M1`-`M5`, `M17`, `M9`, `H1`, `T1`, `T3`, `C0`, and any one-way door | a human reviewer's approval        | raised; blocks            | raised; blocks                    | raised; blocks             |
-| **Default** | Design, Tests                                                        | the user's approval, or a yolo run | raised; fixed in own code | raised; blocks in own code        | raised; blocks in own code |
-| **Loose**   | Readability, comments, docs, human-facing text                       | a stated cost                      | not raised                | raised when it costs every reader | raised; blocks in own code |
+A **yolo run**: the user started the **afk-yolo** skill, or told you in this task to decide everything yourself ("go yolo", "your call on everything"). An afk or afk-careful run, a cron run, and
+"get it done" are not yolo: default rules hold.
 
-The process rules (Debugging and verifying, Human-review-ready) have no door: follow them.
+| Level       | Rules                                                                      | A skip needs                       | **review** `loose`        | `balanced`                        | `strict`                   |
+| ----------- | -------------------------------------------------------------------------- | ---------------------------------- | ------------------------- | --------------------------------- | -------------------------- |
+| **Firm**    | `M1`-`M5`, `M17`, `M9`, `V3`, `H1`, `T1`, `T3`, `C0`, and any one-way door | a human reviewer's approval        | raised; blocks            | raised; blocks                    | raised; blocks             |
+| **Default** | Design, Tests, `V1`, `V6`                                                  | the user's approval, or a yolo run | raised; fixed in own code | raised; blocks in own code        | raised; blocks in own code |
+| **Loose**   | Readability, `V2`, `V5`, `H2`, `M16`, comments, docs, human-facing text    | a stated cost                      | not raised                | raised when it costs every reader | raised; blocks in own code |
 
 ## Making changes
 
@@ -83,9 +84,9 @@ docs, tests, and code that break this skill's rules.
 
 - `H1` **Clean the diff before it is human-review-ready**: once, right before, on the whole diff: 1. the **no-comments** skill, 2. the **no-docs** skill, 3. the **review** skill on your own work.
   Say that you did. A later diff that adds a function, a file, or a command runs them again on that diff, a review round too; a one-line nit or a rebase does not.
-- `H2` **The loop**: between edits, run the tests of the code you changed and of its callers (`V3`). Leave the linters to the repo's commit hook and the rest of the suite to its push hook: commit or
-  push, then read the output. When it shows no hook ran, run that part yourself (the repo's check, or its full test suite), once, before the work is human-review-ready, and suggest the **mise-fy**
-  skill to add the hook.
+- `H2` **The loop**: between edits, run the tests of the code you changed and of its callers (`V3`). Leave the linters to the repo's commit hook and the rest of the suite to its push hook: at each
+  milestone commit or push, read the output; do not commit only to run the linters. When it shows no hook ran, run that part yourself (the repo's check, or its full test suite), once, before the work
+  is human-review-ready, and suggest the **mise-fy** skill to add the hook.
 - `M16` **Refactor apart from feature work**: an opportunistic refactor is in its own commit, so each commit stays reviewable.
 
 ## Tests
@@ -108,6 +109,7 @@ Loose. These apply to comments, docs, and human-facing text alike.
 - `W1` **Write for the stranger**: the reader has only the file, the doc, or the screen, and the project; not this session or its history.
 - `W2` **Describe it as it is now**: present tense. History belongs in the commit message.
 - `W3` **Name the set, not its members**: `// sanitize PII fields`, not `// sanitize email, phone, SSN`. A list goes stale when a member is added.
+- `W4` **No dashes**: no em dash, en dash, or hyphen used as one. Use a comma, a colon, or parentheses.
 
 ## Code comments
 
@@ -130,12 +132,13 @@ To enforce these rules on a diff, use the **no-comments** skill.
 - **Warning against a "fix"** that names what breaks: `// not HTTP/2: the proxy drops long-lived streams`. When the cause is our own code, encode it as a test instead.
 - **Regression guard**: a test that exists for a past bug links it: `// regression: github.com/x/y#456`.
 - **TODO with what ends it**: a ticket, date, event, or measured limit: `// TODO(PROJ-123): drop fallback after v2 ships`, `// good enough: O(n²) scan; revisit past ~1k rules`.
+- **Config scaffold hint**: in a config file or template, a short hint beside a line, or a commented-out option a user will turn on (`# pinned: matches CI`).
 - License headers, tool directives, and generated-code markers (`// Code generated by X; DO NOT EDIT.`).
 
 A surprise in our own code is not on the list. Rename, extract, or type it until the behavior is obvious.
 
-- `C15` **Verify "do not remove"**: an `IMPORTANT` or `do not remove` comment is a claim. Check it in the code and its history. True: encode it as a type, test, or lint, then delete the comment.
-  False: delete it.
+- `C15` **Verify "do not remove"**: an `IMPORTANT` or `do not remove` comment is a claim. Check it in the code and its history. True: on the user's go, encode it as a type, test, or lint, then delete
+  the comment. False: delete it.
 - `C16` **Explain a detail where it lives**: when a function gets a new behavior, say so in the function, not at its call sites.
 
 **Checkable rules.** A comment fails when it has:
