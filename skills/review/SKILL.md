@@ -27,6 +27,8 @@ The ask picks the use; `$ARGUMENTS` may add a level and a PR.
 - **Someone else's PR**: `balanced`. Read [`references/others-pr.md`](references/others-pr.md) **before** you act.
 - **Replies** (answer the review comments on the user's PR, e.g. for watch-pr): `balanced`. See [Replies](#replies).
 
+Every use ends with a report: read [`references/report.md`](references/report.md) before you write it.
+
 ## Every review
 
 Own work and someone else's PR run every step. Replies run only step 5. **Subagents run only when the user asked for this review** (`/review`, or in their own words; a cron or trigger
@@ -55,8 +57,6 @@ A finding is a **breach** (the rule and its cost here) or an **opinion** (no rul
 **inline**. It is **blocking** as the table says, or when it breaks behavior. A one-way door (a stored or released shape) is a breach for the author, not a question for the user. For firm and default
 rules, a skip the author wrote down does not clear a breach; only the approval in coding's "A skip needs" does. (why: an author cannot grade their own skip)
 
-The report starts with the verdict or the state, then each blocking finding in one line, overall first. Point to the draft, file, or commit for the rest. Leave out what passed.
-
 ## Own work
 
 Scope: the files you were given, else the branch diff from its merge-base, working tree included. For a PR that is not checked out, check it out as
@@ -65,7 +65,6 @@ Scope: the files you were given, else the branch diff from its merge-base, worki
 - **The author fixes, a non-author reports.** You wrote the code: fix each breach. You did not (a subagent, a cron run on someone's branch): report only. The user's ask overrides.
 - **Redesign first.** When an overall finding means a different approach, fix no line it would replace, except broken behavior. Present the redesign and wait.
 - **Opinions** go to the user to pick.
-- **Review note**, one short block: the level, what was fixed, what is open, the opinions.
 
 ## Replies
 
@@ -84,7 +83,7 @@ Every comment a review posts (a reply on the user's PR, or a finding on someone 
 ````markdown
 <emoji> **<label>:** <the point in one line: what you did, found, or ask>
 
-**Why:** <one short paragraph: the failure or the cost, and the coding rule in plain words with no rule ID: the PR's readers do not have the coding skill>.
+**Why:** <one short paragraph: the failure or the cost, and the coding rule in plain words>.
 
 ```suggestion
 <the code change, when there is one>
@@ -93,6 +92,7 @@ Every comment a review posts (a reply on the user's PR, or a finding on someone 
 
 - **Label**: a [Conventional Comments](https://conventionalcomments.org) label with `(blocking)` or `(non-blocking)`, or `opinion` (never blocking). A reply on the user's PR uses `fixed in <sha>`,
   `keeping it`, `question`, or `decision needed`.
+- **No skill vocabulary.** No rule ID, level (`strict`, `balanced`, `loose`), or skill name: the PR's readers have none of them.
 - **One emoji, first**, by outcome: 🔴 blocking, 🟡 non-blocking, 💭 opinion, ❓ question, ✅ fixed, ↩️ keeping it, 🧑‍⚖️ decision needed.
 - **AI disclosure**: load the **ai-disclosure** skill; its line goes first in the summary and under the last line of every other comment.
 - **One summary.** The review body (someone else's PR) or one PR-level comment (a round on the user's PR) holds the verdict, the overall findings, and each pattern seen in more than one place, with

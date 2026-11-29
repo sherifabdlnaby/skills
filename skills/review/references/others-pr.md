@@ -22,12 +22,7 @@ Start the correctness subagent on `pr.diff` now (when the user asked for the rev
 
 ## Report
 
-1. **Verdict**: approve, request changes, or comment, then each blocking finding in one line.
-2. **Needs the user's hands**: failing CI and its cause, manual checks, missing proof.
-3. **The PR, described**: rewrite the PR's description in the **git** skill's PR-body shape (summary, changes, decisions), from the diff, for the user to read, not to post.
-   Mark each change the author's description does not mention `⚠️ not in their description`, and each claim the diff does not keep `❌ not in the diff`; each mark is an overall finding.
-   End with where to start reading and what carries risk.
-4. **Findings**: overall, then inline, drafted as they will post.
+[`report.md`](report.md#someone-elses-pr): the verdict, what needs the user's hands, the description against the code, and the draft file.
 
 ## Post
 
