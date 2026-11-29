@@ -12,7 +12,8 @@ metadata:
 
 # review
 
-**Load the coding skill now** if it is not loaded: it holds every rule, and this skill holds none. A finding cites the ID of the coding rule it breaks (e.g. `M7`); it does not restate it.
+**Load the coding skill now** if it is not loaded: it holds every rule, and this skill holds none. In the report, a finding cites the ID of the coding rule it breaks (e.g. `M7`) and does not restate
+it; a posted comment names the rule in plain words ([Comment shape](#comment-shape)).
 
 ## Use
 
@@ -39,20 +40,20 @@ Own work and someone else's PR run every step. Replies run only step 5, with no 
 
 ## Levels
 
-Every coding rule applies at every level. coding marks each rule firm, default, or loose; the level sets which breaches you raise. The levels add up:
+Every coding rule applies at every level. The **coding** skill marks each rule firm, default, or loose; the table sets which breaches each level raises and which block. The levels add up:
 
-- **`loose`**: broken behavior, and breaches of firm and default rules, when you are sure.
-- **`balanced`**: also likely findings, and breaches of loose rules that cost every reader time. One finding per pattern, its sites named.
-- **`strict`**: every breach, and your opinions.
+- **`loose`**: broken behavior and what the table raises at `loose`, when you are sure.
+- **`balanced`**: also likely findings. One finding per pattern, its sites named in the summary ([Comment shape](#comment-shape)).
+- **`strict`**: everything the table raises, and your opinions.
 
-| Level       | Rules                                                                      | A skip needs                       | **review** `loose`        | `balanced`                        | `strict`                   |
-| ----------- | -------------------------------------------------------------------------- | ---------------------------------- | ------------------------- | --------------------------------- | -------------------------- |
-| **Firm**    | `M1`-`M5`, `M17`, `M9`, `V3`, `H1`, `T1`, `T3`, `C0`, and any one-way door | a human reviewer's approval        | raised; blocks            | raised; blocks                    | raised; blocks             |
-| **Default** | Design, Tests, `V1`, `V6`                                                  | the user's approval, or a yolo run | raised; fixed in own code | raised; blocks in own code        | raised; blocks in own code |
-| **Loose**   | Readability, `V2`, `V5`, `H2`, `M16`, comments, docs, human-facing text    | a stated cost                      | not raised                | raised when it costs every reader | raised; blocks in own code |
+| Level       | Rules                                                                      | A skip needs                                                    | **review** `loose`                      | `balanced`                        | `strict`                   |
+| ----------- | -------------------------------------------------------------------------- | --------------------------------------------------------------- | --------------------------------------- | --------------------------------- | -------------------------- |
+| **Firm**    | `M1`-`M5`, `M17`, `M9`, `V3`, `H1`, `T1`, `T3`, `C0`, and any one-way door | the owner's or a human reviewer's explicit OK; never a yolo run | raised; blocks                          | raised; blocks                    | raised; blocks             |
+| **Default** | Design, Tests, `V1`, `V6`                                                  | the owner's OK, or a yolo run                                   | raised; non-blocking (own code: fix it) | raised; blocks in own code        | raised; blocks in own code |
+| **Loose**   | Readability, `V2`, `V5`, `H2`, `M16`, comments, docs, human-facing text    | a stated cost                                                   | not raised                              | raised when it costs every reader | raised; blocks in own code |
 
 A finding is a **breach** (the rule and its cost here) or an **opinion** (no rule covers it; `opinion:`, `strict` only, never blocks). It is **overall** (the approach, the scope, a missing piece) or
-**inline**. It is **blocking** as the table says, or when it breaks behavior. For firm and default rules, a deviation the author wrote down does not clear a breach; only the approval in "A skip needs"
+**inline**. It is **blocking** as the table says, or when it breaks behavior. For firm and default rules, a skip the author wrote down does not clear a breach; only the approval in "A skip needs"
 does.
 
 The report starts with the verdict or the state, then each blocking finding in one line, overall first. Point to the draft, file, or commit for the rest. Leave out what passed.
@@ -72,30 +73,30 @@ Scope: the files you were given, else the branch diff from its merge-base, worki
 The **git** skill fetches the round and posts. Triage each comment, by merit and cost, as a finding at the level. A bot and a person get the same test.
 
 - **You would raise it**: fix it. A right nit costs less to fix than to argue.
-- **You would not**: push back once, with the cost; when it asks to break a coding rule, name the rule. On a loose rule (taste, style), follow the reviewer if they insist.
+- **You would not**: push back once, with the cost; when it asks to break a coding rule, name the rule. On a loose rule, or on taste no rule covers, follow the reviewer if they insist.
 - **"Handle this corner case"**: name the input that reaches it. Reachable: fix it, with a test. Not reachable: push back per `M9`, and offer a follow-up.
-- **It asks for a decision** (a design choice, a firm rule): the user decides, unless they told you to decide (e.g. watch-pr's `humans`). Change no code for it.
+- **It asks for a decision** (a design choice, or a skip of a firm rule): the user decides, unless they told you to decide (e.g. watch-pr's `humans`). Change no code for it.
 
 ## Comment shape
 
-Every comment a review posts, a reply on the user's PR or a finding on someone else's, uses this shape and the **git** skill's voice:
+Every comment a review posts (a reply on the user's PR, or a finding on someone else's) uses this shape and the **git** skill's voice:
 
 ````markdown
 <emoji> **<label>:** <the point in one line: what you did, found, or ask>
 
-**Why:** <one short paragraph: the failure or the cost, and the coding rule in words a stranger understands>.
+**Why:** <one short paragraph: the failure or the cost, and the coding rule in plain words with no rule ID: the PR's readers do not have the coding skill>.
 
 ```suggestion
 <the code change, when there is one>
 ```
 ````
 
-- **Label**: a [Conventional Comments](https://conventionalcomments.org) label with `(blocking)` or `(non-blocking)`, plus `opinion`. A reply on the user's PR uses `fixed in <sha>`, `keeping it`,
-  `question`, or `decision needed`.
+- **Label**: a [Conventional Comments](https://conventionalcomments.org) label with `(blocking)` or `(non-blocking)`, or `opinion` (never blocking). A reply on the user's PR uses `fixed in <sha>`,
+  `keeping it`, `question`, or `decision needed`.
 - **One emoji, first**, by outcome: 🔴 blocking, 🟡 non-blocking, 💭 opinion, ❓ question, ✅ fixed, ↩️ keeping it, 🧑‍⚖️ decision needed.
 - **AI disclosure**: load the **ai-disclosure** skill; its line goes first in the summary and under the last line of every other comment.
-- **One summary for the big picture.** The review body (someone else's PR) or one PR-level comment (a round on the user's PR) holds the verdict, the overall findings, and each pattern seen in
-  more than one place, with its sites listed. A thread on such a site links to the summary in place of its own Why. With many sites, comment on the first few; the summary's list covers the rest.
+- **One summary.** The review body (someone else's PR) or one PR-level comment (a round on the user's PR) holds the verdict, the overall findings, and each pattern seen in
+  more than one place, with its sites listed. A thread on such a site links to the summary in place of its own Why. With many sites, comment on the first three; the summary's list covers the rest.
 
 ## Attended and unattended
 
