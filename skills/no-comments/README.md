@@ -11,6 +11,8 @@ The agent does the pass itself: it deletes each comment off our keep list, and i
 [`comment-sicko`](../../agents/vendor/comment-sicko.md) subagent instead, which reads only the diff and deletes by default, then checks those deletions against our keep list, which is wider than
 comment-sicko's (for example, it keeps couplings and concurrency rules). The subagent ships only in this plugin, for Claude Code and Cursor.
 
+**Report only.** When the caller asks for a report (`review` does on someone else's PR), it edits nothing and returns each deletion and reshape as a finding.
+
 Needs: `coding`. Other skills can call it, because it is model-invocable.
 
 Inspired by `/no-comments` and the Comment Sicko subagent in [pstack](https://github.com/cursor/plugins/tree/main/pstack) by [poteto](https://github.com/poteto) (Lauren Tan).
