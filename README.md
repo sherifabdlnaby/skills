@@ -75,7 +75,7 @@ Skills only, in any agent: `npx skills add sherifabdlnaby/skills`.
 
 ## Dependencies
 
-Skills depend on each other: `review` runs `no-comments` and `no-docs`, and `watch-pr-ci` builds on `watch-pr`. The `sheriff` plugin installs them all, so every dependency is there.
+Skills depend on each other: `review` runs `no-comments` and `no-docs`, and `watch-pr-ci` builds on `watch-pr`. Plugins are standalone and include all their dependencies.
 
 ## Contributing
 
