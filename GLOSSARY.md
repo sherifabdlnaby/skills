@@ -12,6 +12,9 @@ _Avoid_: user (when the reviewer is meant), human
 The moment the **Owner** gets work to review: a PR opens (a draft too), a draft goes ready, or the agent says the work is finished. The **coding** skill's `H1` cleans the diff right before it.
 _Avoid_: handoff, done, code-ready
 
+**Dev loop**: The steps from the first edit to **Human-review-ready**: edit, run the tests of the changed code and its callers, commit (the repo's commit hook runs the linters), push (the push hook
+runs the tests), then the **coding** skill's `H1`. Its `H2` sets the steps. _Avoid_: inner loop, workflow
+
 **Slop**:
 Comments, docs, tests, and code that break the **coding** skill's rules.
 _Avoid_: AI slop, cruft
