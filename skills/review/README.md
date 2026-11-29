@@ -22,10 +22,12 @@ The rules are not here. They live in [`coding`](../coding/README.md), so a rule 
 | **Default** | Design, Tests, `V1`, `V6`                                                  | the owner's OK, or a yolo run                                   | raised; non-blocking (own code: fix it) | raised; blocks in own code        | raised; blocks in own code |
 | **Loose**   | Readability, `V2`, `V5`, `H2`, `M16`, comments, docs, human-facing text    | a stated cost                                                   | not raised                              | raised when it costs every reader | raised; blocks in own code |
 
+On someone else's PR, a `C0` breach is raised at every level and never blocks.
+
 For firm and default rules, a reason the author wrote down does not clear a breach; only the approval in the "A skip needs" column does. An opinion that no rule covers is raised only at
 `strict`, and never blocks.
 
-When you ask for a review (`/review`), your own work and others' PRs also get a fresh-context subagent that hunts bugs while the main agent applies `coding`, plus
+When you ask for a review (`/review`, or in your own words), your own work and others' PRs also get a fresh-context subagent that hunts bugs while the main agent applies `coding`, plus
 [`no-comments`](../no-comments/README.md) and [`no-docs`](../no-docs/README.md) at every level (comment-sicko only at `strict`). When `coding` runs this skill itself before a PR opens, the main agent
 does every step, with no subagents. A reviewer that did not write the code reports findings and makes no edits.
 

@@ -25,8 +25,8 @@ The ask picks the use; `$ARGUMENTS` may add a level and a PR.
 
 ## Every review
 
-Own work and someone else's PR run every step. Replies run only step 5. **Subagents run only when the user asked for this review** (typed `/review`, or asked to review their work or a
-PR). When a rule or another skill loads this one (e.g. coding's `H1`), make every step yourself, with no subagent.
+Own work and someone else's PR run every step. Replies run only step 5. **Subagents run only when the user asked for this review** (`/review`, or in their own words; a cron or trigger
+prompt they wrote counts). When a rule or another skill loads this one (e.g. coding's `H1`), make every step yourself, with no subagent.
 
 1. **Correctness, in a fresh context.** Save the diff to a file and start one subagent with the task and that file. Tell it to focus on correctness: wrong behavior, broken callers, lost
    guarantees, each with the input or state that fails. It runs while you do the next steps. Without a subagent, make a separate bug-only pass yourself.
@@ -52,6 +52,8 @@ Every coding rule applies at every level. The **coding** skill marks each rule f
 | **Firm**    | `M1`-`M5`, `M17`, `M9`, `V3`, `H1`, `T1`, `T3`, `C0`, and any one-way door | the owner's or a human reviewer's explicit OK; never a yolo run | raised; blocks                          | raised; blocks                    | raised; blocks             |
 | **Default** | Design, Tests, `V1`, `V6`                                                  | the owner's OK, or a yolo run                                   | raised; non-blocking (own code: fix it) | raised; blocks in own code        | raised; blocks in own code |
 | **Loose**   | Readability, `V2`, `V5`, `H2`, `M16`, comments, docs, human-facing text    | a stated cost                                                   | not raised                              | raised when it costs every reader | raised; blocks in own code |
+
+On someone else's PR, a `C0` breach is raised at every level and never blocks.
 
 A finding is a **breach** (the rule and its cost here) or an **opinion** (no rule covers it; `opinion:`, `strict` only, never blocks). It is **overall** (the approach, the scope, a missing piece) or
 **inline**. It is **blocking** as the table says, or when it breaks behavior. For firm and default rules, a skip the author wrote down does not clear a breach; only the approval in "A skip needs"

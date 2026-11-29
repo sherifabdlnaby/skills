@@ -27,6 +27,8 @@ a run told only "get it done" are not yolo runs: they cannot skip a Default rule
 | **Default** | Design, Tests, `V1`, `V6`                                                  | the owner's OK, or a yolo run                                   | raised; non-blocking (own code: fix it) | raised; blocks in own code        | raised; blocks in own code |
 | **Loose**   | Readability, `V2`, `V5`, `H2`, `M16`, comments, docs, human-facing text    | a stated cost                                                   | not raised                              | raised when it costs every reader | raised; blocks in own code |
 
+On someone else's PR, a `C0` breach is raised at every level and never blocks.
+
 ## Making changes
 
 ### Behavior and contracts
@@ -84,8 +86,8 @@ Work is **human-review-ready** when its owner, the person who runs you, gets it 
 docs, tests, and code that break this skill's rules.
 
 - `H1` **Clean the diff before it is human-review-ready**: once, right before, on the whole diff: 1. the **no-comments** skill, 2. the **no-docs** skill, 3. the **review** skill on your own work. Do
-  them yourself: their subagents run only when the user types `/review`. Say that you did. A later diff that adds a function, a file, or a command runs them again on that diff, a review round too; a
-  one-line nit or a rebase does not.
+  them yourself: their subagents run only when the user asks for a review (`/review`, or in their own words). Say that you did. A later diff that adds a function, a file, or a command runs them again
+  on that diff, a review round too; a one-line nit or a rebase does not.
 - `H2` **The loop**: between edits, run the tests of the code you changed and of its callers (`V3`). Leave the linters to the repo's commit hook and the rest of the suite to its push hook. At each
   milestone, commit or push, then read the hook output. Do not commit only to run the linters. When it shows no hook ran, run that part yourself (the repo's check, or its full test suite), once,
   before the work is human-review-ready, and suggest the **mise-fy** skill to add the hook.

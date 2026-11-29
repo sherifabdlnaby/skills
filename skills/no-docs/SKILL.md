@@ -20,7 +20,7 @@ When the caller asks for a report only (e.g. a non-author): make no edits, and r
 3. Fix words and names: no `C13` words, real names (`D9`, or `U1` in human-facing text), no counts that rot. Then fix the changed prose:
    - **Skill files keep skill-fy's shape**: router arrows (`->`), bold lead-ins, leading words (one strong concept in place of a restated triad), and steps mixed with reference stay.
    - **No dashes** (`W4`).
-   - **Headings in sentence case** (`D10`). In a doc whose other headings are not, write the new heading in sentence case, and convert the rest in a separate PR stacked on top.
+   - **Headings in sentence case** (`D10`).
    - **Say it plainly**: "is" or "has", not "serves as" or "boasts"; the plain word; active voice with the actor named; one idea per sentence; whole sentences; no arrows or abbreviations other than
      "e.g.".
    - **Say the fact**: name the mechanism or the number. Cut a sentence that is true of any project and gives this reader nothing to act on, and the adverb a number can replace.
