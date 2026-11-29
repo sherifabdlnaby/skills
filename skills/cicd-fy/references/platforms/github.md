@@ -12,7 +12,7 @@ in `assets/`; lint the workflows themselves with `jactionlint` (the maintained a
   Sign/attest/push adds `id-token: write` + `attestations: write` + `packages: write`.
 - **Credentials**: `persist-credentials: false` on every checkout; only jobs that push with the checkout
   token (the release tag, the auto-fix branch) keep them, marked `# zizmor: ignore[artipacked]` with the
-  reason — on its own line inside the step, never on the pin line (see Gotchas).
+  reason, on its own line inside the step, never on the pin line (see Gotchas).
 - **Concurrency**: PR groups keyed `<name>-${{ github.event.pull_request.number || github.ref }}` with
   `cancel-in-progress: true`; publish groups static with `cancel-in-progress: false`. A workflow mixing
   both events can key the group by `github.event_name`
@@ -34,7 +34,7 @@ Surface errors as annotations:
 - **Problem matcher** when the tool has no native format: register a regex matcher with
   `::add-matcher::path/matcher.json` at step start (and `::remove-matcher::` after) to turn plain output
   into file/line annotations.
-- **`::error`/`::warning` workflow commands** for hand-rolled steps — `::error file=x,line=1,title=T::msg`
+- **`::error`/`::warning` workflow commands** for hand-rolled steps: `::error file=x,line=1,title=T::msg`
   anchors to code; bare `::error::msg` annotates the run. The check workflows emit the run-level summary
   this way.
 - **SARIF upload** for security findings (Trivy in `build-test-scan.yml`): they annotate code in the
@@ -57,7 +57,7 @@ Surface errors as annotations:
   live from the API, not from the event payload: a re-run replays the old payload.
 - **One pending run per concurrency group, unless it sets `queue: max`.** By default, on rapid merges a
   superseded queued release run is dropped, not queued behind: its changes still land in the next
-  release's notes, but its bump label isn't consumed — re-run the dropped run from the UI if that bump
+  release's notes, but its bump label isn't consumed. Re-run the dropped run from the UI if that bump
   mattered. `queue: max` keeps up to 100 pending runs, but only in a group whose `cancel-in-progress` is
   false or unset.
 - **The pin comment is machine-owned; nothing shares its line.** Text appended after `# vX.Y.Z` (a
@@ -79,7 +79,7 @@ Notes for [`check.yml`](../../assets/.github/workflows/check.yml) /
   deleted when green.
 - **Auto-fix** (`check.autofix.yml`) additionally needs `contents: write`: fixes force-push to a
   `bot/ci/<target>` branch as a self-closing PR with a frozen commit identity+date, so an unchanged fix
-  is a no-op push that doesn't re-notify. It still fails the run — a fix PR doesn't green the check.
+  is a no-op push that doesn't re-notify. It still fails the run: a fix PR doesn't green the check.
   The fixer runs read-only; a second job applies its patch with the write token, running nothing from the PR.
 - **No fork support in auto-fix** (by design): fork tokens are read-only, so it detects the fork and
   falls back to the annotation instead of reaching for `pull_request_target`.

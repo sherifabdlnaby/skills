@@ -5,7 +5,7 @@ license: MIT
 argument-hint: "[PR number or URL] [duration|forever] [humans] (defaults to current branch's PR, 30m)"
 metadata:
   author: sherifabdlnaby
-  version: "0.3.0"
+  version: "0.3.1"
 ---
 
 # watch-pr
@@ -46,7 +46,7 @@ python3 <git-skill-dir>/scripts/pr-watch.py watch --pr <N> --repo <OWNER/REPO> -
 Run it through the cheap subagent the watch reference describes, and react per its verdict table.
 On `DONE`: digest and stop.
 
-## Time Budget
+## Time budget
 
 `$ARGUMENTS` may include a duration (`30m`, `1h`, `2h`, …) or `forever` / `indefinitely`.
 

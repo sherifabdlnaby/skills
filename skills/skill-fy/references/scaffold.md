@@ -1,4 +1,4 @@
-# Scaffold a New Skill
+# Scaffold a new skill
 
 Covers: intake, layout, frontmatter, build order, reference pages (commands, inventory, on-failure), cross-linking.
 

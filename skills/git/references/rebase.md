@@ -1,4 +1,4 @@
-# Rebase, Merge and Conflicts
+# Rebase, merge and conflicts
 
 Bringing trunk into a branch, and resolving the conflicts of a rebase or merge. Stacked-PR restack procedures
 (bottom merged, chain of 3+, mid-stack push) and the cascade form of the conflict and verify steps
@@ -10,7 +10,7 @@ live in [`branches.md`](./branches.md); this file holds the rules those rely on.
 - **`git pull --ff-only`.** A diverged branch stops and is surfaced.
 - **Run the rebase bare.** No backup up front. A clean replay never needs one, and `ORIG_HEAD` holds
   the pre-rebase tip either way. Snapshot at the conflict, see [Conflicts](#conflicts).
-- **Force-push only with `--force-with-lease`**, never plain `--force` without the user's confirmation.
+- **Force-push only with `--force-with-lease`**, never plain `--force`.
 - **Verify before every force-push**, see [Verify](#verify).
 
 ## Conflicts

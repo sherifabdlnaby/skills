@@ -8,7 +8,7 @@ license: MIT
 argument-hint: "Cicd-fy this project | Audit CI/CD | Add a release pipeline"
 metadata:
   author: sherifabdlnaby
-  version: "0.6.1"
+  version: "0.6.2"
 ---
 
 # cicd-fy
@@ -20,7 +20,7 @@ CI/CD patterns and the why behind them. Flex them to fit the app and the user's 
   the philosophy holds on any CI system.
 - This skill uses `mise` as the task runner; substitute the project's own (e.g. Make), the patterns hold.
 
-# How to use the Skill
+# How to use the skill
 
 The skill uses progressive disclosure: each area routes to a `references/` file holding the actual rules and recipes.
 Read the matching one **before** planning or building that pipeline, not after.
@@ -79,18 +79,18 @@ References every other doc.
 
 **Local tool / pre-commit-hook setup**: if available, use mise-fy skill
 
-## Principles & Doctrine
+## Principles & doctrine
 
 1. **CI reuses local commands.** CI runs the same tasks you run locally (e.g `mise run build` or `make build`), args aside.
    If you must diverge, articulate to the user why. ([`checks.md`](references/checks.md))
 2. **Releases are label-driven and auto-tagged.** The merged PR's label decides the bump; the pipeline
-   tags and publishes from the merge, gated and previewed on the PR. Mechanics — and the unlabeled-PR
-   policy to settle with the user — in [`releases.md`](references/releases.md).
+   tags and publishes from the merge, gated and previewed on the PR. Mechanics (and the unlabeled-PR
+   policy to settle with the user) in [`releases.md`](references/releases.md).
 3. **Sign and attest what you publish.** Provenance attestation for every artifact; a keyless signature
    on top for what lives in a registry. why: consumers can prove where an artifact came from and pin to
    exact versions. ([`publish.md`](references/publish.md))
 4. **Releases are immutable.** Every artifact is uploaded and signed before the release goes public.
-   ([`publish.md` — the publish gate](references/publish.md#the-publish-gate))
+   ([`publish.md`: the publish gate](references/publish.md#the-publish-gate))
 5. **Build & publish are runtime-shaped.** Use the runtime's specialized releaser e.g. GoReleaser (Go),
    buildx/build-push (images), the registry's own publish for packages over hand-rolled scripts. The
    [artifact pages](references/artifacts/) carry each recipe.
@@ -111,8 +111,8 @@ each live in [`platforms/github.md`](references/platforms/github.md); demonstrat
 
 ## Unattended
 
-A cron, an afk run, a trigger. Where a page says to ask or converse with the user, take the reversible option (e.g. report-only gates, janitors in dry-run, the old release path kept).
-The open call stays **open**: unapplied, and in the final report.
+No one can answer this turn (a cron, a trigger, an afk run, a background watch), or the user handed over the whole task. Where a page says to ask or converse with the user, take the reversible option
+(e.g. report-only gates, janitors in dry-run, the old release path kept). The open call stays **open**: unapplied, and in the final report.
 
 ## Compatibility
 

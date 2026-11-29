@@ -13,12 +13,12 @@ Two shapes, very different CD needs. CI checks are shared.
 
 ## Library (imported via `go get`)
 
-**CD is the semver tag.** release.yml's tag push is the whole delivery — the module proxy picks it up;
+**CD is the semver tag.** release.yml's tag push is the whole delivery: the module proxy picks it up;
 nothing to build, upload, or sign.
 
 **Major bumps change the module path.** From v2 on, a tag only resolves if `go.mod`'s module path
 carries the matching `/vN` suffix (and imports update with it). A `release:major`-labeled PR must contain that
-path change — the auto-cut `v2.0.0` tag alone leaves consumers unable to `go get` it.
+path change. The auto-cut `v2.0.0` tag alone leaves consumers unable to `go get` it.
 
 **Rollback is `retract`.** A bad published version can't be unpublished; add a `retract` directive to
 `go.mod` and tag a new patch. why: the proxy is immutable, so you steer consumers off the bad tag rather
@@ -32,7 +32,7 @@ keyless-signs the checksums with cosign.
 
 The release workflow follows the shared version contract (labels -> bump -> tag; RCs by hand; see
 [`release.yml`](../../assets/.github/workflows/release.yml)), then swaps the build/attest/publish steps
-for GoReleaser. `goreleaser release` creates the GitHub Release itself — drop the `gh release create`
+for GoReleaser. `goreleaser release` creates the GitHub Release itself, so drop the `gh release create`
 step (it errors on the release GoReleaser already made) and let the config carry the notes and
 prerelease behavior. The adapted release job:
 
@@ -43,15 +43,15 @@ prerelease behavior. The adapted release job:
 
 `release.prerelease: auto` in the config means a `-rc.N` tag publishes as a prerelease with no extra
 flags. For an image, either let GoReleaser build it (`dockers_v2` + `docker_signs`) or hand off to
-[`publish-sign.yml`](../../assets/.github/workflows/publish-sign.yml) — don't do both.
+[`publish-sign.yml`](../../assets/.github/workflows/publish-sign.yml). Don't do both.
 
-One contract caveat: GoReleaser's changelog runs since the *previous tag* — after an rc line, that's
+One contract caveat: GoReleaser's changelog runs since the *previous tag*. After an rc line, that's
 the last rc, not the last stable, so the whole-line notes promise (`--notes-start-tag` in the shared
 contract) doesn't survive as-is. If it matters, regenerate the body afterwards:
 `gh api repos/<owner>/<repo>/releases/generate-notes -f tag_name=<tag> -f previous_tag_name=<last-stable> --jq .body |
 gh release edit <tag> --notes-file -` (`gh release edit` has no `--generate-notes` flag of its own).
 
 Attest the binaries too: run `actions/attest-build-provenance` with `subject-checksums:
-dist/checksums.txt` — every entry in the file becomes a verifiable subject, so a downloader can
+dist/checksums.txt`: every entry in the file becomes a verifiable subject, so a downloader can
 `gh attestation verify <archive> --owner <you>`. (`subject-path` pointed at the checksums file would
 attest only the file itself; verifying a downloaded archive then fails.)

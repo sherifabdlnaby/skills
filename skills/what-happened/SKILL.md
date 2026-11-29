@@ -5,7 +5,7 @@ license: MIT
 disable-model-invocation: true
 metadata:
   author: sherifabdlnaby
-  version: "0.1.0"
+  version: "0.1.1"
 ---
 
 # what-happened
@@ -51,7 +51,7 @@ Spend words on the calls, not the story.
 
 ## Visuals
 
-- **A visual is a picture**: a screenshot, video, Mermaid diagram, chart, or generated image. A Markdown table is not one.
+- **A visual is the smallest view that shows the point**: a screenshot, video, Mermaid diagram, chart, a call or file tree, a `diff`, or a small table.
 - **Draw what is easier as a picture**: how a system works, a PR stack with each PR's state, a before and after, options side by side. Never draw a status list, the action items, or unconnected boxes.
 - **Small**: at most six boxes, at most eight plain words in each.
 - **Never give a fact twice**, in text or across visuals.

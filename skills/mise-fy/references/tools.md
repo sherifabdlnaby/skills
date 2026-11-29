@@ -1,8 +1,8 @@
-# Dev Tools / Runtimes
+# Dev tools / runtimes
 
 Guidance on Installing Tools and Runtimes via Mise.
 
-## Rules and Best Practices:
+## Rules and best practices:
 
 1. **Default to pure mise**: add tools to `mise.toml` `[tools]` via `mise use`
    (core/aqua). Don't author `.tool-versions`, idiomatic files
@@ -21,14 +21,14 @@ Guidance on Installing Tools and Runtimes via Mise.
 6. Use mise's core backends. If you're choosing backends, pick the one with checksums + timestamp support as much as possible.
 7. Group relevant tools categories close to each other in the toml when you have >6 tools. Use a code comment as a title for group.
 8. If a tool existence in a list is not obvious, add a 3~4 words sentence to give a hint in a code comment on the same line.
-9. If the repo doesn't contain `minimum_release_age` always suggest to add it (e.g. `"7d"`, above mise's `24h` default; months are `6mo`, not `6m` — `6m` is minutes and filters nothing; exempt
+9. If the repo doesn't contain `minimum_release_age` always suggest to add it (e.g. `"7d"`, above mise's `24h` default; months are `6mo`, not `6m` (`6m` is minutes and filters nothing); exempt
    fast-moving tools via `minimum_release_age_excludes` if needed). An exact pin already in `mise.lock` installs regardless of the cutoff.
 10. If a tool/runtime needed **just for a single task** define it just for the task.
 11. Use and enable Lockfile whenever possible, unless the user told you not to. Commit everything `mise lock` writes beside `mise.lock` (e.g. a `locks/` dir of per-tool dependency lockfiles), not
     just the file itself; `mise lock --sidecars` lists those paths. Set `lockfile_platforms` to where the project runs (default: macOS arm64 and Linux glibc, see
   [assets/mise.toml](../assets/mise.toml)).
 
-## Notes & Gotchas:
+## Notes & gotchas:
 
 - **An existing `mise.lock` is not read-only.** Plain installs, `mise use`, and first-run auto-installs from `mise run`/`mise x` rebuild it from the current requests (adding missing entries, dropping
   stale ones); only locked mode (`--locked`, `MISE_LOCKED=1`, or `[tool_config] locked = true` from mise 2026.11.10) leaves it alone. `lockfile = true` also creates the file, unset only updates an
@@ -82,7 +82,7 @@ Safety, high -> low:
   only as a plugin.
 - **`asdf`**; ⚠️ legacy plugins: arbitrary code, no checksums, often broken on Windows. Last resort.
 
-## Blocked Backends
+## Blocked backends
 
 It's recommended Block unsafe/legacy backends globally with `disable_backends` so a tool is never _silently_ installed through one.
 A blocked backend errors instead of falling back, forcing an explicit, verified choice.
@@ -96,7 +96,7 @@ Suggest, never default, the stricter allowlist `enable_backends = ["core", "pack
 and a tool on any other backend fails. It must name every backend the project's tools use. Always keep `packslip`: without it, the tools the registry serves from it (e.g. hk, pitchfork)
 fall back to `aqua`.
 
-## Runtime Integration
+## Runtime integration
 
 Runtimes have extra integration features (package managers, virtualenvs, idiomatic files, dep install). When adding/configuring one of these, **read its file first**; the general rules above still
 apply:
@@ -106,7 +106,7 @@ apply:
 Key shared fact: **mise installs the runtime and can create/activate a venv, but it does not install project deps out of the box** (`npm ci`/`uv sync`). That's the cached `deps` task or the
 experimental `[deps]` providers, which can auto-install before every `mise run`. Both engines: [`reference-setup-and-patterns.md`](reference-setup-and-patterns.md#deps).
 
-## External Services & Daemons (Docker, DBs, clusters)
+## External services & daemons (Docker, DBs, clusters)
 
 mise owns **user-space client binaries**, not **system daemons/services**. The line:
 
@@ -115,7 +115,7 @@ mise owns **user-space client binaries**, not **system daemons/services**. The l
   `helm`, `psql`, plus Docker-adjacent lint/inspect tools (`hadolint`, `dive`,
   `lazydocker`). These go in `[tools]` per the version policy.
 - **Daemons/services/engines → NOT mise.** The Docker **engine** (`dockerd`, needs
-  root + a VM on macOS), a running Postgres server, a k8s cluster — these need
+  root + a VM on macOS), a running Postgres server, a k8s cluster: these need
   privilege, a system service, or kernel features. mise can't pin or verify them,
   and they're machine/infra-level, not per-project. Leave them out of `[tools]`.
 - **The bundled CLI is a gray zone.** The bare `docker` CLI ships with whatever
@@ -124,7 +124,7 @@ mise owns **user-space client binaries**, not **system daemons/services**. The l
   own only the *plugins* (`compose`, `buildx`).
 
 **If the project depends on an out-of-scope service, the docs must declare it as
-a prerequisite** (see [`docs.md`](docs.md)) — README/AGENTS, not `[tools]`.
+a prerequisite** (see [`docs.md`](docs.md)) in README/AGENTS, not `[tools]`.
 Declare it as a `[doctor.checks.<name>]` probe too, so setup fails fast with the fix when the service is
 unreachable (see [`reference-setup-and-patterns.md`](reference-setup-and-patterns.md#prerequisite-checks)).
 
@@ -142,9 +142,9 @@ pinned and land in `mise.lock`; pick in this order:
 
 A tool everyone is expected to use (e.g. every pre-commit linter) is none of these; it's a plain `[tools]` entry.
 
-**Stubs work with any backend, not just http.** The format takes a `tool` field — `tool = "github:cli/cli"`, `"aqua:…"`, `"cargo:…"`, or a core tool like `"python"`, same notation as `[tools]`.
+**Stubs work with any backend, not just http.** The format takes a `tool` field: `tool = "github:cli/cli"`, `"aqua:…"`, `"cargo:…"`, or a core tool like `"python"`, same notation as `[tools]`.
 
-### Notes & Gotchas
+### Notes & gotchas
 
 - **First use needs the network.** The deferred download lands in a fast-path moment (the first commit, the first task run); keep anything a hook or a routine task calls out of the lazy set.
 - **Install everything now** (a laptop before going offline, a CI image, a devcontainer): `mise install --include-lazy --include-task-tools`. Naming a tool (`mise install foo`) also installs it.

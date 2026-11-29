@@ -1,4 +1,4 @@
-# Pull Requests
+# Pull requests
 
 Covers: pre-flight, title (with the stacked `[n/N]` marker), `gh pr create` flags, the post-create link, finishing PRs after `gh stack submit`, updating an open PR.
 

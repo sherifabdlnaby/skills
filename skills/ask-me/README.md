@@ -4,7 +4,7 @@
 
 `ask-me` sets how an agent asks you questions in any task, not only when it plans. See [`SKILL.md`](SKILL.md) for the canonical agent instructions.
 
-## How It Works
+## How it works
 
 The agent asks in rounds: every question it can ask now goes out together, and a question that depends on an open answer waits for the next round. Each question goes through the harness's question
 tool, with a recommended answer first, and you can always answer in your own words. The agent looks up facts itself and asks you only for decisions.

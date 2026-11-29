@@ -4,7 +4,7 @@
 
 `grilling` turns an unclear plan, design, decision, or idea into a shared, explicit understanding through a rigorous interview. See [`SKILL.md`](SKILL.md) for the canonical agent instructions.
 
-## How It Works
+## How it works
 
 The interview maps decisions as a tree and asks only the questions whose prerequisites are settled. Each round covers the current frontier, gives a recommended answer, accepts answers outside the
 suggested options, and uses the response to reveal the next set of decisions.

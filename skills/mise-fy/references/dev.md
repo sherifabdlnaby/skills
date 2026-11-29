@@ -1,4 +1,4 @@
-# Dev Stack (local services)
+# Dev stack (local services)
 
 How to run a project's local services (a database, a cache, the project's own servers and workers) as mise `[daemons]`, so one command starts a checkout's whole stack and many checkouts run side by
 side.
@@ -71,7 +71,7 @@ mise daemons register | prune [--dry-run] | tui
 - **Elsewhere:** a task's `daemons = [...]` starts daemons before it runs (rule 10 says when to use it), and `[daemon_groups]` names sets of daemons (`default` is what `start` uses
   with no names).
 
-## Rules and Best Practices:
+## Rules and best practices:
 
 1. **Pick the simplest kind of daemon.** A project that already runs its services with a compose file keeps it, as one compose daemon (see [Compose](#compose)). Otherwise a preset first
    (`preset = "postgres"`, `"redis"`, etc.): mise installs the binary, keeps the data, and exports the connection env. Else a custom daemon (`run = …`) on a mise-managed tool. Else a container daemon
@@ -202,7 +202,7 @@ services:
   `"docker compose ps --format 'table {% raw %}{{.Service}}\t{{.Status}}\t{{.Ports}}{% endraw %}'"`.
 - **Docker is a prerequisite:** declare it as a `[doctor.checks]` probe (see [prerequisite checks](reference-setup-and-patterns.md#prerequisite-checks)).
 
-## Notes & Gotchas:
+## Notes & gotchas:
 
 - **`mise run dev` spins on "waiting for delay (3s)…" and never returns.** A daemon fails before it is ready under `retry = true`; `mise daemons logs <name>` shows it exiting again and again. Fix:
   `retry = 3` (rule 8).

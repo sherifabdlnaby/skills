@@ -4,7 +4,7 @@ The lint / test / validation workflows that gate every PR. These rules are platf
 reference workflows live in [`assets/`](../assets/.github/workflows/), their mechanics and caveats in
 [`platforms/github.md`](platforms/github.md#check-workflows).
 
-## Rules and Best Practices:
+## Rules and best practices:
 
 1. **Same command as local.** The lint workflow runs the project's own check task (`mise run check`), the
    test workflow its test task: thin YAML wrappers, nothing re-encoded. why: when local, the pre-commit
@@ -15,7 +15,7 @@ reference workflows live in [`assets/`](../assets/.github/workflows/), their mec
    why: the cron catches rot on the default branch (a dep, base image, or pinned action going bad)
    between PRs; manual dispatch is the escape hatch.
 4. **Failing checks help the author.** When fixable: an auto-fix PR (bot branch, self-closing) and/or
-   one sticky PR comment saying exactly what to run locally (`mise run check --fix --pr`) — never just
+   one sticky PR comment saying exactly what to run locally (`mise run check --fix --pr`), never just
    a red X. Surface errors as file/line annotations where the platform supports them
    ([Annotations](platforms/github.md#annotations)).
 
@@ -24,9 +24,9 @@ reference workflows live in [`assets/`](../assets/.github/workflows/), their mec
 Ship **one** of the two check shapes, not both (mechanics in
 [`platforms/github.md`](platforms/github.md#check-workflows)):
 
-- [`check.yml`](../assets/.github/workflows/check.yml) — report-only: fails with an annotation and keeps
+- [`check.yml`](../assets/.github/workflows/check.yml) is report-only: it fails with an annotation and keeps
   one sticky comment pointing at the exact local fix command, deleted when green. Suits any repo.
-- [`check.autofix.yml`](../assets/.github/workflows/check.autofix.yml) — auto-fix PR: pushes fixes to a
+- [`check.autofix.yml`](../assets/.github/workflows/check.autofix.yml) is the auto-fix PR: it pushes fixes to a
   self-closing bot PR; needs write access, no fork support by design.
 
 Both files are the mise-fy skill's check workflows, copied unchanged. They need a check task that takes `--pr`, `--all`, `--fix` and `--sarif <path>` (the mise-fy one does). With another
@@ -36,11 +36,11 @@ A test workflow is the same thin shape: checkout -> tools -> `mise run test`. An
 gate is [`build-test-scan.yml`](../assets/.github/workflows/build-test-scan.yml)
 ([`artifacts/docker.md`](artifacts/docker.md)).
 
-## Notes & Gotchas:
+## Notes & gotchas:
 
 - **Don't gate on a whole-tree pass until the tree is clean.** An existing repo carries lint debt; run
   the mise-fy skill's retrospective lint pass first, or the first scheduled sweep fails on legacy debt.
-- **Fork PRs get a read-only token**, so comment/label steps 403 — detect and skip
+- **Fork PRs get a read-only token**, so comment/label steps 403. Detect and skip
   ([`platforms/github.md`](platforms/github.md#gotchas)).
 - **Color is off in CI by default.** Set `CLICOLOR_FORCE: "1"` / `FORCE_COLOR: "1"` so linter output
   stays readable in the logs.

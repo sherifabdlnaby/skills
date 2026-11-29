@@ -1,8 +1,8 @@
-# Env & Vars
+# Env & vars
 
 Guidance on managing project environment and variables via Mise `[env]`.
 
-## Rules and Best Practices:
+## Rules and best practices:
 
 1. Define project env in `[env]` and let mise load it (on `cd` with `mise activate`, and for `mise run`/`mise exec`). Don't re-export by hand.
 2. Load dotenv with `_.file`, prepend PATH with `_.path`, source scripts with `_.source`. Use the table form (`{ path = ..., redact/tools = ... }`) only when you need an option, e.g.
@@ -24,7 +24,7 @@ Guidance on managing project environment and variables via Mise `[env]`.
 9. If a value depends on an installed tool, defer it with `tools = true` (lazy eval). (why: `[env]` resolves _before_ tools by default, so `{{tools.node.version}}` is empty otherwise.)
 10. mise supports shell expansion in env values (e.g. "prefix/${VAR:-default}/suffix"); the bare `$VAR` form works too.
 
-## Notes & Gotchas:
+## Notes & gotchas:
 
 - **Env resolves before tools.** To use a tool's output in a value, switch to the map form with `tools = true`: `MY = { value = "{{tools.node.version}}", tools = true }`. Same flag works on
   `_.path`/`_.file`/`_.source`.

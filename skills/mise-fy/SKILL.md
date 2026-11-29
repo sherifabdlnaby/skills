@@ -9,12 +9,12 @@ license: MIT
 argument-hint: "Mise-fy this project | Audit this project | Add x tool via Mise"
 metadata:
   author: sherifabdlnaby
-  version: "0.9.2"
+  version: "0.9.3"
 ---
 
 # mise-fy
 
-# How to use the Skill
+# How to use the skill
 
 The skill uses progressive disclosure: each area routes to a `references/` file holding the actual rules and best practices.
 Read the matching one **before** planning or acting, not after. SKILL.md alone is not enough. Plan ahead, and read all references you'll need!
@@ -69,7 +69,7 @@ What to put in README.md and AGENTS.md/CLAUDE.md so a human and an agent can ins
 **Build a standard task or lay out a project** (`setup`, `deps`, `check`, `test`, `build`, `dev`) -> [`references/reference-setup-and-patterns.md`](references/reference-setup-and-patterns.md)
 Canonical file tree, the fast path vs slow path lane map, setup stamp and `enter` nag, `[doctor.checks]` prerequisites, the `deps` task and `[deps]` providers, `check` on hk, adapting the assets.
 
-### Complementary Skills
+### Complementary skills
 
 **CI/CD** (checks/release/publish workflows, gating, signing, and community hygiene) -> load **cicd-fy** skill, if installed (from same author).
 This skill covers running mise *in* CI; the pipeline's shape is cicd-fy's domain.
@@ -108,8 +108,8 @@ safety/correctness floor: apply them even on a one-tool change, not polish you'd
 
 ## Unattended
 
-A cron, an afk run, a trigger. Where a page says to ask or confirm with the user, take the reversible option (e.g. keep the old managers, leave a noisy linter off, install the report-only
-workflow). The open call stays **open**: unapplied, and in the final report.
+No one can answer this turn (a cron, a trigger, an afk run, a background watch), or the user handed over the whole task. Where a page says to ask or confirm with the user, take the reversible option
+(e.g. keep the old managers, leave a noisy linter off, install the report-only workflow). The open call stays **open**: unapplied, and in the final report.
 
 ## Compatibility
 

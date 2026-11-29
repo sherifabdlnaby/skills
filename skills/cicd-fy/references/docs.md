@@ -1,4 +1,4 @@
-# Project Docs (README, AGENTS.md & CONTRIBUTING.md)
+# Project docs (README, AGENTS.md & CONTRIBUTING.md)
 
 A cicd-fy or audit isn't finished until the docs teach a **human** how releases work, an **agent** the
 PR flow it must follow, and an **outside contributor** how to land a change. The surfaces:
@@ -8,7 +8,7 @@ PR flow it must follow, and an **outside contributor** how to land a change. The
 - **CONTRIBUTING.md** -> the outside contributor. Refer to [assets/CONTRIBUTING.md](../assets/CONTRIBUTING.md) for inspiration.
 - **Github Releases** -> How to install/download/pull and how to Attest/Verify.
 
-## Rules and Best Practices:
+## Rules and best practices:
 
 - **Update in place; never generate AGENTS.md/CLAUDE.md or README.md from scratch.** This skill
   contributes *sections* to docs the repo already has, and only modify **its own sections**
@@ -35,23 +35,23 @@ Introduce the concept of labels, how releases are created, how bumps are determi
 ## CONTRIBUTING.md (outside contributors)
 
 **Opt-out**: scaffold it by default when landing the release contract (skip only if the user
-declines) — it's the file GitHub shows on the new-PR screen, so it carries the Impact-label
+declines). It's the file GitHub shows on the new-PR screen, so it carries the Impact-label
 instruction. Every section is conditional on the repo actually having the feature; prefer
 placeholder links to the repo's source of truth over restating it. Each `<link: …>` code span in the
 asset is a fill-in: replace it with a real link. Sections
 ([assets/CONTRIBUTING.md](../assets/CONTRIBUTING.md)):
 
-1. **Setup** — one line linking the README's setup section.
-2. **Before you push** — check/test commands; hooks self-install via setup.
-3. **Opening a PR** — issue-first for large changes; PR title = the squash commit; the Impact-label
+1. **Setup**: one line linking the README's setup section.
+2. **Before you push**: check/test commands; hooks self-install via setup.
+3. **Opening a PR**: issue-first for large changes; PR title = the squash commit; the Impact-label
    table + what the preview comment means.
-4. **After the merge** — tag/release/publish are automatic; what not to edit.
-5. **Reporting** — issues for bugs; SECURITY.md for vulnerabilities (link only if it exists).
-6. **Licensing** — the inbound=outbound sentence, linking [LICENSE](hygiene.md#license).
+4. **After the merge**: tag/release/publish are automatic; what not to edit.
+5. **Reporting**: issues for bugs; SECURITY.md for vulnerabilities (link only if it exists).
+6. **Licensing**: the inbound=outbound sentence, linking [LICENSE](hygiene.md#license).
 
 ## Audit checklist
 
 - [ ] README: release paragraph + `release:*` label table + Verify/Install text + badges.
 - [ ] CONTRIBUTING.md present (or consciously declined); sections match what the repo actually has;
       links point at sources of truth, not copies of them.
-- [ ] Docs updated in place — no generated-from-scratch AGENTS.md/CLAUDE.md, repo structure respected.
+- [ ] Docs updated in place: no generated-from-scratch AGENTS.md/CLAUDE.md, repo structure respected.

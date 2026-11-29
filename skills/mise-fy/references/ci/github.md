@@ -5,7 +5,7 @@ Running Mise-managed tools and tasks on GitHub Actions. General, platform-agnost
 Use `jdx/mise-action@v5`: it installs mise + tools and runs `mise install`. The canonical workflow lives at [.github/workflows/check.yml](../../assets/.github/workflows/check.yml)
 (report-only, `contents: read`). Copy and adapt it. A heavier opt-in variant that opens PRs with the fixes lives alongside it; see [Optional: auto-fix PRs](#optional-auto-fix-prs).
 
-## Rules and Best Practices:
+## Rules and best practices:
 
 1. **Pin actions to a commit SHA**, with the version in a trailing comment (`uses: owner/action@<sha> # v1.2.3`).
 2. **Pin mise itself via the `version:` input**, not just the action SHA.
@@ -88,7 +88,7 @@ Caveats (why it's opt-in):
 - **The fix PR runs no CI of its own** under `GITHUB_TOKEN` (token-made PRs don't trigger `on: pull_request`). That's fine since it's clean `--fix` output, and it also blocks recursion; a `bot/ci/*`
   guard backs that up for PAT users.
 
-## Notes & Gotchas:
+## Notes & gotchas:
 
 - **Unpinned, `mise-action` installs the newest mise release older than 24h**, so CI drifts from the version `min_version` and `mise.lock` were tested with.
 - **The action's `--locked` covers only its own install step.** It adds the flag when `mise.lock` exists but exports nothing, so lazy and task tools that `mise run` installs later go unlocked
@@ -110,8 +110,8 @@ Caveats (why it's opt-in):
   running check: `git remote set-head origin "$BASE_REF" >/dev/null 2>&1 || true`
   with `BASE_REF` from `github.event.pull_request.base.ref ||
   github.event.repository.default_branch` (passed via `env`, not interpolated).
-  The reference workflow does this inline at the top of the `Run check` step —
-  the `|| true` covers a manual `--pr` dispatch on the default branch, where the
+  The reference workflow does this inline at the top of the `Run check` step.
+  The `|| true` covers a manual `--pr` dispatch on the default branch, where the
   diff is an empty no-op.
 - **Never interpolate `${{ … }}` straight into a `run:` block.**
   Values like `github.ref_name`, branch names, or PR titles can carry shell

@@ -5,7 +5,7 @@ license: MIT
 metadata:
   author: sherifabdlnaby
   forked-from: mattpocock/skills
-  version: "0.1.0"
+  version: "0.1.1"
 ---
 
 Interview the user relentlessly until you reach a shared understanding. Map this as a **design tree**: every decision branches into the decisions that hang off it.
@@ -21,7 +21,8 @@ question cap goes out as back-to-back calls, still one round.
 only the options it is handed, so give it one that invites a custom answer.
 
 **Write no text between tool calls.** It can come back as thinking, and the user sees a summary or nothing. Short context goes in the call: the question text carries what the last round changed, the
-option descriptions carry the tradeoffs. A long explanation is the turn's last text, and the round goes out in the next turn. The `ask-me` skill, when installed, has the details.
+option descriptions carry the tradeoffs. A long explanation is the turn's last text, and the round goes out in the next turn, unless the harness has a show-text tool (e.g. `send_to_user` in T3 Code):
+then send the explanation with it and ask in the same turn. The `ask-me` skill, when installed, has the details.
 
 **Without such a tool, ask in the reply itself.** Number the questions and put your recommended answer under each one. This is what a missing tool falls back to, not a style to pick when you have one.
 

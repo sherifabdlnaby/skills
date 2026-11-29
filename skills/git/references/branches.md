@@ -1,4 +1,4 @@
-# Branches and Stacked PRs
+# Branches and stacked PRs
 
 `<trunk>` below is resolved once per session, see [SKILL.md](../SKILL.md).
 
@@ -7,7 +7,7 @@
 These are hard; the failure modes are silent or unrecoverable.
 
 - **Never commit to `<trunk>`** unless the user told you to.
-- **Force-push is `--force-with-lease`.** Plain `--force` needs the user's word.
+- **Force-push is `--force-with-lease`**, never plain `--force`.
 - **History rewrites (rebase, force-push)** follow [`rebase.md`](./rebase.md): snapshot at the first conflict, range-diff before every force-push.
 - **Never auto-rebase a `<trunk>` that has diverged locally.** Stop and surface it. Divergence signals an unexpected upstream change, and auto-rebasing can silently drop or duplicate commits.
 - **Never discard uncommitted work** when switching branches. It's the user's only copy.

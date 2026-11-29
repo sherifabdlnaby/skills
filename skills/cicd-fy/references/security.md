@@ -6,12 +6,12 @@ leak detection, SAST) port to any forge; the features named are GitHub's. Comple
 hardening in [SKILL.md's `## Always`](../SKILL.md#always) and the artifact scan in
 [`artifacts/docker.md`](artifacts/docker.md#scan).
 
-## Rules and Best Practices:
+## Rules and best practices:
 
 1. **Report-only by default; offer the gates to the user.** Scanners report to the Security tab without
-   failing PRs. why: findings in existing code must not brick unrelated work. The blocking upgrades —
-   push protection, a dependency-review check failing PRs that add a known-vulnerable dep, CodeQL as a
-   required check — are worth having: suggest them, let the user consciously arm each.
+   failing PRs. why: findings in existing code must not brick unrelated work. The blocking upgrades
+   (push protection, a dependency-review check failing PRs that add a known-vulnerable dep, CodeQL as a
+   required check) are worth having: suggest them, let the user consciously arm each.
 2. Version and Deps Upkeep:
    - **Use Dependabot: for alerts, security updates, version updates.** Enable alerts + security
      updates and configure version updates in `.github/dependabot.yml` per ecosystem including `github-actions` itself for action pin upkeep.
@@ -24,15 +24,15 @@ hardening in [SKILL.md's `## Always`](../SKILL.md#always) and the artifact scan 
    one PR. why: day-zero adoption is how supply-chain attacks spread, and a flood of single-dep PRs
    gets rubber-stamped, not reviewed.
 4. **Secret scanning on; push protection is the strongest gate to suggest.** Scanning alerts after a
-   leak; push protection blocks the push itself. why: a secret that reaches a commit is burned —
-   revoke and rotate, deleting the commit un-leaks nothing — so the push is the only cheap moment to
+   leak; push protection blocks the push itself. why: a secret that reaches a commit is burned
+   (revoke and rotate; deleting the commit un-leaks nothing), so the push is the only cheap moment to
    stop it. (A core pattern set is push-blocked by default wherever secret scanning is on.)
 5. **Code scanning: CodeQL default setup first.** It picks languages, query suite, and triggers on its
    own; move to the advanced workflow only for a custom build, extra query packs, or path excludes.
-   Other scanners join the same Security tab via SARIF upload (Trivy —
+   Other scanners join the same Security tab via SARIF upload (Trivy:
    [`artifacts/docker.md`](artifacts/docker.md#scan); zizmor has a SARIF mode too).
 
-## Notes & Gotchas:
+## Notes & gotchas:
 
 - **First enable on an existing repo meets the whole backlog**: expect a burst of alerts and
   security-update PRs; triage before enabling any gate.
