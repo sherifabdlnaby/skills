@@ -13,14 +13,14 @@
 
 ## Install
 
-**The plugin gives the full experience**: every skill with the skills it calls, the hooks (the AI disclosure guard, the PR-body check, the `H1` reminder, `--force` made safe, a backup before a
-rebase), and the comment-sicko subagent.
+**The `sheriff` plugin gives the full experience** (its skills show as `sheriff:<name>`): every skill with the skills it calls, the hooks (the AI disclosure guard, the PR-body check, the `H1`
+reminder, `--force` made safe, a backup before a rebase), and the comment-sicko subagent.
 
 **Claude Code**
 
 ```bash
 /plugin marketplace add sherifabdlnaby/skills
-/plugin install skills@sherif-plugins
+/plugin install sheriff@sherif-plugins
 /plugin install ai-disclosure@sherif-plugins   # or only this one
 ```
 
@@ -28,7 +28,7 @@ rebase), and the comment-sicko subagent.
 
 ```bash
 /plugin marketplace add sherifabdlnaby/skills
-/plugin install skills
+/plugin install sheriff
 ```
 
 **Any agent that reads `SKILL.md`** gets the skills alone, with no hooks or subagent:

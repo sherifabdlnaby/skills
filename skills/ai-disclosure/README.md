@@ -29,5 +29,5 @@ skill is. No `python3`, no posts: it fails closed. To post without a line, tell 
 
 ## Install
 
-`ai-disclosure@sherif-plugins` on its own, or the `skills` plugin, which already has it. Claude Code, Codex, Cursor, on
+`ai-disclosure@sherif-plugins` on its own, or the `sheriff` plugin, which already has it. Claude Code, Codex, Cursor, on
 macOS and Linux, with `python3` 3.9+. `npx skills` gets you the skill without the hook.

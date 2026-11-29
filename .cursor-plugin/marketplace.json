@@ -9,7 +9,7 @@
   },
   "plugins": [
     {
-      "name": "skills",
+      "name": "sheriff",
       "source": ".",
       "description": "My coding, git, review, and mise skills, plus agents and hooks."
     },

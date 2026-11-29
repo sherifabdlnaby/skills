@@ -61,7 +61,7 @@ A skill is a folder with a `SKILL.md` that the `skills` list of a plugin manifes
 
 | Plugin          | Root      | Ships                                                          | Manifests                                                                |
 | --------------- | --------- | -------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| `skills`        | `./`      | every skill, vendored included, `agents/vendor/`, and `hooks/` | `.claude-plugin/plugin.json`, `.cursor-plugin/plugin.json`               |
+| `sheriff`       | `./`      | every skill, vendored included, `agents/vendor/`, and `hooks/` | `.claude-plugin/plugin.json`, `.cursor-plugin/plugin.json`               |
 | `ai-disclosure` | `skills/` | `skills/ai-disclosure/` only                                   | `skills/.claude-plugin/plugin.json`, `skills/.cursor-plugin/plugin.json` |
 
 - **A change to what a plugin ships needs both of its manifests bumped to the same version.** `skills/ai-disclosure/` ships in both plugins, so a change there bumps all four files.
