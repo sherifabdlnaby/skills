@@ -7,7 +7,7 @@ license: MIT
 argument-hint: "[loose|balanced|strict] [PR number or URL]"
 metadata:
   author: sherifabdlnaby
-  version: "0.9.0"
+  version: "0.9.1"
 ---
 
 # review
@@ -45,23 +45,15 @@ prompt they wrote counts). When a rule or another skill loads this one (e.g. cod
 
 ## Levels
 
-Every coding rule applies at every level. The **coding** skill marks each rule firm, default, or loose; the table sets which breaches each level raises and which block. The levels add up:
+Every coding rule applies at every level. The **coding** skill marks each rule firm, default, or loose, and its level table sets which breaches each level raises and which block. The levels add up:
 
 - **`loose`**: broken behavior and what the table raises at `loose`, when you are sure.
 - **`balanced`**: also likely findings. One finding per pattern, its sites named in the summary ([Comment shape](#comment-shape)).
 - **`strict`**: everything the table raises, and your opinions.
 
-| Level       | Rules                                                                      | A skip needs                                                    | **review** `loose`                      | `balanced`                        | `strict`                   |
-| ----------- | -------------------------------------------------------------------------- | --------------------------------------------------------------- | --------------------------------------- | --------------------------------- | -------------------------- |
-| **Firm**    | `M1`-`M5`, `M17`, `M9`, `V3`, `H1`, `T1`, `T3`, `C0`, and any one-way door | the owner's or a human reviewer's explicit OK; never a yolo run | raised; blocks                          | raised; blocks                    | raised; blocks             |
-| **Default** | Design, Tests, `V1`, `V6`                                                  | the owner's OK, or a yolo run                                   | raised; non-blocking (own code: fix it) | raised; blocks in own code        | raised; blocks in own code |
-| **Loose**   | Readability, `V2`, `V5`, `H2`, `M16`, comments, docs, human-facing text    | a stated cost                                                   | not raised                              | raised when it costs every reader | raised; blocks in own code |
-
-On someone else's PR, a `C0` breach is raised at every level and never blocks.
-
 A finding is a **breach** (the rule and its cost here) or an **opinion** (no rule covers it; `opinion:`, `strict` only, never blocks). It is **overall** (the approach, the scope, a missing piece) or
-**inline**. It is **blocking** as the table says, or when it breaks behavior. For firm and default rules, a skip the author wrote down does not clear a breach; only the approval in "A skip needs"
-does. (why: an author cannot grade their own skip)
+**inline**. It is **blocking** as the table says, or when it breaks behavior. A one-way door (a stored or released shape) is a breach for the author, not a question for the user. For firm and default
+rules, a skip the author wrote down does not clear a breach; only the approval in coding's "A skip needs" does. (why: an author cannot grade their own skip)
 
 The report starts with the verdict or the state, then each blocking finding in one line, overall first. Point to the draft, file, or commit for the rest. Leave out what passed.
 
