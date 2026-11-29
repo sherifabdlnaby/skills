@@ -13,11 +13,13 @@
 
 ## Install
 
+Install the skills combined as a plugin, or one at a time.
+
 ### <img src="https://cdn.simpleicons.org/claude" alt="" width="18" /> Claude Code
 
 ```bash
 /plugin marketplace add sherifabdlnaby/skills
-/plugin install sheriff@sherif-plugins
+/plugin install sheriff@sherif-plugins   # or another plugin, see Plugins below
 ```
 
 <details>
@@ -41,14 +43,23 @@ Then install `sheriff` from the plugin list in Codex.
 
 </details>
 
+<details>
+<summary>One skill at a time, in any agent</summary>
+
+```bash
+npx skills add sherifabdlnaby/skills --skill git
+```
+
+</details>
+
 ---
+
+## Plugins
 
 | Plugin          | You get                                                         |
 | --------------- | --------------------------------------------------------------- |
 | `sheriff`       | every skill below, and the hooks                                |
 | `ai-disclosure` | only the [disclosure](skills/ai-disclosure/) skill and its hook |
-
-Skills only, in any agent: `npx skills add sherifabdlnaby/skills`.
 
 ## Skills
 
