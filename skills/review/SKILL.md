@@ -15,6 +15,10 @@ metadata:
 **Load the coding skill now** if it is not loaded: it holds every rule, and this skill holds none. In the report, a finding cites the ID of the coding rule it breaks (e.g. `M7`) and does not restate
 it; a posted comment names the rule in plain words ([Comment shape](#comment-shape)).
 
+Commands in this skill are the usual call, not the tool's surface; on a miss, read `--help` or the current docs.
+
+**Versions.** Checked against gh 2.105.0 on 2026-11-28.
+
 ## Use
 
 The ask picks the use; `$ARGUMENTS` may add a level and a PR.
@@ -57,7 +61,7 @@ On someone else's PR, a `C0` breach is raised at every level and never blocks.
 
 A finding is a **breach** (the rule and its cost here) or an **opinion** (no rule covers it; `opinion:`, `strict` only, never blocks). It is **overall** (the approach, the scope, a missing piece) or
 **inline**. It is **blocking** as the table says, or when it breaks behavior. For firm and default rules, a skip the author wrote down does not clear a breach; only the approval in "A skip needs"
-does.
+does. (why: an author cannot grade their own skip)
 
 The report starts with the verdict or the state, then each blocking finding in one line, overall first. Point to the draft, file, or commit for the rest. Leave out what passed.
 
@@ -115,3 +119,10 @@ Posting, for someone else's PR and for replies (their fix commits included):
 - **Unattended: replies post**, unless the run's ceiling blocks replies (e.g. afk). A review on someone else's PR posts only when the starting prompt says "post"; otherwise it goes to a file, named in
   the report.
 - **A decision holds the round.** While one thread waits on the user, nothing in that round posts. The report lists the decision and the ready replies.
+
+## Compatibility
+
+Assume everything below is present; do not probe for it.
+
+Needs: `git`; `gh` (authenticated) for a PR; a subagent tool for the correctness pass of a review the user asked for (without one, make the bug-only pass yourself).
+Hosts: Claude Code yes. Cursor yes. A sandbox without network: own work only (`gh` cannot reach GitHub).

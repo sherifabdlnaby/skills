@@ -24,3 +24,7 @@ When the caller asks for a report only (e.g. a non-author): make no edits. Tell 
 4. For an `IMPORTANT` or `do not remove` comment whose claim holds, offer the cheapest type, test, or lint that encodes it. Encode it and delete the comment after the user approves; otherwise keep it
    and report it open.
 5. Report: comments deleted, comments restored and why, reshapes done, encodings offered or done, and flags left open.
+
+## Unattended
+
+No one can answer this turn (a cron, a trigger, an afk run, a background watch), or the user handed over the whole task. Step 4: keep the comment and report its encoding open.

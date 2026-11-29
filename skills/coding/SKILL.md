@@ -9,7 +9,7 @@ metadata:
   version: "0.10.0"
 ---
 
-# Coding
+# coding
 
 Each rule has a stable ID (`M1`, `T2`, `C7`) that a finding or a check cites. A retired ID is never reused.
 
