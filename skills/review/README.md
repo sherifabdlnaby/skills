@@ -5,7 +5,7 @@
 **Use:**
 
 - `/review` on your own work before a PR. The agent reviews what it wrote and fixes what it finds.
-- `/review #123` on someone else's PR: a verdict, what needs your hands, the description rewritten with what it leaves out, then one review it posts once you OK it.
+- `/review #123` on someone else's PR: a verdict, what needs your hands, whether the description matches the code, then one review it posts once you OK it.
 - On the comments on your PR: per comment, fix it, push back, or leave it to you. [`watch-pr`](../variants/watch-pr/README.md) uses this too.
 
 Add a level: `/review loose #123`. The rules live in [`coding`](../coding/README.md); the level sets which breaches to raise. Defaults: `strict` on your work, `balanced` otherwise.
@@ -20,6 +20,7 @@ On someone else's PR, a `C0` breach is raised and never blocks.
 
 - When you ask for a review, a fresh-context subagent hunts bugs while the main agent applies the rules. Before a PR opens without your ask, the main agent does it all alone.
 - Each comment it posts opens with an emoji and a Conventional Comments label, then a one-paragraph why. One summary comment carries the verdict; threads link to it.
+- Each use ends with a short report: the verdict, the steps it ran (`n/N`) with proof, then numbered items for you, with links to every file, PR, and thread it names.
 - Nothing reaches a person before you OK it, unless the run is unattended and its prompt says to post.
 
 Needs: `coding`, `no-comments`, `no-docs`, and `git` for PRs.
