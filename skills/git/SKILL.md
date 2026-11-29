@@ -87,7 +87,7 @@ Carry `<OWNER/REPO>` and `<trunk>` through the session from that.
 
 - Short sentences, no padding. Light formatting.
 - Point first, in plain words: Simplified Technical English, no jargon, no names you made up. Use the project's own terms.
-- Emojis sparingly, to draw the eye to the pieces that matter when the reader glances, or to celebrate. Never one per line.
+- Emojis sparingly, to draw the eye to the pieces that matter when the reader glances, or to celebrate.
 - NO em dashes in any public-facing text. Use commas, colons, parentheses, or periods. (why: em dashes are a classic AI tell and repel readers.)
 - No vague reaffirmations like "for accountability", "for performance", "for resiliency" unless that reason is already in the conversation. (why: invented justification misrepresents the change.)
 - Dry, low-key humor.

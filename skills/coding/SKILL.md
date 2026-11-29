@@ -182,6 +182,7 @@ leading words, steps mixed with reference) wins over `D7` and `D8`. To enforce t
 - `D9` **Real names**: write the real symbol, file, flag, or command, not a synonym or a description of it.
 - `D10` **Match the voice** the doc already has, except heading case: headings are in sentence case.
 - `D11` **Nothing that rots**: no hard-coded counts, versions, or file lists. A count or tree the doc needs comes with the command that regenerates it.
+- `D12` **An emoji draws the eye**: now and then, an emoji marks what the reader must not miss when they glance, or celebrates. Not in code comments (`C12`).
 
 ## Human-facing text
 
@@ -191,3 +192,4 @@ Loose. UI elements, `README.md`, CLI help and output, release notes, and user gu
 - `U2` **Errors say what to do**: an error or warning says what happened and what the person does next: "Can't save: that name is taken. Pick another name."
 - `U3` **Hide what the layer hides**: do not explain what the person finds intuitive, and do not show them the complexity this layer exists to hide from them. Put depth behind a link for those
   who want it.
+- `U4` **No emoji**: in human-facing text, `U4` replaces `D12`.

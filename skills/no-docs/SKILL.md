@@ -27,5 +27,6 @@ When the caller asks for a report only (e.g. a non-author): make no edits, and r
    - **Cut the tells**: a trailing "-ing" phrase that adds no fact, "not just X, but Y", "from X to Y" when X and Y are not two ends of one scale, a forced triad, a vague attribution ("experts say"),
      filler ("in order to"), more than one hedge in a sentence, a generic closing line, a chatbot phrase, a praise opener.
    - **One name per thing**: repeat it, do not vary it.
-   - **Light formatting**: bold only what the reader must not miss, never a label that restates its line or every proper noun. No decorative emoji. Straight quotes.
+   - **Light formatting**: bold only what the reader must not miss, never a label that restates its line or every proper noun. An emoji only where it draws the eye (`D12`), never in human-facing text
+     (`U4`). Straight quotes.
 4. Report: lines cut, lines rewritten, and anything left that needs a human decision.
