@@ -71,7 +71,7 @@ Safety, high -> low:
   short name picks it when they do, so write the short name, not `packslip:`.
 - **`core`**; runtimes built into mise (node/python/go/ruby/...). Use for these. `node = "22"`.
 - **`aqua`**; preferred for everything else: checksums + cosign + SLSA + attestations, no plugin code. `aqua:BurntSushi/ripgrep`.
-- **`github`/`gitlab`**; release binaries with provenance when not in aqua. (mise 2026.11.15 removed `ubi`: a `ubi:` tool fails to install until it moves to `github:` and `mise lock` runs again.)
+- **`github`/`gitlab`**; release binaries with provenance when not in aqua. (`ubi` is gone from mise 2026.11.15: a `ubi:` tool fails to install. Move it to `github:`, then run `mise lock`.)
 - **`http`**; a direct URL plus a checksum you record yourself (what tool stubs use). Only as safe as the checksum you pin.
 - **`cargo`/`npm`/`pypi`/`go`/`gem`**; language ecosystems (`pypi:` is the current name; `pipx:` still works but is a separate tool identity). They need the runtime installed.
   ⚠️ **No checksums/provenance**, except `npm:`: it locks the package's integrity and, by default, verifies its Sigstore provenance and pins the source repository in `mise.lock`; its dependencies

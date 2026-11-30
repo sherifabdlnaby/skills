@@ -85,7 +85,7 @@ safety/correctness floor: apply them even on a one-tool change, not polish you'd
    task logic hard-errors as a *whole file* until `mise trust` (interactive shells prompt to
    trust; non-interactive ones error). Only a bare `min_version` + plain-string
    `[tools]`/`[tasks]` file loads untrusted. A mise command typed on a terminal trusts the
-   project's config on its own (mise 2026.11.15+; before, only `run`/`install`/`exec`). The shell hook, shims and
+   project's config on its own (mise 2026.11.15+). The shell hook, shims and
    commands without a terminal (CI, agents) still error or skip the file with a warning, so docs keep an explicit
    `mise trust` (or a `trusted_config_paths` entry; mise ignores a relative one, so use an absolute or `~/` path).
    An untrusted file's `[settings]` are silently ignored, so security settings such as
