@@ -57,7 +57,6 @@ mise doctor
 From the repo root:
 
 ```sh
-mise trust      # allow this repo's mise config to load
 mise run setup  # install the pinned tools (git hooks self-install via mise)
 ```
 
@@ -91,7 +90,7 @@ times on its own; after that it shows as `errored` (`mise run dev:status`) until
 Each git worktree runs its own stack, with its own data and ports. This project owns ports 14100–14109, and each worktree shifts that block by a multiple of 10. In a new worktree:
 
 ```sh
-mise trust && mise run dev
+mise run dev
 ```
 
 Before you delete a worktree, run `mise run dev:down` in it.

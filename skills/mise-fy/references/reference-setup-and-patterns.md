@@ -15,7 +15,7 @@ This is notes and comments on the canonical layout under [../assets](../assets)
 │   ├── check.yml              # report-only lint on PRs
 │   └── check.autofix.yml      # opt-in variant that pushes fixes
 ├── AGENTS.md                  # how agents run and extend the setup
-└── README.md                  # install mise, trust, setup, everyday commands
+└── README.md                  # install mise, setup, everyday commands
 ```
 
 ## Bare root mise.toml

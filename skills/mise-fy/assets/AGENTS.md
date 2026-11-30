@@ -5,7 +5,7 @@
 This project uses [**mise**](https://mise.jdx.dev) to pin tools, expose tasks, run the local services, and wire git hooks. `mise.toml` is the source of truth. Don't install tools by hand or add
 ad-hoc scripts; add a mise tool or task instead.
 
-**Setup** (once, and per new worktree): `mise trust && mise run setup`.
+**Setup** (once, and per new worktree): `mise run setup`.
 
 **Run via mise.** The git hooks run `mise run check` and the tests; run them by hand only outside the hooks. A few examples, not the full list:
 
@@ -22,7 +22,7 @@ Prefer `mise run <task>` over calling the tool directly, so local, hooks, and CI
 ## Local services (mise daemons)
 
 - **`mise run dev`** starts the local stack in the background and prints its status and ports. It is safe to run again, and it is the repair command for a crashed or `errored` service. In a new
-  worktree, `mise trust && mise run dev` brings up that checkout's own stack.
+  worktree, `mise run dev` brings up that checkout's own stack.
 - **Connect through env**, never hard-coded ports: `DATABASE_URL`, `PG*`, `REDIS_URL`, and `<NAME>_PORT` come from mise (the shell, tasks, `mise x`). Every checkout has its own ports and data.
 - **The services outlive your shell.** See them with `mise run dev:status`, read `mise run dev:logs <name> -n 50`, and stop them with `mise run dev:down`.
 - **Schema changes** are a new migration file. `mise run dev` applies it (through `dev:setup`) before the services start. Start the stack through `mise run dev`, not `mise daemons start`, which

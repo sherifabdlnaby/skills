@@ -19,7 +19,7 @@ metadata:
 The skill uses progressive disclosure: each area routes to a `references/` file holding the actual rules and best practices.
 Read the matching one **before** planning or acting, not after. SKILL.md alone is not enough. Plan ahead, and read all references you'll need!
 
-**Versions.** Checked against mise 2026.11.14, hk 2.14.0 and pitchfork 2.36.0 on 2026-11-28.
+**Versions.** Checked against mise 2026.11.15, hk 2.14.0 and pitchfork 2.36.0 on 2026-11-30.
 
 ## When to read references
 
@@ -81,14 +81,11 @@ These hold no matter which reference you loaded; check them even when fixated on
 Unlike the opinionated best practices (scope those to your goal), these are the
 safety/correctness floor: apply them even on a one-tool change, not polish you'd defer.
 
-1. **Untrusted config errors out.** A `mise.toml` containing `[env]`, hooks, templates, or
-   task logic hard-errors as a *whole file* until `mise trust` (interactive shells prompt to
-   trust; non-interactive ones error). Only a bare `min_version` + plain-string
-   `[tools]`/`[tasks]` file loads untrusted. `mise run`/`install`/`exec` trust the
-   active config on their own; `mise env` still errors, and the
-   shell hook skips the file with a warning, so docs keep an explicit `mise trust` (or a `trusted_config_paths` entry).
-   An untrusted file's `[settings]` are silently ignored, so security settings such as
-   `disable_backends` and `minimum_release_age` stay off until trust.
+1. **Untrusted config errors out.** A `mise.toml` containing `[env]`, hooks, templates, or task logic hard-errors as a *whole file* until it is trusted. Only a bare `min_version` + plain-string
+   `[tools]`/`[tasks]` file loads untrusted. Outside CI, `mise run`/`install`/`exec` record trust on their own (from mise 2026.11.15, any mise command typed on a terminal does too). Setup docs need no
+   `mise trust` step: `mise run setup` trusts the project. Until a command records trust, `mise env` without a terminal errors and the shell hook skips the file with a warning. In CI (`CI` or another
+   CI variable set), mise trusts every config and records nothing, so CI needs no trust step either, except in paranoid mode. A `trusted_config_paths` entry must be an absolute or `~/` path; mise
+   ignores a relative one. An untrusted file's `[settings]` are silently ignored, so security settings such as `disable_backends` and `minimum_release_age` stay off until trust.
 2. **Some features need `experimental = true`** and may change between releases. If a documented flag errors, check whether it's gated.
 3. **Set `min_version`** (root level, not under `[settings]`): the oldest release that supports every feature the config uses, never below the known-vulnerable floor (`2026.10.13`), and never
    above what the author has installed. An old client is then told to update instead of failing on a feature it lacks.
