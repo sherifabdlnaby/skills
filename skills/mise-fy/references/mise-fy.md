@@ -13,7 +13,8 @@ Guidance on converting an existing project to be Mise-managed, or auditing one t
 ## Notes & gotchas:
 
 - **`~/.tool-versions` is not global** in mise (unlike asdf); global config is `~/.config/mise/config.toml`.
-- **Trust trips fresh clones**, `mise trust` (or `trusted_config_paths`) is needed before `[env]`/tasks load. If Repo has automated work-tree initiation, add the trust step.
+- **Trust trips fresh clones**, `mise trust` (or `trusted_config_paths`) is needed before `[env]`/tasks load. If Repo has automated work-tree initiation, add the trust step, or run
+  `mise trust --worktrees` once (mise 2026.11.15+): it trusts every checkout of the repo, later worktrees included.
 - **Remove old managers only after** the mise path is verified, parallel mechanisms drift.
 - **Copied assets don't reference the skill.** The skill won't always be available to future readers.
 

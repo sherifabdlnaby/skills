@@ -19,7 +19,7 @@ metadata:
 The skill uses progressive disclosure: each area routes to a `references/` file holding the actual rules and best practices.
 Read the matching one **before** planning or acting, not after. SKILL.md alone is not enough. Plan ahead, and read all references you'll need!
 
-**Versions.** Checked against mise 2026.11.14, hk 2.14.0 and pitchfork 2.36.0 on 2026-11-28.
+**Versions.** Checked against mise 2026.11.15, hk 2.14.0 and pitchfork 2.36.0 on 2026-11-30.
 
 ## When to read references
 
@@ -84,9 +84,10 @@ safety/correctness floor: apply them even on a one-tool change, not polish you'd
 1. **Untrusted config errors out.** A `mise.toml` containing `[env]`, hooks, templates, or
    task logic hard-errors as a *whole file* until `mise trust` (interactive shells prompt to
    trust; non-interactive ones error). Only a bare `min_version` + plain-string
-   `[tools]`/`[tasks]` file loads untrusted. `mise run`/`install`/`exec` trust the
-   active config on their own; `mise env` still errors, and the
-   shell hook skips the file with a warning, so docs keep an explicit `mise trust` (or a `trusted_config_paths` entry).
+   `[tools]`/`[tasks]` file loads untrusted. A mise command typed on a terminal trusts the
+   project's config on its own (mise 2026.11.15+; before, only `run`/`install`/`exec`). The shell hook, shims and
+   commands without a terminal (CI, agents) still error or skip the file with a warning, so docs keep an explicit
+   `mise trust` (or a `trusted_config_paths` entry; mise ignores a relative one, so use an absolute or `~/` path).
    An untrusted file's `[settings]` are silently ignored, so security settings such as
    `disable_backends` and `minimum_release_age` stay off until trust.
 2. **Some features need `experimental = true`** and may change between releases. If a documented flag errors, check whether it's gated.

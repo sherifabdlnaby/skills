@@ -41,9 +41,11 @@ Guidance on Installing Tools and Runtimes via Mise.
 - **`[tool_config] locked = true` makes `mise use` fail** for a tool not yet in `mise.lock`, and `MISE_LOCKED=0` does not override it. Add a tool by editing `[tools]`, then `mise lock`, then
   `mise install`. Suggest it only for a repo that wants that friction.
 - **Lockfile format is versioned** (`lockfile_version` at the top). An older mise fails `install --locked` on a newer revision, so keep `min_version` and CI's pinned mise at or above the version that
-  wrote it (revision 4 needs mise 2026.11.1). mise keeps an existing revision when it rewrites the file and warns when a newer one would store
+  wrote it (revision 4 needs mise 2026.11.1, revision 5 mise 2026.11.15). mise keeps an existing revision when it rewrites the file and warns when a newer one would store
   more; `mise lock --upgrade` moves it to the current one. From revision 2, `npm:` and `pypi:` tools also get a dependency graph in `.mise/locks/` (commit it), and a `pypi:` tool then installs only
   from wheels for the resolved Python, so a package without one fails until `python` is pinned to a version it ships wheels for.
+- **A `github:`/`gitlab:` asset without a published checksum fails the install** (mise 2026.11.15+): no checksum list of the release names it. Pin it with the tool's `checksum`
+  option, or use a backend that verifies the download (e.g. aqua).
 - **Unknown tool options fail the install.** A misspelled key in a tool's table form (`asset_glob`) stops `mise install` with `option … is not used by the <backend> backend`.
 - **Locked tools keep their locked backend.** When the registry moves a short name to a new backend, a tool already in `mise.lock` stays on the old one and mise warns. An install can also fail with
   `would change the recorded signer`. `mise backends switch` moves it.
@@ -69,7 +71,7 @@ Safety, high -> low:
   short name picks it when they do, so write the short name, not `packslip:`.
 - **`core`**; runtimes built into mise (node/python/go/ruby/...). Use for these. `node = "22"`.
 - **`aqua`**; preferred for everything else: checksums + cosign + SLSA + attestations, no plugin code. `aqua:BurntSushi/ripgrep`.
-- **`github`/`gitlab`**; release binaries with provenance when not in aqua. (`ubi` is deprecated, use `github`.)
+- **`github`/`gitlab`**; release binaries with provenance when not in aqua. (mise 2026.11.15 removed `ubi`: a `ubi:` tool fails to install until it moves to `github:` and `mise lock` runs again.)
 - **`http`**; a direct URL plus a checksum you record yourself (what tool stubs use). Only as safe as the checksum you pin.
 - **`cargo`/`npm`/`pypi`/`go`/`gem`**; language ecosystems (`pypi:` is the current name; `pipx:` still works but is a separate tool identity). They need the runtime installed.
   ⚠️ **No checksums/provenance**, except `npm:`: it locks the package's integrity and, by default, verifies its Sigstore provenance and pins the source repository in `mise.lock`; its dependencies
