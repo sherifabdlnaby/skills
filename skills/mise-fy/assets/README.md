@@ -57,7 +57,7 @@ mise doctor
 From the repo root:
 
 ```sh
-mise run setup  # trust this repo's mise config, install the pinned tools (git hooks self-install via mise)
+mise run setup  # install the pinned tools (git hooks self-install via mise)
 ```
 
 That's everything. You're ready to work.
