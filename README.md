@@ -1,5 +1,5 @@
 <p align="center">
-  <img src=".github/assets/logo.svg" alt="A gold sheriff star" width="160" />
+  <img src="assets/logo.svg" alt="A gold sheriff star" width="160" />
 </p>
 
 <h1 align="center">Skills</h1>
