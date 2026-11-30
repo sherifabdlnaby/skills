@@ -82,12 +82,12 @@ Unlike the opinionated best practices (scope those to your goal), these are the
 safety/correctness floor: apply them even on a one-tool change, not polish you'd defer.
 
 1. **Untrusted config errors out.** A `mise.toml` containing `[env]`, hooks, templates, or
-   task logic hard-errors as a *whole file* until `mise trust` (interactive shells prompt to
-   trust; non-interactive ones error). Only a bare `min_version` + plain-string
-   `[tools]`/`[tasks]` file loads untrusted. A mise command typed on a terminal trusts the
-   project's config on its own (mise 2026.11.15+). The shell hook, shims and
-   commands without a terminal (CI, agents) still error or skip the file with a warning, so docs keep an explicit
-   `mise trust` (or a `trusted_config_paths` entry; mise ignores a relative one, so use an absolute or `~/` path).
+   task logic hard-errors as a *whole file* until it is trusted. Only a bare `min_version` + plain-string
+   `[tools]`/`[tasks]` file loads untrusted. Outside CI, `mise run`/`install`/`exec` record trust on their own, and
+   from mise 2026.11.15 so does any mise command typed on a terminal, so setup docs need no `mise trust` step: `mise run setup`
+   trusts the project. Until a command records trust, `mise env` without a terminal errors and the shell hook skips the
+   file with a warning. In CI those commands record nothing: trust comes from the CI setup, `mise trust`, or a
+   `trusted_config_paths` entry (an absolute or `~/` path; mise ignores a relative one).
    An untrusted file's `[settings]` are silently ignored, so security settings such as
    `disable_backends` and `minimum_release_age` stay off until trust.
 2. **Some features need `experimental = true`** and may change between releases. If a documented flag errors, check whether it's gated.

@@ -13,9 +13,9 @@ Guidance on converting an existing project to be Mise-managed, or auditing one t
 ## Notes & gotchas:
 
 - **`~/.tool-versions` is not global** in mise (unlike asdf); global config is `~/.config/mise/config.toml`.
-- **Trust trips fresh clones**, `mise trust` (or `trusted_config_paths`) is needed before `[env]`/tasks load. Linked worktrees share the main checkout's trust. A bare repo
+- **Trust follows the first `mise run`** (or `install`/`exec`) outside CI, so a fresh clone needs no `mise trust` step. Linked worktrees share the main checkout's trust. A bare repo
   has no main checkout: there `mise trust --worktrees` (mise 2026.11.15+) trusts the config's path in every worktree, later ones included. Trust is a record in the user's trust store, not in
-  the repo, so automated worktree setup still needs the trust step.
+  the repo.
 - **Remove old managers only after** the mise path is verified, parallel mechanisms drift.
 - **Copied assets don't reference the skill.** The skill won't always be available to future readers.
 
@@ -68,7 +68,7 @@ Per area, follow the matching reference, converse with user when required.
 ### 4. Verify
 
 `mise lock`, then `mise install`; `mise doctor` reports no issues, and `mise config explain` marks no unknown or deprecated key. Every standard task runs green via `mise run`. Fresh-clone smoke test:
-clone into a temp dir, `mise trust && MISE_LOCKED=1 mise install --include-lazy && mise run setup && mise run check`, all green with no manual step in between, and `git status` clean at the end. The
+clone into a temp dir, `MISE_LOCKED=1 mise install --include-lazy && mise run setup && mise run check`, all green with no manual step in between, and `git status` clean at the end. The
 locked install proves every tool, lazy ones too, has a lock entry; the clean tree proves setup did not rewrite the lock. With services, `mise run dev` brings the stack up in that clone, and a second
 run changes nothing.
 
@@ -123,7 +123,7 @@ The mise-fy isn't done until every box is accounted for:
 - [ ] CI uses `jdx/mise-action` and runs the same tasks
 - [ ] CI auto-fix variant decided: report-only by default; opt-in write-access variant raised interactively or suggested without blocking when autonomous
       ([`ci/github.md`](ci/github.md#optional-auto-fix-prs))
-- [ ] `mise.local.toml` git-ignored; `mise trust` works for a fresh clone
+- [ ] `mise.local.toml` git-ignored; `mise run setup` works in a fresh clone with no `mise trust` step
 - [ ] `mise doctor` clean; fresh-clone smoke test passes
 - [ ] README + AGENTS.md/CLAUDE.md onboard a human and an agent per [`docs.md`](docs.md) (install, setup, run-via-mise + discovery, hk if used, how to extend).
 - [ ] Old managers (asdf/direnv/pre-commit/etc.) removed once verified

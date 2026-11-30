@@ -13,7 +13,8 @@ Guidance on mise's directory & lifecycle hooks (`enter`/`cd`/`leave`, `watch_fil
 
 ## Notes & gotchas:
 
-- **Adding any hook makes the whole `mise.toml` untrusted** until `mise trust` (see SKILL.md "Always applies"). Fresh clones and CI need the trust step or a `trusted_config_paths` entry.
+- **Adding any hook makes the whole `mise.toml` untrusted** until it is trusted (see SKILL.md "Always applies"). A fresh clone's first `mise run` records trust; CI needs `mise trust` or a
+  `trusted_config_paths` entry.
 - **`MISE_OFFLINE` does not suppress `[deps]` auto-providers.** If the project uses the experimental `[deps]` engine with `auto = true`, any `mise run` inside a hook installs stale deps first, on
   every `cd` for `enter`. When a hook must call `mise run`, add `--no-deps`; the flag is the only kill switch (no env var). See
   [`reference-setup-and-patterns.md`](reference-setup-and-patterns.md#deps).
