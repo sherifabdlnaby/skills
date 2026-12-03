@@ -19,9 +19,6 @@ Other install methods: [installation docs](https://mise.jdx.dev/installing-mise.
 
 </details>
 
-You also need the [`gh` CLI](https://cli.github.com), logged in. The `pinact` check step uses its token to resolve action tags; without it, that step runs unauthenticated and gets
-rate-limited.
-
 ```bash
 mise trust && mise run setup   # once per clone: tools and git hooks
 ```

@@ -99,7 +99,7 @@ Beyond Popular Runtime Linters (check that yourself, and take a look at builtins
 - mise: lint the mise config itself.
 - File hygiene: newlines, trailing_whitespace, mixed_line_ending, byte_order_marker, check_added_large_files, check_case_conflict, check_merge_conflict, check_symlinks, destroyed_symlinks,
   check_executables_have_shebangs, detect_private_key (cheap, complements betterleaks).
-- GitHub Actions: jactionlint (lint; maintained actionlint fork), zizmor (security), pinact (pin to SHAs; needs a token, see its note).
+- GitHub Actions: jactionlint (lint; maintained actionlint fork), zizmor (security), pinact (pin to SHAs; see its note).
 - Structure: ryl (YAML, structure only, see its note), taplo (TOML lint + format; alt: `tombi`).
 - lychee: broken links, anchors included (what keeps progressive disclosure from rotting; see its note).
 - Confirm with the user first, each is noisy on a real tree and gets a scaffolded config: betterleaks, typos, rumdl, ryl_format (notes below).
@@ -222,33 +222,18 @@ rules) plus a fully commented-out `[allowlist]`.
 ##### pinact (https://github.com/suzuki-shunsuke/pinact)
 
 Pins GitHub Actions (and reusable workflows) to commit SHAs. It calls the GitHub API to
-resolve a tag to a SHA, so **without a token it hits the anonymous rate limit** and
-can't resolve. Pass a token, but don't commit one or set it in a shared `[env]`. pinact
-reads `PINACT_GITHUB_TOKEN` (its own var, higher priority) then `GITHUB_TOKEN`.
+resolve a tag to a SHA, and only for actions that are not pinned yet. pinact reads
+`PINACT_GITHUB_TOKEN`, then `GITHUB_TOKEN`; with neither it calls the API anonymously.
 
-**Recommended**: prefer `$GITHUB_TOKEN` (CI injects it) and fall back to the dev's `gh`
-login locally. hk `env` values are static strings (no command substitution), so the token
-can't come from an `env` entry; instead give the step a **`sh -c` prefix** that resolves the
-token and `exec`s the builtin's own argv, so the command stays in sync with the builtin:
+**Recommended**: mount the plain builtin, `["pinact"] = Builtins.pinact`.
 
-```pkl
-["pinact"] = (Builtins.pinact) {
-  prefix = List("sh", "-c", #"PINACT_GITHUB_TOKEN="${GITHUB_TOKEN:-$(gh auth token 2>/dev/null || true)}" exec "$@""#, "sh")
-}
-```
-
-Don't concatenate a string onto a builtin command (`"X=1 " + Builtins.pinact.fix`): in hk 2
-commands are `CommandSpec` objects, and that concat makes `hk validate` hang instead of
-failing (seen through hk 2.8.1).
-
-`gh` missing or not logged in yields an empty token, so pinact runs unauthenticated
-(rate-limited) rather than failing the commit; `${GITHUB_TOKEN:-…}` means `gh` is never called
-in CI. Needs `gh` on PATH (system or `[tools]`). See `assets/.config/hk.pkl` + `assets/mise.toml`.
-
-**Alternative (no `gh`)**: pinact's OS keyring. Run `pinact token set` once and enable it
-with a static `env { ["PINACT_KEYRING_ENABLED"] = "true" }`. The keyring auto-disables
-when `GITHUB_TOKEN` is set, so CI still uses its token. This fits the env-route (builtin
-command untouched) but requires each dev to store a token in their keychain.
+- **CI** sets `GITHUB_TOKEN` (see the asset workflows), so pinact gets the job's scoped token.
+- **Locally** pinact runs anonymously. The limit is 60 API calls per hour per IP, and a
+  commit only resolves the unpinned actions in its changed workflows. A dev who hits the limit
+  exports `GITHUB_TOKEN` in their own shell, set to a token with no scopes.
+- **Never pass the dev's `gh auth token`** (e.g. a `sh -c` prefix that runs it). That token
+  has full access to the dev's account (`repo`, `workflow`), and `gh` cannot make a narrower one.
+  Do not commit a token or set one in a shared `[env]` either.
 
 ### Linter config lives in `.config/` (default)
 

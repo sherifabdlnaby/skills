@@ -27,20 +27,9 @@ local commitGates: Mapping<String, Step> = new Mapping<String, Step> {
   }
   ["shfmt"] = Builtins.shfmt
   ["jactionlint"] = Builtins.jactionlint
-  // pinact resolves Action tags to SHAs via the GitHub API, so it needs a token or it hits the
-  // anonymous rate limit. Prefer $GITHUB_TOKEN (CI injects it); locally fall back to the dev's `gh`
-  // login. gh missing/not-logged-in -> empty token, so pinact runs unauthenticated (rate-limited)
-  // instead of failing the commit. hk `env` values are static, so a `sh -c` prefix resolves the token
-  // at run time and `exec`s the builtin's own argv unchanged. Needs `gh` on PATH (system or [tools]).
-  ["pinact"] = (Builtins.pinact) {
-    prefix =
-      List(
-        "sh",
-        "-c",
-        #"PINACT_GITHUB_TOKEN="${GITHUB_TOKEN:-$(gh auth token 2>/dev/null || true)}" exec "$@""#,
-        "sh",
-      )
-  }
+  // No local token: anonymous API calls cover the unpinned actions in a commit.
+  // Never pass `gh auth token` here: that token grants the full GitHub account.
+  ["pinact"] = Builtins.pinact
   // ["rumdl"] = Builtins.rumdl // markdown lint/format (needs `rumdl` in [tools] plus a .config/rumdl.toml)
 }
 

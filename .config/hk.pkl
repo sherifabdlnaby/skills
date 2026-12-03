@@ -65,18 +65,9 @@ local commitGates: Mapping<String, Step> = new Mapping<String, Step> {
   // GitHub Actions
   ["jactionlint"] = Builtins.jactionlint // workflow syntax
   ["zizmor"] = Builtins.zizmor // workflow security
-  // pinact needs a GitHub token for tag→SHA resolution (CI: $GITHUB_TOKEN; local: gh auth).
-  // hk `env` values are static, so a `sh -c` prefix resolves the token at run time and `exec`s the
-  // builtin's own argv unchanged.
-  ["pinact"] = (Builtins.pinact) {
-    prefix =
-      List(
-        "sh",
-        "-c",
-        #"PINACT_GITHUB_TOKEN="${GITHUB_TOKEN:-$(gh auth token 2>/dev/null || true)}" exec "$@""#,
-        "sh",
-      )
-  }
+  // No local token: anonymous API calls cover the unpinned actions in a commit.
+  // Never pass `gh auth token` here: that token grants the full GitHub account.
+  ["pinact"] = Builtins.pinact
 
   // safety / hygiene
   ["betterleaks"] = (Builtins.betterleaks) {
