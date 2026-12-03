@@ -65,8 +65,7 @@ local commitGates: Mapping<String, Step> = new Mapping<String, Step> {
   // GitHub Actions
   ["jactionlint"] = Builtins.jactionlint // workflow syntax
   ["zizmor"] = Builtins.zizmor // workflow security
-  // No local token: anonymous API calls cover the unpinned actions in a commit.
-  // Never pass `gh auth token` here: that token grants the full GitHub account.
+  // Never pass `gh auth token` here: it grants the full GitHub account. Anonymous calls cover a commit.
   ["pinact"] = Builtins.pinact
 
   // safety / hygiene

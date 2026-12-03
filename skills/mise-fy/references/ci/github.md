@@ -11,8 +11,8 @@ Use `jdx/mise-action@v5`: it installs mise + tools and runs `mise install`. The 
 2. **Pin mise itself via the `version:` input**, not just the action SHA.
 3. **`sha256:` is optional hardening.** It pins the mise binary's bytes (per platform, a new hash every mise bump). The reference workflows omit it; add it when a poisoned Actions cache is
    in your threat model.
-4. **Scope `permissions`** to the minimum, on the job, with `permissions: {}` at the workflow level. Report-only linting needs `contents: read`, plus `pull-requests: write` to post the fix-hint
-   comment. The opt-in [auto-fix variant](#optional-auto-fix-prs) additionally needs `contents: write` to push the fix branch.
+4. **Scope `permissions`** to the minimum, on the job, with `permissions: {}` at the workflow level. Report-only linting needs `contents: read` in the job that runs PR code, and `pull-requests: write`
+   only in a separate job that posts the fix-hint comment and runs no PR code. The opt-in [auto-fix variant](#optional-auto-fix-prs) additionally needs `contents: write` to push the fix branch.
 5. Set the GitHub token via `GITHUB_TOKEN` env / `github_token` input so tool installs don't hit API rate limits. The action keeps it to its own step; set `persist_github_token: true` only
    when a later `mise run` install hits a rate limit.
 
@@ -33,8 +33,7 @@ The reference workflow reports failures and points the author at the fix; it nev
   `mise run check --fix --pr` hint when the check fails, and **deletes** it once
   the check passes. No inline suggestions, no comment spam.
 - **Write access stays out of the job that runs PR code.** `check` runs `mise run check` from the PR, so it gets
-  `contents: read` only. The `comment` job gets `pull-requests: write` and runs nothing from the PR; it reads `check`'s
-  outcome through a job output passed in `env`.
+  `contents: read` only. The `comment` job gets `pull-requests: write` and runs nothing from the PR.
 
 ## Findings on the PR
 

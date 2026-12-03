@@ -71,7 +71,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }} # SO tool installs don't hit API rate limits
 
       # Report only. Same `check` task local dev and the pre-commit hook run; we do NOT auto-fix
-      # in CI. On failure, emit a `::error::` pointing the author at `--fix` (see the comment step).
+      # in CI. On failure, emit a `::error::` pointing the author at `--fix` (see the `comment` job).
       - name: Run check
         id: check
         env:
@@ -108,7 +108,6 @@ jobs:
 
   # One sticky PR comment pointing at `--fix`: post/update it when the check fails,
   # delete it once the check passes. No inline suggestions; the author runs the fixer.
-  # Runs nothing from the PR, so it alone gets write access.
   comment:
     name: comment
     needs: check

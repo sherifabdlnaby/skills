@@ -248,7 +248,8 @@ Wire each tool to read from `.config/` by the cheapest route it supports: **nati
 env var > splicing `--config` into the builtin's own command**. Never retype a builtin's command
 to add a flag; restating it pins today's flags into your `hk.pkl` and silently drops whatever the
 builtin gains on the next hk bump. Splice instead, with one `withFlag` helper defined once in
-`hk.pkl` (below): it inserts the flag right after the binary and keeps the builtin's own args. In hk 2
+`hk.pkl` (below): it inserts the flag right after the binary and keeps the builtin's own args. Don't concatenate a string onto a
+builtin command (`"X=1 " + Builtins.pinact.fix`): that makes `hk validate` hang instead of failing (seen through hk 2.8.1). In hk 2
 a builtin command is a shell string or an argv list, and the helper handles both; hk's bundled Pkl
 evaluator lacks much of the stdlib (no `replaceFirst`, `drop`, list indexing), which is why it filters
 by the binary name.
