@@ -7,8 +7,8 @@ in `assets/`; lint the workflows themselves with `jactionlint` (the maintained a
 
 - **Pin**: `uses: owner/action@<40-char-sha> # vX.Y.Z`. `pinact`
   maintains the pins and `zizmor` flags a version comment that doesn't match its SHA.
-- **Permissions**: top-level `permissions: contents: read` at most (`{}` in the check workflows), widened per job. A check job adds
-  `pull-requests: write` (the fix-hint comment). A release job adds `contents: write` (tag + release).
+- **Permissions**: top-level `permissions: contents: read` at most (`{}` in the check workflows), widened per job. The job that posts the fix-hint comment adds
+  `pull-requests: write` and runs no PR code; the job that runs PR code stays read-only. A release job adds `contents: write` (tag + release).
   Sign/attest/push adds `id-token: write` + `attestations: write` + `packages: write`.
 - **Credentials**: `persist-credentials: false` on every checkout; only jobs that push with the checkout
   token (the release tag, the auto-fix branch) keep them, marked `# zizmor: ignore[artipacked]` with the
@@ -74,7 +74,7 @@ Surface errors as annotations:
 Notes for [`check.yml`](../../assets/.github/workflows/check.yml) /
 [`check.autofix.yml`](../../assets/.github/workflows/check.autofix.yml) (ship one, not both):
 
-- **Report-only** (`check.yml`) needs `contents: read` + `pull-requests: write` and suits any repo: it
+- **Report-only** (`check.yml`) needs `contents: read` (the `check` job) + `pull-requests: write` (the `comment` job) and suits any repo: it
   fails with a `::error::` and keeps one sticky marker comment pointing at `mise run check --fix --pr`,
   deleted when green.
 - **Auto-fix** (`check.autofix.yml`) additionally needs `contents: write`: fixes force-push to a
