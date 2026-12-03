@@ -4,7 +4,7 @@ What each skill costs an agent's context window. The [project README](../README.
 
 <p>
   <img src="https://img.shields.io/badge/All%20SKILL.md-41%2C051%20tokens-2f80ed?style=flat-square" alt="All SKILL.md: 41,051 tokens" />
-  <img src="https://img.shields.io/badge/All%20Markdown-125%2C211%20tokens-2ea44f?style=flat-square" alt="All Markdown: 125,211 tokens" />
+  <img src="https://img.shields.io/badge/All%20Markdown-125%2C420%20tokens-2ea44f?style=flat-square" alt="All Markdown: 125,420 tokens" />
 </p>
 
 Token estimates use tiktoken's `o200k_base` encoding. `SKILL.md` is the entry prompt; the total adds every
@@ -22,7 +22,7 @@ than read, so they are left out.
 | [`git`](git/)                                               |  `2,037` | `12,688` |
 | [`grill-me`](grill-me/)                                     |     `61` |     `61` |
 | [`grilling`](grilling/)                                     |    `677` |    `677` |
-| [`mise-fy`](mise-fy/)                                       |  `2,311` | `38,586` |
+| [`mise-fy`](mise-fy/)                                       |  `2,311` | `38,795` |
 | [`no-comments`](no-comments/)                               |    `518` |    `518` |
 | [`no-docs`](no-docs/)                                       |    `629` |    `629` |
 | [`review`](review/)                                         |  `2,177` |  `3,865` |
@@ -80,7 +80,7 @@ than read, so they are left out.
 | `mise-fy`                    | [`references/dev.md`](mise-fy/references/dev.md)                                                   | `6,066` |
 | `mise-fy`                    | [`references/docs.md`](mise-fy/references/docs.md)                                                 | `1,293` |
 | `mise-fy`                    | [`references/env.md`](mise-fy/references/env.md)                                                   | `1,331` |
-| `mise-fy`                    | [`references/hk.md`](mise-fy/references/hk.md)                                                     | `6,071` |
+| `mise-fy`                    | [`references/hk.md`](mise-fy/references/hk.md)                                                     | `6,280` |
 | `mise-fy`                    | [`references/hooks.md`](mise-fy/references/hooks.md)                                               |   `499` |
 | `mise-fy`                    | [`references/install.md`](mise-fy/references/install.md)                                           |   `360` |
 | `mise-fy`                    | [`references/mise-fy.md`](mise-fy/references/mise-fy.md)                                           | `2,532` |

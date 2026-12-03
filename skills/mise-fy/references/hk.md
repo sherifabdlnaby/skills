@@ -221,19 +221,30 @@ rules) plus a fully commented-out `[allowlist]`.
 
 ##### pinact (https://github.com/suzuki-shunsuke/pinact)
 
-Pins GitHub Actions (and reusable workflows) to commit SHAs. It calls the GitHub API to
-resolve a tag to a SHA, and only for actions that are not pinned yet. pinact reads
-`PINACT_GITHUB_TOKEN`, then `GITHUB_TOKEN`; with neither it calls the API anonymously.
+Pins GitHub Actions (and reusable workflows) to commit SHAs. hk's builtin runs `pinact run
+--verify-comment`, which makes **one GitHub API call for every pin** in the files it checks.
+pinact reads `PINACT_GITHUB_TOKEN`, then `GITHUB_TOKEN`; with neither it calls the API
+anonymously, and the anonymous limit (60 calls per hour per IP) fails the step and blocks the commit.
 
-**Recommended**: mount the plain builtin, `["pinact"] = Builtins.pinact`.
+**Recommended**: check online in CI, offline locally.
 
-- **CI** sets `GITHUB_TOKEN` (see the asset workflows), so pinact gets the job's scoped token.
-- **Locally** pinact runs anonymously. The limit is 60 API calls per hour per IP, and a
-  commit only resolves the unpinned actions in its changed workflows. A dev who hits the limit
-  exports `GITHUB_TOKEN` in their own shell, set to a token with no scopes.
-- **Never pass the dev's `gh auth token`** (e.g. a `sh -c` prefix that runs it). That token
-  has full access to the dev's account (`repo`, `workflow`), and `gh` cannot make a narrower one.
-  Do not commit a token or set one in a shared `[env]` either.
+- **CI** sets `GITHUB_TOKEN` (see the asset workflows): pinact pins and verifies every comment.
+- **Locally**, with no `GITHUB_TOKEN`, a `sh -c` prefix swaps `--verify-comment`/`--check` for
+  `--no-api --fix=false`. pinact then only checks that each action has a 40-character SHA: no API
+  call, no rate limit, and no auto-pinning. To pin a new action, run the fix with a token in the
+  shell (`GITHUB_TOKEN=<token> mise run check --fix`), or push and let CI report it.
+- **Never pass the dev's `gh auth token`** (e.g. `$(gh auth token)` in the prefix). That token has
+  full access to the dev's account (`repo`, `workflow`), and `gh` cannot make a narrower one. Do
+  not commit a token or set one in a shared `[env]` either.
+
+```pkl
+["pinact"] = (Builtins.pinact) {
+  prefix = List("sh", "-c", #"[ -n "${GITHUB_TOKEN:-}" ] || for a; do shift; case $a in --verify-comment | --check) ;; run) set -- "$@" run --no-api --fix=false ;; *) set -- "$@" "$a" ;; esac; done; exec "$@""#, "sh")
+}
+```
+
+hk `env` values are static strings, so the switch cannot live in an `env` entry. The prefix
+edits the builtin's own argv, so `check`, `check_diff` and `fix` stay in sync with the builtin.
 
 ### Linter config lives in `.config/` (default)
 
