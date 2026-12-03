@@ -11,8 +11,8 @@ Use `jdx/mise-action@v5`: it installs mise + tools and runs `mise install`. The 
 2. **Pin mise itself via the `version:` input**, not just the action SHA.
 3. **`sha256:` is optional hardening.** It pins the mise binary's bytes (per platform, a new hash every mise bump). The reference workflows omit it; add it when a poisoned Actions cache is
    in your threat model.
-4. **Scope `permissions`** to the minimum, on the job, with `permissions: {}` at the workflow level. Report-only linting needs `contents: read`, plus `pull-requests: write` to post the fix-hint
-   comment. The opt-in [auto-fix variant](#optional-auto-fix-prs) additionally needs `contents: write` to push the fix branch.
+4. **Scope `permissions`** to the minimum, on the job, with `permissions: {}` at the workflow level. Report-only linting needs `contents: read` in the job that runs PR code, and `pull-requests: write`
+   only in a separate job that posts the fix-hint comment and runs no PR code. The opt-in [auto-fix variant](#optional-auto-fix-prs) additionally needs `contents: write` to push the fix branch.
 5. Set the GitHub token via `GITHUB_TOKEN` env / `github_token` input so tool installs don't hit API rate limits. The action keeps it to its own step; set `persist_github_token: true` only
    when a later `mise run` install hits a rate limit.
 
@@ -28,10 +28,12 @@ The reference workflow reports failures and points the author at the fix; it nev
   Checkout with `fetch-depth: 0` so `--pr` can diff against the default branch.
 - **No fail-fast** is the task default, so one run reports every failing step, not just the first.
 - **Report only.** CI never auto-fixes. On failure the check step emits a `::error::` annotation telling the author to run `mise run check --fix` locally, and exits non-zero so the check goes red.
-- **One sticky comment.** A single `actions/github-script` step keeps exactly one
+- **One sticky comment.** A separate `comment` job keeps exactly one
   PR comment (matched by an HTML marker): it posts/updates the comment with the
   `mise run check --fix --pr` hint when the check fails, and **deletes** it once
   the check passes. No inline suggestions, no comment spam.
+- **Write access stays out of the job that runs PR code.** `check` runs `mise run check` from the PR, so it gets
+  `contents: read` only. The `comment` job gets `pull-requests: write` and runs nothing from the PR.
 
 ## Findings on the PR
 
@@ -65,7 +67,7 @@ whenever `mise run check --fix` changes something
 
 **Whether to add it is the user's call** (it grants CI write access):
 
-- **Default to report-only `check.yml`** (`contents: read` + `pull-requests: write`).
+- **Default to report-only `check.yml`** (`check` reads the repo, `comment` writes the PR comment).
 - **Planning interactively:** offer the variant, let the user pick.
 - **Working autonomously:** install the read-only default, don't block, mention the variant afterward.
 

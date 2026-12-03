@@ -65,15 +65,14 @@ local commitGates: Mapping<String, Step> = new Mapping<String, Step> {
   // GitHub Actions
   ["jactionlint"] = Builtins.jactionlint // workflow syntax
   ["zizmor"] = Builtins.zizmor // workflow security
-  // pinact needs a GitHub token for tag→SHA resolution (CI: $GITHUB_TOKEN; local: gh auth).
-  // hk `env` values are static, so a `sh -c` prefix resolves the token at run time and `exec`s the
-  // builtin's own argv unchanged.
+  // Without $GITHUB_TOKEN (local), check offline: `--verify-comment` costs one API call per pin and
+  // the anonymous limit (60/hour) blocks commits. Never pass `gh auth token`: it grants the full account.
   ["pinact"] = (Builtins.pinact) {
     prefix =
       List(
         "sh",
         "-c",
-        #"PINACT_GITHUB_TOKEN="${GITHUB_TOKEN:-$(gh auth token 2>/dev/null || true)}" exec "$@""#,
+        #"[ -n "${GITHUB_TOKEN:-}" ] || for a; do shift; case $a in --verify-comment | --check) ;; run) set -- "$@" run --no-api --fix=false ;; *) set -- "$@" "$a" ;; esac; done; exec "$@""#,
         "sh",
       )
   }

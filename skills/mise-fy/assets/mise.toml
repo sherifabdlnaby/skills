@@ -18,7 +18,7 @@ jq = "1"        # task completions and dev:reset
 # linters & formatters
 jactionlint = "2"
 shellcheck = "0.11" # jactionlint lints workflow `run:` blocks with it
-pinact = "4"   # pin GitHub Actions to SHAs; needs a GitHub token for the API (see hk.pkl pinact step)
+pinact = "4"   # pin GitHub Actions to SHAs
 # rumdl = "0.2"  # markdown lint/format (disabled by default; config in .config/rumdl.toml)
 
 # pre-commit

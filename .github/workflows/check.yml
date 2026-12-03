@@ -107,13 +107,15 @@ jobs:
       - name: Annotate findings
         if: always() && hashFiles('hk.sarif') != ''
         run: |
-          jq -r '.runs[].results[]
+          jq -r 'def data: gsub("%"; "%25") | gsub("\r"; "%0D") | gsub("\n"; "%0A");
+            def prop: data | gsub(":"; "%3A") | gsub(","; "%2C");
+            .runs[].results[]
             | .locations[0].physicalLocation as $l
             | (.level // "error" | if . == "note" or . == "none" then "notice" else . end) as $lvl
-            | (.message.text | gsub("%"; "%25") | gsub("\r"; "%0D") | gsub("\n"; "%0A")) as $msg
-            | ([.properties.step, .ruleId] | map(select(.)) | join(" / ")
-               | gsub("%"; "%25") | gsub(":"; "%3A") | gsub(","; "%2C")) as $title
-            | "::\($lvl) file=\($l.artifactLocation.uri),line=\($l.region.startLine),col=\($l.region.startColumn // 1),title=\($title)::\($msg)"' hk.sarif
+            | (.message.text | data) as $msg
+            | ($l.artifactLocation.uri | prop) as $file
+            | ([.properties.step, .ruleId] | map(select(.)) | join(" / ") | prop) as $title
+            | "::\($lvl) file=\($file),line=\($l.region.startLine),col=\($l.region.startColumn // 1),title=\($title)::\($msg)"' hk.sarif
 
       - name: Upload fixes
         if: ${{ !cancelled() && steps.fix.outputs.fixed == '1' }}

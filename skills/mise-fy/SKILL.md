@@ -112,6 +112,6 @@ No one can answer this turn (a cron, a trigger, an afk run, a background watch),
 
 Assume everything below is present; do not probe for it. Stop early only on a host listed as unsupported.
 
-Needs: `mise`, git, network (tool installs, the GitHub API); `gh` (authenticated) for the pinact step's local token; Docker or Podman for container and compose daemons only.
+Needs: `mise`, git, network (tool installs, the GitHub API); Docker or Podman for container and compose daemons only.
 Hosts: Claude Code CLI yes. Sandbox no (no network: `mise install` and `mise lock` download). Windows partly (container daemons fail, the Redis preset has no build). Autonomous runs yes (see
 Unattended).
