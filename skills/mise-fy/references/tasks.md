@@ -73,8 +73,7 @@ How to build or improve mise Tasks.
   needs stdio, prefer `interactive = true` (targeted stdio lock, no global side
   effects).
 - **`run` entries can be task refs**, not just shell scripts composed inline in list order: `run = ["echo start", { task = "build", args = ["--release"] }, { tasks = ["lint", "test"] }]`. `{ task = }`
-  runs one (accepts `args`/`env` overrides); `{ tasks = [...] }` runs them in parallel, and `{ parallel = ["cmd a", "cmd b"] }` (mise 2026.12.0+) runs inline scripts in parallel, with no hidden task
-  for each. Unlike `depends`, these run _as_ steps, in position.
+  runs one (accepts `args`/`env` overrides); `{ tasks = [...] }` runs them in parallel. Unlike `depends`, these run _as_ steps, in position.
 - Mise has Tera function "task_source_files" read at [`additional mise functions`](https://mise.jdx.dev/templates.html#additional-mise-functions)
 
 ## Syntax hints
