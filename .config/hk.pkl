@@ -43,7 +43,9 @@ local commitGates: Mapping<String, Step> = new Mapping<String, Step> {
   ["ruff-format"] = (Builtins.ruff_format) { env { ["RUFF_NO_CACHE"] = "true" } } // python (skills/git/scripts/*.py)
   ["ruff"] = (Builtins.ruff) { env { ["RUFF_NO_CACHE"] = "true" } } // python lint
   ["pkl-format"] = Builtins.pkl_format // pkl formatter (.config/hk.pkl)
-  ["pkl"] = Builtins.pkl // pkl validate (`pkl eval`)
+  // TODO(2026-12-07, hk 2.15.0 clears the 7d cooldown): bump hk, move this file to hk:/ imports, and give this step
+  // `--external-module-reader 'hk=hk read'` in place of the exclude. Plain `pkl eval` can't resolve the asset's hk:/ imports.
+  ["pkl"] = (Builtins.pkl) { exclude = List("skills/mise-fy/assets/.config/hk.pkl") } // pkl validate (`pkl eval`)
   ["rumdl"] = Builtins.rumdl // markdown lint + format; table cell-alignment — .config/rumdl.toml, discovered natively
   ["taplo"] = Builtins.taplo // TOML lint + format (no config file; nothing to route)
   ["ryl"] = Builtins.ryl // YAML structure only — .config/ryl.toml, discovered natively
