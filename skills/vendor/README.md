@@ -6,8 +6,8 @@ skill's own `SKILL.md` is its documentation. A skill marked *(overrides)* has fr
 [`skills-overrides.json`](../../skills-overrides.json); its text is upstream's.
 
 <p>
-  <img src="https://img.shields.io/badge/All%20SKILL.md-17%2C744%20tokens-2f80ed?style=flat-square" alt="All SKILL.md: 17,744 tokens" />
-  <img src="https://img.shields.io/badge/All%20Markdown-33%2C919%20tokens-2ea44f?style=flat-square" alt="All Markdown: 33,919 tokens" />
+  <img src="https://img.shields.io/badge/All%20SKILL.md-17%2C688%20tokens-2f80ed?style=flat-square" alt="All SKILL.md: 17,688 tokens" />
+  <img src="https://img.shields.io/badge/All%20Markdown-33%2C923%20tokens-2ea44f?style=flat-square" alt="All Markdown: 33,923 tokens" />
 </p>
 
 Token estimates use tiktoken's `o200k_base` encoding. `SKILL.md` is the entry prompt; the total adds every
@@ -18,13 +18,13 @@ than read, so they are left out.
 | ----------------------------------------------------------------- | --------------------------------------------------------- | -------: | -------: |
 | [`codebase-design`](codebase-design/)                             | [mattpocock/skills](https://github.com/mattpocock/skills) |  `1,349` |  `2,495` |
 | [`correct`](correct/) *(overrides)*                               | [cursor/plugins](https://github.com/cursor/plugins)       |    `499` |    `499` |
-| [`domain-modeling`](domain-modeling/)                             | [mattpocock/skills](https://github.com/mattpocock/skills) |    `781` |  `1,987` |
+| [`domain-modeling`](domain-modeling/)                             | [mattpocock/skills](https://github.com/mattpocock/skills) |    `803` |  `2,069` |
 | [`gh-stack`](gh-stack/)                                           | [github/gh-stack](https://github.com/github/gh-stack)     |  `2,282` |  `8,014` |
 | [`handoff`](handoff/)                                             | [mattpocock/skills](https://github.com/mattpocock/skills) |    `198` |    `198` |
 | [`humanizer`](humanizer/)                                         | [blader/humanizer](https://github.com/blader/humanizer)   |  `7,383` | `10,407` |
-| [`improve-codebase-architecture`](improve-codebase-architecture/) | [mattpocock/skills](https://github.com/mattpocock/skills) |  `1,354` |  `2,950` |
+| [`improve-codebase-architecture`](improve-codebase-architecture/) | [mattpocock/skills](https://github.com/mattpocock/skills) |  `1,341` |  `2,937` |
 | [`in-your-own-words`](in-your-own-words/) *(overrides)*           | [cursor/plugins](https://github.com/cursor/plugins)       |     `54` |     `54` |
-| [`prototype`](prototype/)                                         | [mattpocock/skills](https://github.com/mattpocock/skills) |    `642` |  `3,546` |
+| [`prototype`](prototype/)                                         | [mattpocock/skills](https://github.com/mattpocock/skills) |    `577` |  `3,481` |
 | [`show-me`](show-me/) *(overrides)*                               | [humanlayer/skills](https://github.com/humanlayer/skills) |    `764` |    `764` |
 | [`why`](why/) *(overrides)*                                       | [cursor/plugins](https://github.com/cursor/plugins)       |     `89` |     `89` |
 | [`writing-for-agents`](writing-for-agents/)                       | [mattpocock/skills](https://github.com/mattpocock/skills) |  `2,349` |  `2,916` |
@@ -37,9 +37,9 @@ than read, so they are left out.
 | `codebase-design`               | [`DESIGN-IT-TWICE.md`](codebase-design/DESIGN-IT-TWICE.md)                |   `609` |
 | `codebase-design`               | [`SKILL.md`](codebase-design/SKILL.md)                                    | `1,349` |
 | `correct`                       | [`SKILL.md`](correct/SKILL.md)                                            |   `499` |
-| `domain-modeling`               | [`ADR-FORMAT.md`](domain-modeling/ADR-FORMAT.md)                          |   `618` |
+| `domain-modeling`               | [`ADR-FORMAT.md`](domain-modeling/ADR-FORMAT.md)                          |   `678` |
 | `domain-modeling`               | [`GLOSSARY-FORMAT.md`](domain-modeling/GLOSSARY-FORMAT.md)                |   `588` |
-| `domain-modeling`               | [`SKILL.md`](domain-modeling/SKILL.md)                                    |   `781` |
+| `domain-modeling`               | [`SKILL.md`](domain-modeling/SKILL.md)                                    |   `803` |
 | `gh-stack`                      | [`SKILL.md`](gh-stack/SKILL.md)                                           | `2,282` |
 | `gh-stack`                      | [`references/commands.md`](gh-stack/references/commands.md)               | `2,699` |
 | `gh-stack`                      | [`references/stack-design.md`](gh-stack/references/stack-design.md)       |   `946` |
@@ -49,10 +49,10 @@ than read, so they are left out.
 | `humanizer`                     | [`CHANGELOG.md`](humanizer/CHANGELOG.md)                                  | `2,225` |
 | `humanizer`                     | [`SKILL.md`](humanizer/SKILL.md)                                          | `7,383` |
 | `improve-codebase-architecture` | [`HTML-REPORT.md`](improve-codebase-architecture/HTML-REPORT.md)          | `1,596` |
-| `improve-codebase-architecture` | [`SKILL.md`](improve-codebase-architecture/SKILL.md)                      | `1,354` |
+| `improve-codebase-architecture` | [`SKILL.md`](improve-codebase-architecture/SKILL.md)                      | `1,341` |
 | `in-your-own-words`             | [`SKILL.md`](in-your-own-words/SKILL.md)                                  |    `54` |
 | `prototype`                     | [`LOGIC.md`](prototype/LOGIC.md)                                          | `1,329` |
-| `prototype`                     | [`SKILL.md`](prototype/SKILL.md)                                          |   `642` |
+| `prototype`                     | [`SKILL.md`](prototype/SKILL.md)                                          |   `577` |
 | `prototype`                     | [`UI.md`](prototype/UI.md)                                                | `1,575` |
 | `show-me`                       | [`SKILL.md`](show-me/SKILL.md)                                            |   `764` |
 | `why`                           | [`SKILL.md`](why/SKILL.md)                                                |    `89` |
