@@ -8,10 +8,11 @@ Read [assets/mise.toml](../assets/mise.toml) and [assets/.config/hk.pkl](../asse
 
 1. All linters should be managed by mise.
 2. Do not install `pkl`; hk bundles a Pkl evaluator (`pklr`), so no separate install is needed
-   (exception: the `pkl`/`pkl_format` lint builtins shell out to the `pkl` CLI).
+   (exception: the `pkl`/`pkl_format` lint builtins shell out to the `pkl` CLI). The `pkl` builtin's plain `pkl eval` fails on `hk.pkl`'s `hk:` imports, so give its `check`
+   `--external-module-reader 'hk=hk read'` (hk 2.15.0).
 3. **For custom linters/tests, delegate to a mise task.** Avoid putting logic in `hk.pkl` where possible.
-4. Pin hk to a full `MAJOR.MINOR.PATCH` in `[tools]` and match it in both `amends`/`import` URLs of `hk.pkl`. (why: the URLs need the exact release tag, and hk ships the Pkl package for its
-   own version, so a matching pair validates offline on a cold cache.) Bump by editing both URLs; `hk init` only creates a file for a repo without one, and `--force` overwrites the tiers.
+4. **`hk.pkl` amends and imports `hk:/Config.pkl` and `hk:/Builtins.pkl`** (hk 2.15.0+), and hk pins at major like any tool. hk serves those modules from its own binary, so they match the
+   installed hk, work offline, and need no edit on a bump. Keep a `package://…/hk@<version>#/…` URL only for pkl-lsp 0.9.0 and earlier, which can't resolve `hk:`.
 5. Prefer hk's builtin linter settings.
 6. **Steps live in tier mappings named by moment** (`commitGates` / `pushGates` / `testGates`, see `assets/.config/hk.pkl`); hooks only compose tiers. Linters run at commit and tests at
    push. The scaffold stubs `pushGates` empty to be filled late, and mounts `mise run test` in `testGates`.
@@ -66,10 +67,11 @@ Read [assets/mise.toml](../assets/mise.toml) and [assets/.config/hk.pkl](../asse
   `.hkrc.pkl`, `hk.toml`, and `UserConfig.pkl` are removed in hk 2) > defaults;
   `exclude`/`skip_steps`/`skip_hooks` **union** across sources rather than overriding.
 - **`hk check --plan --json`** prints the resolved plan without running it; feed it to tooling (e.g. completions: `… --json --no-progress | jq -r '.steps[].name'`).
-- **`--sarif <path>` (and `--format json`) carry findings only from steps with a `diagnostic_format`**, the parser hk applies to the tool's output. A step without one still fails the run but
-  adds no finding. Many builtins set one (e.g. `jactionlint`, `shellcheck`, `ruff`, `eslint`, `cargo_clippy`, etc.) and each release adds more, so ask the config instead of a list:
-  `mise x pkl -- pkl eval -f json .config/hk.pkl | jq '.hooks.check.steps | map_values(.diagnostic_format)'` (`null` = no findings). Your own step sets one, e.g. `diagnostic_format = "gcc"` for
-  `file:line:col: message` output ([formats](https://hk.jdx.dev/configuration#diagnostics)). Run with `--no-fail-fast`: a step cancelled by an earlier failure reports nothing.
+- **`--sarif <path>` (and `--format json`) carry findings only from steps with a `diagnostic_format`**, the parser hk applies to the tool's output. A step without one still fails the run but adds no
+  finding. Many builtins set one (e.g. `jactionlint`, `shellcheck`, `ruff`, `eslint`, `cargo_clippy`, etc.) and each release adds more, so ask the config instead of a list:
+  `mise x pkl -- pkl eval --external-module-reader 'hk=hk read' -f json .config/hk.pkl | jq '.hooks.check.steps | map_values(.diagnostic_format)'` (`null` = no findings). Your own step sets one, e.g.
+  `diagnostic_format = "gcc"` for `file:line:col: message` output ([formats](https://hk.jdx.dev/configuration#diagnostics)). Run with `--no-fail-fast`: a step cancelled by an earlier failure reports
+  nothing.
 - **`cache = true` skips a check that passed on the same file contents** (hk 2.13.0+), e.g. when `pre-commit` re-runs what `hk check` just passed. The key holds only the step's own files, not
   tool versions: a step that reads more (a workspace build, `cargo clippy`) lists those inputs in `cache_inputs`, plus `mise.toml` for the tool pin. Otherwise a stale pass hides a failure.
 - **CI "must be already formatted" gate**: `fail_on_fix = true` + `stage = false` makes a fixing hook fail (without staging) when it changes anything, so CI rejects unformatted code.

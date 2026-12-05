@@ -12,8 +12,8 @@ Guidance on Installing Tools and Runtimes via Mise.
 2. **Pin by version policy**, never floating:
    - Tool is **`>=1.0`** → pin at **major** (e.g. `node = "24"`); tracks patches/minors within that major.
    - Tool is **`<1.0`** (0.x) → pin at **minor** (e.g. `ruff = "0.15"`); 0.x ships breaking changes on minor bumps, so a bare major (`"0"`) is meaningless.
-   - Exceptions the mechanism forces: a runtime whose minor releases break (e.g. python) pins at **minor**; hk pins the full patch (its Pkl URLs need the exact tag, see
-     [`hk.md`](hk.md)); a Node package manager follows `packageManager` (see [`runtimes/node.md`](runtimes/node.md)).
+   - Exceptions the mechanism forces: a runtime whose minor releases break (e.g. python) pins at **minor**; a Node package manager follows `packageManager` (see
+     [`runtimes/node.md`](runtimes/node.md)).
 3. **Never use `latest`** until the user explicitly asks for it (even with a lockfile present). The lockfile is a safety net, not a license to float.
 4. When adding/updating/removing tools, use `mise use` and `mise unuse`, then re-read the mise.toml to confirm it looks as expected, and re-order the added part by the command to match file structure
    (e.g group relevant tools on top of each other). A lazy tool takes the option in brackets: `mise use 'foo[lazy=true]@1'`; add `lazy_bins` to the written entry by hand.

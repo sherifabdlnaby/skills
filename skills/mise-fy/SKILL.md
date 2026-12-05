@@ -19,7 +19,7 @@ metadata:
 The skill uses progressive disclosure: each area routes to a `references/` file holding the actual rules and best practices.
 Read the matching one **before** planning or acting, not after. SKILL.md alone is not enough. Plan ahead, and read all references you'll need!
 
-**Versions.** Checked against mise 2026.11.15, hk 2.14.0 and pitchfork 2.36.0 on 2026-11-30.
+**Versions.** Checked against mise 2026.12.3, hk 2.15.0 and pitchfork 2.37.0 on 2026-12-05.
 
 ## When to read references
 
