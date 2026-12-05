@@ -25,7 +25,7 @@ python = "3.13" # token estimate generator
 uv = "0.12"     # locked Python dependencies
 
 # pre-commit
-hk = "2.8.1" # keep in sync with the pin in .config/hk.pkl
+hk = "2"
 
 # ── 🌳 environment variables ──────────────────────────────────────────────────────────────────────────────────────────
 [env]
