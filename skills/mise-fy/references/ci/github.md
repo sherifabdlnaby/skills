@@ -43,9 +43,9 @@ log still has every finding.
 
 Only steps with a `diagnostic_format` add findings; check which ones do before promising coverage (see [`../hk.md`](../hk.md)).
 
-**Opt-in: code scanning.** Upload the same file when the repo wants findings tracked over time (open, fixed, dismissed), or runs with more findings than annotations keep. Each
-finding becomes an alert in the Security tab and an inline bot comment, and a check named after `category` fails on new error alerts. Needs code scanning on (free on public repos,
-GitHub Code Security on private ones), `security-events: write` on the job, and `--sarif hk.sarif` on the check command. Skip fork PRs, whose token can't upload:
+**Opt-in: code scanning.** Write the findings as SARIF too (`--sarif hk.sarif` on the check command) and upload the file when the repo wants findings tracked over time (open, fixed, dismissed), or
+runs with more findings than annotations keep. Each finding becomes an alert in the Security tab and an inline bot comment, and a check named after `category` fails on new error alerts. Needs code
+scanning on (free on public repos, GitHub Code Security on private ones) and `security-events: write` on the job. Skip fork PRs, whose token can't upload:
 
 ```yaml
 - name: Upload findings to code scanning
