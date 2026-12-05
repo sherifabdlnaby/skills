@@ -6,8 +6,8 @@ skill's own `SKILL.md` is its documentation. A skill marked *(overrides)* has fr
 [`skills-overrides.json`](../../skills-overrides.json); its text is upstream's.
 
 <p>
-  <img src="https://img.shields.io/badge/All%20SKILL.md-17%2C688%20tokens-2f80ed?style=flat-square" alt="All SKILL.md: 17,688 tokens" />
-  <img src="https://img.shields.io/badge/All%20Markdown-33%2C923%20tokens-2ea44f?style=flat-square" alt="All Markdown: 33,923 tokens" />
+  <img src="https://img.shields.io/badge/All%20SKILL.md-17%2C733%20tokens-2f80ed?style=flat-square" alt="All SKILL.md: 17,733 tokens" />
+  <img src="https://img.shields.io/badge/All%20Markdown-33%2C968%20tokens-2ea44f?style=flat-square" alt="All Markdown: 33,968 tokens" />
 </p>
 
 Token estimates use tiktoken's `o200k_base` encoding. `SKILL.md` is the entry prompt; the total adds every
@@ -20,7 +20,7 @@ than read, so they are left out.
 | [`correct`](correct/) *(overrides)*                               | [cursor/plugins](https://github.com/cursor/plugins)       |    `499` |    `499` |
 | [`domain-modeling`](domain-modeling/)                             | [mattpocock/skills](https://github.com/mattpocock/skills) |    `803` |  `2,069` |
 | [`gh-stack`](gh-stack/)                                           | [github/gh-stack](https://github.com/github/gh-stack)     |  `2,282` |  `8,014` |
-| [`handoff`](handoff/)                                             | [mattpocock/skills](https://github.com/mattpocock/skills) |    `198` |    `198` |
+| [`handoff`](handoff/)                                             | [mattpocock/skills](https://github.com/mattpocock/skills) |    `243` |    `243` |
 | [`humanizer`](humanizer/)                                         | [blader/humanizer](https://github.com/blader/humanizer)   |  `7,383` | `10,407` |
 | [`improve-codebase-architecture`](improve-codebase-architecture/) | [mattpocock/skills](https://github.com/mattpocock/skills) |  `1,341` |  `2,937` |
 | [`in-your-own-words`](in-your-own-words/) *(overrides)*           | [cursor/plugins](https://github.com/cursor/plugins)       |     `54` |     `54` |
@@ -44,7 +44,7 @@ than read, so they are left out.
 | `gh-stack`                      | [`references/commands.md`](gh-stack/references/commands.md)               | `2,699` |
 | `gh-stack`                      | [`references/stack-design.md`](gh-stack/references/stack-design.md)       |   `946` |
 | `gh-stack`                      | [`references/troubleshooting.md`](gh-stack/references/troubleshooting.md) | `2,087` |
-| `handoff`                       | [`SKILL.md`](handoff/SKILL.md)                                            |   `198` |
+| `handoff`                       | [`SKILL.md`](handoff/SKILL.md)                                            |   `243` |
 | `humanizer`                     | [`AGENTS.md`](humanizer/AGENTS.md)                                        |   `799` |
 | `humanizer`                     | [`CHANGELOG.md`](humanizer/CHANGELOG.md)                                  | `2,225` |
 | `humanizer`                     | [`SKILL.md`](humanizer/SKILL.md)                                          | `7,383` |
