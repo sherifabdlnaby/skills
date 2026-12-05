@@ -72,11 +72,8 @@ How to build or improve mise Tasks.
   redaction**; never in env-bearing tasks (see [`env.md`](env.md)). When a task just
   needs stdio, prefer `interactive = true` (targeted stdio lock, no global side
   effects).
-- **`run` entries can be task refs**, not just shell scripts composed inline in list
-  order: `run = ["echo start", { task = "build", args = ["--release"] }, {
-  tasks = ["lint", "test"] }]`. `{ task = }` runs one (accepts `args`/`env`
-  overrides); `{ tasks = [...] }` runs them in parallel. Unlike `depends`, these run
-  _as_ steps, in position.
+- **`run` entries can be task refs**, not just shell scripts composed inline in list order: `run = ["echo start", { task = "build", args = ["--release"] }, { tasks = ["lint", "test"] }]`. `{ task = }`
+  runs one (accepts `args`/`env` overrides); `{ tasks = [...] }` runs them in parallel. Unlike `depends`, these run _as_ steps, in position.
 - Mise has Tera function "task_source_files" read at [`additional mise functions`](https://mise.jdx.dev/templates.html#additional-mise-functions)
 
 ## Syntax hints

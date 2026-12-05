@@ -1,8 +1,7 @@
 // hk.pkl — git hooks for hk. Lives in .config/ (hk discovers it there) so the repo root stays thin;
 // every linter config sits next to it, wired below.
-// Both URLs pin the hk version; keep them equal to the hk in mise.toml [tools] and bump them together.
-amends "package://github.com/jdx/hk/releases/download/v2.8.1/hk@2.8.1#/Config.pkl"
-import "package://github.com/jdx/hk/releases/download/v2.8.1/hk@2.8.1#/Builtins.pkl"
+amends "hk:/Config.pkl"
+import "hk:/Builtins.pkl"
 
 // Anchor for branch-scoped checks (--pr and the pushGates' base). Keep in sync with
 // the base default in .config/mise/tasks/version/check.
@@ -43,7 +42,9 @@ local commitGates: Mapping<String, Step> = new Mapping<String, Step> {
   ["ruff-format"] = (Builtins.ruff_format) { env { ["RUFF_NO_CACHE"] = "true" } } // python (skills/git/scripts/*.py)
   ["ruff"] = (Builtins.ruff) { env { ["RUFF_NO_CACHE"] = "true" } } // python lint
   ["pkl-format"] = Builtins.pkl_format // pkl formatter (.config/hk.pkl)
-  ["pkl"] = Builtins.pkl // pkl validate (`pkl eval`)
+  ["pkl"] = (Builtins.pkl) {
+    check = "pkl eval --external-module-reader 'hk=hk read' {{files}} >/dev/null"
+  } // pkl validate; plain `pkl` can't resolve hk:/ imports
   ["rumdl"] = Builtins.rumdl // markdown lint + format; table cell-alignment — .config/rumdl.toml, discovered natively
   ["taplo"] = Builtins.taplo // TOML lint + format (no config file; nothing to route)
   ["ryl"] = Builtins.ryl // YAML structure only — .config/ryl.toml, discovered natively

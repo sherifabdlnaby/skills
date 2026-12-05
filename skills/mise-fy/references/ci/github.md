@@ -37,14 +37,15 @@ The reference workflow reports failures and points the author at the fix; it nev
 
 ## Findings on the PR
 
-The reference workflow writes hk's findings as SARIF (`mise run check --sarif hk.sarif`), and a `jq` step turns each finding into a `::error`/`::warning` annotation on its line
-in the PR's *Files changed* tab. No permission, no setup. GitHub keeps 10 errors and 10 warnings per step and drops the rest silently; the check step's log still has every finding.
+The reference workflow runs `mise run check --github-annotations` (hk 2.15.0+): hk prints each finding as an annotation on its line in the PR's *Files changed* tab, gives a failed step with no
+parsed findings one `::error` with its output, and writes a job summary. No permission, no setup. GitHub keeps 10 errors and 10 warnings per step and drops the rest silently; the check step's
+log still has every finding.
 
 Only steps with a `diagnostic_format` add findings; check which ones do before promising coverage (see [`../hk.md`](../hk.md)).
 
 **Opt-in: code scanning.** Upload the same file when the repo wants findings tracked over time (open, fixed, dismissed), or runs with more findings than annotations keep. Each
 finding becomes an alert in the Security tab and an inline bot comment, and a check named after `category` fails on new error alerts. Needs code scanning on (free on public repos,
-GitHub Code Security on private ones) and `security-events: write` on the job. Skip fork PRs, whose token can't upload:
+GitHub Code Security on private ones), `security-events: write` on the job, and `--sarif hk.sarif` on the check command. Skip fork PRs, whose token can't upload:
 
 ```yaml
 - name: Upload findings to code scanning
