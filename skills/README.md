@@ -4,7 +4,7 @@ What each skill costs an agent's context window. The [project README](../README.
 
 <p>
   <img src="https://img.shields.io/badge/All%20SKILL.md-40%2C995%20tokens-2f80ed?style=flat-square" alt="All SKILL.md: 40,995 tokens" />
-  <img src="https://img.shields.io/badge/All%20Markdown-125%2C506%20tokens-2ea44f?style=flat-square" alt="All Markdown: 125,506 tokens" />
+  <img src="https://img.shields.io/badge/All%20Markdown-125%2C493%20tokens-2ea44f?style=flat-square" alt="All Markdown: 125,493 tokens" />
 </p>
 
 Token estimates use tiktoken's `o200k_base` encoding. `SKILL.md` is the entry prompt; the total adds every
@@ -16,7 +16,7 @@ than read, so they are left out.
 | [`afk`](afk/)                                               |    `313` |    `313` |
 | [`ai-disclosure`](ai-disclosure/)                           |  `1,152` |  `1,152` |
 | [`ask-me`](ask-me/)                                         |    `437` |    `437` |
-| [`cicd-fy`](cicd-fy/)                                       |  `1,800` | `16,170` |
+| [`cicd-fy`](cicd-fy/)                                       |  `1,800` | `16,157` |
 | [`coding`](coding/)                                         |  `4,600` |  `4,600` |
 | [`fast-feedback-mode`](fast-feedback-mode/)                 |    `433` |    `433` |
 | [`git`](git/)                                               |  `2,037` | `12,688` |
@@ -49,7 +49,7 @@ than read, so they are left out.
 | `cicd-fy`                    | [`references/artifacts/docker.md`](cicd-fy/references/artifacts/docker.md)                         | `1,097` |
 | `cicd-fy`                    | [`references/artifacts/go.md`](cicd-fy/references/artifacts/go.md)                                 |   `926` |
 | `cicd-fy`                    | [`references/artifacts/packaged.md`](cicd-fy/references/artifacts/packaged.md)                     |   `619` |
-| `cicd-fy`                    | [`references/checks.md`](cicd-fy/references/checks.md)                                             |   `801` |
+| `cicd-fy`                    | [`references/checks.md`](cicd-fy/references/checks.md)                                             |   `788` |
 | `cicd-fy`                    | [`references/cicd-fy.md`](cicd-fy/references/cicd-fy.md)                                           | `2,367` |
 | `cicd-fy`                    | [`references/community.md`](cicd-fy/references/community.md)                                       | `1,077` |
 | `cicd-fy`                    | [`references/docs.md`](cicd-fy/references/docs.md)                                                 |   `828` |
