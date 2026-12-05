@@ -93,7 +93,7 @@ jobs:
           # hk's --pr resolves the base via origin/HEAD, which the Actions checkout never sets; point it
           # at the default branch so hk diffs origin/<default>...HEAD (else it checks every file).
           [ "$scope" = pr ] && git remote set-head origin "$DEFAULT_BRANCH" >/dev/null 2>&1 || true
-          rc=0; mise run check --fix "--$scope" --sarif hk.sarif || rc=$?
+          rc=0; mise run check --fix "--$scope" --github-annotations || rc=$?
           git add -A && git diff --cached --binary > "$RUNNER_TEMP/autofix.patch"
           [ -s "$RUNNER_TEMP/autofix.patch" ] && fixed=1 || fixed=0
           echo "fixed=$fixed" >> "$GITHUB_OUTPUT"
@@ -101,21 +101,6 @@ jobs:
             echo "::error::Lint & format issues on $REF_NAME, review the auto-fix PR (if one was opened) or run 'mise run check --fix' locally, then push."
             exit 1
           fi
-
-      # One annotation per finding, on its line in the PR's "Files changed" tab. GitHub keeps 10 errors and
-      # 10 warnings per step and drops the rest; the check step's log has them all.
-      - name: Annotate findings
-        if: always() && hashFiles('hk.sarif') != ''
-        run: |
-          jq -r 'def data: gsub("%"; "%25") | gsub("\r"; "%0D") | gsub("\n"; "%0A");
-            def prop: data | gsub(":"; "%3A") | gsub(","; "%2C");
-            .runs[].results[]
-            | .locations[0].physicalLocation as $l
-            | (.level // "error" | if . == "note" or . == "none" then "notice" else . end) as $lvl
-            | (.message.text | data) as $msg
-            | ($l.artifactLocation.uri | prop) as $file
-            | ([.properties.step, .ruleId] | map(select(.)) | join(" / ") | prop) as $title
-            | "::\($lvl) file=\($file),line=\($l.region.startLine),col=\($l.region.startColumn // 1),title=\($title)::\($msg)"' hk.sarif
 
       - name: Upload fixes
         if: ${{ !cancelled() && steps.fix.outputs.fixed == '1' }}
