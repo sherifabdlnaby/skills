@@ -3,8 +3,8 @@
 What each skill costs an agent's context window. The [project README](../README.md) says what each one does.
 
 <p>
-  <img src="https://img.shields.io/badge/All%20SKILL.md-41%2C056%20tokens-2f80ed?style=flat-square" alt="All SKILL.md: 41,056 tokens" />
-  <img src="https://img.shields.io/badge/All%20Markdown-125%2C554%20tokens-2ea44f?style=flat-square" alt="All Markdown: 125,554 tokens" />
+  <img src="https://img.shields.io/badge/All%20SKILL.md-41%2C284%20tokens-2f80ed?style=flat-square" alt="All SKILL.md: 41,284 tokens" />
+  <img src="https://img.shields.io/badge/All%20Markdown-125%2C782%20tokens-2ea44f?style=flat-square" alt="All Markdown: 125,782 tokens" />
 </p>
 
 Token estimates use tiktoken's `o200k_base` encoding. `SKILL.md` is the entry prompt; the total adds every
@@ -28,6 +28,7 @@ than read, so they are left out.
 | [`recap`](recap/)                                           |  `1,093` |  `1,093` |
 | [`review`](review/)                                         |  `2,182` |  `3,870` |
 | [`skill-fy`](skill-fy/)                                     |  `3,403` |  `8,404` |
+| [`stop-asking`](stop-asking/)                               |    `228` |    `228` |
 | [`variants/afk-careful`](variants/afk-careful/)             |     `97` |     `97` |
 | [`variants/afk-soon`](variants/afk-soon/)                   |    `152` |    `152` |
 | [`variants/afk-yolo`](variants/afk-yolo/)                   |    `110` |    `110` |
@@ -100,6 +101,7 @@ than read, so they are left out.
 | `skill-fy`                   | [`references/evals.md`](skill-fy/references/evals.md)                                              | `1,077` |
 | `skill-fy`                   | [`references/scaffold.md`](skill-fy/references/scaffold.md)                                        | `1,632` |
 | `skill-fy`                   | [`references/skill-fy.md`](skill-fy/references/skill-fy.md)                                        | `1,432` |
+| `stop-asking`                | [`SKILL.md`](stop-asking/SKILL.md)                                                                 |   `228` |
 | `variants/afk-careful`       | [`SKILL.md`](variants/afk-careful/SKILL.md)                                                        |    `97` |
 | `variants/afk-soon`          | [`SKILL.md`](variants/afk-soon/SKILL.md)                                                           |   `152` |
 | `variants/afk-yolo`          | [`SKILL.md`](variants/afk-yolo/SKILL.md)                                                           |   `110` |
