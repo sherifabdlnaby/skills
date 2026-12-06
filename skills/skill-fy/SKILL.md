@@ -29,7 +29,7 @@ Both give the user a draft unless asked otherwise. Build it talking with the use
 The skill uses progressive disclosure: each mode routes to a `references/` file holding the procedure.
 Read the matching one **before** planning or acting, not after. SKILL.md alone is not enough.
 
-Load the **writing-for-agents** skill tool first when it is installed. It carries the theory this skill relies on.
+Load the **writing-for-agents** skill first when it is installed. It carries the theory this skill relies on.
 
 **Versions.** Checked against Claude Code 2.1.332 on 2026-11-28.
 

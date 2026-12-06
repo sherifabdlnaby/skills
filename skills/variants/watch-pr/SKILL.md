@@ -18,7 +18,7 @@ answer bot and human comments per the review skill, and escalate only what needs
 input while you keep making progress on everything else (a round that waits on my decision posts nothing). Block waiting on me only once CI is green
 and every bot review is addressed.
 
-The sibling skills narrow this: `watch-pr-ci` (CI only) and `watch-pr-comments` (reviews only).
+The user can type a narrower watch: `/watch-pr-ci` (CI only) or `/watch-pr-comments` (reviews only).
 
 ## Target PR
 

@@ -1,5 +1,5 @@
 ---
-name: what-happened
+name: recap
 description: Catch me up on this chat since my last message.
 license: MIT
 disable-model-invocation: true
@@ -8,7 +8,7 @@ metadata:
   version: "0.1.1"
 ---
 
-# what-happened
+# recap
 
 Catch the user up on what changed in this chat since the last message they wrote, and help them understand each change, not only where it stands. Then lay out every call waiting on them so they can
 make it from this reply alone. Notifications and subagent results are not their messages. Assume the user remembers their last message and nothing after it.

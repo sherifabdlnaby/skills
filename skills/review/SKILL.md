@@ -12,8 +12,8 @@ metadata:
 
 # review
 
-**Load the coding skill now** if it is not loaded: it holds every rule, and this skill holds none. In the report, a finding cites the ID of the coding rule it breaks (e.g. `M7`) and does not restate
-it; a posted comment names the rule in plain words ([Comment shape](#comment-shape)).
+**Load the coding skill now** if it is not loaded: it holds every rule, and this skill holds none. In the report, a finding cites the ID of the coding rule it breaks (e.g. `M7`), explained as the
+coding skill's rule on IDs says; a posted comment names the rule in plain words ([Comment shape](#comment-shape)).
 
 Commands in this skill are the usual call, not the tool's surface; on a miss, read `--help` or the current docs.
 

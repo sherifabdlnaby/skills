@@ -5,6 +5,6 @@
 **Use:** `/wait-what` when you did not follow the agent's last message.
 
 It says that message again, point first, shorter, in plain words and the project's own terms. It does no new work. To catch up on more than one message, use
-[`/what-happened`](../what-happened/README.md).
+[`/recap`](../recap/README.md).
 
 Started from `wait-what` in [mattpocock/skills](https://github.com/mattpocock/skills) and `bro` in [cursor/plugins](https://github.com/cursor/plugins).
