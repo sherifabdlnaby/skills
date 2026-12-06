@@ -13,6 +13,9 @@ metadata:
 
 Each rule has a stable ID (`M1`, `T2`, `C7`) that a finding or a check cites. A retired ID is never reused.
 
+**IDs stay inside the skills.** Never write one in a commit, a PR, a comment, code, or a doc outside the skills. In chat, never give a bare ID: no one remembers them, so the first time a message
+names a rule, say what it asks in two or three short sentences.
+
 **How firm a rule is** follows what a breach costs after merge: firm is a one-way door (callers, stored data, or people depend on it before anyone can fix it), default gets costly once code builds on
 it, loose is a two-way door a later rename or sweep fixes. `M9`, `V3`, `H1`, `T1`, `T3`, and `C0` are firm by the user's choice. A breach of any rule is firm when it persists state, changes released
 behavior (an API, a CLI flag, a config key, an event), or ships a structure that other people's code must work around. A **skip** is a breach you keep on purpose. An agent never approves its own skip.

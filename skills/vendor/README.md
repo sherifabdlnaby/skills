@@ -6,8 +6,8 @@ skill's own `SKILL.md` is its documentation. A skill marked *(overrides)* has fr
 [`skills-overrides.json`](../../skills-overrides.json); its text is upstream's.
 
 <p>
-  <img src="https://img.shields.io/badge/All%20SKILL.md-17%2C733%20tokens-2f80ed?style=flat-square" alt="All SKILL.md: 17,733 tokens" />
-  <img src="https://img.shields.io/badge/All%20Markdown-33%2C968%20tokens-2ea44f?style=flat-square" alt="All Markdown: 33,968 tokens" />
+  <img src="https://img.shields.io/badge/All%20SKILL.md-17%2C681%20tokens-2f80ed?style=flat-square" alt="All SKILL.md: 17,681 tokens" />
+  <img src="https://img.shields.io/badge/All%20Markdown-33%2C916%20tokens-2ea44f?style=flat-square" alt="All Markdown: 33,916 tokens" />
 </p>
 
 Token estimates use tiktoken's `o200k_base` encoding. `SKILL.md` is the entry prompt; the total adds every
@@ -21,7 +21,7 @@ than read, so they are left out.
 | [`domain-modeling`](domain-modeling/)                             | [mattpocock/skills](https://github.com/mattpocock/skills) |    `803` |  `2,069` |
 | [`gh-stack`](gh-stack/)                                           | [github/gh-stack](https://github.com/github/gh-stack)     |  `2,282` |  `8,014` |
 | [`handoff`](handoff/)                                             | [mattpocock/skills](https://github.com/mattpocock/skills) |    `243` |    `243` |
-| [`humanizer`](humanizer/)                                         | [blader/humanizer](https://github.com/blader/humanizer)   |  `7,383` | `10,407` |
+| [`humanizer`](humanizer/) *(overrides)*                           | [blader/humanizer](https://github.com/blader/humanizer)   |  `7,331` | `10,355` |
 | [`improve-codebase-architecture`](improve-codebase-architecture/) | [mattpocock/skills](https://github.com/mattpocock/skills) |  `1,341` |  `2,937` |
 | [`in-your-own-words`](in-your-own-words/) *(overrides)*           | [cursor/plugins](https://github.com/cursor/plugins)       |     `54` |     `54` |
 | [`prototype`](prototype/)                                         | [mattpocock/skills](https://github.com/mattpocock/skills) |    `577` |  `3,481` |
@@ -47,7 +47,7 @@ than read, so they are left out.
 | `handoff`                       | [`SKILL.md`](handoff/SKILL.md)                                            |   `243` |
 | `humanizer`                     | [`AGENTS.md`](humanizer/AGENTS.md)                                        |   `799` |
 | `humanizer`                     | [`CHANGELOG.md`](humanizer/CHANGELOG.md)                                  | `2,225` |
-| `humanizer`                     | [`SKILL.md`](humanizer/SKILL.md)                                          | `7,383` |
+| `humanizer`                     | [`SKILL.md`](humanizer/SKILL.md)                                          | `7,331` |
 | `improve-codebase-architecture` | [`HTML-REPORT.md`](improve-codebase-architecture/HTML-REPORT.md)          | `1,596` |
 | `improve-codebase-architecture` | [`SKILL.md`](improve-codebase-architecture/SKILL.md)                      | `1,341` |
 | `in-your-own-words`             | [`SKILL.md`](in-your-own-words/SKILL.md)                                  |    `54` |

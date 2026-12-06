@@ -43,9 +43,17 @@ def without_key(lines: list[str], key: str) -> list[str]:
 def apply(text: str, keys: dict[str, object]) -> str:
     front, rest = split_frontmatter(text)
     for key, value in keys.items():
+        at = next(
+            (i for i, line in enumerate(front) if line.startswith(f"{key}:")), None
+        )
         front = without_key(front, key)
-        if value is not None:
-            front.insert(min(2, len(front)), f"{key}: {json.dumps(value)}")
+        if value is None:
+            continue
+        if at is None:
+            at = next(
+                (i + 1 for i, line in enumerate(front) if line.startswith("name:")), 0
+            )
+        front.insert(at, f"{key}: {json.dumps(value)}")
     return "\n".join(["---", *front, rest])
 
 
