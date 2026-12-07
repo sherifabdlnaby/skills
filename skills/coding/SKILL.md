@@ -195,7 +195,8 @@ leading words, steps mixed with reference) wins over `D7` and `D8`. To enforce t
 Loose. UI elements, `README.md`, CLI help and output, release notes, and user guides: text a person reads without the code. The `W` and `D` rules apply, plus:
 
 - `U1` **The product's words**: name things as the product shows them (its labels, commands, and settings), not by code symbols or internal names. In human-facing text, `U1` replaces `D9`.
-- `U2` **Errors say what to do**: an error or warning says what happened and what the person does next: "Can't save: that name is taken. Pick another name."
+- `U2` **Errors say what to do**: an error or warning says what happened and what the person does next: "Can't save: that name is taken. Pick another name." A message that only says what happened is
+  not finished.
 - `U3` **Hide what the layer hides**: do not explain what the person finds intuitive, and do not show them the complexity this layer exists to hide from them. Put depth behind a link for those
-  who want it.
+  who want it. CLI help says what an option sets, not how the code uses it.
 - `U4` **No emoji**: in human-facing text, `U4` replaces `D12`.
