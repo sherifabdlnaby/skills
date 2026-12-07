@@ -109,6 +109,8 @@ Default, except `T1` and `T3` (firm): a weak test costs more as code builds on i
   is a bug to fix, not to retry.
 - `T4` **Lowest layer that shows it, few mocks**: test where the behavior lives. Mock what is slow or not yours (network, clock, a third-party service).
 
+To cut low-value tests from a diff, use the **no-tests** skill.
+
 ## Writing for the stranger
 
 Loose. These apply to comments, docs, and human-facing text alike.
