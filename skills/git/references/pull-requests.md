@@ -27,8 +27,7 @@ else push it; the intended commits are present and nothing else is.
 
 One more, batched with it:
 
-- Repo template or PR instructions? `PULL_REQUEST_TEMPLATE*` under `.github/` or the root, and the repo's own agent
-  instructions. Either one changes the body shape: see **Repo template** under [Markers](./pr-body.md#markers).
+- Repo template or PR instructions? Either one changes the body shape: see [Repo template](./pr-body.md#repo-template).
 
 ## Title
 
