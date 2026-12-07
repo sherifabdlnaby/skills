@@ -1,6 +1,6 @@
 # PR body
 
-Covers: readers and size, skeleton, parts, visuals, markers and the structure hook, repo template, linking.
+Covers: readers and size, repo template, skeleton, parts, visuals, markers and the structure hook, linking.
 
 Apply [SKILL.md](../SKILL.md) voice. The body is a handoff: the session, compacted for two readers
 who were not in it. One decides the merge. The other picks the work up later, a person or their
@@ -23,14 +23,32 @@ first: `gh pr edit` replaces the whole body, so the edit starts from the current
 - **Claim only what has a source.** The prior behavior is a fact: read it from the diff. A motive
   or a human decision needs a source (the session, the ticket, a bug report, a failing test).
   Without one, write no motive, and the decision is the agent's. Report only runs that happened.
+- **Load the ai-disclosure skill before you write the body**, also when the body only goes to a
+  file. It writes the disclosure chip and picks its tier. The fallback line in SKILL.md is only
+  for when that skill is not installed.
+
+## Repo template
+
+Look before you write: a `pull_request_template*` file in any case, under `.github/`, `docs/` or
+the root, and the repo's own agent instructions. When either says how a body reads, theirs is the
+shape and ours is the content.
+
+- **Keep every heading and checkbox of theirs**, with their text, in their order. Add no heading
+  of ours. Our parts go inside the section they fit, as bold labels or folds.
+- **A box is ticked only for what happened.**
+- **`<!-- pr:skeleton-off: <reason> -->` replaces the four markers.** None of them goes in the
+  body. The AI disclosure stays first.
+- **`gh pr create --body-file` does not apply the template for you:** read the file and merge by
+  hand.
+- **Use the same marker for a body you did not shape** (another author's PR).
 
 ## Skeleton
 
-Replace every `<...>` placeholder and instruction comment, or remove it with its part. Only the
+No repo template? Fill this. Replace every `<...>` placeholder and instruction comment, or remove it with its part. Only the
 four `<!-- pr:x -->` markers survive into the body.
 
 ```markdown
-<!-- AI disclosure: the ai-disclosure skill places it; without that skill, the fallback line from SKILL.md goes at the end -->
+<!-- AI disclosure: the chip from the ai-disclosure skill, first -->
 
 > [!NOTE]
 >
@@ -96,7 +114,7 @@ four `<!-- pr:x -->` markers survive into the body.
 
 <details><summary>Verification</summary> <!-- optional -->
 
-- **Verified:** <the scenario, then what was observed>.
+- **Verified:** <the scenario, then what it proves. No count of tests, packages or files.>
 - **Not verified:** <what the reader must not assume was checked>.
 - **Try it:** `<command>`, then <the result to expect>. <Setup the reader would not guess.>
 
@@ -119,7 +137,8 @@ four `<!-- pr:x -->` markers survive into the body.
     An empty group reads `None.`
   - **Each line is a fact about the work.** No names, no quotes, no instruction to the reader's
     agent, no link to the session.
-- **Verification.** *Verified* says what a run proves, never a test count.
+- **Verification.** *Verified* says what a run proves. A count of tests or packages proves
+  nothing a reviewer can check, also in parentheses.
 
 ## Visuals
 
@@ -143,15 +162,8 @@ four `<!-- pr:x -->` markers survive into the body.
 ## Markers
 
 - **Four hidden markers stay where the skeleton puts them:** summary, visuals (or its opt-out),
-  changes, decisions. The structure hook, where it is installed beside this skill, denies a body
+  changes, decisions. A [repo template](#repo-template) replaces them with one marker. The structure hook, where it is installed beside this skill, denies a body
   that misses one and names it. Write the part, then retry.
-- **Repo template** (`<!-- pr:skeleton-off: <reason> -->`): when the repo ships a
-  `PULL_REQUEST_TEMPLATE`, or its own instructions say how a body reads, theirs is the shape and
-  ours is the content. Keep every heading and checkbox of theirs, in their order, and fold our
-  parts into the sections they fit. `gh pr create --body-file` does not apply the template for
-  you: read the file and merge by hand. The AI disclosure keeps its place. This marker, with
-  its reason, replaces the four markers. Use it also for a body you did not shape (another
-  author's PR).
 - **Markdown inside `<details>` needs a blank line after `</summary>`**, as in the skeleton. Without
   it a fenced code block renders as literal backticks.
 - **A `---` separator needs a blank line above it.** Under a line of text it turns that line into

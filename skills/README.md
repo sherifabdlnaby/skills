@@ -4,7 +4,7 @@ What each skill costs an agent's context window. The [project README](../README.
 
 <p>
   <img src="https://img.shields.io/badge/All%20SKILL.md-41%2C944%20tokens-2f80ed?style=flat-square" alt="All SKILL.md: 41,944 tokens" />
-  <img src="https://img.shields.io/badge/All%20Markdown-126%2C442%20tokens-2ea44f?style=flat-square" alt="All Markdown: 126,442 tokens" />
+  <img src="https://img.shields.io/badge/All%20Markdown-126%2C559%20tokens-2ea44f?style=flat-square" alt="All Markdown: 126,559 tokens" />
 </p>
 
 Token estimates use tiktoken's `o200k_base` encoding. `SKILL.md` is the entry prompt; the total adds every
@@ -19,7 +19,7 @@ than read, so they are left out.
 | [`cicd-fy`](cicd-fy/)                                       |  `1,800` | `16,157` |
 | [`coding`](coding/)                                         |  `4,711` |  `4,711` |
 | [`fast-feedback-mode`](fast-feedback-mode/)                 |    `433` |    `433` |
-| [`git`](git/)                                               |  `2,037` | `12,688` |
+| [`git`](git/)                                               |  `2,037` | `12,805` |
 | [`grill-me`](grill-me/)                                     |     `61` |     `61` |
 | [`grilling`](grilling/)                                     |    `677` |    `677` |
 | [`mise-fy`](mise-fy/)                                       |  `2,311` | `38,877` |
@@ -66,8 +66,8 @@ than read, so they are left out.
 | `git`                        | [`references/attach.md`](git/references/attach.md)                                                 |   `528` |
 | `git`                        | [`references/branches.md`](git/references/branches.md)                                             | `1,774` |
 | `git`                        | [`references/commits.md`](git/references/commits.md)                                               |   `892` |
-| `git`                        | [`references/pr-body.md`](git/references/pr-body.md)                                               | `1,925` |
-| `git`                        | [`references/pull-requests.md`](git/references/pull-requests.md)                                   | `1,551` |
+| `git`                        | [`references/pr-body.md`](git/references/pr-body.md)                                               | `2,071` |
+| `git`                        | [`references/pull-requests.md`](git/references/pull-requests.md)                                   | `1,522` |
 | `git`                        | [`references/rebase.md`](git/references/rebase.md)                                                 |   `771` |
 | `git`                        | [`references/review-responses.md`](git/references/review-responses.md)                             |   `664` |
 | `git`                        | [`references/watch-flags.md`](git/references/watch-flags.md)                                       |   `657` |
