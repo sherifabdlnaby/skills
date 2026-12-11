@@ -7,8 +7,8 @@ side.
 or pitchfork config to write. Pin `pitchfork` in `[tools]`, as [`assets/mise.toml`](../assets/mise.toml) does. (why: without a pin, mise takes any pitchfork 2.25.0+ on `PATH` (mise 2026.12.4+), and an
 older one lacks keys this page uses, such as `url` (pitchfork 2.36+).) Verified on mise 2026.10.18 and pitchfork 2.32.
 
-**Services in several repos that call each other, or a branch that spans repos** -> [`dev-names.md`](dev-names.md), on top of this page. **A container among them that calls the others** ->
-[`dev-containers.md`](dev-containers.md). A project whose services only call their own datastores stays on this page.
+**A service that calls a service in another repo, or HTTPS names for the browser** -> [`dev-names.md`](dev-names.md), on top of this page. **A container that calls services on the host** ->
+[`dev-containers.md`](dev-containers.md). A project whose services only call each other and their own datastores stays on this page.
 
 ## Safety
 
@@ -89,10 +89,10 @@ mise daemons register | prune [--dry-run] | tui
    punctuation to `_`). They follow the worktree offset and reach the activated shell, tasks, `mise x`, and every daemon.
 4. **Pass a daemon its own port in the command:** `run = "exec node src/server.js --port $API_PORT"`. An app that can't take it there gets it from the daemon's own
    `env = { HTTP_PORT = "{{ daemons.api.port }}" }`, which reaches only that process. `[env]` holds what the shell, tasks and tests need; a daemon's `env` holds settings for that process only.
-5. **`proxy = false` on custom daemons** (with [`dev-names.md`](dev-names.md), datastores only). Otherwise mise exports `<NAME>_URL` with a `https://<name>.<project>.localhost` hostname that only the
-   machine-wide pitchfork proxy serves. (why: hostnames need global pitchfork config, a supervisor restart and certificate trust, none of which a project can set up.) Such a daemon has no URL until
-   you set `url = "http://127.0.0.1:{{ port }}"` on it (pitchfork 2.36+). mise then exports it as `<NAME>_URL` (mise 2026.11.13+), for `[env]` (`{{ env.API_URL }}`) and for fields that need
-   `{{ daemons.<name>.url }}`.
+5. **`proxy = false` on custom daemons** (with [`dev-names.md`](dev-names.md), non-HTTP daemons only). Otherwise mise exports `<NAME>_URL` with a `https://<name>.<project>.localhost` hostname that
+   only the machine-wide pitchfork proxy serves. (why: hostnames need global pitchfork config, a supervisor restart and certificate trust: the machine step that `dev-names.md` adds.) Such a daemon
+   has no URL until you set `url = "http://127.0.0.1:{{ port }}"` on it (pitchfork 2.36+). mise then exports it as `<NAME>_URL` (mise 2026.11.13+), for `[env]` (`{{ env.API_URL }}`) and for fields
+   that need `{{ daemons.<name>.url }}`.
 6. **Run the plain server process, and let pitchfork reload it.** `exec` the server itself and list its sources in `watch = ["src/**", …]`, not a dev server that runs its own watcher (`node --watch`,
    nodemon, etc.). The app must not exit 0 on SIGTERM. (why: pitchfork never retries a clean exit, and a watcher survives the crash and exits 0 when stopped, so the daemon never heals.)
 7. **Readiness, health, and a bounded retry** on every custom daemon (no health check on a compose daemon, see [Compose](#compose)):
@@ -241,7 +241,7 @@ services:
       Docker doctor check
 - [ ] One port block: `base = B+k` and `stride = 10` on every daemon, the block named in a comment
 - [ ] Custom daemons: the plain process with `exec` and its port in the command, `watch`, `proxy = false`, `ready_cmd` and `health_cmd` (not on compose) with a timeout, `depends`
-- [ ] Services that call another repo's services: [`dev-names.md`](dev-names.md#add-it-to-a-repo)
+- [ ] A service in another repo, or names for the browser: [`dev-names.md`](dev-names.md#add-it-to-a-repo)
 - [ ] `retry = 3` on every daemon but oneshots, never `true`
 - [ ] Shared setup in tasks that `dev:setup` lists and the entry tasks depend on, safe to repeat; a oneshot daemon only for the rule 9 cases
 - [ ] The `dev:*` tasks from the asset; tests that need services use `depends = ["dev"]`

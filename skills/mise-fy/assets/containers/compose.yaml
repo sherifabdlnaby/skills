@@ -1,0 +1,43 @@
+# Lets app call services on the host's 127.0.0.1 (https://*.localhost names and ports) with no
+# host network. net owns app's network: a loopback connection that nothing in it listens on
+# goes through relay to the same port on the host.
+x-gost: &gost
+  image: gogost/gost@sha256:f266f957c6e4f8d433ed23202a5745fa4969d08f3f0ef034fb9357345e16ad67 # 3.3
+  environment: { GOST_LOGGER_LEVEL: warn }
+
+services:
+  relay:
+    <<: *gost
+    network_mode: host
+    volumes: ["relay:/relay"]
+    entrypoint: ["sh", "-c", "rm -f /relay/sock && exec gost -L 'relay+unix:///relay/sock?bypass=~127.0.0.0/8'"]
+
+  net:
+    <<: *gost
+    cap_add: [NET_ADMIN]
+    depends_on: [relay]
+    volumes: ["relay:/relay:ro"]
+    ports: ["127.0.0.1:${PORT:?run through mise}:8000"] # PORT: the daemon's own port, set by pitchfork
+    healthcheck: { test: ["CMD-SHELL", "netstat -ltn | grep -q 127.0.0.1:15001"], interval: 5s, start_period: 30s, start_interval: 200ms }
+    entrypoint:
+      - sh
+      - -c
+      - >-
+        iptables -t mangle -A PREROUTING -i lo -p tcp -d 127.0.0.1 -m socket --nowildcard -j RETURN &&
+        iptables -t mangle -A PREROUTING -i lo -p tcp -d 127.0.0.1 -j TPROXY --on-ip 127.0.0.1 --on-port 15001 &&
+        exec gost -L "red://127.0.0.1:15001?tproxy=true" -F relay+unix:///relay/sock
+
+  app:
+    build: .
+    init: true
+    network_mode: service:net
+    depends_on: { net: { condition: service_healthy } }
+    volumes:
+      - { type: bind, source: "${PITCHFORK_CA_FILE:?run through mise}", target: /pitchfork-ca.pem, read_only: true, bind: { create_host_path: false } }
+    environment:
+      PORT: 8000
+      API_URL: # no value: compose copies it from mise's env; one line per <NAME>_URL the app reads
+      SSL_CERT_FILE: /pitchfork-ca.pem # the CA variable the runtime reads (e.g. NODE_EXTRA_CA_CERTS, REQUESTS_CA_BUNDLE)
+
+volumes:
+  relay:
