@@ -4,7 +4,7 @@ What each skill costs an agent's context window. The [project README](../README.
 
 <p>
   <img src="https://img.shields.io/badge/All%20SKILL.md-42%2C000%20tokens-2f80ed?style=flat-square" alt="All SKILL.md: 42,000 tokens" />
-  <img src="https://img.shields.io/badge/All%20Markdown-130%2C522%20tokens-2ea44f?style=flat-square" alt="All Markdown: 130,522 tokens" />
+  <img src="https://img.shields.io/badge/All%20Markdown-130%2C601%20tokens-2ea44f?style=flat-square" alt="All Markdown: 130,601 tokens" />
 </p>
 
 Token estimates use tiktoken's `o200k_base` encoding. `SKILL.md` is the entry prompt; the total adds every
@@ -22,7 +22,7 @@ than read, so they are left out.
 | [`git`](git/)                                               |  `2,037` | `12,805` |
 | [`grill-me`](grill-me/)                                     |     `61` |     `61` |
 | [`grilling`](grilling/)                                     |    `677` |    `677` |
-| [`mise-fy`](mise-fy/)                                       |  `2,367` | `42,840` |
+| [`mise-fy`](mise-fy/)                                       |  `2,367` | `42,919` |
 | [`no-comments`](no-comments/)                               |    `520` |    `520` |
 | [`no-docs`](no-docs/)                                       |    `899` |    `899` |
 | [`no-tests`](no-tests/)                                     |    `345` |    `345` |
@@ -80,7 +80,7 @@ than read, so they are left out.
 | `mise-fy`                    | [`references/ci/github.md`](mise-fy/references/ci/github.md)                                       | `2,643` |
 | `mise-fy`                    | [`references/ci.md`](mise-fy/references/ci.md)                                                     | `2,100` |
 | `mise-fy`                    | [`references/dev-containers.md`](mise-fy/references/dev-containers.md)                             | `1,075` |
-| `mise-fy`                    | [`references/dev-names.md`](mise-fy/references/dev-names.md)                                       | `2,495` |
+| `mise-fy`                    | [`references/dev-names.md`](mise-fy/references/dev-names.md)                                       | `2,574` |
 | `mise-fy`                    | [`references/dev.md`](mise-fy/references/dev.md)                                                   | `6,457` |
 | `mise-fy`                    | [`references/docs.md`](mise-fy/references/docs.md)                                                 | `1,293` |
 | `mise-fy`                    | [`references/env.md`](mise-fy/references/env.md)                                                   | `1,331` |

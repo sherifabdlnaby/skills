@@ -37,7 +37,7 @@ up || (cd ~ && env -i HOME="$HOME" USER="$USER" PATH="$PATH" "$(command -v pitch
 if [ -f compose.yaml ] && [ -z "$(docker ps -q -f name=^devloop-relay$)" ]; then
   docker start devloop-relay >/dev/null 2>&1 ||
     docker run -d --name devloop-relay --restart unless-stopped --network host -v devloop:/devloop \
-      -e GHOST_LOGGER_LEVEL=warn --entrypoint sh \
+      -e GOST_LOGGER_LEVEL=warn --entrypoint sh \
       gogost/gost@sha256:f266f957c6e4f8d433ed23202a5745fa4969d08f3f0ef034fb9357345e16ad67 \
       -c "rm -f /devloop/relay.sock && exec gost -L 'relay+unix:///devloop/relay.sock?bypass=~127.0.0.0/8'" >/dev/null 2>&1 ||
     [ -n "$(docker ps -q -f name=^devloop-relay$)" ] # another repo started it at the same time

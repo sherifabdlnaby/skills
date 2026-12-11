@@ -3,7 +3,7 @@
 Covers: when to use it, terms, adding it to a repo, daemon rules that change, environments, monorepos, the docs a repo needs, limits, on failure.
 
 Services in several repos (or one monorepo) call each other by name, `https://<service>.<namespace>.localhost:8443`, and a branch runs as one environment across repos. It builds on
-[`dev.md`](dev.md): every rule there holds unless this page says otherwise. Verified on mise 2026.12.1 and a pitchfork 2.37 build of main, on macOS and Linux (rootful and rootless Docker).
+[`dev.md`](dev.md): every rule there holds unless this page says otherwise. Verified on mise 2026.12.5 and pitchfork 2.38.0, on macOS and Linux.
 
 ## When
 
@@ -37,7 +37,7 @@ first request.
    [settings]
    experimental = true
    [tools]
-   pitchfork = "path:~/.local/share/pitchfork-main" # until a pitchfork release after 2.37 ships dotted `proxy add`; then "2"
+   pitchfork = "2" # 2.38 or later
    [env]
    DEVLOOP_NAMESPACE = "acme"
    API_URL = "https://{{ env.DEVLOOP_ENVIRONMENT }}.api.{{ env.DEVLOOP_NAMESPACE }}.localhost:8443" # one per service this repo calls
@@ -52,7 +52,8 @@ first request.
    ```
 
    - **The namespace is the product or org name**, never a generic word (`shop`, `dev`): names are global on the machine, and two products in one namespace share it.
-   - **`lockfile = false` while pitchfork is a `path:` pin**: `mise lock`, and `mise install` under a global `lockfile = true`, fail to resolve it for other platforms.
+   - **pitchfork 2.38 or later** (the first release whose `proxy add` takes a name with a dot). An older 2.x that is already installed also satisfies `"2"`: run `mise upgrade pitchfork`, and commit
+     the lockfile so every machine gets that version. With `lockfile = true`, `mise lock` writes two files, `mise.lock` and `.config/mise/mise.lock` (the task tools of `devloop.toml`): commit both.
 
 3. **`setup` depends on `dev:trust`** (slow path: it may ask for a password). `dev` never asks; `dev:machine` prints a hint while the CA is untrusted (the
    [lane map](reference-setup-and-patterns.md#fast-path-vs-slow-path)).
@@ -117,6 +118,7 @@ The repo must run without this skill. Add to `AGENTS.md` (and the same in the RE
 ## On failure
 
 - **`... already belongs to <path>`** -> two repos claim one service name; rename a daemon, or `pitchfork proxy remove <slug>` when the other path is gone.
+- **`Slug '...' contains a dot`** -> pitchfork resolved older than 2.38 (an older install, or a lock written before it): `mise upgrade pitchfork`, `mise lock`, then `mise run dev`.
 - **`cannot name an environment`** -> rename the branch (`git branch -m fix-login`).
 - **TLS errors from a client** -> `mise run dev:trust`, and set the runtime's CA variable from `PITCHFORK_CA_FILE` (step 2).
 - **A name answers 404 or from main** -> `mise run dev` in that repo's main checkout (registers the names), then in the worktree.
