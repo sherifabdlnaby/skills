@@ -1,7 +1,7 @@
 ---
 name: correct
-disable-model-invocation: true
 description: "Make a mistake agents keep repeating impossible: architecture, then types, then a lint, then a test."
+disable-model-invocation: true
 ---
 
 # Correct
