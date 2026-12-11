@@ -5,7 +5,7 @@ x-loopback: &loopback
   image: gogost/gost@sha256:f266f957c6e4f8d433ed23202a5745fa4969d08f3f0ef034fb9357345e16ad67 # 3.3
   cap_add: [NET_ADMIN]
   volumes: ["devloop:/devloop:ro"]
-  environment: { GHOST_LOGGER_LEVEL: warn }
+  environment: { GOST_LOGGER_LEVEL: warn }
   healthcheck: { test: ["CMD-SHELL", "netstat -ltn | grep -q 127.0.0.1:15001"], interval: 5s, start_period: 30s, start_interval: 200ms }
   entrypoint:
     - sh
