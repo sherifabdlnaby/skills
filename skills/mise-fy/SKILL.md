@@ -48,8 +48,8 @@ TOML vs file tasks, `depends`/`wait_for`, `sources`/`outputs` caching, running a
 
 **Local dev stack** (databases, caches, app servers and workers in the background; a stack per worktree) -> [`references/dev.md`](references/dev.md)
 `[daemons]` presets and custom daemons, the port block, ready/health/retry, migrations, the `dev:*` tasks, container images, compose files as daemons.
-Services that call each other across repos or a monorepo by name, a branch as one environment across repos -> also [`references/dev-names.md`](references/dev-names.md); a container among them ->
-also [`references/dev-containers.md`](references/dev-containers.md).
+A service in another repo, `<NAME>_URL` and HTTPS `*.localhost` names, a branch across repos -> also [`references/dev-names.md`](references/dev-names.md); a container that calls services on the
+host -> also [`references/dev-containers.md`](references/dev-containers.md).
 
 **Hooks** (directory & lifecycle: `enter`/`cd`, `watch_files`, `postinstall`) -> [`references/hooks.md`](references/hooks.md)
 Keeping `enter`/`cd` hooks offline-safe (plain shell, not `mise run`), trust impact, the shim caveat. For git/pre-commit hooks specifically, see hk below.
