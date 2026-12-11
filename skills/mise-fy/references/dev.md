@@ -3,8 +3,9 @@
 How to run a project's local services (a database, a cache, the project's own servers and workers) as mise `[daemons]`, so one command starts a checkout's whole stack and many checkouts run side by
 side.
 
-`[daemons]` is experimental: set `experimental = true` in the project's `[settings]`. mise runs them under [pitchfork](https://pitchfork.jdx.dev), which it installs and starts on its own, so there is
-no global mise or pitchfork config to write. Verified on mise 2026.10.18 and pitchfork 2.32.
+`[daemons]` is experimental: set `experimental = true` in the project's `[settings]`. mise runs them under [pitchfork](https://pitchfork.jdx.dev) and starts it on its own, so there is no global mise
+or pitchfork config to write. Pin `pitchfork` in `[tools]`, as [`assets/mise.toml`](../assets/mise.toml) does. (why: without a pin, mise takes any pitchfork 2.25.0+ on `PATH` (mise 2026.12.4+), and an
+older one lacks keys this page uses, such as `url` (pitchfork 2.36+).) Verified on mise 2026.10.18 and pitchfork 2.32.
 
 ## Safety
 

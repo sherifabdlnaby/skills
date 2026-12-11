@@ -8,8 +8,7 @@ Read [assets/mise.toml](../assets/mise.toml) and [assets/.config/hk.pkl](../asse
 
 1. All linters should be managed by mise.
 2. Do not install `pkl`; hk bundles a Pkl evaluator (`pklr`), so no separate install is needed
-   (exception: the `pkl`/`pkl_format` lint builtins shell out to the `pkl` CLI). The `pkl` builtin's plain `pkl eval` fails on `hk.pkl`'s `hk:` imports, so give its `check`
-   `--external-module-reader 'hk=hk read'` (hk 2.15.0).
+   (exception: the `pkl`/`pkl_format` lint builtins shell out to the `pkl` CLI).
 3. **For custom linters/tests, delegate to a mise task.** Avoid putting logic in `hk.pkl` where possible.
 4. **`hk.pkl` amends and imports `hk:/Config.pkl` and `hk:/Builtins.pkl`** (hk 2.15.0+), and hk pins at major like any tool. hk serves those modules from its own binary, so they match the
    installed hk, work offline, and need no edit on a bump. Keep a `package://…/hk@<version>#/…` URL only for pkl-lsp 0.9.0 and earlier, which can't resolve `hk:`.
