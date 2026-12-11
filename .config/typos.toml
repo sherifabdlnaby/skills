@@ -23,6 +23,7 @@ extend-ignore-re = [
 [default.extend-words]
 # crate = "crate"
 Sherif = "Sherif" # the maintainer's name, not a misspelling of "Sheriff"
+gost = "gost" # the GO Simple Tunnel binary (github.com/go-gost/gost)
 
 # Accept specific identifiers (variable / function names) verbatim.
 [default.extend-identifiers]

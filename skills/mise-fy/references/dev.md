@@ -7,6 +7,9 @@ side.
 or pitchfork config to write. Pin `pitchfork` in `[tools]`, as [`assets/mise.toml`](../assets/mise.toml) does. (why: without a pin, mise takes any pitchfork 2.25.0+ on `PATH` (mise 2026.12.4+), and an
 older one lacks keys this page uses, such as `url` (pitchfork 2.36+).) Verified on mise 2026.10.18 and pitchfork 2.32.
 
+**A service that calls a service in another repo, or HTTPS names for the browser** -> [`dev-names.md`](dev-names.md), on top of this page. **A container that calls services on the host** ->
+[`dev-containers.md`](dev-containers.md). A project whose services only call each other and their own datastores stays on this page.
+
 ## Safety
 
 - **One pitchfork supervisor serves every project of the user.** Restarting it (`pitchfork supervisor stop`, `supervisor start --force`, a proxy setting change) stops the daemons of every project.
@@ -86,13 +89,13 @@ mise daemons register | prune [--dry-run] | tui
    punctuation to `_`). They follow the worktree offset and reach the activated shell, tasks, `mise x`, and every daemon.
 4. **Pass a daemon its own port in the command:** `run = "exec node src/server.js --port $API_PORT"`. An app that can't take it there gets it from the daemon's own
    `env = { HTTP_PORT = "{{ daemons.api.port }}" }`, which reaches only that process. `[env]` holds what the shell, tasks and tests need; a daemon's `env` holds settings for that process only.
-5. **`proxy = false` on custom daemons.** Otherwise mise exports `<NAME>_URL` with a `https://<name>.<project>.localhost` hostname that only the machine-wide pitchfork proxy serves. (why: hostnames
-   need global pitchfork config, a supervisor restart and certificate trust, none of which a project can set up.)
-   Such a daemon has no URL until you set `url = "http://127.0.0.1:{{ port }}"` on it (pitchfork 2.36+). mise then exports it as `<NAME>_URL` (mise 2026.11.13+), for `[env]`
-   (`{{ env.API_URL }}`) and for fields that need `{{ daemons.<name>.url }}`.
+5. **`proxy = false` on custom daemons** (with [`dev-names.md`](dev-names.md), non-HTTP daemons only). Otherwise mise exports `<NAME>_URL` with a `https://<name>.<project>.localhost` hostname that
+   only the machine-wide pitchfork proxy serves. (why: hostnames need global pitchfork config, a supervisor restart and certificate trust: the machine step that `dev-names.md` adds.) Such a daemon
+   has no URL until you set `url = "http://127.0.0.1:{{ port }}"` on it (pitchfork 2.36+). mise then exports it as `<NAME>_URL` (mise 2026.11.13+), for `[env]` (`{{ env.API_URL }}`) and for fields
+   that need `{{ daemons.<name>.url }}`.
 6. **Run the plain server process, and let pitchfork reload it.** `exec` the server itself and list its sources in `watch = ["src/**", …]`, not a dev server that runs its own watcher (`node --watch`,
    nodemon, etc.). The app must not exit 0 on SIGTERM. (why: pitchfork never retries a clean exit, and a watcher survives the crash and exits 0 when stopped, so the daemon never heals.)
-7. **Readiness, health, and a bounded retry** on every custom daemon:
+7. **Readiness, health, and a bounded retry** on every custom daemon (no health check on a compose daemon, see [Compose](#compose)):
    - `ready_cmd`: `start`, and every daemon or task that waits on this one, blocks until it passes. A `port` alone only waits a fixed 3s.
    - `health_cmd`: probes for the daemon's whole life (every 10s; 3 failures kill it).
    - `retry = 3`: restarts it after a crash or a health kill; each `mise run dev` resets the count. Presets ship their own ready check; give them `retry = 3` too.
@@ -171,7 +174,7 @@ is one custom daemon running `docker compose up` in the foreground, with its hos
 
 ```toml
 [daemons.stack]
-run = "docker compose up"
+run = "docker compose up --abort-on-container-exit; exit 1" # runs until pitchfork stops it; any other end is a crash
 port = { auto = true, base = 14105, stride = 10 }         # the HTTP service: STACK_PORT, and the hostname
 ports.cache = { auto = true, base = 14106, stride = 10 }  # every other host port: STACK_CACHE_PORT
 ready_cmd = "curl -sf -m 2 http://127.0.0.1:$STACK_PORT/ >/dev/null"
@@ -192,8 +195,11 @@ services:
 - **Every host port comes from the daemon's env.** mise exports `<NAME>_PORT` and `<NAME>_<PORT>_PORT` to the compose process, with the worktree offset. `:?` makes a bare `docker compose up` fail
   instead of taking another checkout's port.
 - **Name the compose project after the worktree.** Compose names a project after the compose file's folder, and that name can repeat across worktrees (a subfolder, or worktrees laid out as
-  `<branch>/<repo>`), so two checkouts would share containers and volumes. Set `COMPOSE_PROJECT_NAME = "<app>-{{ config_root | basename }}"` in `[env]`, with `config_root | dirname | basename`
-  when `mise.toml` sits one folder below the worktree root.
+  `<branch>/<repo>`), so two checkouts would share containers and volumes. Set
+  `COMPOSE_PROJECT_NAME = "{{ config_root | basename | slugify }}-{{ config_root | hash(len=8) }}"` in `[env]`: the hash keeps two folders of one name apart.
+- **A crash must end the daemon.** Compose can exit 0 when one service stops, and pitchfork never retries a clean exit: hence `--abort-on-container-exit` and `; exit 1`. Give app containers
+  `init: true` and no reloader inside the container.
+- **No `health_cmd`.** pitchfork kills a failed check with SIGKILL; the containers keep their ports, and every retry fails on "port already allocated".
 - **Raise the stop timeout.** On stop, compose asks the engine to stop the containers (10s grace each). pitchfork kills the compose client after 5s; the engine still finishes, but `stop` returns
   before the containers are down, and an immediate `dev` races them. A `stop_signal` timeout above the slowest container's stop makes `stop` wait. (verified on mise 2026.11.6, Podman 5.8.2)
 - **One hostname per daemon, on its `port`.** Named ports get no `<NAME>_URL` of their own and no proxy hostname, so the service the browser or other services call goes on `port`. Rule 5
@@ -222,6 +228,7 @@ services:
   daemons take `ports.<name>` too (mise 2026.11.6+). Fix: give each one a slot like `port`, `ports.<name> = { auto = true, base = <B+k>, stride = 10 }`.
 - **The pitchfork CLI warns "CLI version … differs from supervisor version".** Another project started the shared supervisor with its own pin. Harmless: after a reboot the first project to start sets
   the version. Restarting the supervisor to match stops every project's daemons (see Safety).
+- **A save right after a `watch` restart is missed.** pitchfork drops a change within about 10s of the restart it caused. Save again, or `mise daemons restart <name>`.
 - **Right after `dev`, the last daemon's port shows without `(active)`.** pitchfork marks ports a few seconds later; `Status: running` is the signal.
 - **`mise daemons urls` lists `project: https://<project>.localhost`** with the proxy off. Only the proxy serves it; `mise daemons status` shows the ports without it.
 - **`mise daemons prune` leaves an empty state dir and the project's namespace entry behind.** Harmless.
@@ -233,7 +240,8 @@ services:
 - [ ] An existing compose file kept as one compose daemon (ports from env, a stop timeout); else each service a preset, a custom daemon, a container daemon, or a compose daemon; containers behind a
       Docker doctor check
 - [ ] One port block: `base = B+k` and `stride = 10` on every daemon, the block named in a comment
-- [ ] Custom daemons: the plain process with `exec` and its port in the command, `watch`, `proxy = false`, `ready_cmd` and `health_cmd` with a timeout, `depends`
+- [ ] Custom daemons: the plain process with `exec` and its port in the command, `watch`, `proxy = false`, `ready_cmd` and `health_cmd` (not on compose) with a timeout, `depends`
+- [ ] A service in another repo, or names for the browser: [`dev-names.md`](dev-names.md#add-it-to-a-repo)
 - [ ] `retry = 3` on every daemon but oneshots, never `true`
 - [ ] Shared setup in tasks that `dev:setup` lists and the entry tasks depend on, safe to repeat; a oneshot daemon only for the rule 9 cases
 - [ ] The `dev:*` tasks from the asset; tests that need services use `depends = ["dev"]`
