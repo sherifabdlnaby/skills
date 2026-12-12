@@ -6,12 +6,14 @@ Guidance on managing project environment and variables via Mise `[env]`.
 
 1. Define project env in `[env]` and let mise load it (on `cd` with `mise activate`, and for `mise run`/`mise exec`). Don't re-export by hand.
 2. Load dotenv with `_.file`, prepend PATH with `_.path`, source scripts with `_.source`. Use the table form (`{ path = ..., redact/tools = ... }`) only when you need an option, e.g.
-   `position = "append"` puts a `_.path` entry after mise's tools, so a dir like `~/bin` can't shadow them.
+   `position = "append"` puts a `_.path` entry after mise's tools, so a dir like `~/bin` can't shadow them. For `.env` files layered by app mode, and whether the app or mise loads them, read
+   [`env-files.md`](env-files.md).
 3. Scope env to one task with `[tasks.x] env.FOO = "..."` instead of global `[env]` when only that task needs it. (why: smaller blast radius; note these are **not** passed to `depends` tasks.)
 4. Share values between tasks with `[vars]` + `{{vars.x}}`, not `[env]`, when the value is only for task config and shouldn't leak into the process environment. (why: vars DRY task config without
    polluting env.)
    - **Naming convention:** Prefer `[env]` keys to be `UPPER_SNAKE_CASE` and `[vars]` keys are `lower_snake_case`.
-5. Keep real secrets in sops/age-encrypted `_.file`, never plaintext-committed. Mark sensitive values `redact = true` (or top-level `redactions = ["*_TOKEN"]`).
+5. Keep real secrets out of plaintext-committed files: fnox secrets granted per task first, per [`env-files.md`](env-files.md#secrets); a sops-encrypted `_.file` (JSON, YAML or TOML, not dotenv)
+   also works. Mark sensitive values `redact = true` (or top-level `redactions = ["*_TOKEN"]`).
 6. Mark must-be-set vars with `{ required = true }` so a missing value fails loud, not silent;
    `{ required = "how to set it" }` prints that hint in the error.
    For optional vars, give a soft fallback with `{ default = "..." }`:
@@ -33,6 +35,8 @@ Guidance on managing project environment and variables via Mise `[env]`.
 - **Redaction is line-based.** `redact`/`redactions` scrub task output line-by-line; tasks with `raw = true` bypass it entirely and will leak secrets.
 - **`_.file` vs the `env_file` setting.** `_.file` paths resolve against the config that declares them. The `[settings] env_file` (or `MISE_ENV_FILE`) loads its dotenv names from the current
   directory and each parent, so what loads depends on where you stand: use `_.file` in a project. A top-level `env_file = …` key in `mise.toml` is **deprecated (removal 2027.4.0)**.
+- **`_.file` values replace the shell's.** A variable set in the shell or CI loses to the file; only `{ default = ... }` in `[env]`, or `KEY=${KEY:-value}` in the file, keeps it. mise skips a missing
+  file without a message. `${VAR}` in a file reads that file and the shell; a value from an earlier file or from `[env]` needs `{ path = ..., expand = true }`. (verified on mise 2026.12.6)
 - **`[vars]` entries accept `required`/`redact` too.**
 - **`default` empty == unset.** `{ default = ... }` applies when the var is unset *or* an empty string, and only accepts a string/integer.
   Combining it with `value`, `required`, or `age` is a parse-time error.

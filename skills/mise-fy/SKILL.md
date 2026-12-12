@@ -19,7 +19,7 @@ metadata:
 The skill uses progressive disclosure: each area routes to a `references/` file holding the actual rules and best practices.
 Read the matching one **before** planning or acting, not after. SKILL.md alone is not enough. Plan ahead, and read all references you'll need!
 
-**Versions.** Checked against mise 2026.12.6, hk 2.16.0 and pitchfork 2.38.0 on 2026-12-11.
+**Versions.** Checked against mise 2026.12.6, hk 2.16.0 and pitchfork 2.38.0 on 2026-12-11, and fnox 1.52.0 on 2026-12-12.
 
 ## When to read references
 
@@ -42,6 +42,9 @@ Version pin policy, `mise use`, backends by safety, `disable_backends`, `minimum
 
 **Env & vars** (project env, dotenv, secrets) -> [`references/env.md`](references/env.md)
 `[env]`, `_.file`/`_.path`/`_.source`, templating, required vars, default fallbacks, redaction, updating PATH, loading .env files, config environments (`MISE_ENV`), shell aliases.
+
+**Layer `.env` files by app mode, or decide where secrets live** -> [`references/env-files.md`](references/env-files.md)
+Committing `.env` safely, the layered layout and `APP_MODE`, app loader or mise as the loader (never both), the `_.file` override trap, fnox secrets per task, `.env.local` as the fallback.
 
 **Tasks** (run scripts, build pipelines, watch) -> [`references/tasks.md`](references/tasks.md)
 TOML vs file tasks, `depends`/`wait_for`, `sources`/`outputs` caching, running and parallelism, `mise watch` (re-run on change).
