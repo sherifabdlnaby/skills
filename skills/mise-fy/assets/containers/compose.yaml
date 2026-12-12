@@ -1,22 +1,12 @@
 # Lets app call services on the host's 127.0.0.1 (https://*.localhost names and ports) with no
-# host network. net owns app's network: a loopback connection that nothing in it listens on
-# goes through relay to the same port on the host.
-x-gost: &gost
-  image: gogost/gost@sha256:f266f957c6e4f8d433ed23202a5745fa4969d08f3f0ef034fb9357345e16ad67 # 3.3
-  environment: { GOST_LOGGER_LEVEL: warn }
-
+# host network. net owns app's network: a loopback connection that nothing in it listens on goes
+# to the same port on the host, through the machine's relay container (the dev:relay task).
 services:
-  relay:
-    <<: *gost
-    network_mode: host
-    volumes: ["relay:/relay"]
-    entrypoint: ["sh", "-c", "rm -f /relay/sock && exec gost -L 'relay+unix:///relay/sock?bypass=~127.0.0.0/8'"]
-
   net:
-    <<: *gost
+    image: gogost/gost@sha256:f266f957c6e4f8d433ed23202a5745fa4969d08f3f0ef034fb9357345e16ad67 # 3.3; the same image as in dev:relay
     cap_add: [NET_ADMIN]
-    depends_on: [relay]
-    volumes: ["relay:/relay:ro"]
+    volumes: ["dev-host-relay:/relay:ro"]
+    environment: { GOST_LOGGER_LEVEL: warn }
     ports: ["127.0.0.1:${PORT:?run through mise}:8000"] # PORT: the daemon's own port, set by pitchfork
     healthcheck: { test: ["CMD-SHELL", "netstat -ltn | grep -q 127.0.0.1:15001"], interval: 5s, start_period: 30s, start_interval: 200ms }
     entrypoint:
@@ -40,4 +30,5 @@ services:
       SSL_CERT_FILE: /pitchfork-ca.pem # the CA variable the runtime reads (e.g. NODE_EXTRA_CA_CERTS, REQUESTS_CA_BUNDLE)
 
 volumes:
-  relay:
+  dev-host-relay:
+    external: true

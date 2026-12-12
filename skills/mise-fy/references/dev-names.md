@@ -11,7 +11,7 @@ A service calls a service in another repo through one variable that mise exports
 - **Stay on [`dev.md`](dev.md)** when every service runs in one mise project and none needs a name: a caller reads the other's port from env. (why: names need a setup step on each machine that
   asks for a password.)
 - **Ports in place of names, only when the user rules out the machine step:** keep `proxy = false` and `url = "http://127.0.0.1:{{ port }}"` on each HTTP daemon (`dev.md` rule 5). A reference
-  then exports `<NAME>_URL` with the port, and steps 1, 2 and 4 below go away. Never choose this on your own: names are the default.
+  then exports `<NAME>_URL` with the port, and steps 1, 2 and 4 below go away: the daemons keep the port block. Never choose this on your own: names are the default.
 - **Containers** that call these services: [`dev-containers.md`](dev-containers.md), on top of this page.
 
 ## Parts
@@ -40,8 +40,9 @@ https://api.<worktree>.acme-api.localhost:8443  a linked worktree of it, named b
    namespace = "acme-web"
    ```
 
-2. **HTTP daemons drop `proxy = false`** (this replaces `dev.md` rule 5 for them). Datastores and other non-HTTP daemons keep it. Everything else stays: the port block, `ready_cmd` on
-   `$<NAME>_PORT`, `retry = 3`.
+2. **HTTP daemons take a name and the next free port.** Drop `proxy = false`, and replace the port block with `port = { expect = [<n>], bump = true }`: pitchfork tries `<n>` and moves up while
+   it is taken, so every repo and every worktree can ask for the same port. The app listens on `$PORT`, and `ready_cmd` probes `$PORT`. This replaces `dev.md` rules 2 and 5 for these daemons.
+   Datastores and other non-HTTP daemons keep both `proxy = false` and the port block.
 3. **Declare each service in another repo as a reference**, and list it in the `depends` of the daemon that calls it:
 
    ```toml
@@ -49,9 +50,10 @@ https://api.<worktree>.acme-api.localhost:8443  a linked worktree of it, named b
    project = "../api"  # name = "<daemon>" when the daemon there has another name
 
    [daemons.web]
-   run = "exec node src/server.js --port $WEB_PORT"
-   port = { auto = true, base = 14100, stride = 10 }
-   ready_cmd = "curl -sf -m 2 http://127.0.0.1:$WEB_PORT/health"
+   run = "exec node src/server.js --port $PORT"
+   port = { expect = [3000], bump = true }
+   ready_cmd = "curl -sf -m 2 http://127.0.0.1:$PORT/health"
+   watch = ["src/**"]
    depends = ["api"]
    retry = 3
    ```
@@ -83,6 +85,8 @@ https://api.<worktree>.acme-api.localhost:8443  a linked worktree of it, named b
 
 - **Code reads `<NAME>_URL`, never a hostname or a port.** mise exports it for the repo's own HTTP daemons and for each reference, to the shell, tasks, and every daemon. The same value works on the
   host and in a container.
+- **`<NAME>_PORT` of an HTTP daemon is the port it asked for, not always the port it got.** Use `<NAME>_URL` in the shell and in tests too. Never set `url` on a daemon with `bump`: mise renders
+  it from the port it asked for.
 - **A reference in `depends` fails loudly.** When the other repo is not cloned or not trusted, `mise run dev` stops with the path mise expected and the command that fixes it. Without `depends`,
   mise drops the reference with a warning and the variable is not set.
 - **A template over a reference's variable takes a default:** `"{{ env.CACHE_PORT | default(value='') }}"`. (why: with the reference dropped, an undefined variable fails every mise command in the
@@ -125,6 +129,7 @@ The repo must run without this skill. Add to `AGENTS.md` (and the same in the RE
 
 - `mise run dev` starts this repo's services and the services of other repos it calls. `mise daemons urls` prints their URLs: `https://<service>.[<worktree>.]<project>.localhost:8443`.
 - A service in another repo is a `[daemons.<name>] project = "<path>"` block in `mise.toml`. mise exports its URL as `<NAME>_URL`. Code reads that variable, never a hostname or a port.
+- A new HTTP service is a `[daemons.<name>]` block with `port = { expect = [<n>], bump = true }` that listens on `$PORT`. Every service may ask for the same port.
 - A worktree calls the main checkout of other repos. To call another repo's worktree, put `[daemons.<name>] project = "<path to it>"` in this worktree's `mise.local.toml`, then
   `mise daemons restart <service>`.
 - The names need pitchfork's proxy on this machine. `mise run setup` turns it on once. `mise x -- pitchfork proxy doctor` checks it.

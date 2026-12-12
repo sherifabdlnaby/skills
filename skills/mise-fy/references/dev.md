@@ -80,11 +80,12 @@ mise daemons register | prune [--dry-run] | tui
 1. **Pick the simplest kind of daemon.** A project that already runs its services with a compose file keeps it, as one compose daemon (see [Compose](#compose)). Otherwise a preset first
    (`preset = "postgres"`, `"redis"`, etc.): mise installs the binary, keeps the data, and exports the connection env. Else a custom daemon (`run = …`) on a mise-managed tool. Else a container daemon
    (see [Containers](#containers)). Else a compose daemon. (why: rewriting a working compose file into daemons is a migration the project did not ask for.)
-2. **One port block per project.** Each daemon gets `port = { auto = true, base = <B+k>, stride = 10 }`, with `k` from 0 to 9 and one `B` per project: a free multiple of 100 in 10000–27000, named in a
-   comment. The main checkout uses `B+k`; a linked worktree adds 10 × its slot (1–511, derived from its path). `stride` has no project-wide setting, so repeat it on every daemon. (why: the default
-   stride of 1 makes two daemons whose bases differ by less than 512 collide in some worktree, and presets on their default ports clash between projects.)
-   A project that already has well-known ports may keep them as per-service bases (`base = 5432`, `6379`, `8081`, etc.), so the main checkout keeps its ports. Give each base its own last digit,
-   or keep two that share one more than 5110 apart, so no worktree shift lands one daemon on another's port. These ports can still clash with another project's.
+2. **One port block per project** (with [`dev-names.md`](dev-names.md), HTTP daemons take the next free port instead). Each daemon gets `port = { auto = true, base = <B+k>, stride = 10 }`, with `k`
+   from 0 to 9 and one `B` per project: a free multiple of 100 in 10000–27000, named in a comment. The main checkout uses `B+k`; a linked worktree adds 10 × its slot (1–511, derived from its path).
+   `stride` has no project-wide setting, so repeat it on every daemon. (why: the default stride of 1 makes two daemons whose bases differ by less than 512 collide in some worktree, and presets on
+   their default ports clash between projects.) A project that already has well-known ports may keep them as per-service bases (`base = 5432`, `6379`, `8081`, etc.), so the main checkout keeps its
+   ports. Give each base its own last digit, or keep two that share one more than 5110 apart, so no worktree shift lands one daemon on another's port. These ports can still clash with another
+   project's.
 3. **Apps read connection settings from env, never hard-coded ports.** Presets export `DATABASE_URL`, `PG*`, `REDIS_URL`, etc.; a daemon with a port exports `<NAME>_PORT` (its name upper-cased,
    punctuation to `_`). They follow the worktree offset and reach the activated shell, tasks, `mise x`, and every daemon.
 4. **Pass a daemon its own port in the command:** `run = "exec node src/server.js --port $API_PORT"`. An app that can't take it there gets it from the daemon's own
