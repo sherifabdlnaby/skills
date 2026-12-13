@@ -154,7 +154,8 @@ Then act:
 
 - **A mode switch keeps values of the old mode.** With two loaders, mise exported them and the app's loader let the OS environment win; `mise set` lists the key. Fix: one loader. With mise as the
   only loader, the key is either missing from `.env`, so nothing resets it, or written as `${KEY:-value}` although its value differs by mode.
-- **`MISE_ENV` selects mise config files** (`mise.<env>.toml`). It sets no variable for the app, and `mise.toml` cannot set it, so the mode stays `APP_MODE` or the framework's variable.
+- **`MISE_ENV` selects mise config files** (`mise.<env>.toml`), and only mise reads it. A task cannot switch it for itself, and `mise.toml` cannot set it, so the mode stays `APP_MODE` or the
+  framework's variable.
 
 ## Docs:
 
