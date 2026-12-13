@@ -190,8 +190,9 @@ One `mise.toml` at the git root, as in `dev.md`. mise exports `<NAME>_URL` for e
 - **A dev server that checks the host of a request refuses the proxy's names** until its allow-list holds them, the worktree names too (Next.js:
   `allowedDevOrigins: ["*.<project>.localhost", "*.*.<project>.localhost"]`). Vite accepts `.localhost` names as it is.
 - **A list of allowed origins in another repo** (CORS origins, redirect URIs) holds the frontend's main origin, with `:8443`: `https://web.acme-web.localhost:8443`. A worktree of the
-  frontend has another origin, which the list lacks: a login from it answers 400. Keep such a list in `[env]`, not in a daemon's `env`: one line in that service's `mise.local.toml` then
-  adds an origin. (why: a `[daemons.<name>]` block there must repeat the whole declaration; one with only the changed key fails with "requires run".)
+  frontend has another origin, which the list lacks: a login from it answers 400. For that worktree, `[env]` in the `mise.local.toml` of the service that owns the list holds the whole
+  list plus the new origin, then `mise daemons restart <service>`: a value in `[env]` there wins over the daemon's own `env`, and it replaces the list. (why: a `[daemons.<name>]` block
+  there must repeat the whole declaration; one with only the changed key fails with "requires run".)
 
 ## Docs in the repo
 
