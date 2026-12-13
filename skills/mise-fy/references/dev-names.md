@@ -137,6 +137,11 @@ https://api.<worktree>.acme-api.localhost:8443  a linked worktree of it, named b
 - **A person can let idle services stop:** `mise x -- pitchfork settings set --global proxy.idle_timeout 30m`, then one supervisor restart (it stops every project's daemons, see
   Safety in `dev.md`). A service that a request to its name started then stops after that time with no request through the proxy, with what it started through `depends`. What
   `mise run dev` started stays, and so does a service that a running one depends on. No task sets it: it is the person's own setting.
+- **After a reboot only the relay container runs**, and every daemon that ran shows `errored` in `mise daemons ls` and `pitchfork list`. That is normal: `mise run dev` in any repo
+  starts the supervisor and the proxy, and a request to a name starts its stack.
+- **`mise x -- pitchfork boot enable`, once per machine, starts the supervisor at boot** (on Linux a systemd user unit; a person's choice, no task runs it). The proxy and most
+  services that ran come back with no command. The unit holds the path of the pitchfork version that wrote it, and its supervisor runs `init` and `run` with systemd's `PATH`
+  (`dev.md` rule 9). Stop that supervisor with `mise x -- pitchfork supervisor stop`: a kill or `systemctl stop` can leave the containers of compose daemons running, on their ports.
 - **Daemons trust the proxy's CA through env.** pitchfork gives each daemon `PITCHFORK_CA_FILE` and `NODE_EXTRA_CA_CERTS`. Another runtime gets its own variable in `run`:
   `run = 'REQUESTS_CA_BUNDLE="$PITCHFORK_CA_FILE" exec python worker.py'`.
 
