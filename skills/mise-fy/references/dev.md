@@ -96,6 +96,10 @@ mise daemons register | prune [--dry-run] | tui
    (`$API_URL`).
 6. **Run the plain server process, and let pitchfork reload it.** `exec` the server itself and list its sources in `watch = ["src/**", …]`, not a dev server that runs its own watcher (`node --watch`,
    nodemon, etc.). The app must not exit 0 on SIGTERM. (why: pitchfork never retries a clean exit, and a watcher survives the crash and exits 0 when stopped, so the daemon never heals.)
+   - **A browser dev server with hot reload (Vite, Next.js, etc.) is the server.** `exec` it on the daemon's port (`exec vite --port $WEB_PORT --strictPort`) and keep its hot reload; `watch`
+     lists only what it does not reload by itself (the package manifest and lockfile).
+   - **A compiled service builds, then `exec`s the binary:** `run = "go build -o api . && exec ./api"`, not `go run` or `cargo run`, with the sources in `watch`. Give its ready check a
+     timeout that covers the first build: `ready_cmd = { run = "<probe>", timeout = "2m" }`.
 7. **Readiness, health, and a bounded retry** on every custom daemon (no health check on a compose daemon, see [Compose](#compose)):
    - `ready_cmd`: `start`, and every daemon or task that waits on this one, blocks until it passes. A `port` alone only waits a fixed 3s.
    - `health_cmd`: probes for the daemon's whole life (every 10s; 3 failures kill it).
