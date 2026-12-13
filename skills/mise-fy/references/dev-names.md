@@ -213,7 +213,8 @@ Nobody can answer the password prompt (a cloud machine with no sudo, an agent wi
 - **Python 3.13 and later reject the proxy's certificates** ("Missing Authority Key Identifier", pitchfork 2.38). Such a client turns the strict flag off for local runs
   (`ctx.verify_flags &= ~ssl.VERIFY_X509_STRICT`). Python 3.12 and Node accept them.
 - **One clone of a repo per machine.** A second clone cannot register the same `namespace`: give it its own in its `mise.local.toml`. Worktrees need nothing. The clone of the fresh-clone smoke
-  test is a second clone: it gets `[daemons_settings] namespace = "<label>-smoke"` in its `mise.local.toml`.
+  test is a second clone: it gets `[daemons_settings] namespace = "<label>-smoke"` in its `mise.local.toml`, and its port-block daemons need other ports
+  ([`mise-fy.md`](mise-fy.md#4-verify)).
 - **A worktree folder named like a service takes that service's name from the main checkout.** `<folder>.<project>.localhost` is the worktree's stack page, so with a worktree in a folder
   `auth`, `auth.acme-auth.localhost` serves that page to every caller on the machine, and `pitchfork proxy status` shows no conflict. A registered worktree is enough, e.g. the first one in an
   `<id>/<repo>` layout of a repo whose service has the repo's name. Name a worktree folder after its branch; the name comes back when the worktree is removed.

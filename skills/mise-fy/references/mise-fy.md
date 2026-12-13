@@ -80,6 +80,13 @@ clone into a temp dir, `MISE_LOCKED=1 mise install --include-lazy && mise run se
 locked install proves every tool, lazy ones too, has a lock entry; the clean tree proves setup did not rewrite the lock. With services, `mise run dev` brings the stack up in that clone, and a second
 run changes nothing.
 
+- **The clone goes outside the repo.** Inside it, mise also reads the repo's own `mise.toml` as a parent config.
+- **A machine whose global mise config has tools fails the locked install** ("`<tool>` is not in the lockfile"). Run the test with
+  `MISE_IGNORED_CONFIG_PATHS="$HOME/.config/mise/config.toml"`: a variable for this run, not a change to the user's config (rule 4).
+- **With services, the clone is a second clone, not a worktree.** A repo with names gives it its own `namespace` ([`dev-names.md`](dev-names.md#limits)). Its port-block daemons ask for
+  the ports of the main checkout: stop the main checkout's stack for the test (`mise run dev:down` there), or declare each such daemon again, with another base, in the clone's
+  `mise.local.toml`.
+
 ### 5. Document it (README + AGENTS.md)
 
 The migration isn't done until the docs onboard a **human** and an **agent**: how to install mise, set up, run tasks, and (for agents) extend the setup, including hk if added. Follow
