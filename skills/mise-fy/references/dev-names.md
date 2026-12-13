@@ -189,8 +189,12 @@ A README that has a "debug in the foreground" section says to debug the service 
   (`ctx.verify_flags &= ~ssl.VERIFY_X509_STRICT`). Python 3.12 and Node accept them.
 - **One clone of a repo per machine.** A second clone cannot register the same `namespace`: give it its own in its `mise.local.toml`. Worktrees need nothing. The clone of the fresh-clone smoke
   test is a second clone: it gets `[daemons_settings] namespace = "<label>-smoke"` in its `mise.local.toml`.
+- **A worktree folder named like a service takes that service's name from the main checkout.** `<folder>.<project>.localhost` is the worktree's stack page, so with a worktree in a folder
+  `auth`, `auth.acme-auth.localhost` serves that page to every caller on the machine, and `pitchfork proxy status` shows no conflict. A registered worktree is enough, e.g. the first one in an
+  `<id>/<repo>` layout of a repo whose service has the repo's name. Name a worktree folder after its branch; the name comes back when the worktree is removed.
 - **Worktrees whose folders share a name get no name** (e.g. an `<id>/<repo>` layout), and their address answers from main. Commit a `pitchfork.toml` with
-  `worktree_label = "{{ worktree.parent }}"`. mise 2026.12.6 does not render that rule in the `<NAME>_URL` it exports for such a worktree's own services.
+  `worktree_label = "{{ worktree.parent }}"`. mise 2026.12.6 does not render that rule in the `<NAME>_URL` it exports for such a worktree's own services: write those in the worktree's
+  `mise.local.toml`.
 
 ## On failure
 
