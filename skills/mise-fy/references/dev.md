@@ -128,7 +128,8 @@ mise daemons register | prune [--dry-run] | tui
 
 ## The `dev:*` tasks
 
-Every project with daemons exposes the same set. Copy it from [`assets/mise.toml`](../assets/mise.toml).
+Every project with daemons exposes the same set. Copy it from [`assets/mise.toml`](../assets/mise.toml), and keep every task, also one with nothing to do: a `dev:setup` with no step keeps only
+its `depends` (`["deps"]`, or none in a project with no `deps` task), and `dev` still depends on it.
 
 | Task                            | Does                                                                                                                                                       |
 | ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
