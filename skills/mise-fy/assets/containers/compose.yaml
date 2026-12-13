@@ -6,6 +6,7 @@ services:
   net:
     image: gogost/gost@sha256:f266f957c6e4f8d433ed23202a5745fa4969d08f3f0ef034fb9357345e16ad67 # 3.3; the same image as in dev:relay
     cap_add: [NET_ADMIN]
+    sysctls: { net.ipv6.conf.all.disable_ipv6: 1 } # musl and Go resolve *.localhost to ::1 first, and net carries IPv4 only
     networks: { default: { aliases: [app] } } # other containers of this project reach app by this name
     volumes: ["dev-host-relay:/relay:ro"]
     environment: { GOST_LOGGER_LEVEL: warn }
