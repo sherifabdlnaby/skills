@@ -183,6 +183,10 @@ One `mise.toml` at the git root, as in `dev.md`. mise exports `<NAME>_URL` for e
 - **The browser treats each repo as its own site.** A call from a page of one repo to a service of another needs CORS headers from that service, and a `SameSite` cookie does not go with
   it; inside one repo both work. A frontend sends such calls through its own dev server, which passes them on to `API_URL` (Vite `server.proxy`, Next.js `rewrites`): a few lines in the
   frontend's config.
+- **Linux browsers do not read the system store**, which is the only place where `pitchfork proxy setup` puts the CA and where `pitchfork proxy doctor` looks. Chrome and Chromium
+  reject every name until the CA is in their own database:
+  `certutil -d sql:$HOME/.pki/nssdb -A -t C,, -n pitchfork -i <CA file>` (package `libnss3-tools`; a machine with no database first runs
+  `certutil -d sql:$HOME/.pki/nssdb -N --empty-password`). Firefox reads neither store. A test browser is the same: Chromium reads that database, WebKit the system store.
 - **A dev server that checks the host of a request refuses the proxy's names** until its allow-list holds them, the worktree names too (Next.js:
   `allowedDevOrigins: ["*.<project>.localhost", "*.*.<project>.localhost"]`). Vite accepts `.localhost` names as it is.
 - **A list of allowed origins in another repo** (CORS origins, redirect URIs) holds the frontend's main origin, with `:8443`: `https://web.acme-web.localhost:8443`. A worktree of the
