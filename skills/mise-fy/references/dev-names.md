@@ -147,7 +147,9 @@ https://api.<worktree>.acme-api.localhost:8443  a linked worktree of it, named b
 - **A subdomain under a service name reaches the service** (`https://t1.edge.globex-edge.localhost:8443`, e.g. one per tenant), in a worktree too, with the full host in
   `X-Forwarded-Host`.
 - **A service sees `Host: localhost:<port>`.** The proxy sends the name in `X-Forwarded-Host` and `X-Forwarded-Proto`, and mise gives a service its own address as `<NAME>_URL`. An app that
-  builds absolute URLs or checks its host reads those.
+  builds absolute URLs or checks its host reads those. A redirect that a framework builds from `Host` leaves the name (FastAPI's slash redirect answers
+  `location: https://localhost:8000/…`), and the framework's proxy switch does not repair it: uvicorn reads no forwarded host, and Express `trust proxy` gives the host with no `:8443`.
+  Send relative redirects, or build the address from `<NAME>_URL`.
 - **Debug a service as a daemon.** The name follows the daemon only: a copy started by hand gets no name, and a call to the name starts the daemon again. Put the debugger flag in `[env]` of
   `mise.local.toml` (e.g. `NODE_OPTIONS = "--inspect=127.0.0.1:9229"`) and restart the daemon. (why: a `[daemons.<name>]` block in `mise.local.toml` replaces the whole declaration.) When a
   second process of that runtime reads the same variable (a build tool that `run` starts first, e.g. Maven before `java`), both take the debug port and one fails: `run` then passes a
