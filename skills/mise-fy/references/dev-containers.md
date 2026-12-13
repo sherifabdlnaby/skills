@@ -22,11 +22,11 @@ Docker socket (one compose project per machine, see [Limits](#limits)).
 
 ## Add it to a repo
 
-1. **Copy [`assets/containers/compose.yaml`](../assets/containers/compose.yaml).** Change only the `app` service and the container port (`8000`). Keep `net` and the pinned image digest as they are.
-   The service names stay the same in every repo: the compose project name keeps them apart.
-   - **A repo that already has a compose file keeps it** (`dev.md` rule 1), with its file name and its service names. Add `net` from the asset, give the service that calls the host the
-     lines of `app`, and set `net`'s alias to that service's name. An image whose `CMD` is a reloader gets `command:` with the plain process.
-2. **The daemon in `mise.toml`**, with the address of each service the container calls, and the ID of each one it cannot start without ([`dev-names.md`](dev-names.md#add-it-to-a-repo) step 3):
+1. **Copy [`assets/containers/compose.yaml`](../assets/containers/compose.yaml).** Change only `app` and the container port (`8000`). Keep `net` and the pinned image digest as they are.
+   The compose names stay the same in every repo: the compose project name keeps them apart.
+   - **A repo that already has a compose file keeps it** (`dev.md` rule 1), with its file name and its compose names. Add `net` from the asset, give the container that calls the host the
+     lines of `app`, and set `net`'s alias to its name. An image whose `CMD` is a reloader gets `command:` with the plain process.
+2. **The service in `mise.toml`**, with the address of each service the container calls, and the ID of each one it cannot start without ([`dev-names.md`](dev-names.md#add-it-to-a-repo) step 3):
 
    ```toml
    [env]
@@ -43,7 +43,7 @@ Docker socket (one compose project per machine, see [Limits](#limits)).
    retry = 3
    ```
 
-3. **The relay task**, which the daemon's `init` runs: every start makes sure the relay runs, also a start from another repo (`dev.md` rule 9). It is safe to run again and from any
+3. **The relay task**, which the service's `init` runs: every start makes sure the relay runs, also a start from another repo (`dev.md` rule 9). It is safe to run again and from any
    repo: the first repo to run it starts the one relay, and Docker restarts it with the engine.
 
    ```toml
@@ -61,19 +61,19 @@ Docker socket (one compose project per machine, see [Limits](#limits)).
 
 ## Rules
 
-- **The app listens on `0.0.0.0:<container port>`**, the same port in every container. `net` publishes it as the daemon's port on the host's `127.0.0.1`, and the proxy gives it a name like any
-  other daemon.
-- **Other containers of the compose project keep their compose names.** The app reaches them by service name (`db:5432`), and they reach the app as `app`, an alias on `net`.
-- **Two apps in one compose project get one daemon and one `net` each** (a YAML anchor holds the shared lines of `net`). Each daemon removes and starts only its own containers:
-  `run = "docker compose rm -sf <its app> <its net>; docker compose up --abort-on-container-exit <its net> <its app>; exit 1"`. (why: `docker compose down` stops the other daemon's
+- **The app listens on `0.0.0.0:<container port>`**, the same port in every container. `net` publishes it as the service's port on the host's `127.0.0.1`, and the proxy gives it a name like any
+  other service.
+- **Other containers of the compose project keep their compose names.** The app reaches them by compose name (`db:5432`), and they reach the app as `app`, an alias on `net`.
+- **Two apps in one compose project get one `[daemons]` block and one `net` each** (a YAML anchor holds the shared lines of `net`). Each service removes and starts only its own containers:
+  `run = "docker compose rm -sf <its app> <its net>; docker compose up --abort-on-container-exit <its net> <its app>; exit 1"`. (why: `docker compose down` stops the other service's
   containers too.)
-- **Pass each `<NAME>_URL` with no value** (`API_URL:`). Compose copies it from the daemon's env, so the container gets this checkout's value.
-- **Mount the CA and point the runtime at it**, as in the asset. pitchfork sets `PITCHFORK_CA_FILE` for the daemon. `create_host_path: false` makes a missing CA an error, not an empty folder.
+- **Pass each `<NAME>_URL` with no value** (`API_URL:`). Compose copies it from the service's env, so the container gets this checkout's value.
+- **Mount the CA and point the runtime at it**, as in the asset. pitchfork sets `PITCHFORK_CA_FILE` for the service. `create_host_path: false` makes a missing CA an error, not an empty folder.
   The asset's `SSL_CERT_FILE` is a placeholder: set the variable that each library in the app reads (the table in [`dev-names.md`](dev-names.md#rules)). `requests`, grpcio and
   PHP's curl do not read `SSL_CERT_FILE`.
 - **A broker or a datastore of another repo has the same address as on the host:** `127.0.0.1` and its fixed port (`KAFKA_BROKERS = "127.0.0.1:9092"`), passed with no value like a
   `<NAME>_URL`. A container that calls only such ports needs no CA mount and no CA variable.
-- **The [compose rules in `dev.md`](dev.md#compose) hold:** a crash must end the daemon (`init: true`, no reloader in the container, `; exit 1`), and no `health_cmd`.
+- **The [compose rules in `dev.md`](dev.md#compose) hold:** a crash must end the service (`init: true`, no reloader in the container, `; exit 1`), and no `health_cmd`.
 - **`docker compose down` before each `up`, and `--pids-limit=-1` on the relay, are for Podman.** Podman cannot replace `net` while `app` uses its network, and its Docker API gives a
   `docker run` container a limit of no extra processes. Both are harmless on Docker.
 - **One image digest in two places:** `net` in `compose.yaml` and the `dev:relay` task. Change both together.
@@ -91,5 +91,5 @@ Docker socket (one compose project per machine, see [Limits](#limits)).
 
 - **`run through mise`** from compose -> it was started with a bare `docker compose up`. Use `mise run dev`.
 - **`failed to set IPV6_TRANSPARENT`** in `net`'s log -> harmless: the helper carries IPv4 loopback only.
-- **`external volume "dev-host-relay" not found`, or every call from the app to the host fails while the daemons show `running`** -> the relay is not running:
+- **`external volume "dev-host-relay" not found`, or every call from the app to the host fails while `mise daemons status` shows `running`** -> the relay is not running:
   `mise run dev:relay`, then `mise run dev`.
