@@ -130,8 +130,8 @@ https://api.<worktree>.acme-api.localhost:8443  a linked worktree of it, named b
   - **`[env]` takes only a variable that adds to the trust roots:** `NODE_EXTRA_CA_CERTS` with the CA file, or `NODE_USE_SYSTEM_CA = "1"` (Node 22.23 and 24).
   - **A variable that replaces the trust roots goes in the `env` of the one task that calls a name** (`SSL_CERT_FILE`, `REQUESTS_CA_BUNDLE`, etc.), never in `[env]`. (why: `[env]`
     reaches every child of every task; `mise install` inside `mise run setup` and `uv sync` then trust only the proxy's CA and fail with "invalid peer certificate: UnknownIssuer".)
-- **WebSocket and SSE go through the proxy.** A WebSocket address is the name with `wss://` (`wss://realtime.acme-realtime.localhost:8443/ws`). A response that sends nothing for more
-  than a minute after its headers stays open.
+- **WebSocket and SSE go through the proxy.** A WebSocket address is the name with `wss://` (`wss://realtime.acme-realtime.localhost:8443/ws`). After the response headers, a
+  response, a stream or a socket can be silent for any time; before them, the 120 s limit holds (see [Limits](#limits)).
 - **A subdomain under a service name reaches the service** (`https://t1.edge.globex-edge.localhost:8443`, e.g. one per tenant), in a worktree too, with the full host in
   `X-Forwarded-Host`.
 - **A service sees `Host: localhost:<port>`.** The proxy sends the name in `X-Forwarded-Host` and `X-Forwarded-Proto`, and mise gives a service its own address as `<NAME>_URL`. An app that
@@ -210,6 +210,9 @@ Nobody can answer the password prompt (a cloud machine with no sudo, an agent wi
 - **Each machine runs `mise run setup` once per repo.** Until then the repo's names do not answer.
 - **One project label per repo.** Two repos or two worktrees whose labels are the same get no hostname; `pitchfork proxy status` lists them under Conflicts.
 - **The address holds `:8443`.** `pitchfork proxy setup` also redirects port 443, so a URL typed without the port works too.
+- **The proxy waits 120 s for the response headers**, counted from the start of the request, then answers 504. pitchfork 2.38 has no setting for it. A route that computes for longer
+  before its first byte, a gRPC stream whose first message comes later, and an upload that takes longer all fail by name and pass by port. A service with such a response sends its headers
+  first (Node `res.flushHeaders()`, gRPC `SendHeader`).
 - **Python 3.13 and later reject the proxy's certificates** ("Missing Authority Key Identifier", pitchfork 2.38). Such a client turns the strict flag off for local runs
   (`ctx.verify_flags &= ~ssl.VERIFY_X509_STRICT`). Python 3.12 and Node accept them.
 - **One clone of a repo per machine.** A second clone cannot register the same `namespace`: give it its own in its `mise.local.toml`. Worktrees need nothing. The clone of the fresh-clone smoke
