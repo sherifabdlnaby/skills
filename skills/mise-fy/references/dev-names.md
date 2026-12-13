@@ -256,6 +256,9 @@ Nobody can answer the password prompt (a cloud machine with no sudo, an agent wi
   origins, CORS and host checks that hold `:8443` reject it (a login answers 400). It is also not there on every machine: another program can hold 443 (e.g. Tailscale), and on
   Linux a reboot removes the redirect. `mise run setup` does not put it back: `pitchfork proxy doctor` passes with `[warn] standard port`, so `setup:proxy` ends early
   (`mise x -- pitchfork proxy setup --yes` does, until the next reboot). Write and open the address with the port.
+- **A first request to a stopped service waits 30 s for its start** (`proxy.auto_start_timeout`), then answers 502 while the start goes on; a request after the start answers. A
+  caller gets the 502, not a longer wait: a service that starts slower (a first build, an image pull) is started by `mise run dev` or a `depends` on its ID, which wait for its
+  ready check.
 - **The proxy waits 120 s for the response headers**, counted from the start of the request, then answers 504. pitchfork 2.38 has no setting for it. A route that computes for longer
   before its first byte, a gRPC stream whose first message comes later, and an upload that takes longer all fail by name and pass by port. A service with such a response sends its headers
   first (Node `res.flushHeaders()`, gRPC `SendHeader`).
