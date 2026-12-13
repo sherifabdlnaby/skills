@@ -39,8 +39,8 @@ https://api.<worktree>.acme-api.localhost:8443  a linked worktree of it, named b
    ```
 
 2. **HTTP daemons take a name and the next free port.** Drop `proxy = false`, and replace the port block with `port = { expect = [<n>], bump = true }`: pitchfork tries `<n>` and moves up while
-   it is taken, so every repo and every worktree can ask for the same port. The app listens on `$PORT`, and `ready_cmd` probes `$PORT`. This replaces `dev.md` rules 2 and 5 for these daemons.
-   Datastores and other non-HTTP daemons keep both `proxy = false` and the port block.
+   it is taken, so every repo and every worktree can ask for the same port. pitchfork sets `$PORT`: an app that reads it needs no port flag, and `ready_cmd` and `health_cmd` probe `$PORT`. This
+   replaces `dev.md` rules 2 and 5 for these daemons. Presets and other non-HTTP daemons keep the port block, and a custom one keeps `proxy = false`.
 3. **Write the address of each service in another repo, and depend on it by ID.** Both are names: the address is `<service>.<project>`, the ID is `<project>/<service>`, with the other repo's
    `namespace` as `<project>`.
 
@@ -57,8 +57,8 @@ https://api.<worktree>.acme-api.localhost:8443  a linked worktree of it, named b
    retry = 3
    ```
 
-4. **Add the machine steps to `setup`** (slow path, see the [lane map](reference-setup-and-patterns.md#fast-path-vs-slow-path)): `setup:proxy` in `setup`'s `depends_post`, `mise daemons register`
-   at the end of `setup`'s `run`, and a bumped setup stamp.
+4. **Add the machine steps to `setup`** (slow path, see the [lane map](reference-setup-and-patterns.md#fast-path-vs-slow-path)): `mise daemons register` at the end of `setup`'s `run`, and
+   `setup:proxy` in `setup`'s `depends_post` and in `setup:stamp`'s `wait_for`. A repo that already has a setup stamp raises `setup_version`.
 
    ```toml
    [tasks."setup:proxy"]
@@ -91,6 +91,8 @@ https://api.<worktree>.acme-api.localhost:8443  a linked worktree of it, named b
 - **`depends` by ID is the start order, not the address.** It starts the main checkout's service. A stopped service also starts on the first request to its name.
 - **`<NAME>_PORT` of an HTTP daemon is the port it asked for, not always the port it got.** Use `<NAME>_URL` in the shell and in tests too. Never set `url` on a daemon with `bump`: mise renders
   it from the port it asked for.
+- **A gRPC service sets `proxy_protocol = "h2c"`.** The proxy sends HTTP/1.1 to a service unless told otherwise, and a gRPC server rejects that (the name answers 502). A client calls
+  `<service>.<project>.localhost:8443` with TLS and the proxy's CA. Such a daemon takes no WebSocket.
 - **A datastore belongs to one repo.** The proxy carries HTTP only, so a datastore has no name. Another repo calls the service that owns it, not the datastore. When two repos must share one,
   the caller lists its ID in `depends` and writes its fixed port.
 - **`dev:down` stops this repo's daemons only.** The services it started in other repos keep running; stop them in their repo.
@@ -136,8 +138,10 @@ The repo must run without this skill. Add to `AGENTS.md` (and the same in the RE
 - A new HTTP service is a `[daemons.<name>]` block with `port = { expect = [<n>], bump = true }` that listens on `$PORT`. Every service may ask for the same port.
 - A worktree calls the main checkout of other repos. To call another repo's worktree, put its address in `[env]` of this worktree's `mise.local.toml`
   (`https://<service>.<its worktree folder>.<project>.localhost:8443`), then `mise daemons restart <service>`.
-- The names need pitchfork's proxy on this machine, and each repo set up once. `mise run setup` does both. `mise x -- pitchfork proxy doctor` checks the proxy.
+- The names need pitchfork's proxy on this machine, and each repo set up once, the repos this one depends on too. `mise run setup` does both. `mise x -- pitchfork proxy doctor` checks the proxy.
 ```
+
+A README that has a "debug in the foreground" section says to debug the service as a daemon instead (see Rules).
 
 ## Limits
 
@@ -148,7 +152,8 @@ The repo must run without this skill. Add to `AGENTS.md` (and the same in the RE
   calls through its own server (a dev-server proxy to `API_URL`).
 - **Python 3.13 and later reject the proxy's certificates** ("Missing Authority Key Identifier", pitchfork 2.38). Such a client turns the strict flag off for local runs
   (`ctx.verify_flags &= ~ssl.VERIFY_X509_STRICT`). Python 3.12 and Node accept them.
-- **One clone of a repo per machine.** A second clone cannot register the same `namespace`: give it its own in its `mise.local.toml`. Worktrees need nothing.
+- **One clone of a repo per machine.** A second clone cannot register the same `namespace`: give it its own in its `mise.local.toml`. Worktrees need nothing. The clone of the fresh-clone smoke
+  test is a second clone: it gets `[daemons_settings] namespace = "<label>-smoke"` in its `mise.local.toml`.
 - **Worktrees whose folders share a name get no name** (e.g. an `<id>/<repo>` layout), and their address answers from main. Commit a `pitchfork.toml` with
   `worktree_label = "{{ worktree.parent }}"`. mise 2026.12.6 does not render that rule in the `<NAME>_URL` it exports for such a worktree's own services.
 
