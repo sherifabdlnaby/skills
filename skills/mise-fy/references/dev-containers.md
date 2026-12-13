@@ -24,6 +24,9 @@ Docker socket.
 
 1. **Copy [`assets/containers/compose.yaml`](../assets/containers/compose.yaml).** Change only the `app` service and the container port (`8000`). Keep `net` and the pinned image digest as they are.
    The service names stay the same in every repo: the compose project name keeps them apart.
+   - **A repo that already has a compose file keeps it** (`dev.md` rule 1), with its file name and its service names. Add `net` from the asset, give the service that calls the host the
+     lines of `app`, and set `net`'s alias to that service's name.
+   - **An image whose `CMD` is a reloader** gets `command:` with the plain process on that service. The `Dockerfile` stays as it is.
 2. **The daemon in `mise.toml`**, with the address and the ID of each service the container calls ([`dev-names.md`](dev-names.md#add-it-to-a-repo) step 3):
 
    ```toml
