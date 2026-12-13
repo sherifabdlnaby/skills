@@ -3,7 +3,7 @@ name: mise-fy
 description: >
   Use when installing or working with mise (mise-en-place) or planning to update mise.toml.
   If the project uses mise, consult it even for one-line edits to mise.toml/hk.pkl, hooks, or CI tool setup, as it has the practices and security defaults you'd otherwise skip.
-  Trigger on the intent even when the user never says "mise" (e.g. "update/pin the node version", "set up pre-commit") as long as the project already uses mise.
+  Trigger on the intent even when the user never says "mise" (e.g. "update/pin the node version", "set up pre-commit", "sort out our .env files or secrets") as long as the project already uses mise.
   Don't load for routine mise *use* (run/trust/`mise install`) that isn't changing config. Optionally use the skill to transform local development into using mise, aka (mise-fy).
 license: MIT
 argument-hint: "Mise-fy this project | Audit this project | Add x tool via Mise"
@@ -43,8 +43,8 @@ Version pin policy, `mise use`, backends by safety, `disable_backends`, `minimum
 **Env & vars** (project env, dotenv, secrets) -> [`references/env.md`](references/env.md)
 `[env]`, `_.file`/`_.path`/`_.source`, templating, required vars, default fallbacks, redaction, updating PATH, loading .env files, config environments (`MISE_ENV`), shell aliases.
 
-**Layer `.env` files by app mode, or decide where secrets live** -> [`references/env-files.md`](references/env-files.md)
-Committing `.env` safely, the layered layout and `APP_MODE`, app loader or mise as the loader (never both), the `_.file` override trap, fnox secrets per task, `.env.local` as the fallback.
+**Layer `.env` files by app mode, decide where secrets live, or audit an env setup** -> [`references/env-files.md`](references/env-files.md)
+Committing `.env` safely, the layout (the Next.js order) and `APP_MODE`, the app as the loader or mise (never both), the `_.file` override trap, fnox secrets per task and in CI, the env audit.
 
 **Tasks** (run scripts, build pipelines, watch) -> [`references/tasks.md`](references/tasks.md)
 TOML vs file tasks, `depends`/`wait_for`, `sources`/`outputs` caching, running and parallelism, `mise watch` (re-run on change).

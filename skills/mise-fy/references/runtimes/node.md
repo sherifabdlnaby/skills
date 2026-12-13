@@ -39,11 +39,12 @@ Each shim then decides **which version of the PM to run** by reading the `packag
 
 ### Env files
 
-The layout and the one-loader rule are in [`env-files.md`](../env-files.md).
+The layout, the loader contract and the one-loader rule are in [`env-files.md`](../env-files.md).
 
-- **A framework with its own layers keeps them.** Pass the mode to its selector, e.g. `vite --mode "$APP_MODE"`.
-- **Plain Node loads the layered files with `--env-file-if-exists`, one flag per file in order**: a later file wins, and the real environment wins over all of them. It expands nothing, so `${VAR}`
-  stays literal, and it prints a notice for each missing file. Files that use expansion need a dotenv library that expands, or mise as the loader. (verified on Node 26.15)
+- **A framework with its own layers keeps them** (Next.js, Vite), with its own selector.
+- **Plain Node loads the layered files with `--env-file-if-exists`, one flag per file, in the layout's order**: a later file wins, and the OS environment wins over all of them.
+  `${APP_MODE:-production}` in the script gives the contract's default. Node has no test rule, so the test command leaves the `.env.local` flag out. It expands nothing (`${VAR}` stays literal) and
+  prints a notice for each missing file; files that use expansion need a dotenv library that expands. (verified on Node 26.15)
 
 ### Other
 

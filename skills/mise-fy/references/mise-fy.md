@@ -48,7 +48,8 @@ Note each service's version and how the app finds it (an env var, or a hard-code
 #### Env files and secrets
 
 Find how settings reach the app: the `.env*` files and which of them are committed, what loads them (a framework, a dotenv library, an `.envrc`, nothing), the selector (`NODE_ENV`, `APP_ENV`, etc.),
-and where secrets come from. Plan the move with [`env-files.md`](env-files.md); its Safety rules come before any `.env` is committed.
+and where secrets come from. Sort what you find per [`env-files.md`](env-files.md#audit): a rework of the loading is a discussion with the user, and its Safety rules come before any
+`.env` is committed.
 
 #### CI & hooks
 
@@ -115,7 +116,7 @@ The mise-fy isn't done until every box is accounted for:
 - [ ] Prerequisites mise can't install declared as `[doctor.checks]`, run first by setup
       ([`reference-setup-and-patterns.md`](reference-setup-and-patterns.md#prerequisite-checks))
 - [ ] `[env]` replaces `.envrc`/manual exports; secrets policy applied; shell `${VAR:-default}` fallbacks converted to `{ default = ... }`.
-- [ ] `.env` files have one loader, and no committed file holds a secret ([`env-files.md`](env-files.md#checklist))
+- [ ] `.env` files have one loader, no committed file holds a secret, and the user chose any rework of the loading ([`env-files.md`](env-files.md#checklist))
 - [ ] Secret redaction applied
 - [ ] Tasks migrated; lint/test/build runnable via `mise run`
 - [ ] Lanes respected: no fast-path task depends on `setup`; only a cached `deps` crosses
