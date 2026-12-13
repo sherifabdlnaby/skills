@@ -134,6 +134,9 @@ https://api.<worktree>.acme-api.localhost:8443  a linked worktree of it, named b
   starts one again. The proxy stays up, and so does the relay of the containers (`docker stop dev-host-relay`). `mise daemons stop --all` stops this project only.
 - **No command starts every repo.** `mise run dev` in a repo starts what it depends on, so the repos that no other repo depends on start the rest. `mise x -- pitchfork list` shows
   every daemon of the machine, from any folder.
+- **A person can let idle services stop:** `mise x -- pitchfork settings set --global proxy.idle_timeout 30m`, then one supervisor restart (it stops every project's daemons, see
+  Safety in `dev.md`). A service that a request to its name started then stops after that time with no request through the proxy, with what it started through `depends`. What
+  `mise run dev` started stays, and so does a service that a running one depends on. No task sets it: it is the person's own setting.
 - **Daemons trust the proxy's CA through env.** pitchfork gives each daemon `PITCHFORK_CA_FILE` and `NODE_EXTRA_CA_CERTS`. Another runtime gets its own variable in `run`:
   `run = 'REQUESTS_CA_BUNDLE="$PITCHFORK_CA_FILE" exec python worker.py'`.
 
