@@ -6,14 +6,14 @@ Guidance on managing project environment and variables via Mise `[env]`.
 
 1. Define project env in `[env]` and let mise load it (on `cd` with `mise activate`, and for `mise run`/`mise exec`). Don't re-export by hand.
 2. Load dotenv with `_.file`, prepend PATH with `_.path`, source scripts with `_.source`. Use the table form (`{ path = ..., redact/tools = ... }`) only when you need an option, e.g.
-   `position = "append"` puts a `_.path` entry after mise's tools, so a dir like `~/bin` can't shadow them. For `.env` files layered by app mode, and whether the app or mise loads them, read
-   [`env-files.md`](env-files.md).
+   `position = "append"` puts a `_.path` entry after mise's tools, so a dir like `~/bin` can't shadow them. A project with more than one `.env` file (`.env.local`, `.env.test`,
+   `.env.production`), a `NODE_ENV` or `APP_ENV` style switch, or a dotenv library in the app: read [`env-files.md`](env-files.md) before you add `_.file`.
 3. Scope env to one task with `[tasks.x] env.FOO = "..."` instead of global `[env]` when only that task needs it. (why: smaller blast radius; note these are **not** passed to `depends` tasks.)
 4. Share values between tasks with `[vars]` + `{{vars.x}}`, not `[env]`, when the value is only for task config and shouldn't leak into the process environment. (why: vars DRY task config without
    polluting env.)
    - **Naming convention:** Prefer `[env]` keys to be `UPPER_SNAKE_CASE` and `[vars]` keys are `lower_snake_case`.
-5. Keep real secrets out of plaintext-committed files: fnox secrets granted per task first, per [`env-files.md`](env-files.md#secrets); a sops-encrypted `_.file` (JSON, YAML or TOML, not dotenv)
-   also works. Mark sensitive values `redact = true` (or top-level `redactions = ["*_TOKEN"]`).
+5. Keep real secrets out of plaintext-committed files. An ignored `.env.local` needs no tool; a sops-encrypted `_.file` (JSON, YAML or TOML, not dotenv) and fnox are options the user picks
+   ([`env-files.md`](env-files.md#secrets)). Mark sensitive values `redact = true` (or top-level `redactions = ["*_TOKEN"]`).
 6. Mark must-be-set vars with `{ required = true }` so a missing value fails loud, not silent;
    `{ required = "how to set it" }` prints that hint in the error.
    For optional vars, give a soft fallback with `{ default = "..." }`:

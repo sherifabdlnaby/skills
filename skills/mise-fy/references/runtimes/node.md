@@ -37,15 +37,6 @@ Each shim then decides **which version of the PM to run** by reading the `packag
   e.g. 11.17.0.) So the version that actually runs is dictated by Corepack, drifts from what mise provides, varies with the Corepack release, and silently differs between a contributor who has
   Corepack on and one who doesn't.
 
-### Env files
-
-The layout, the loader contract and the one-loader rule are in [`env-files.md`](../env-files.md).
-
-- **A framework with its own layers keeps them** (Next.js, Vite), with its own selector.
-- **Plain Node loads the layered files with `--env-file-if-exists`, one flag per file, in the layout's order**: a later file wins, and the OS environment wins over all of them.
-  `${APP_MODE:-production}` in the script gives the contract's default. Node has no test rule, so the test command leaves the `.env.local` flag out. It expands nothing (`${VAR}` stays literal) and
-  prints a notice for each missing file; files that use expansion need a dotenv library that expands. (verified on Node 26.15)
-
 ### Other
 
 - Add `node_modules/.bin` to `[env] _.path` so project bins (`vite`, `vitest`, `tsc`, `eslint`, `biome`) run without `npx`.

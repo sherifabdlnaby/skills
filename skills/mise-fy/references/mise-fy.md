@@ -116,7 +116,7 @@ The mise-fy isn't done until every box is accounted for:
 - [ ] Prerequisites mise can't install declared as `[doctor.checks]`, run first by setup
       ([`reference-setup-and-patterns.md`](reference-setup-and-patterns.md#prerequisite-checks))
 - [ ] `[env]` replaces `.envrc`/manual exports; secrets policy applied; shell `${VAR:-default}` fallbacks converted to `{ default = ... }`.
-- [ ] `.env` files have one loader, no committed file holds a secret, and the user chose any rework of the loading ([`env-files.md`](env-files.md#checklist))
+- [ ] `.env` files have one loader, no committed file holds a secret, and the user chose any rework of the loading ([`env-files.md`](env-files.md#audit))
 - [ ] Secret redaction applied
 - [ ] Tasks migrated; lint/test/build runnable via `mise run`
 - [ ] Lanes respected: no fast-path task depends on `setup`; only a cached `deps` crosses
