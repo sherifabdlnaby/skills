@@ -249,7 +249,8 @@ Nobody can answer the password prompt (a cloud machine with no sudo, an agent wi
 ## Limits
 
 - **Each machine runs `mise run setup` once per repo.** Until then the repo's names do not answer.
-- **One project label per repo.** Two repos or two worktrees whose labels are the same get no hostname; `pitchfork proxy status` lists them under Conflicts.
+- **One project label per repo.** The second repo that registers a label fails, in `mise run setup` and in `mise run dev`: "external configuration conflicts with namespace
+  '<label>' (<folder of the first>)". `pitchfork proxy status` shows no conflict.
 - **A label belongs to the project that registered it first.** When an older project on the machine holds the label of another repo, `depends` on its ID and a call to its name reach
   that project, with no error, and start its stopped daemons. `mise x -- pitchfork proxy status` shows the folder (`Dir`) behind each label.
 - **The address holds `:8443`, and the port is part of the origin.** `pitchfork proxy setup` also redirects port 443, but the address without the port is another origin: lists of
