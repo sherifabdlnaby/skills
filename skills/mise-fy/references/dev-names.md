@@ -112,7 +112,7 @@ https://api.<worktree>.acme-api.localhost:8443  a linked worktree of it, named b
   needs no `setup:proxy` unless one of its daemons has a name. Its README gives callers the address and the ID.
 - **`dev:down` stops this repo's daemons only.** The services it started in other repos keep running; stop them in their repo.
 - **`dev:down` does not keep a service down.** The first request to its name and any `depends` on its ID start it again: stop its callers first. `mise x -- pitchfork disable <project>/<service>`
-  keeps it down until `pitchfork enable`: its name answers 502, and a `depends` on it is skipped.
+  keeps it down until `pitchfork enable`: its name answers 502, and `depends` skips it.
 - **Daemons trust the proxy's CA through env.** pitchfork gives each daemon `PITCHFORK_CA_FILE` and `NODE_EXTRA_CA_CERTS`. Another runtime gets its own variable in `run`:
   `run = 'REQUESTS_CA_BUNDLE="$PITCHFORK_CA_FILE" exec python worker.py'`.
 
@@ -200,7 +200,7 @@ A README that has a "debug in the foreground" section says to debug the service 
 Nobody can answer the password prompt (a cloud machine with no sudo, an agent with no terminal). `pitchfork proxy setup` then cannot add the CA to the system store or redirect port 443.
 
 - **`mise run setup` exits 1 there, each time**, in every repo that has `setup:proxy`, and `pitchfork proxy doctor` stays red. Each run stops the supervisor, with the daemons of every
-  project. No setup stamp is written, so the `enter` hook keeps its warning.
+  project. The setup writes no stamp, so the `enter` hook keeps its warning.
 - **The names still work, on `:8443`.** The next `mise run dev` starts the supervisor with the proxy on. Daemons trust the CA through their env, and a container through its mount.
 - **Nothing there can read the CA from the system store.** curl gets the CA file (`curl --cacert <file>`, or `CURL_CA_BUNDLE`), a task or a test gets its CA variable (see Rules), and
   `NODE_USE_SYSTEM_CA` has no effect.
