@@ -54,8 +54,8 @@ All of it is built into mise and pitchfork ([URLs and worktrees](https://mise.jd
      be combined with pitchfork's structured port"). Still drop `proxy = false`: `port` gets the name, and the probes read `$<NAME>_PORT`.
 3. **Write the address of each service in another repo; list in `depends` only what this service cannot start without.** The variable is `<SERVICE>_URL`, with the owner in front
    (`ACME_API_URL`) when this repo has a service of that name. (why: mise exports `<NAME>_URL` for the repo's own services, and an `[env]` line of that name replaces it with no
-   warning.) `depends` lists the ID of a service that has only a port (the broker or datastore of another repo), or that this one calls while it starts. A service that it calls only
-   when a request comes in is not listed: the first request to its name starts it, with its own `depends`.
+   warning.) `depends` lists the ID of a service that has only a port (the broker or datastore of another repo), or that this one calls while it starts. It does not list a
+   service that this one calls only when a request comes in: the first request to its name starts that service, with its own `depends`.
 
    ```toml
    [env]
@@ -112,8 +112,8 @@ All of it is built into mise and pitchfork ([URLs and worktrees](https://mise.jd
   shows: read it in the [audit](env-and-secrets.md#audit).
 - **The other repo runs once on the machine before it has a name.** Its `mise run setup` or `mise run dev` registers it. Until then `depends` on its ID fails, and its address answers "Unknown
   project".
-- **`depends` by ID starts the main checkout's service and waits until it is ready.** One that fails to start stops the start of everything above it, across repos: it lists only
-  what step 3 names.
+- **`depends` by ID starts the main checkout's service and waits until it is ready.** One that fails to start stops the start of everything above it, across repos, so `depends`
+  lists only what step 3 names.
 - **A service with `expect` and `bump` has its port in `$PORT` only, inside the service:** mise exports no `<NAME>_PORT` for it. An app that reads its port from its own variable gets
   it in `run` (`run = 'GATEWAY_PORT="$PORT" exec node src/server.js'`), and the shell and tests use `<NAME>_URL`. Never set `url` on such a service: mise renders it from the port it
   asked for.
@@ -177,8 +177,8 @@ One `mise.toml` at the git root, as in `dev.md`. mise exports `<NAME>_URL` for e
 ## Browser apps
 
 - **The browser treats each repo as its own site.** A call from a page of one repo to a service of another needs CORS headers from that service, and a `SameSite` cookie does not go with it; inside one
-  repo both work. A frontend sends such calls through its own dev server, which passes them on to `API_URL` (Vite `server.proxy`, Next.js `rewrites`): a few lines in the frontend's config.
-- **Linux Chrome reads its own CA database, not the system store:** `certutil -d sql:$HOME/.pki/nssdb -A -t C,, -n pitchfork -i <CA file>`.
+  repo both work. A frontend sends such calls through its own dev server, which passes them on to `API_URL` (Vite `server.proxy`, Next.js `rewrites`).
+- **Linux Chrome reads its own CA database, not the system store:** add the CA with `certutil -d sql:$HOME/.pki/nssdb -A -t C,, -n pitchfork -i <CA file>`.
 - **A dev server that checks the host of a request refuses the proxy's names** until its allow-list holds them, the worktree names too (Next.js:
   `allowedDevOrigins: ["*.<label>.localhost", "*.*.<label>.localhost"]`).
 - **A list of allowed origins in another repo** (CORS origins, redirect URIs) holds the frontend's main origin, with `:8443`: `https://web.acme-web.localhost:8443`. For a worktree
@@ -201,7 +201,7 @@ The repo must run without this skill. Add to `AGENTS.md` (and the same in the RE
 - The names need pitchfork's proxy on this machine, and each repo set up once, the repos this one calls too. `mise run setup` does both. `mise x -- pitchfork proxy doctor` checks the proxy.
 ```
 
-A README that has a "debug in the foreground" section says to debug the running service instead (see Rules).
+A README that has a "debug in the foreground" section says to debug the running service instead.
 
 ## A machine with no root
 
@@ -220,7 +220,7 @@ curl gets `--cacert <CA file>`, and a task or a test its CA variable (see Rules)
 - **One clone of a repo per machine.** A second clone cannot register the same project label: before its first `mise run setup`, its `mise.local.toml` gives it its own `namespace`,
   and gives each port-block service a copy of its whole block with another base. Worktrees need neither. The clone of the fresh-clone smoke test is a second clone
   ([`mise-fy.md`](mise-fy.md#4-verify)).
-- **A worktree folder named like a service takes that service's name from the main checkout**, for every caller on the machine, with no conflict shown. Name a worktree folder after
+- **A worktree folder named like a service takes that service's name from the main checkout**, for every caller on the machine, and pitchfork shows no conflict. Name a worktree folder after
   its branch.
 - **Worktrees whose folders share a name get no name** (e.g. an `<id>/<repo>` layout), and their address answers from main. Commit a `pitchfork.toml` with
   `worktree_label = "{{ worktree.parent }}"`. mise 2026.12.6 does not render that rule in the `<NAME>_URL` it exports for such a worktree's own services: write those in the worktree's
