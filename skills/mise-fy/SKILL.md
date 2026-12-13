@@ -43,9 +43,12 @@ Version pin policy, `mise use`, backends by safety, `disable_backends`, `minimum
 **Env & vars** (project env, dotenv, secrets) -> [`references/env.md`](references/env.md)
 `[env]`, `_.file`/`_.path`/`_.source`, templating, required vars, default fallbacks, redaction, updating PATH, loading .env files, config environments (`MISE_ENV`), shell aliases.
 
-**Add, layer or audit `.env` files (`.env.local`, `.env.test`, a `NODE_ENV` style switch), or decide where secrets go** -> [`references/env-files.md`](references/env-files.md)
-Committing `.env` safely, the file order, modes (`development`, `test`, `production`) and `APP_MODE`, one loader (the app's dotenv or mise `_.file`), the `_.file` override trap, secrets (as the
-project has them, `.env.local`, fnox on request), the env audit.
+**Add, layer or audit `.env` files (`.env.local`, `.env.test`, a `NODE_ENV` style switch)** -> [`references/env-files.md`](references/env-files.md)
+Committing `.env` safely, the file order, modes (`development`, `test`, `production`) and `APP_MODE`, one loader (the app's dotenv or mise `_.file`), the `_.file` override trap, grouping and
+redaction, the env audit.
+
+**Store a secret, or give a task one** (API keys, tokens, passwords; fnox run by mise) -> [`references/secrets.md`](references/secrets.md)
+fnox as an option the user approves, the first secret (age, or a store such as 1Password), `secrets = [...]` on a task, one-off grants, `fnox.local.toml` and profiles, CI and production.
 
 **Tasks** (run scripts, build pipelines, watch) -> [`references/tasks.md`](references/tasks.md)
 TOML vs file tasks, `depends`/`wait_for`, `sources`/`outputs` caching, running and parallelism, `mise watch` (re-run on change).

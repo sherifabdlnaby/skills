@@ -48,8 +48,8 @@ Note each service's version and how the app finds it (an env var, or a hard-code
 #### Env files and secrets
 
 Find how settings reach the app: the `.env*` files and which of them are committed, what loads them (a framework, a dotenv library, an `.envrc`, nothing), the selector (`NODE_ENV`, `APP_ENV`, etc.),
-and where secrets come from. Sort what you find per [`env-files.md`](env-files.md#audit): a rework of the loading is a discussion with the user, and its Safety rules come before any
-`.env` is committed.
+and where secrets come from. Sort what you find per [`env-files.md`](env-files.md#audit) and [`secrets.md`](secrets.md): a rework of the loading is a discussion with the user, and its Safety rules
+come before any `.env` is committed.
 
 #### CI & hooks
 
