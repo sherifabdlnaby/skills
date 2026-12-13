@@ -4,7 +4,7 @@ Covers: when, the parts and why each, adding it to a repo, rules, limits, on fai
 
 A service that runs in a container calls the services on the host with the same `<NAME>_URL` as a host process, a `https://*.localhost` name or a `127.0.0.1` port, with no host network. Each compose
 project keeps its own network: a container reaches a container of another project through the host, by name. It builds on [`dev-names.md`](dev-names.md) and on
-[Compose in `dev.md`](dev.md#compose); read those first. Verified on OrbStack (macOS) and rootful Docker on Linux.
+[Compose in `dev.md`](dev.md#compose); read those first. Verified on OrbStack (macOS), and on Linux with rootful Docker, rootless Docker, and Podman 4.9 through its Docker socket.
 
 ## When
 
@@ -33,7 +33,7 @@ project keeps its own network: a container reaches a container of another projec
    project = "../api"
 
    [daemons.reports]
-   run = "docker compose up --build --abort-on-container-exit; exit 1" # runs until pitchfork stops it; any other end is a crash
+   run = "docker compose down --remove-orphans; docker compose up --build --abort-on-container-exit; exit 1" # any end but a stop is a crash
    port = { expect = [8000], bump = true }
    ready_cmd = { run = "curl -sf -m 2 http://127.0.0.1:$PORT/health", timeout = "2m" }
    stop_signal = { signal = "SIGTERM", timeout = "30s" }
@@ -50,7 +50,7 @@ project keeps its own network: a container reaches a container of another projec
    description = "Start the machine's relay container, which lets containers reach services on this host (safe to run again, from any repo)"
    run = '''
    docker start dev-host-relay >/dev/null 2>&1 ||
-     docker run -d --name dev-host-relay --restart unless-stopped --network host -v dev-host-relay:/relay \
+     docker run -d --name dev-host-relay --restart unless-stopped --pids-limit=-1 --network host -v dev-host-relay:/relay \
        -e GOST_LOGGER_LEVEL=warn --entrypoint sh \
        gogost/gost@sha256:f266f957c6e4f8d433ed23202a5745fa4969d08f3f0ef034fb9357345e16ad67 \
        -c "rm -f /relay/sock && exec gost -L 'relay+unix:///relay/sock?bypass=~127.0.0.0/8'" >/dev/null 2>&1 ||
@@ -66,16 +66,17 @@ project keeps its own network: a container reaches a container of another projec
 - **Mount the CA and point the runtime at it** (`SSL_CERT_FILE`, `NODE_EXTRA_CA_CERTS`, etc.), as in the asset. pitchfork sets `PITCHFORK_CA_FILE` for the daemon. `create_host_path: false` makes a
   missing CA an error, not an empty folder.
 - **The [compose rules in `dev.md`](dev.md#compose) hold:** a crash must end the daemon (`init: true`, no reloader in the container, `; exit 1`), and no `health_cmd`.
+- **`docker compose down` before each `up`, and `--pids-limit=-1` on the relay, are for Podman.** Podman cannot replace `net` while `app` uses its network, and its Docker API gives a
+  `docker run` container a limit of no extra processes. Both are harmless on Docker.
 - **One image digest in two places:** `net` in `compose.yaml` and the `dev:relay` task. Change both together.
 
 ## Limits
 
 - **A container that mounts the `dev-host-relay` volume reaches every port on the host's `127.0.0.1`.** Only `net` mounts it.
 - **`net` needs `NET_ADMIN`**, a permission inside that one container, and an image with iptables TPROXY support.
-- Untested: Docker Desktop, Colima, Podman, rootless Docker, Windows.
+- Untested: Docker Desktop, Colima, Windows.
 
 ## On failure
 
 - **`run through mise`** from compose -> it was started with a bare `docker compose up`. Use `mise run dev`.
 - **`external volume "dev-host-relay" not found`, or the app reaches nothing on the host** -> the relay is not running: `mise run dev:relay`, then `mise run dev`.
-- **Port already allocated after a crash** -> `PORT=0 PITCHFORK_CA_FILE=/dev/null mise x -- docker compose down`, then `mise run dev`.
