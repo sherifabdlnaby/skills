@@ -74,7 +74,8 @@ Docker socket (one compose project per machine, see [Limits](#limits)).
 - **Pass each `<NAME>_URL` with no value** (`API_URL:`). Compose copies it from the daemon's env, so the container gets this checkout's value.
 - **Mount the CA and point the runtime at it**, as in the asset. pitchfork sets `PITCHFORK_CA_FILE` for the daemon. `create_host_path: false` makes a missing CA an error, not an empty folder.
   The asset's `SSL_CERT_FILE` is a placeholder: set the variable that each library in the app reads, more than one when it has more than one (the table in
-  [`dev-names.md`](dev-names.md#rules)). `requests`, grpcio and PHP's curl do not read `SSL_CERT_FILE`.
+  [`dev-names.md`](dev-names.md#rules)). `requests`, grpcio and PHP's curl do not read `SSL_CERT_FILE`. OrbStack copies the Mac's own root CAs into
+  every container, so a run there proves neither the mount nor the variable: a run on Linux does.
 - **A broker or a datastore of another repo has the same address as on the host:** `127.0.0.1` and its fixed port (`KAFKA_BROKERS = "127.0.0.1:9092"`), passed with no value like a
   `<NAME>_URL`. The relay carries it. A container that calls only such ports, and no `https://` name, needs no CA mount and no CA variable.
 - **A one-off command in the app's image that calls a name** (a test, a script) runs in a task that depends on `dev`: `docker compose exec -T app <cmd>`, or

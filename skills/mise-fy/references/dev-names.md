@@ -142,6 +142,8 @@ https://api.<worktree>.acme-api.localhost:8443  a linked worktree of it, named b
   - **`[env]` takes only a variable that adds to the trust roots:** `NODE_EXTRA_CA_CERTS` with the CA file, or `NODE_USE_SYSTEM_CA = "1"` (Node 22.23 and 24).
   - **A variable that replaces the trust roots goes in the `env` of the one task that calls a name** (`SSL_CERT_FILE`, `REQUESTS_CA_BUNDLE`, etc.), never in `[env]`. (why: `[env]`
     reaches every child of every task; `mise install` inside `mise run setup` and `uv sync` then trust only the proxy's CA and fail with "invalid peer certificate: UnknownIssuer".)
+- **A run on macOS does not prove the CA setup.** There curl, Go, Rust with native roots and Apple's Python read the keychain, which holds the CA, and need no variable; Node, Bun,
+  a Python from mise and Java need theirs on both systems. A variable that is missing for the first group fails on Linux only.
 - **WebSocket and SSE go through the proxy.** A WebSocket address is the name with `wss://` (`wss://realtime.acme-realtime.localhost:8443/ws`). After the response headers, a
   response, a stream or a socket can be silent for any time; before them, the 120 s limit holds (see [Limits](#limits)).
 - **A subdomain under a service name reaches the service** (`https://t1.edge.globex-edge.localhost:8443`, e.g. one per tenant), in a worktree too, with the full host in
