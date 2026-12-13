@@ -19,7 +19,7 @@ services:
         echo "nameserver 127.0.0.1" > /etc/resolv.conf &&
         iptables -t mangle -A PREROUTING -i lo -p tcp -d 127.0.0.1 -m socket --nowildcard -j RETURN &&
         iptables -t mangle -A PREROUTING -i lo -p tcp -d 127.0.0.1 -j TPROXY --on-ip 127.0.0.1 --on-port 15001 &&
-        { gost -L "dns://127.0.0.1:53/$$dns?hosts=.localhost:127.0.0.1" -L "dns://127.0.0.1:53/$$dns?hosts=.localhost:127.0.0.1&mode=tcp" & } &&
+        { gost -L "dns://127.0.0.1:53/$$dns?hosts=.localhost:127.0.0.1&ttl=1s" -L "dns://127.0.0.1:53/$$dns?hosts=.localhost:127.0.0.1&mode=tcp&ttl=1s" & } &&
         exec gost -L "red://127.0.0.1:15001?tproxy=true" -F relay+unix:///relay/sock
 
   app:
