@@ -82,6 +82,8 @@ Docker socket (one compose project per machine, see [Limits](#limits)).
 - **The [compose rules in `dev.md`](dev.md#compose) hold:** a crash must end the daemon (`init: true`, no reloader in the container, `; exit 1`), and no `health_cmd`.
 - **`docker compose down` before each `up`, and `--pids-limit=-1` on the relay, are for Podman.** Podman cannot replace `net` while `app` uses its network, and its Docker API gives a
   `docker run` container a limit of no extra processes. Both are harmless on Docker.
+- **A checkout picks its engine with `DOCKER_CONTEXT`** in `[env]` of its `mise.local.toml` (`DOCKER_CONTEXT = "rootless"`). It reaches the daemon and the tasks, and each engine gets
+  its own relay from `dev:relay`.
 - **One image digest in two places:** `net` in `compose.yaml` and the `dev:relay` task. Change both together.
 
 ## Limits
