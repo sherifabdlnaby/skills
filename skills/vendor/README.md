@@ -6,33 +6,36 @@ skill's own `SKILL.md` is its documentation. A skill marked *(overrides)* has fr
 [`skills-overrides.json`](../../skills-overrides.json); its text is upstream's.
 
 <p>
-  <img src="https://img.shields.io/badge/All%20SKILL.md-17%2C681%20tokens-2f80ed?style=flat-square" alt="All SKILL.md: 17,681 tokens" />
-  <img src="https://img.shields.io/badge/All%20Markdown-33%2C916%20tokens-2ea44f?style=flat-square" alt="All Markdown: 33,916 tokens" />
+  <img src="https://img.shields.io/badge/All%20SKILL.md-21%2C675%20tokens-2f80ed?style=flat-square" alt="All SKILL.md: 21,675 tokens" />
+  <img src="https://img.shields.io/badge/All%20Markdown-40%2C664%20tokens-2ea44f?style=flat-square" alt="All Markdown: 40,664 tokens" />
 </p>
 
 Token estimates use tiktoken's `o200k_base` encoding. `SKILL.md` is the entry prompt; the total adds every
 other Markdown file an agent can go on to read. Scripts, assets and config ship with a skill but are run rather
 than read, so they are left out.
 
-| Skill                                                             | Upstream                                                  | SKILL.md |    Total |
-| ----------------------------------------------------------------- | --------------------------------------------------------- | -------: | -------: |
-| [`codebase-design`](codebase-design/)                             | [mattpocock/skills](https://github.com/mattpocock/skills) |  `1,349` |  `2,495` |
-| [`correct`](correct/) *(overrides)*                               | [cursor/plugins](https://github.com/cursor/plugins)       |    `499` |    `499` |
-| [`domain-modeling`](domain-modeling/)                             | [mattpocock/skills](https://github.com/mattpocock/skills) |    `803` |  `2,069` |
-| [`gh-stack`](gh-stack/)                                           | [github/gh-stack](https://github.com/github/gh-stack)     |  `2,282` |  `8,014` |
-| [`handoff`](handoff/)                                             | [mattpocock/skills](https://github.com/mattpocock/skills) |    `243` |    `243` |
-| [`humanizer`](humanizer/) *(overrides)*                           | [blader/humanizer](https://github.com/blader/humanizer)   |  `7,331` | `10,355` |
-| [`improve-codebase-architecture`](improve-codebase-architecture/) | [mattpocock/skills](https://github.com/mattpocock/skills) |  `1,341` |  `2,937` |
-| [`in-your-own-words`](in-your-own-words/) *(overrides)*           | [cursor/plugins](https://github.com/cursor/plugins)       |     `54` |     `54` |
-| [`prototype`](prototype/)                                         | [mattpocock/skills](https://github.com/mattpocock/skills) |    `577` |  `3,481` |
-| [`show-me`](show-me/) *(overrides)*                               | [humanlayer/skills](https://github.com/humanlayer/skills) |    `764` |    `764` |
-| [`why`](why/) *(overrides)*                                       | [cursor/plugins](https://github.com/cursor/plugins)       |     `89` |     `89` |
-| [`writing-for-agents`](writing-for-agents/)                       | [mattpocock/skills](https://github.com/mattpocock/skills) |  `2,349` |  `2,916` |
+| Skill                                                             | Upstream                                                        | SKILL.md |    Total |
+| ----------------------------------------------------------------- | --------------------------------------------------------------- | -------: | -------: |
+| [`ast-grep`](ast-grep/)                                           | [ast-grep/agent-skill](https://github.com/ast-grep/agent-skill) |  `3,994` |  `6,748` |
+| [`codebase-design`](codebase-design/)                             | [mattpocock/skills](https://github.com/mattpocock/skills)       |  `1,349` |  `2,495` |
+| [`correct`](correct/) *(overrides)*                               | [cursor/plugins](https://github.com/cursor/plugins)             |    `499` |    `499` |
+| [`domain-modeling`](domain-modeling/)                             | [mattpocock/skills](https://github.com/mattpocock/skills)       |    `803` |  `2,069` |
+| [`gh-stack`](gh-stack/)                                           | [github/gh-stack](https://github.com/github/gh-stack)           |  `2,282` |  `8,014` |
+| [`handoff`](handoff/)                                             | [mattpocock/skills](https://github.com/mattpocock/skills)       |    `243` |    `243` |
+| [`humanizer`](humanizer/) *(overrides)*                           | [blader/humanizer](https://github.com/blader/humanizer)         |  `7,331` | `10,355` |
+| [`improve-codebase-architecture`](improve-codebase-architecture/) | [mattpocock/skills](https://github.com/mattpocock/skills)       |  `1,341` |  `2,937` |
+| [`in-your-own-words`](in-your-own-words/) *(overrides)*           | [cursor/plugins](https://github.com/cursor/plugins)             |     `54` |     `54` |
+| [`prototype`](prototype/)                                         | [mattpocock/skills](https://github.com/mattpocock/skills)       |    `577` |  `3,481` |
+| [`show-me`](show-me/) *(overrides)*                               | [humanlayer/skills](https://github.com/humanlayer/skills)       |    `764` |    `764` |
+| [`why`](why/) *(overrides)*                                       | [cursor/plugins](https://github.com/cursor/plugins)             |     `89` |     `89` |
+| [`writing-for-agents`](writing-for-agents/)                       | [mattpocock/skills](https://github.com/mattpocock/skills)       |  `2,349` |  `2,916` |
 
 ### Files
 
 | Skill                           | File                                                                      |  Tokens |
 | ------------------------------- | ------------------------------------------------------------------------- | ------: |
+| `ast-grep`                      | [`SKILL.md`](ast-grep/SKILL.md)                                           | `3,994` |
+| `ast-grep`                      | [`references/rule_reference.md`](ast-grep/references/rule_reference.md)   | `2,754` |
 | `codebase-design`               | [`DEEPENING.md`](codebase-design/DEEPENING.md)                            |   `537` |
 | `codebase-design`               | [`DESIGN-IT-TWICE.md`](codebase-design/DESIGN-IT-TWICE.md)                |   `609` |
 | `codebase-design`               | [`SKILL.md`](codebase-design/SKILL.md)                                    | `1,349` |
