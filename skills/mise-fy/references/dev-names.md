@@ -1,6 +1,6 @@
 # Services across repos, by name
 
-Covers: when, the parts, adding it to a repo, rules, worktrees and branches, monorepos, the docs a repo needs, limits, on failure.
+Covers: when, the parts, adding it to a repo, rules, worktrees and branches, monorepos, browser apps, the docs a repo needs, limits, on failure.
 
 A service calls a service in another repo by its name, `https://<service>.<project>.localhost:8443`, written once in `[env]` as `<NAME>_URL`. No config holds another repo's path or port. It builds
 on [`dev.md`](dev.md): every rule there holds unless this page says otherwise. Verified on mise 2026.12.5 and pitchfork 2.38.0, on macOS and Linux.
@@ -163,6 +163,17 @@ https://api.<worktree>.acme-api.localhost:8443  a linked worktree of it, named b
 One `mise.toml` at the git root, as in `dev.md`. mise exports `<NAME>_URL` for each of its HTTP daemons, so its services read each other's with no line in `[env]`. Another repo writes
 `https://ledger.acme-platform.localhost:8443` and depends on `acme-platform/ledger`.
 
+## Browser apps
+
+- **The browser treats each repo as its own site.** A call from a page of one repo to a service of another needs CORS headers from that service, and a `SameSite` cookie does not go with
+  it; inside one repo both work. A frontend sends such calls through its own dev server, which passes them on to `API_URL` (Vite `server.proxy`, Next.js `rewrites`): a few lines in the
+  frontend's config.
+- **A dev server that checks the host of a request refuses the proxy's names** until its allow-list holds them, the worktree names too (Next.js:
+  `allowedDevOrigins: ["*.<project>.localhost", "*.*.<project>.localhost"]`). Vite accepts `.localhost` names as it is.
+- **A list of allowed origins in another repo** (CORS origins, redirect URIs) holds the frontend's main origin, with `:8443`: `https://web.acme-web.localhost:8443`. A worktree of the
+  frontend has another origin, which the list lacks: a login from it answers 400. Keep such a list in `[env]`, not in a daemon's `env`: one line in that service's `mise.local.toml` then
+  adds an origin. (why: a `[daemons.<name>]` block there must repeat the whole declaration; one with only the changed key fails with "requires run".)
+
 ## Docs in the repo
 
 The repo must run without this skill. Add to `AGENTS.md` (and the same in the README's "Run it locally"), adapted to the repo:
@@ -186,8 +197,6 @@ A README that has a "debug in the foreground" section says to debug the service 
 - **Each machine runs `mise run setup` once per repo.** Until then the repo's names do not answer.
 - **One project label per repo.** Two repos or two worktrees whose labels are the same get no hostname; `pitchfork proxy status` lists them under Conflicts.
 - **The address holds `:8443`.** `pitchfork proxy setup` also redirects port 443, so a URL typed without the port works too.
-- **The browser treats each repo as its own site.** A `SameSite` cookie does not go from a page of one repo to an API of another; inside one repo it does. A frontend that needs it sends those
-  calls through its own server (a dev-server proxy to `API_URL`).
 - **Python 3.13 and later reject the proxy's certificates** ("Missing Authority Key Identifier", pitchfork 2.38). Such a client turns the strict flag off for local runs
   (`ctx.verify_flags &= ~ssl.VERIFY_X509_STRICT`). Python 3.12 and Node accept them.
 - **One clone of a repo per machine.** A second clone cannot register the same `namespace`: give it its own in its `mise.local.toml`. Worktrees need nothing. The clone of the fresh-clone smoke
