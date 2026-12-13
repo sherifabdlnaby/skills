@@ -5,7 +5,7 @@ Covers: when, the parts and why each, adding it to a repo, rules, limits, on fai
 A service that runs in a container calls the services on the host with the same `<NAME>_URL` as a host process, a `https://*.localhost` name or a `127.0.0.1` port, with no host network. Each compose
 project keeps its own network: a container reaches a container of another project through the host, by name. It builds on [`dev-names.md`](dev-names.md) and on
 [Compose in `dev.md`](dev.md#compose); read those first. Verified with Alpine and Debian images on OrbStack (macOS), and on Linux with rootful Docker, rootless Docker, and Podman 4.9 through its
-Docker socket.
+Docker socket (one compose project per machine, see [Limits](#limits)).
 
 ## When
 
@@ -85,6 +85,8 @@ Docker socket.
 - **A container that mounts the `dev-host-relay` volume reaches every port on the host's `127.0.0.1`.** Only `net` mounts it.
 - **`net` needs `NET_ADMIN`**, a permission inside that one container, and an image with iptables TPROXY support.
 - **`net` carries TCP only.** A UDP packet to `127.0.0.1` (e.g. StatsD) stays in the container and does not reach the host.
+- **Podman 4.9 runs one compose project per machine.** With two, a container that stops in one project ends `docker compose up --abort-on-container-exit` in the other, so every
+  container service on the machine restarts. Docker, rootful and rootless, keeps the projects apart.
 - Untested: Docker Desktop, Colima, Windows.
 
 ## On failure
