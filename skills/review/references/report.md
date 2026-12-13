@@ -26,7 +26,7 @@ Steps: the five of [Every review](../SKILL.md#every-review), then `V3` (the chan
 - correctness: <what the subagent or pass found>
 - no-comments, no-docs: <result>
 - past the diff: <callers read, what they need>
-- tests: `<command>` <result>; <mutation result>
+- tests: `<command>` <result>; no-tests: <result>
 - findings checked: <n kept>, <n dropped and the proof>
 - `V3`: <what ran, what it showed>
 

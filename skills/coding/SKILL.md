@@ -6,7 +6,7 @@ description: >
 license: MIT
 metadata:
   author: sherifabdlnaby
-  version: "0.10.0"
+  version: "0.11.0"
 ---
 
 # coding
@@ -102,12 +102,21 @@ Default, except `T1` and `T3` (firm): a weak test costs more as code builds on i
 
 - `T1` **Test behavior, not implementation**: a test fails when the behavior breaks and passes when only the internals change. Drive it through the public interface of the unit that owns the behavior,
   and derive the expected value from the requirement, never from the code under test. A tautological test is a checksum: correct and broken code pass it alike. Signs: it asserts the value a mock was
-  told to return, computes the expected value with the code under test, snapshots what the code just wrote, or only checks that nothing throws.
-- `T2` **Cover the behavior change**: each behavior the change adds or changes gets a test; a copy or config tweak does not. An input variant gets its own test only when the spec names it or the code
-  handles it on its own path. A bug fix gets a regression test you saw fail without the fix.
+  told to return or behavior the mock implements, computes the expected value with the code under test or a helper both sides share, snapshots what the code just wrote, or only checks that nothing
+  throws. A "never happens" test passes for its own reason: pair it with a case where it does happen. Assert the error type callers branch on, not its message.
+- `T2` **Cover the behavior change**: each behavior the change adds or changes gets a test; a copy or config tweak does not, nor what the type checker or the framework already guarantees. An input
+  variant gets its own test only when the spec names it or the code handles it on its own path. A bug fix gets a regression test you saw fail without the fix, on the bug's assertion (a fixture or
+  import error is not the bug).
 - `T3` **Deterministic**: the test sets every input, the time included: pass the clock in or patch it, and read no `now()` in a test. No sleeps, live network, or test-order dependence. A flaky test
   is a bug to fix, not to retry.
-- `T4` **Lowest layer that shows it, few mocks**: test where the behavior lives. Mock what is slow or not yours (network, clock, a third-party service).
+- `T4` **Lowest layer that shows it, few mocks**: test where the behavior lives. Mock what is slow or not yours (network, clock, a third-party service), shaped like the real one: from a recorded
+  response, its types, or its docs. Assert what the real code does, never the mock.
+- `T5` **No change detectors**: a test that fails only on a deliberate change catches no bug: a constant asserted to its own value, exact copy, a grep of source text, a copied export or file list,
+  a check that deleted code stays deleted. Test the behavior that depends on the decision; for a removal callers can see, test what they get now (a removed flag errors). Code that must never come back
+  gets a lint (`V5`). Exact output stays tested when it is the contract (a golden file, a wire format).
+- `T6` **One owner per contract**: each contract has one test, at the strongest boundary that reaches it. Another layer earns a test only for a risk the owner cannot reach. Add a row to an existing
+  table or fixture in place of a near duplicate; each row takes its own code path.
+- `T7` **No test-only seams**: production code carries no export, flag, hook, or method that only tests call. Test at the real boundary, and delete the seam with its test.
 
 To cut low-value tests from a diff, use the **no-tests** skill.
 
