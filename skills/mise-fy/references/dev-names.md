@@ -106,8 +106,21 @@ https://api.<worktree>.acme-api.localhost:8443  a linked worktree of it, named b
 - **`dev:down` stops this repo's daemons only.** The services it started in other repos keep running; stop them in their repo.
 - **Daemons trust the proxy's CA through env.** pitchfork gives each daemon `PITCHFORK_CA_FILE` and `NODE_EXTRA_CA_CERTS`. Another runtime gets its own variable in `run`:
   `run = 'REQUESTS_CA_BUNDLE="$PITCHFORK_CA_FILE" exec python worker.py'`.
-- **Tasks, tests and the shell are not daemons:** pitchfork gives them no CA variable. A test or script that calls a name gets one from `[env]`: `NODE_USE_SYSTEM_CA = "1"` for Node 24, and
-  the CA file for another runtime, e.g. `SSL_CERT_FILE = "{{ env.PITCHFORK_STATE_DIR | default(value=xdg_state_home ~ '/pitchfork') }}/proxy/ca.pem"`. curl reads the system store.
+
+  | Runtime                                    | Reads the CA file from                                                                                                                  |
+  | ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
+  | Node, Bun                                  | `NODE_EXTRA_CA_CERTS`, which pitchfork sets                                                                                             |
+  | Deno                                       | `DENO_CERT`                                                                                                                             |
+  | Python                                     | `REQUESTS_CA_BUNDLE` (`requests`), `SSL_CERT_FILE` (httpx), `GRPC_DEFAULT_SSL_ROOTS_FILE_PATH` (grpcio)                                 |
+  | Go on Linux, Rust with rustls-native-certs | `SSL_CERT_FILE`, in place of the system's roots                                                                                         |
+  | Java                                       | no variable and no PEM: a copy of the JDK's `cacerts` with the CA added (`keytool -importcert`), passed as `-Djavax.net.ssl.trustStore` |
+  | PHP curl                                   | `php -d curl.cainfo=<file>`                                                                                                             |
+
+- **Tasks, tests and the shell are not daemons:** pitchfork gives them no CA variable. The CA file is
+  `{{ env.PITCHFORK_STATE_DIR | default(value=xdg_state_home ~ '/pitchfork') }}/proxy/ca.pem`. curl reads the system store.
+  - **`[env]` takes only a variable that adds to the trust roots:** `NODE_EXTRA_CA_CERTS` with the CA file, or `NODE_USE_SYSTEM_CA = "1"` (Node 22.23 and 24).
+  - **A variable that replaces the trust roots goes in the `env` of the one task that calls a name** (`SSL_CERT_FILE`, `REQUESTS_CA_BUNDLE`, etc.), never in `[env]`. (why: `[env]`
+    reaches every child of every task; `mise install` inside `mise run setup` and `uv sync` then trust only the proxy's CA and fail with "invalid peer certificate: UnknownIssuer".)
 - **A service sees `Host: localhost:<port>`.** The proxy sends the name in `X-Forwarded-Host` and `X-Forwarded-Proto`, and mise gives a service its own address as `<NAME>_URL`. An app that
   builds absolute URLs or checks its host reads those.
 - **Debug a service as a daemon.** The name follows the daemon only: a copy started by hand gets no name, and a call to the name starts the daemon again. Put the debugger flag in `[env]` of
@@ -171,5 +184,7 @@ A README that has a "debug in the foreground" section says to debug the service 
 - **`missing_dependency`** from `mise run dev`, or **"Unknown project"** from a name -> that repo never ran on this machine: `mise run setup` (or `mise run dev`) in it.
 - **A name does not answer** -> `mise x -- pitchfork proxy doctor` names the failed part, and `mise run setup:proxy` repairs it. After a reboot, `mise run dev` in any repo starts the supervisor.
 - **TLS errors from a service** -> its runtime does not read `NODE_EXTRA_CA_CERTS`; pass `PITCHFORK_CA_FILE` in its own variable (see Rules).
-- **TLS errors from a test, a task or the shell** -> it is not a daemon: set its CA variable in `[env]` (see Rules).
+- **TLS errors from a test, a task or the shell** -> it is not a daemon: set its CA variable (see Rules).
+- **"invalid peer certificate: UnknownIssuer" from `mise install`, `uv` or another download** -> `[env]` holds a variable that replaces the trust roots (`SSL_CERT_FILE`, etc.): move it to the
+  task that needs it (see Rules).
 - **A name answers 404** -> the daemon is not registered yet: `mise run dev` in its repo (or `mise daemons register`). The name of a new worktree can take a second or two after its first start.
