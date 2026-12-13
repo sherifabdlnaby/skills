@@ -93,6 +93,7 @@ https://api.<worktree>.acme-api.localhost:8443  a linked worktree of it, named b
 - **The other repo runs once on the machine before it has a name.** Its `mise run setup` or `mise run dev` registers it. Until then `depends` on its ID fails, and its address answers "Unknown
   project".
 - **`depends` by ID is the start order, not the address.** It starts the main checkout's service. A stopped service also starts on the first request to its name.
+- **Other repos start the declaration that the machine last saw.** After a change to a `[daemons]` block (a `git pull` too), run `mise run dev` or `mise daemons register` in that repo.
 - **A daemon with `expect` and `bump` has its port in `$PORT` only, inside the daemon.** mise exports no `<NAME>_PORT` for it, and pitchfork's `{{ port }}` is the port it asked for, not
   always the port it got (mise 2026.12.6). An app that reads its port from its own variable gets it in `run`: `run = 'GATEWAY_PORT="$PORT" exec node src/server.js'`. Use `<NAME>_URL` in the
   shell and in tests. Never set `url` on such a daemon: mise renders it from the port it asked for.
