@@ -26,7 +26,7 @@ Docker socket (one compose project per machine, see [Limits](#limits)).
    The service names stay the same in every repo: the compose project name keeps them apart.
    - **A repo that already has a compose file keeps it** (`dev.md` rule 1), with its file name and its service names. Add `net` from the asset, give the service that calls the host the
      lines of `app`, and set `net`'s alias to that service's name. An image whose `CMD` is a reloader gets `command:` with the plain process.
-2. **The daemon in `mise.toml`**, with the address and the ID of each service the container calls ([`dev-names.md`](dev-names.md#add-it-to-a-repo) step 3):
+2. **The daemon in `mise.toml`**, with the address of each service the container calls, and the ID of each one it cannot start without ([`dev-names.md`](dev-names.md#add-it-to-a-repo) step 3):
 
    ```toml
    [env]
@@ -39,7 +39,6 @@ Docker socket (one compose project per machine, see [Limits](#limits)).
    ready_cmd = { run = "curl -sf -m 2 http://127.0.0.1:$PORT/health", timeout = "2m" }
    stop_signal = { signal = "SIGTERM", timeout = "30s" }
    watch = ["src/**", "Dockerfile", "compose.yaml"] # a restart rebuilds the image (--build)
-   depends = ["acme-api/api"]
    retry = 3
    ```
 

@@ -21,7 +21,7 @@ All of it is built into mise and pitchfork ([URLs and worktrees](https://mise.jd
 | pitchfork's proxy                     | the machine, once           | a hostname for each daemon that has a `port` and no `proxy = false`; HTTPS with a trusted CA |
 | `[daemons_settings] namespace`        | each repo                   | the `<project>` part of its hostnames and of its daemon IDs                                  |
 | `<NAME>_URL` in `[env]`               | the repo that calls         | the address of a service in another repo, by name                                            |
-| `depends = ["<project>/<service>"]`   | the daemon that calls       | `mise run dev` starts that service too, in its own repo                                      |
+| `depends = ["<project>/<service>"]`   | the daemon that calls       | `mise run dev` starts a service that this one cannot start without, in its own repo          |
 | `mise.local.toml`                     | one worktree, not committed | that worktree's own `<NAME>_URL`                                                             |
 
 ```text
@@ -45,20 +45,24 @@ https://api.<worktree>.acme-api.localhost:8443  a linked worktree of it, named b
    replaces `dev.md` rules 2 and 5 for these daemons. Presets and other non-HTTP daemons keep the port block, and a custom one keeps `proxy = false`.
    - **A daemon with a second port keeps the port block on both** (`port` and `ports.<name>`, `dev.md` rule 2): mise refuses `expect` and `bump` next to `ports.<name>` ("ports cannot
      be combined with pitchfork's structured port"). Still drop `proxy = false`: `port` gets the name, and the probes read `$<NAME>_PORT`.
-3. **Write the address of each service in another repo, and depend on it by ID.** Both are names: the address is `<service>.<project>`, the ID is `<project>/<service>`, with the other repo's
-   `namespace` as `<project>`. The variable is `<SERVICE>_URL`, with the owner in front (`ACME_API_URL`) when this repo has a daemon of that name. (why: mise exports `<NAME>_URL` for
-   the repo's own daemons, and an `[env]` line of that name replaces it with no warning.)
+3. **Write the address of each service in another repo; list in `depends` only what this service cannot start without.** Both are names: the address is `<service>.<project>`, the ID
+   is `<project>/<service>`, with the other repo's `namespace` as `<project>`. The variable is `<SERVICE>_URL`, with the owner in front (`ACME_API_URL`) when this repo has a daemon of
+   that name. (why: mise exports `<NAME>_URL` for the repo's own daemons, and an `[env]` line of that name replaces it with no warning.)
+   - **In `depends`:** a service that has only a port (the broker or datastore of another repo), and a service that this one calls while it starts.
+   - **Not in `depends`:** a service that this one calls only when a request comes in. The first request to its name starts it, with its own `depends`. (why: an ID that is not
+     registered on the machine, or that fails to start, stops the start of this service and of everything above it.)
 
    ```toml
    [env]
-   API_URL = "https://api.acme-api.localhost:8443"
+   API_URL = "https://api.acme-api.localhost:8443" # called per request: not in depends
+   KAFKA_BROKERS = "127.0.0.1:9092"                # a port only: its ID is in depends
 
    [daemons.web]
    run = "exec node src/server.js --port $PORT"
    port = { expect = [3000], bump = true }
    ready_cmd = "curl -sf -m 2 http://127.0.0.1:$PORT/health"
    watch = ["src/**"]
-   depends = ["acme-api/api"]
+   depends = ["acme-bus/kafka"]
    retry = 3
    ```
 
@@ -97,9 +101,9 @@ https://api.<worktree>.acme-api.localhost:8443  a linked worktree of it, named b
   shows: read it in the [audit](env-and-secrets.md#audit).
 - **The other repo runs once on the machine before it has a name.** Its `mise run setup` or `mise run dev` registers it. Until then `depends` on its ID fails, and its address answers "Unknown
   project".
-- **`depends` by ID is the start order, not the address.** It starts the main checkout's service. A stopped service also starts on the first request to its name.
-- **A dependency that fails to start stops the start of everything above it**, across repos ("Dependency failed, aborting remaining starts"). To work without that repo,
-  `mise.local.toml` holds a copy of the calling daemon's whole block without that ID.
+- **`depends` by ID starts the main checkout's service and waits until it is ready.** It lists only what a service cannot start without (step 3): one ID that fails to start stops
+  the start of everything above it, across repos ("Dependency failed, aborting remaining starts"). Every other service starts on the first request to its name; a start that takes
+  more than 30 s answers that request with 502 (see [Limits](#limits)).
 - **A start from another repo runs the daemon only.** A `depends` on its ID and a request to its name skip the `dev:setup` of the service's repo: the service then runs with no schema
   or no certificate, and its ready check can still pass. Setup that the service cannot run without goes on the daemon (`dev.md` rule 9).
 - **A daemon with `expect` and `bump` has its port in `$PORT` only, inside the daemon:** mise exports no `<NAME>_PORT` for it. An app that reads its port from its own variable gets
@@ -166,7 +170,7 @@ https://api.<worktree>.acme-api.localhost:8443  a linked worktree of it, named b
 ## Monorepo
 
 One `mise.toml` at the git root, as in `dev.md`. mise exports `<NAME>_URL` for each of its HTTP daemons, so its services read each other's with no line in `[env]`. Another repo writes
-`https://ledger.acme-platform.localhost:8443` and depends on `acme-platform/ledger`.
+`https://ledger.acme-platform.localhost:8443`, and its ID is `acme-platform/ledger`.
 
 ## Browser apps
 
@@ -187,13 +191,14 @@ The repo must run without this skill. Add to `AGENTS.md` (and the same in the RE
 ```markdown
 ## Local services across repos
 
-- `mise run dev` starts this repo's services and the services of other repos they depend on. `mise daemons urls` prints this repo's URLs: `https://<service>.[<worktree>.]<project>.localhost:8443`.
-- A service in another repo is reached by name. `[env]` in `mise.toml` holds its address as `<NAME>_URL`, and the daemon that calls it lists `<project>/<service>` in `depends`. Code reads the
-  variable, never a hostname, a port, or a path to the other repo.
+- `mise run dev` starts this repo's services, and the services of other repos that they cannot start without. A request to the name of any other service starts it.
+  `mise daemons urls` prints this repo's URLs: `https://<service>.[<worktree>.]<project>.localhost:8443`.
+- A service in another repo is reached by name. `[env]` in `mise.toml` holds its address as `<NAME>_URL`. `depends` lists its ID, `<project>/<service>`, only when the service that
+  calls it cannot start without it (a broker, a datastore, a call at start). Code reads the variable, never a hostname, a port, or a path to the other repo.
 - A new HTTP service is a `[daemons.<name>]` block with `port = { expect = [<n>], bump = true }` that listens on `$PORT`. Every service may ask for the same port.
 - A worktree calls the main checkout of other repos. To call another repo's worktree, put its address in `[env]` of this worktree's `mise.local.toml`
   (`https://<service>.<its worktree folder>.<project>.localhost:8443`), then `mise daemons restart <service>`.
-- The names need pitchfork's proxy on this machine, and each repo set up once, the repos this one depends on too. `mise run setup` does both. `mise x -- pitchfork proxy doctor` checks the proxy.
+- The names need pitchfork's proxy on this machine, and each repo set up once, the repos this one calls too. `mise run setup` does both. `mise x -- pitchfork proxy doctor` checks the proxy.
 ```
 
 A README that has a "debug in the foreground" section says to debug the service as a daemon instead (see Rules).
@@ -215,7 +220,7 @@ Nobody can answer the password prompt (a cloud machine with no sudo, an agent wi
 - **The address holds `:8443`, and the port is part of the origin.** The address without the port (the 443 redirect of `pitchfork proxy setup`) is another origin, and it is not there
   on every machine. Write and open the address with the port.
 - **A first request to a stopped service waits 30 s for its start** (`proxy.auto_start_timeout`), then answers 502 while the start goes on; a request after the start answers. A
-  caller gets the 502, not a longer wait: `mise run dev` or a `depends` on its ID starts a slower service (a first build, an image pull) and waits for its ready check.
+  caller of a slower service (a first build, an image pull) gets that 502, not a longer wait: `mise run dev` in that service's repo starts it and waits for its ready check.
 - **The proxy waits 120 s for the response headers**, then answers 504 (pitchfork 2.38 has no setting for it). A response that takes longer sends its headers first.
 - **Python 3.13 and later reject the proxy's certificates** ("Missing Authority Key Identifier", pitchfork 2.38). Such a client turns the strict flag off for local runs
   (`ctx.verify_flags &= ~ssl.VERIFY_X509_STRICT`). Python 3.12 and Node accept them.
@@ -230,7 +235,8 @@ Nobody can answer the password prompt (a cloud machine with no sudo, an agent wi
 
 ## On failure
 
-- **`missing_dependency`** from `mise run dev`, or **"Unknown project"** from a name -> that repo never ran on this machine: `mise run setup` (or `mise run dev`) in it.
+- **`missing_dependency`** from `mise run dev`, or **"Unknown project"** from a name -> that repo never ran on this machine: `mise run setup` (or `mise run dev`) in it. To start
+  without that repo, `mise.local.toml` holds a copy of the daemon's whole block without the ID.
 - **A name does not answer** -> `mise x -- pitchfork proxy doctor` names the failed part, and `mise run setup:proxy` repairs it. After a reboot, `mise run dev` in any repo starts the supervisor.
   Where `setup:proxy` fails on the password, see [A machine with no root](#a-machine-with-no-root).
 - **TLS errors from a service** -> its runtime does not read `NODE_EXTRA_CA_CERTS`; pass `PITCHFORK_CA_FILE` in its own variable (see Rules).

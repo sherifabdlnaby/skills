@@ -268,7 +268,7 @@ services:
       Docker doctor check
 - [ ] One port block: `base = B+k` and `stride = 10` on every daemon, the block named in a comment
 - [ ] Custom daemons: the plain process with `exec` and its port in the command, `watch`, `proxy = false`, `ready_cmd` and `health_cmd` (not on compose) with a timeout, `depends`
-- [ ] A service in another repo, or names for the browser: [`dev-names.md`](dev-names.md#add-it-to-a-repo)
+- [ ] A service in another repo, or names for the browser: [`dev-names.md`](dev-names.md#add-it-to-a-repo); `depends` on another repo only for what a daemon cannot start without
 - [ ] `retry = 3` on every daemon but oneshots, never `true`
 - [ ] Shared setup in tasks that `dev:setup` lists and the entry tasks depend on, safe to repeat; a oneshot daemon only for the rule 9 cases
 - [ ] The `dev:*` tasks from the asset; tests that need services use `depends = ["dev"]`
