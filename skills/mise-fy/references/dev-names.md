@@ -97,7 +97,7 @@ https://api.<worktree>.acme-api.localhost:8443  a linked worktree of it, named b
 - **Code reads `<NAME>_URL`, never a hostname or a port.** `[env]` gives it to the shell, tasks, and every daemon. The same value works on the host and in a container.
 - **No path to another repo, in any committed file.** The machine finds a service by its name, wherever its repo is cloned.
 - **The other repo runs once on the machine before it has a name.** Its `mise run setup` or `mise run dev` registers it. Until then `depends` on its ID fails, and its address answers "Unknown
-  project".
+  project". On a new machine, `mise run setup` runs in every repo first, in any order, then `mise run dev`.
 - **`depends` by ID is the start order, not the address.** It starts the main checkout's service. A stopped service also starts on the first request to its name.
 - **Other repos start the declaration that the machine last saw.** After a change to a `[daemons]` block (a `git pull` too), run `mise run dev` or `mise daemons register` in that repo.
 - **A daemon with `expect` and `bump` has its port in `$PORT` only, inside the daemon.** mise exports no `<NAME>_PORT` for it, and pitchfork's `{{ port }}` is the port it asked for, not
@@ -255,6 +255,7 @@ Nobody can answer the password prompt (a cloud machine with no sudo, an agent wi
 ## On failure
 
 - **`missing_dependency`** from `mise run dev`, or **"Unknown project"** from a name -> that repo never ran on this machine: `mise run setup` (or `mise run dev`) in it.
+  pitchfork's own `help:` line (add the daemon to `pitchfork.toml`) does not apply.
 - **A name does not answer** -> `mise x -- pitchfork proxy doctor` names the failed part, and `mise run setup:proxy` repairs it. After a reboot, `mise run dev` in any repo starts the supervisor.
   Where `setup:proxy` fails on the password, see [A machine with no root](#a-machine-with-no-root).
 - **TLS errors from a service** -> its runtime does not read `NODE_EXTRA_CA_CERTS`; pass `PITCHFORK_CA_FILE` in its own variable (see Rules).
