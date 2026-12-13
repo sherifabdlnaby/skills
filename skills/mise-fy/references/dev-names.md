@@ -123,7 +123,7 @@ https://api.<worktree>.acme-api.localhost:8443  a linked worktree of it, named b
   fixed port in `[env]`, under the app's own variable (`KAFKA_BROKERS = "127.0.0.1:9092"`). A caller cannot tell who listens on a fixed port: when another program holds it (macOS AirPlay on
   7000, a port that OrbStack forwards), the connection opens and the caller talks to that program.
 - **The repo that owns a service with no name** takes step 1 and the `mise daemons register` of step 4. Its daemon keeps the port block, with the well-known port as its base, and
-  `proxy = false`. A well-known port of 5000 or 7000 is not kept: `dev.md` rule 2 wins, the daemon takes a base from the project's block, and its callers write that port. (why: on
+  `proxy = false`. The daemon does not keep a well-known port of 5000 or 7000: `dev.md` rule 2 wins, it takes a base from the project's block, and its callers write that port. (why: on
   macOS AirPlay holds both, so the daemon does not start there.) It needs no `setup:proxy` unless one of its daemons has a name. Its README gives callers the address and the ID.
   Its probes speak its protocol. A line protocol with no client tool takes bash's `/dev/tcp`:
   `ready_cmd = '''bash -c 'exec 3<>/dev/tcp/127.0.0.1/$LEDGER_PORT && echo PING >&3 && read -t 2 -r r <&3 && [[ $r == PONG* ]]' '''`. (why: a probe that only opens the port
@@ -268,8 +268,7 @@ Nobody can answer the password prompt (a cloud machine with no sudo, an agent wi
   Linux a reboot removes the redirect. `mise run setup` does not put it back: `pitchfork proxy doctor` passes with `[warn] standard port`, so `setup:proxy` ends early
   (`mise x -- pitchfork proxy setup --yes` does, until the next reboot). Write and open the address with the port.
 - **A first request to a stopped service waits 30 s for its start** (`proxy.auto_start_timeout`), then answers 502 while the start goes on; a request after the start answers. A
-  caller gets the 502, not a longer wait: a service that starts slower (a first build, an image pull) is started by `mise run dev` or a `depends` on its ID, which wait for its
-  ready check.
+  caller gets the 502, not a longer wait: `mise run dev` or a `depends` on its ID starts a slower service (a first build, an image pull) and waits for its ready check.
 - **The proxy waits 120 s for the response headers**, counted from the start of the request, then answers 504. pitchfork 2.38 has no setting for it. A route that computes for longer
   before its first byte, a gRPC stream whose first message comes later, and an upload that takes longer all fail by name and pass by port. A service with such a response sends its headers
   first (Node `res.flushHeaders()`, gRPC `SendHeader`).

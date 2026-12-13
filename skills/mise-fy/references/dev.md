@@ -276,10 +276,10 @@ services:
 - **A save right after a `watch` restart is missed.** pitchfork drops a change within about 10s of the restart it caused. Save again, or `mise daemons restart <name>`.
 - **Right after `dev`, the last daemon's port shows without `(active)`.** pitchfork marks ports a few seconds later; `Status: running` is the signal.
 - **`mise daemons urls` lists `project: https://<project>.localhost`** with the proxy off. Only the proxy serves it; `mise daemons status` shows the ports without it.
-- **`mise daemons prune --yes` keeps the state of a checkout whose parent folder is gone too** (e.g. a worktree folder `<id>/<repo>` removed whole): "keeping state that may still
-  be in use; prune without --yes to decide". Without `--yes` it asks, so it needs a terminal. What it prunes is mise's state of the checkout, and it stops a daemon of it that
-  still runs. It leaves the row in `pitchfork list` (`mise x -- pitchfork clean` removes it, and sets the stopped daemons of every project to `available`), an empty state dir,
-  the `[namespaces.<label>]` entry in `~/.config/pitchfork/config.toml`, and a compose daemon's containers, volumes, network and image (see Safety).
+- **`mise daemons prune --yes` keeps the state of a checkout whose parent folder is gone too** (e.g. a worktree folder `<id>/<repo>` removed whole): "keeping state that may still be in use; prune
+  without --yes to decide". Without `--yes` it asks, so it needs a terminal. It prunes mise's state of the checkout and stops a daemon of it that still runs. It leaves the row in `pitchfork list`
+  (`mise x -- pitchfork clean` removes it, and sets the stopped daemons of every project to `available`), an empty state dir, the `[namespaces.<label>]` entry in `~/.config/pitchfork/config.toml`, and
+  a compose daemon's containers, volumes, network and image (see Safety).
 - **The Redis preset has no Windows build.**
 
 ## Checklist
