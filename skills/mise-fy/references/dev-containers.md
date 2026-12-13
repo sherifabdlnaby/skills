@@ -66,6 +66,8 @@ Docker socket.
 - **Mount the CA and point the runtime at it**, as in the asset. pitchfork sets `PITCHFORK_CA_FILE` for the daemon. `create_host_path: false` makes a missing CA an error, not an empty folder.
   The asset's `SSL_CERT_FILE` is a placeholder: set the variable that each library in the app reads, more than one when it has more than one (the table in
   [`dev-names.md`](dev-names.md#rules)). `requests`, grpcio and PHP's curl do not read `SSL_CERT_FILE`.
+- **A broker or a datastore of another repo has the same address as on the host:** `127.0.0.1` and its fixed port (`KAFKA_BROKERS = "127.0.0.1:9092"`), passed with no value like a
+  `<NAME>_URL`. The relay carries it. A container that calls only such ports, and no `https://` name, needs no CA mount and no CA variable.
 - **The [compose rules in `dev.md`](dev.md#compose) hold:** a crash must end the daemon (`init: true`, no reloader in the container, `; exit 1`), and no `health_cmd`.
 - **`docker compose down` before each `up`, and `--pids-limit=-1` on the relay, are for Podman.** Podman cannot replace `net` while `app` uses its network, and its Docker API gives a
   `docker run` container a limit of no extra processes. Both are harmless on Docker.
