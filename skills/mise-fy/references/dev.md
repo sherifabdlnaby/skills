@@ -246,6 +246,8 @@ services:
   in `mise.local.toml`, with a copy of its whole `[daemons.<name>]` block and the new port, then `mise daemons restart <name>`. A block with only `port` fails ("requires run, task,
   image, preset, or project"). A repo that calls the port by its number needs the new number in `[env]` of its own `mise.local.toml`. It is rare and loud for the owner, so no code
   guards against it.
+- **"all predefined address pools have been fully subnetted".** Each checkout with a compose daemon holds one Docker network, also after `dev:down`, and Docker's default pools hold
+  about 30. Fix: `docker compose down` in the checkouts that are stopped (their volumes stay).
 - **"exceeds 65535 for this worktree".** `B` is too high for a high slot. Fix: keep `B + 5119 ≤ 65535`.
 - **Named ports sit outside the port block.** A preset's, unset, is its default plus the worktree offset, and that clashes between projects; a fixed number collides across worktrees. Custom
   daemons take `ports.<name>` too (mise 2026.11.6+). Fix: give each one a slot like `port`, `ports.<name> = { auto = true, base = <B+k>, stride = 10 }`.
