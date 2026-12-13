@@ -282,6 +282,8 @@ Nobody can answer the password prompt (a cloud machine with no sudo, an agent wi
   pitchfork's own `help:` line (add the daemon to `pitchfork.toml`) does not apply.
 - **A name does not answer** -> `mise x -- pitchfork proxy doctor` names the failed part, and `mise run setup:proxy` repairs it. After a reboot, `mise run dev` in any repo starts the supervisor.
   Where `setup:proxy` fails on the password, see [A machine with no root](#a-machine-with-no-root).
+- **"Failed to bind proxy server to port 8443"** in the output of `mise run dev`, which still exits 0 and prints the addresses -> another program holds 8443, and no name answers.
+  Stop that program, then `mise x -- pitchfork supervisor stop` (it stops every project's daemons) and `mise run dev`: the proxy does not come back by itself.
 - **TLS errors from a service** -> its runtime does not read `NODE_EXTRA_CA_CERTS`; pass `PITCHFORK_CA_FILE` in its own variable (see Rules).
 - **TLS errors from a test, a task or the shell** -> it is not a daemon: set its CA variable (see Rules).
 - **"invalid peer certificate: UnknownIssuer" from `mise install`, `uv` or another download** -> `[env]` holds a variable that replaces the trust roots (`SSL_CERT_FILE`, etc.): move it to the
