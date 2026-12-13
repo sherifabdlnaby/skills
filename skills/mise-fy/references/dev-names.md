@@ -125,6 +125,8 @@ https://api.<worktree>.acme-api.localhost:8443  a linked worktree of it, named b
 - **`dev:down` stops this repo's daemons only.** The services it started in other repos keep running; stop them in their repo.
 - **`dev:down` does not keep a service down.** The first request to its name and any `depends` on its ID start it again: stop its callers first. `mise x -- pitchfork disable <project>/<service>`
   keeps it down until `pitchfork enable`: its name answers 502, and `depends` skips it.
+- **No command starts or stops every repo of a machine.** `mise run dev` in a repo starts what it depends on, so the repos that no other repo depends on start the rest, and
+  `mise run dev:down` runs in each repo. `mise x -- pitchfork list` shows every daemon of the machine, from any folder.
 - **Daemons trust the proxy's CA through env.** pitchfork gives each daemon `PITCHFORK_CA_FILE` and `NODE_EXTRA_CA_CERTS`. Another runtime gets its own variable in `run`:
   `run = 'REQUESTS_CA_BUNDLE="$PITCHFORK_CA_FILE" exec python worker.py'`.
 

@@ -45,7 +45,7 @@ Docker socket (one compose project per machine, see [Limits](#limits)).
    ```
 
 3. **The relay task**, listed in `dev:setup` so every `mise run dev` makes sure the relay runs. It is safe to run again and from any repo: the first repo to run it starts the one relay, and Docker
-   restarts it with the engine.
+   restarts it with the engine. No `dev:down` stops it: `docker stop dev-host-relay` does.
 
    ```toml
    [tasks."dev:relay"]
