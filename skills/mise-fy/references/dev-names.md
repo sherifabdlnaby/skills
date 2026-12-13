@@ -114,15 +114,14 @@ https://api.<worktree>.acme-api.localhost:8443  a linked worktree of it, named b
   asked for.
 - **A gRPC service sets `proxy_protocol = "h2c"`.** The proxy sends HTTP/1.1 to a service unless told otherwise, and a gRPC server rejects that (the name answers 502). Such a daemon takes
   no WebSocket. A client calls `<service>.<project>.localhost:8443` with TLS and the proxy's CA; one that opens a plaintext channel needs a switch in its code, with the flag in `[env]`
-  next to the address (`BILLING_TLS = "true"`). The probes call the daemon's own port, in plaintext:
-  `ready_cmd = "grpcurl -plaintext -max-time 2 127.0.0.1:$PORT grpc.health.v1.Health/Check"`.
+  next to the address (`BILLING_TLS = "true"`).
 - **A plain TCP or UDP service has a port, not a name** (a datastore, a broker, a line protocol): the proxy carries HTTP, and TLS that it passes through (`proxy_tls = "passthrough"`). A datastore
   belongs to one repo, and another repo calls the service that owns it. When another repo must reach such a port, the caller lists the ID in `depends` and writes `127.0.0.1` and the
   fixed port in `[env]`, under the app's own variable (`KAFKA_BROKERS = "127.0.0.1:9092"`).
 - **The repo that owns a service with no name** takes step 1 and the `mise daemons register` of step 5, and no `setup:proxy` unless one of its daemons has a name. Its daemon keeps
   the port block and `proxy = false`, with the well-known port as its base (not 5000 or 7000, `dev.md` rule 2). Its README gives callers the address and the ID.
-- **`dev:down` stops this repo's daemons only, and does not keep them down.** The services it started in other repos keep running, and a request to a name or a `depends` on an ID
-  starts a stopped service again. `mise x -- pitchfork disable <project>/<service>` keeps one down until `pitchfork enable`.
+- **`dev:down` stops this repo's daemons only, and does not keep them down:** a request to a name or a `depends` on an ID starts a stopped service again.
+  `mise x -- pitchfork disable <project>/<service>` keeps one down until `pitchfork enable`.
 - **Daemons trust the proxy's CA through env.** pitchfork gives each daemon `PITCHFORK_CA_FILE` and `NODE_EXTRA_CA_CERTS`. Another runtime gets its own variable in `run`:
   `run = 'REQUESTS_CA_BUNDLE="$PITCHFORK_CA_FILE" exec python worker.py'`.
 
@@ -139,7 +138,7 @@ https://api.<worktree>.acme-api.localhost:8443  a linked worktree of it, named b
   `{{ env.PITCHFORK_STATE_DIR | default(value=xdg_state_home ~ '/pitchfork') }}/proxy/ca.pem`. curl reads the system store.
   - **`[env]` takes only a variable that adds to the trust roots:** `NODE_EXTRA_CA_CERTS` with the CA file, or `NODE_USE_SYSTEM_CA = "1"` (Node 22.23 and 24).
   - **A variable that replaces the trust roots goes in the `env` of the one task that calls a name** (`SSL_CERT_FILE`, `REQUESTS_CA_BUNDLE`, etc.), never in `[env]`. (why: `[env]`
-    reaches every child of every task, and `mise install` and `uv sync` then trust only the proxy's CA.)
+    reaches every child of every task; `mise install` and `uv sync` then trust only the proxy's CA and fail with "UnknownIssuer".)
 - **WebSocket and SSE go through the proxy.** A WebSocket address is the name with `wss://` (`wss://realtime.acme-realtime.localhost:8443/ws`).
 - **A service sees `Host: localhost:<port>`.** The proxy sends the name in `X-Forwarded-Host` and `X-Forwarded-Proto`, and mise gives a service its own address as `<NAME>_URL`. An app that
   builds absolute URLs or checks its host reads those.
@@ -161,8 +160,8 @@ https://api.<worktree>.acme-api.localhost:8443  a linked worktree of it, named b
   `mise run dev` in the other worktree gives it that name. `mise daemons register` alone does not: the name then answers 502.
 
 - **A service with no name has another port in a worktree.** Read it from `mise run dev:status` there, and write it in the caller's `mise.local.toml`.
-- **A worktree of a service that reads a queue or a topic takes messages from the main checkout:** both read the main checkout's broker. For the time of the branch, keep main's
-  consumer down, in the main checkout: `mise x -- pitchfork disable <project>/<service>`, then `mise run dev:down`. After the branch: `mise x -- pitchfork enable <project>/<service>`.
+- **A worktree of a service that reads a queue or a topic takes messages from the main checkout:** both read main's broker. For the time of the branch, in the main checkout:
+  `mise x -- pitchfork disable <project>/<service>`, then `mise run dev:down`; `pitchfork enable` after.
 - `mise.local.toml` goes in `.gitignore`.
 
 ## Monorepo
@@ -202,11 +201,8 @@ A README that has a "debug in the foreground" section says to debug the service 
 ## A machine with no root
 
 With no terminal and a `sudo` that asks for a password (an agent, a cloud machine), `setup:proxy` turns the proxy on, skips the password step and exits 0; a second run changes
-nothing. `pitchfork proxy doctor` stays red on the certificate.
-
-- **The names work on `:8443`,** for daemons (the CA through their env) and for containers (the mount).
-- **Nothing there reads the CA from the system store:** curl gets `--cacert <CA file>`, and a task or a test its CA variable (see Rules).
-- **A person with a terminal and no `sudo` rights** runs `mise run setup </dev/null`, so the task does not ask.
+nothing. The names then work on `:8443` for daemons and containers, and `pitchfork proxy doctor` stays red on the certificate. Nothing there reads the CA from the system store:
+curl gets `--cacert <CA file>`, and a task or a test its CA variable (see Rules). A person with a terminal and no `sudo` rights runs `mise run setup </dev/null`.
 
 ## Limits
 
@@ -233,7 +229,5 @@ nothing. `pitchfork proxy doctor` stays red on the certificate.
 - **A name does not answer** -> `mise x -- pitchfork proxy doctor` names the failed part, and `mise run setup:proxy` repairs it. After a reboot, `mise run dev` in any repo starts the supervisor.
 - **TLS errors from a service** -> its runtime does not read `NODE_EXTRA_CA_CERTS`; pass `PITCHFORK_CA_FILE` in its own variable (see Rules).
 - **TLS errors from a test, a task or the shell** -> it is not a daemon: set its CA variable (see Rules).
-- **"invalid peer certificate: UnknownIssuer" from `mise install`, `uv` or another download** -> `[env]` holds a variable that replaces the trust roots (`SSL_CERT_FILE`, etc.): move it to the
-  task that needs it (see Rules).
 - **A name answers 404** -> the daemon is not registered yet: `mise run dev` in its repo (or `mise daemons register`). The name of a new worktree can take a second or two after its first start.
 - **A name answers 502** -> its daemon does not start: `mise run dev` in that checkout, then `mise daemons logs <name>`.
