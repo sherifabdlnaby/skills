@@ -4,7 +4,8 @@ Covers: when, the parts and why each, adding it to a repo, rules, limits, on fai
 
 A service that runs in a container calls the services on the host with the same `<NAME>_URL` as a host process, a `https://*.localhost` name or a `127.0.0.1` port, with no host network. Each compose
 project keeps its own network: a container reaches a container of another project through the host, by name. It builds on [`dev-names.md`](dev-names.md) and on
-[Compose in `dev.md`](dev.md#compose); read those first. Verified on OrbStack (macOS), and on Linux with rootful Docker, rootless Docker, and Podman 4.9 through its Docker socket.
+[Compose in `dev.md`](dev.md#compose); read those first. Verified with Alpine and Debian images on OrbStack (macOS), and on Linux with rootful Docker, rootless Docker, and Podman 4.9 through its
+Docker socket.
 
 ## When
 
@@ -13,11 +14,11 @@ project keeps its own network: a container reaches a container of another projec
 
 ## Parts
 
-| Part                    | Where                                   | Why                                                                                                                                                                       |
-| ----------------------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `net` (gost)            | each `compose.yaml`                     | `*.localhost` and `127.0.0.1` in a container mean the container. `net` owns the app's network and sends a loopback connection that nothing in it listens on to the relay. |
-| `dev-host-relay` (gost) | one container per machine               | On macOS the engine runs in a VM, so the container's host is not the Mac. The relay runs with host network in the engine and connects to the host's `127.0.0.1`.          |
-| `dev-host-relay` volume | Docker, shared by every compose project | Holds the relay's Unix socket, so no port is published.                                                                                                                   |
+| Part                    | Where                                   | Why                                                                                                                                                                                                                                                                                                                                                                             |
+| ----------------------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `net` (gost)            | each `compose.yaml`                     | `*.localhost` and `127.0.0.1` in a container mean the container. `net` owns the app's network and sends a loopback connection that nothing in it listens on to the relay. It is also the DNS server of that network: it answers `*.localhost` with `127.0.0.1` and passes every other name to the engine's DNS, because only Alpine images resolve `*.localhost` by themselves. |
+| `dev-host-relay` (gost) | one container per machine               | On macOS the engine runs in a VM, so the container's host is not the Mac. The relay runs with host network in the engine and connects to the host's `127.0.0.1`.                                                                                                                                                                                                                |
+| `dev-host-relay` volume | Docker, shared by every compose project | Holds the relay's Unix socket, so no port is published.                                                                                                                                                                                                                                                                                                                         |
 
 ## Add it to a repo
 

@@ -1,6 +1,7 @@
 # Lets app call services on the host's 127.0.0.1 (https://*.localhost names and ports) with no
-# host network. net owns app's network: a loopback connection that nothing in it listens on goes
-# to the same port on the host, through the machine's relay container (the dev:relay task).
+# host network. net owns app's network: it answers *.localhost names with 127.0.0.1, and a loopback
+# connection that nothing in it listens on goes to the same port on the host, through the machine's
+# relay container (the dev:relay task).
 services:
   net:
     image: gogost/gost@sha256:f266f957c6e4f8d433ed23202a5745fa4969d08f3f0ef034fb9357345e16ad67 # 3.3; the same image as in dev:relay
@@ -9,13 +10,16 @@ services:
     volumes: ["dev-host-relay:/relay:ro"]
     environment: { GOST_LOGGER_LEVEL: warn }
     ports: ["127.0.0.1:${PORT:?run through mise}:8000"] # PORT: the daemon's own port, set by pitchfork
-    healthcheck: { test: ["CMD-SHELL", "netstat -ltn | grep -q 127.0.0.1:15001"], interval: 5s, start_period: 30s, start_interval: 200ms }
+    healthcheck: { test: ["CMD-SHELL", "netstat -ltn | grep 127.0.0.1:15001 && netstat -lun | grep 127.0.0.1:53"], interval: 5s, start_period: 30s, start_interval: 200ms }
     entrypoint:
       - sh
       - -c
       - >-
+        dns=$$(awk '$$1 == "nameserver" { print $$2; exit }' /etc/resolv.conf) &&
+        echo "nameserver 127.0.0.1" > /etc/resolv.conf &&
         iptables -t mangle -A PREROUTING -i lo -p tcp -d 127.0.0.1 -m socket --nowildcard -j RETURN &&
         iptables -t mangle -A PREROUTING -i lo -p tcp -d 127.0.0.1 -j TPROXY --on-ip 127.0.0.1 --on-port 15001 &&
+        { gost -L "dns://127.0.0.1:53/$$dns?hosts=.localhost:127.0.0.1" -L "dns://127.0.0.1:53/$$dns?hosts=.localhost:127.0.0.1&mode=tcp" & } &&
         exec gost -L "red://127.0.0.1:15001?tproxy=true" -F relay+unix:///relay/sock
 
   app:
