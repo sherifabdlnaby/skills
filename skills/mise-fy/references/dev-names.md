@@ -32,8 +32,8 @@ https://api.<worktree>.acme-api.localhost:8443  a linked worktree of it, named b
 ## Add it to a repo
 
 1. **Name the project and its daemons.** The label is unique on the machine: `<org>-<repo>`, never a generic word. A repo with one service names the daemon after the repo
-   (`acme/web`: `[daemons.web]`, so `web.acme-web` and `acme-web/web`); a monorepo names each daemon after its app folder, and a datastore or broker takes the name of its kind (`postgres`,
-   `kafka`). (why: another repo can then write the name before this repo has one.)
+   (`acme/web`: `[daemons.web]`), a monorepo names each daemon after its app folder, and a datastore or broker takes the name of its kind (`postgres`, `kafka`). (why: another repo can
+   then write the name before this repo has one.)
 
    ```toml
    [daemons_settings]
@@ -43,15 +43,11 @@ https://api.<worktree>.acme-api.localhost:8443  a linked worktree of it, named b
 2. **HTTP daemons take a name and the next free port.** Drop `proxy = false`, and replace the port block with `port = { expect = [<n>], bump = true }`: pitchfork tries `<n>` and moves up while
    it is taken, so every repo and every worktree can ask for the same port. pitchfork sets `$PORT`: an app that reads it needs no port flag, and `ready_cmd` and `health_cmd` probe `$PORT`. This
    replaces `dev.md` rules 2 and 5 for these daemons. Presets and other non-HTTP daemons keep the port block, and a custom one keeps `proxy = false`.
-   - **A daemon with a second port** (an HTTP port and one more in one process) lists both: `port = { expect = [8126, 8125], bump = true }`. The first one gets the name. `run` and the
-     probes read `$PORT0` and `$PORT1`, and when one port is taken both move up by the same step. (verified on mise 2026.12.6)
-   - **The port block on every port** (`port` and `ports.<name>`, `dev.md` rule 2) stays where the list does not fit: a task, the shell or another repo reads the second port (mise
-     exports no variable for a port of the list, and a taken port moves the service with no error), or it is a UDP port (`bump` tests TCP only). mise refuses `expect` and `bump` next
-     to `ports.<name>` ("ports cannot be combined with pitchfork's structured port"). Still drop `proxy = false`: `port` gets the name, and the probes read `$<NAME>_PORT`. E.g. a
-     broker with a management UI: `port` is the UI, which gets the name, and `ports.amqp` is the port that other repos write (`127.0.0.1:5672`).
+   - **A daemon with a second port keeps the port block on both** (`port` and `ports.<name>`, `dev.md` rule 2): mise refuses `expect` and `bump` next to `ports.<name>` ("ports cannot
+     be combined with pitchfork's structured port"). Still drop `proxy = false`: `port` gets the name, and the probes read `$<NAME>_PORT`.
 3. **Write the address of each service in another repo, and depend on it by ID.** Both are names: the address is `<service>.<project>`, the ID is `<project>/<service>`, with the other repo's
-   `namespace` as `<project>`. The variable is `<SERVICE>_URL`, with the owner in front (`ACME_API_URL`) when this repo has a daemon of that name or calls two services of that
-   name. (why: mise exports `<NAME>_URL` for each of the repo's own daemons, and an `[env]` line of that name replaces the repo's own address with no warning.)
+   `namespace` as `<project>`. The variable is `<SERVICE>_URL`, with the owner in front (`ACME_API_URL`) when this repo has a daemon of that name. (why: mise exports `<NAME>_URL` for
+   the repo's own daemons, and an `[env]` line of that name replaces it with no warning.)
 
    ```toml
    [env]
@@ -86,8 +82,8 @@ https://api.<worktree>.acme-api.localhost:8443  a linked worktree of it, named b
    ```
 
    - `pitchfork proxy doctor` fails while the supervisor is stopped, so the task starts it first. A supervisor that already runs is left alone.
-   - The supervisor loads proxy settings when it starts, so the task stops it once, with the daemons of every project (see Safety in `dev.md`). The next `mise run dev` starts it again.
-     It stops it also when `proxy setup` fails. (why: a supervisor that keeps running has the proxy off, and `mise run dev` then prints addresses that refuse connections.)
+   - The supervisor loads proxy settings when it starts, so the task stops it once, also when `proxy setup` fails, with the daemons of every project (see Safety in `dev.md`). The next
+     `mise run dev` starts it again.
    - `mise daemons register` tells the machine about this repo's services without starting them, so another repo can depend on them and call them.
    - A CI job that starts the stack runs `setup` first. An agent that cannot answer the password prompt still adds the task: when `mise x -- pitchfork proxy doctor` fails, it tells the user to
      run `mise run setup`.
