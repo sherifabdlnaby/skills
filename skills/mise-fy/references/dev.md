@@ -255,6 +255,8 @@ services:
   in `mise.local.toml`, with a copy of its whole `[daemons.<name>]` block and the new port, then `mise daemons restart <name>`. A block with only `port` fails ("requires run, task,
   image, preset, or project"). A repo that calls the port by its number needs the new number in `[env]` of its own `mise.local.toml`. It is rare and loud for the owner, so no code
   guards against it.
+- **"port N is already in use …, but no process holding it could be found".** A container of this compose daemon outlived its supervisor (a kill, or a stop through systemd) and
+  still holds the published port. `mise run dev` and `dev:down` do not remove it. Fix: `mise x -- docker compose down` in that checkout, then `mise run dev`.
 - **"all predefined address pools have been fully subnetted".** Each checkout with a compose daemon holds one Docker network, also after `dev:down`, and Docker's default pools hold
   about 30. Fix: `docker compose down` in the checkouts that are stopped (their volumes stay).
 - **"exceeds 65535 for this worktree".** `B` is too high for a high slot. Fix: keep `B + 5119 ≤ 65535`.
