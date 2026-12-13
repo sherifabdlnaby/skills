@@ -124,9 +124,10 @@ run = "APP_MODE=test mise x -- go test ./..."
 - **The local files alone are a complete answer.** `.env.local` (or `.env.<mode>.local`) needs no tool: git ignores it, the loader reads it, and mise redacts it when mise is the loader. A new
   secret gets a line with an empty value in `.env`, so the next person sees what to set, and the user puts the value in their `.env.local`. With mise as the loader, write the line as
   `KEY=${KEY:-}`: a plain `KEY=` replaces the variable that CI passes with an empty one.
-- **What the local files cost:** plaintext on disk, each person gets the values by hand, and every task sees every secret. Suggest a store only when the user names one of these as a problem.
-- **A store goes through fnox, run by mise** ([Secrets with fnox](#secrets-with-fnox)). The same route serves a team with no store that wants its secrets in the repo as ciphertext. Offer it, and
-  add it only after a yes.
+- **Where the local files already hold the secrets, the user brings up a store, never you.** The reply says where the value goes and stops there: no store, no fnox, no "if this becomes a problem". The
+  user brings it up when they ask for a store, name the one they have, or name a problem with the local files (plaintext on disk, values shared by hand, every task sees every secret).
+- **Then a store goes through fnox, run by mise** ([Secrets with fnox](#secrets-with-fnox)). The same route serves a team with no store that wants its secrets in the repo as ciphertext. Offer
+  it, and add it only after a yes.
 - **Production gets its secrets from the platform**, as OS variables. mise and fnox serve the laptop and CI.
 
 ## Secrets with fnox
