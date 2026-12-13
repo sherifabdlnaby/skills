@@ -6,8 +6,8 @@ skill's own `SKILL.md` is its documentation. A skill marked *(overrides)* has fr
 [`skills-overrides.json`](../../skills-overrides.json); its text is upstream's.
 
 <p>
-  <img src="https://img.shields.io/badge/All%20SKILL.md-21%2C675%20tokens-2f80ed?style=flat-square" alt="All SKILL.md: 21,675 tokens" />
-  <img src="https://img.shields.io/badge/All%20Markdown-40%2C664%20tokens-2ea44f?style=flat-square" alt="All Markdown: 40,664 tokens" />
+  <img src="https://img.shields.io/badge/All%20SKILL.md-22%2C643%20tokens-2f80ed?style=flat-square" alt="All SKILL.md: 22,643 tokens" />
+  <img src="https://img.shields.io/badge/All%20Markdown-41%2C632%20tokens-2ea44f?style=flat-square" alt="All Markdown: 41,632 tokens" />
 </p>
 
 Token estimates use tiktoken's `o200k_base` encoding. `SKILL.md` is the entry prompt; the total adds every
@@ -17,6 +17,7 @@ than read, so they are left out.
 | Skill                                                             | Upstream                                                        | SKILL.md |    Total |
 | ----------------------------------------------------------------- | --------------------------------------------------------------- | -------: | -------: |
 | [`ast-grep`](ast-grep/)                                           | [ast-grep/agent-skill](https://github.com/ast-grep/agent-skill) |  `3,994` |  `6,748` |
+| [`ast-grep-outline`](ast-grep-outline/)                           | [ast-grep/agent-skill](https://github.com/ast-grep/agent-skill) |    `968` |    `968` |
 | [`codebase-design`](codebase-design/)                             | [mattpocock/skills](https://github.com/mattpocock/skills)       |  `1,349` |  `2,495` |
 | [`correct`](correct/) *(overrides)*                               | [cursor/plugins](https://github.com/cursor/plugins)             |    `499` |    `499` |
 | [`domain-modeling`](domain-modeling/)                             | [mattpocock/skills](https://github.com/mattpocock/skills)       |    `803` |  `2,069` |
@@ -36,6 +37,7 @@ than read, so they are left out.
 | ------------------------------- | ------------------------------------------------------------------------- | ------: |
 | `ast-grep`                      | [`SKILL.md`](ast-grep/SKILL.md)                                           | `3,994` |
 | `ast-grep`                      | [`references/rule_reference.md`](ast-grep/references/rule_reference.md)   | `2,754` |
+| `ast-grep-outline`              | [`SKILL.md`](ast-grep-outline/SKILL.md)                                   |   `968` |
 | `codebase-design`               | [`DEEPENING.md`](codebase-design/DEEPENING.md)                            |   `537` |
 | `codebase-design`               | [`DESIGN-IT-TWICE.md`](codebase-design/DESIGN-IT-TWICE.md)                |   `609` |
 | `codebase-design`               | [`SKILL.md`](codebase-design/SKILL.md)                                    | `1,349` |
