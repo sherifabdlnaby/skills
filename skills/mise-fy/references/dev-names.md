@@ -43,6 +43,8 @@ https://api.<worktree>.acme-api.localhost:8443  a linked worktree of it, named b
 2. **HTTP daemons take a name and the next free port.** Drop `proxy = false`, and replace the port block with `port = { expect = [<n>], bump = true }`: pitchfork tries `<n>` and moves up while
    it is taken, so every repo and every worktree can ask for the same port. pitchfork sets `$PORT`: an app that reads it needs no port flag, and `ready_cmd` and `health_cmd` probe `$PORT`. This
    replaces `dev.md` rules 2 and 5 for these daemons. Presets and other non-HTTP daemons keep the port block, and a custom one keeps `proxy = false`.
+   - **A daemon that also has `ports.<name>`** (an HTTP port and a second port in one process or one compose project) keeps the port block on every port: mise refuses `expect` and `bump`
+     next to `ports` ("ports cannot be combined with pitchfork's structured port"). Still drop `proxy = false`: `port` gets the name, and the probes read `$<NAME>_PORT`.
 3. **Write the address of each service in another repo, and depend on it by ID.** Both are names: the address is `<service>.<project>`, the ID is `<project>/<service>`, with the other repo's
    `namespace` as `<project>`.
 
