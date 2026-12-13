@@ -7,7 +7,7 @@ license: MIT
 argument-hint: "[loose|balanced|strict] [PR number or URL]"
 metadata:
   author: sherifabdlnaby
-  version: "0.10.0"
+  version: "0.11.0"
 ---
 
 # review
@@ -36,8 +36,9 @@ prompt they wrote counts). When a rule or another skill loads this one (e.g. cod
 
 1. **Correctness, in a fresh context.** Save the diff to a file and start one subagent with the task and that file. Tell it to focus on correctness: wrong behavior, broken callers, lost
    guarantees, each with the input or state that fails. It runs while you do the next steps. Without a subagent, make a separate bug-only pass yourself.
-2. **Comments and docs**, unless this session already did them. Run **no-comments** and **no-docs** on the diff under review, at every level. At `strict`, when the user asked for the review,
-   tell no-comments to run its comment-sicko subagent; otherwise load them anyway, and no-comments does the pass in its own context. A non-author asks both for a report only.
+2. **Comments, docs, and UI**, unless this session already did them. Run **no-comments** and **no-docs** on the diff under review, at every level, and **no-ui-slop** when the diff changes UI. At
+   `strict`, when the user asked for the review, tell no-comments to run its comment-sicko subagent; otherwise load them anyway, and no-comments does the pass in its own context. A non-author asks
+   each for a report only.
 3. **Past the diff.** A deleted line is a Chesterton's fence: name what it guaranteed and where the new code still does. For a changed signature, return shape, or precondition, read its callers.
 4. **Tests.** Run **no-tests** on the diff's tests; a non-author asks it for a report only. Hold the tests the diff lacks to coding's Tests rules, and run the tests for the changed area.
 5. **Name the failure, then judge.** Check each finding, the subagent's too, against the current tree. Each finding names its failure: the input, state, or next change that breaks. Reproduce it when
