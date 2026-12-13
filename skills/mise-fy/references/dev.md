@@ -15,8 +15,13 @@ older one lacks keys this page uses, such as `url` (pitchfork 2.36+).) Verified 
 - **One pitchfork supervisor serves every project of the user.** Restarting it (`pitchfork supervisor stop`, `supervisor start --force`, a proxy setting change) stops the daemons of every project.
   Start and stop daemons through `mise daemons …` or the `dev:*` tasks, which act on one project.
 - **Data lives outside the checkout**, in mise's state dir (`data_dir` in `mise daemons ls --json`), so `git clean` never touches it. Deleting it is `dev:reset`'s job.
+- **Data, ports and the compose project follow the checkout's path, not its branch.** A new worktree on a path that was used before gets the database of the old one: delete it first
+  (`dev:reset`). A moved worktree (`git worktree move`) is a new checkout, with empty data and new ports: run `mise run dev:down` before the move, and after it make each install that
+  holds absolute paths again (e.g. a Python `.venv`, which `deps` reports as up to date).
 - **Daemons outlive the shell and the checkout.** Nothing stops them when the terminal closes. Run `mise run dev:down` in a worktree before removing it, and for a compose daemon also
-  `docker compose down --volumes` (its containers, volumes and network stay after `dev:down`). `mise daemons prune` removes the state
+  `docker compose down --volumes` (its containers, volumes and network stay after `dev:down`). When the folder is gone already, stop its daemons by ID
+  (`mise x -- pitchfork stop <ID>`, with the ID from `mise x -- pitchfork list`) and its compose project by name (`docker compose -p <project> down --volumes`, with the name from
+  `docker ps -a`). `mise daemons prune` removes the state
   of checkouts that are gone, for every project on the machine: read `mise daemons prune --dry-run` first, and leave it alone on a machine that other people share.
 
 ## Cheat sheet
