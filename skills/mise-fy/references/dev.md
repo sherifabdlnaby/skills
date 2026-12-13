@@ -144,7 +144,7 @@ Every project with daemons exposes the same set. Copy it from [`assets/mise.toml
 | `dev:status`                    | The state of the dev environment, without starting anything.                                                                                               |
 | `dev:logs [names…]`             | Follow the logs (history first; `-n 50` skips old lines). Ctrl+C closes the view only.                                                                     |
 | `dev:down [names…]`             | Stop; the data is kept.                                                                                                                                    |
-| `dev:reset <name>`              | Stop one daemon and delete its data, behind `confirm`. A compose daemon needs its own (see [Compose](#compose)).                                           |
+| `dev:reset <name>`              | Stop one daemon and delete its data, behind `confirm`. A compose daemon needs its own branch (see [Compose](#compose)).                                    |
 
 - **Thin wrappers.** Each task `run`s `mise daemons <cmd>`. A `usage` arg (`var=#true double_dash="automatic"`) takes names and flags, `{{usage.daemons | join(sep=' ')}}` puts them in `run`
   (with a spec, args no longer append on their own), and `complete` lists the daemon names from `mise daemons ls --json` (`mise daemons` itself doesn't complete them). The `join` splits an arg that
@@ -229,9 +229,9 @@ services:
   `"docker compose ps --format 'table {% raw %}{{.Service}}\t{{.Status}}\t{{.Ports}}{% endraw %}'"`.
 - **A task that calls `docker compose` gives it every variable the file requires.** The port block's variables reach tasks. A variable that exists only inside the daemon does not (`$PORT` of
   a daemon with `expect` and `bump`, `PITCHFORK_CA_FILE`): put a placeholder in front, `PORT=0 docker compose ps`. (why: compose reads the whole file for every command.)
-- **`dev:reset` for a compose daemon:** `mise daemons stop <name>`, then `docker compose down --volumes`. (why: its data is in compose volumes, not in a `data_dir`, so the asset's
-  `dev:reset` reports that it keeps no data.) Where several daemons share the compose project, `down` empties all of them: remove that one service and its volume
-  (`docker compose rm -sf db`, then `docker volume rm "${COMPOSE_PROJECT_NAME}_db-data"`).
+- **`dev:reset <name>` gets a branch for the compose daemon's name**, ahead of the asset's `data_dir` lookup: `mise daemons stop <name>`, then `docker compose down --volumes`. (why: its data is in
+  compose volumes, not in a `data_dir`, so the asset's task reports that it keeps no data.) Where several daemons share the compose project, `down` empties all of them: remove that one service and its
+  volume (`docker compose rm -sf db`, then `docker volume rm "${COMPOSE_PROJECT_NAME}_db-data"`).
 - **Docker is a prerequisite:** declare it as a `[doctor.checks]` probe (see [prerequisite checks](reference-setup-and-patterns.md#prerequisite-checks)).
 
 ## Notes & gotchas:
