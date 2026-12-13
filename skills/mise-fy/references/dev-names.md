@@ -93,92 +93,56 @@ https://api.<worktree>.acme-api.localhost:8443  a linked worktree of it, named b
 ## Rules
 
 - **Code reads `<NAME>_URL`, never a hostname or a port.** `[env]` gives it to the shell, tasks, and every daemon. The same value works on the host and in a container.
-- **No path to another repo, in any committed file.** The machine finds a service by its name, wherever its repo is cloned. A git-ignored `.env` can hold such a path, which no
-  diff shows (e.g. the CA file of another repo's service): the service then fails to start where that repo is in another folder. Read the local `.env` in the
-  [audit](env-and-secrets.md#audit), and tell the user.
+- **No path to another repo, in any committed file.** The machine finds a service by its name, wherever its repo is cloned. A git-ignored `.env` can hold such a path, which no diff
+  shows: read it in the [audit](env-and-secrets.md#audit).
 - **The other repo runs once on the machine before it has a name.** Its `mise run setup` or `mise run dev` registers it. Until then `depends` on its ID fails, and its address answers "Unknown
-  project". On a new machine, `mise run setup` runs in every repo first, in any order, then `mise run dev`.
+  project".
 - **`depends` by ID is the start order, not the address.** It starts the main checkout's service. A stopped service also starts on the first request to its name.
-- **A dependency that fails to start stops the start of everything above it**, across repos, and also when the direct dependency already runs: pitchfork starts the whole chain
-  ("Dependency failed, aborting remaining starts"). One broken repo stops `mise run dev` in every repo that reaches it. Repair that repo: the output names its daemon and its
-  error. To work without it until then, `mise.local.toml` holds a copy of the calling daemon's whole block without that ID.
+- **A dependency that fails to start stops the start of everything above it**, across repos ("Dependency failed, aborting remaining starts"). To work without that repo,
+  `mise.local.toml` holds a copy of the calling daemon's whole block without that ID.
 - **A start from another repo runs the daemon only.** A `depends` on its ID and a request to its name skip the `dev:setup` of the service's repo: the service then runs with no schema
-  or no certificate, and its ready check can still pass. Setup that the service cannot run without goes on the daemon (`dev.md` rule 9): its `init` for setup of that one process
-  (`init = "{{ mise_bin }} run dev:cert"`, never a bare `mise`), or a oneshot daemon with `task = "dev:setup"` that the service lists in `depends`.
-- **Other repos start the declaration that the machine last saw.** After a change to a `[daemons]` block (a `git pull` too), run `mise run dev` or `mise daemons register` in that repo.
-- **A daemon with `expect` and `bump` has its port in `$PORT` only, inside the daemon.** mise exports no `<NAME>_PORT` for it, and pitchfork's `{{ port }}` is the port it asked for, not
-  always the port it got (mise 2026.12.6). An app that reads its port from its own variable gets it in `run`: `run = 'GATEWAY_PORT="$PORT" exec node src/server.js'`. Use `<NAME>_URL` in the
-  shell and in tests. Never set `url` on such a daemon: mise renders it from the port it asked for.
+  or no certificate, and its ready check can still pass. Setup that the service cannot run without goes on the daemon (`dev.md` rule 9).
+- **A daemon with `expect` and `bump` has its port in `$PORT` only, inside the daemon:** mise exports no `<NAME>_PORT` for it. An app that reads its port from its own variable gets
+  it in `run` (`run = 'GATEWAY_PORT="$PORT" exec node src/server.js'`), and the shell and tests use `<NAME>_URL`. Never set `url` on such a daemon: mise renders it from the port it
+  asked for.
 - **A gRPC service sets `proxy_protocol = "h2c"`.** The proxy sends HTTP/1.1 to a service unless told otherwise, and a gRPC server rejects that (the name answers 502). Such a daemon takes
-  no WebSocket.
-  - **A client calls `<service>.<project>.localhost:8443` with TLS and the proxy's CA.** A client that opens a plaintext channel needs a switch in its code, since no env variable turns
-    TLS on: `[env]` holds it next to the address (`BILLING_ADDR = "billing.acme-billing.localhost:8443"`, `BILLING_TLS = "true"`).
-  - **The probes call the daemon's own port, in plaintext:** `ready_cmd = "grpcurl -plaintext -max-time 2 127.0.0.1:$PORT grpc.health.v1.Health/Check"`, with `grpcurl` in `[tools]`.
+  no WebSocket. A client calls `<service>.<project>.localhost:8443` with TLS and the proxy's CA; one that opens a plaintext channel needs a switch in its code, with the flag in `[env]`
+  next to the address (`BILLING_TLS = "true"`). The probes call the daemon's own port, in plaintext:
+  `ready_cmd = "grpcurl -plaintext -max-time 2 127.0.0.1:$PORT grpc.health.v1.Health/Check"`.
 - **A plain TCP or UDP service has a port, not a name** (a datastore, a broker, a line protocol): the proxy carries HTTP, and TLS that it passes through (below). A datastore
   belongs to one repo, and another repo calls the service that owns it. When another repo must reach such a port, the caller lists the ID in `depends` and writes `127.0.0.1` and the
-  fixed port in `[env]`, under the app's own variable (`KAFKA_BROKERS = "127.0.0.1:9092"`). A caller cannot tell who listens on a fixed port: when another program holds it (macOS AirPlay on
-  7000, a port that OrbStack forwards), the connection opens and the caller talks to that program.
-- **The repo that owns a service with no name** takes step 1 and the `mise daemons register` of step 4. Its daemon keeps the port block, with the well-known port as its base, and
-  `proxy = false`. The daemon does not keep a well-known port of 5000 or 7000: `dev.md` rule 2 wins, it takes a base from the project's block, and its callers write that port. (why: on
-  macOS AirPlay holds both, so the daemon does not start there.) It needs no `setup:proxy` unless one of its daemons has a name. Its README gives callers the address and the ID.
-  Its probes speak its protocol. A line protocol with no client tool takes bash's `/dev/tcp`:
-  `ready_cmd = '''bash -c 'exec 3<>/dev/tcp/127.0.0.1/$LEDGER_PORT && echo PING >&3 && read -t 2 -r r <&3 && [[ $r == PONG* ]]' '''`. (why: a probe that only opens the port
-  passes on any program that holds it.)
-- **A service that speaks TLS from its first byte can have a name:** `proxy_tls = "passthrough"` on its daemon (e.g. a TLS line protocol; Postgres 17 with clients that set
-  `sslnegotiation=direct`). The proxy reads the name from the TLS hello and passes the bytes on, on the host and from a container. Use it where callers must follow a worktree of the
-  service: the name follows the checkout, a port does not. It is no reason to put TLS on a datastore that has none.
-  - **The daemon** has the TLS port as `port` and no `proxy = false`: the proxy passes to the first port, never to a `ports.<name>`. mise exports its `<NAME>_URL` with `https://`,
-    whatever the protocol. (verified on pitchfork 2.38, Linux)
-  - **The certificate** holds the name of this checkout, and the proxy's CA signs it. The daemon's `init` makes it: the name is the host in the daemon's own `$<NAME>_URL`, and the CA's
-    key is `ca-key.pem` next to `$PITCHFORK_CA_FILE`. (why: each worktree has another name, and callers in other repos already trust that CA.)
-  - **A caller** connects to `<service>.<project>.localhost:8443`, sends that name as the TLS server name, and verifies with `PITCHFORK_CA_FILE` (a container: the mounted CA). No
-    file holds a path into the other repo.
-- **`dev:down` stops this repo's daemons only.** The services it started in other repos keep running; stop them in their repo.
-- **`dev:down` does not keep a service down.** The first request to its name and any `depends` on its ID start it again: stop its callers first. `mise x -- pitchfork disable <project>/<service>`
-  keeps it down until `pitchfork enable`: its name answers 502, and `depends` skips it.
-- **One command stops every project of the machine:** `mise x -- pitchfork stop --all --force`, from any repo. It stops a service before the services it depends on, so no caller
-  starts one again. The proxy stays up, and so does the relay of the containers (`docker stop dev-host-relay`). `mise daemons stop --all` stops this project only.
-- **No command starts every repo.** `mise run dev` in a repo starts what it depends on, so the repos that no other repo depends on start the rest. `mise x -- pitchfork list` shows
-  every daemon of the machine, from any folder.
-- **A person can let idle services stop:** `mise x -- pitchfork settings set --global proxy.idle_timeout 30m`, then one supervisor restart (it stops every project's daemons, see
-  Safety in `dev.md`). A service that a request to its name started then stops after that time with no request through the proxy, with what it started through `depends`. What
-  `mise run dev` started stays, and so does a service that a running one depends on. No task sets it: it is the person's own setting.
-- **After a reboot only the relay container runs**, and every daemon that ran shows `errored` in `mise daemons ls` and `pitchfork list`. That is normal: `mise run dev` in any repo
-  starts the supervisor and the proxy, and a request to a name starts its stack.
-- **`mise x -- pitchfork boot enable`, once per machine, starts the supervisor at boot** (on Linux a systemd user unit; a person's choice, no task runs it). The proxy and most
-  services that ran come back with no command. The unit holds the path of the pitchfork version that wrote it, and its supervisor runs `init` and `run` with systemd's `PATH`
-  (`dev.md` rule 9). Stop that supervisor with `mise x -- pitchfork supervisor stop`: a kill or `systemctl stop` can leave the containers of compose daemons running, on their ports.
+  fixed port in `[env]`, under the app's own variable (`KAFKA_BROKERS = "127.0.0.1:9092"`).
+- **The repo that owns a service with no name** takes step 1 and the `mise daemons register` of step 4, and no `setup:proxy` unless one of its daemons has a name. Its daemon keeps
+  the port block and `proxy = false`, with the well-known port as its base (not 5000 or 7000, `dev.md` rule 2). Its README gives callers the address and the ID.
+- **A service that speaks TLS from its first byte can have a name:** `proxy_tls = "passthrough"` on its daemon, with the TLS port as `port` and no `proxy = false`. The proxy reads
+  the name from the TLS hello and passes the bytes on. Its certificate holds the name of the checkout and is signed by the proxy's CA (`ca-key.pem` next to `$PITCHFORK_CA_FILE`), so
+  a caller verifies with `PITCHFORK_CA_FILE` and no file holds a path into the other repo. (verified on pitchfork 2.38, Linux)
+- **`dev:down` stops this repo's daemons only, and does not keep them down.** The services it started in other repos keep running, and a request to a name or a `depends` on an ID
+  starts a stopped service again. `mise x -- pitchfork disable <project>/<service>` keeps one down until `pitchfork enable`.
 - **Daemons trust the proxy's CA through env.** pitchfork gives each daemon `PITCHFORK_CA_FILE` and `NODE_EXTRA_CA_CERTS`. Another runtime gets its own variable in `run`:
   `run = 'REQUESTS_CA_BUNDLE="$PITCHFORK_CA_FILE" exec python worker.py'`.
 
-  | Runtime                                    | Reads the CA file from                                                                                                                  |
-  | ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
-  | Node, Bun                                  | `NODE_EXTRA_CA_CERTS`, which pitchfork sets                                                                                             |
-  | Deno                                       | `DENO_CERT`                                                                                                                             |
-  | Python                                     | `REQUESTS_CA_BUNDLE` (`requests`), `SSL_CERT_FILE` (httpx), `GRPC_DEFAULT_SSL_ROOTS_FILE_PATH` (grpcio)                                 |
-  | Go on Linux, Rust with rustls-native-certs | `SSL_CERT_FILE`, in place of the system's roots                                                                                         |
-  | Java                                       | no variable and no PEM: a copy of the JDK's `cacerts` with the CA added (`keytool -importcert`), passed as `-Djavax.net.ssl.trustStore` |
-  | PHP curl                                   | `php -d curl.cainfo=<file>`                                                                                                             |
+  | Runtime                       | Reads the CA file from                                                                                   |
+  | ----------------------------- | -------------------------------------------------------------------------------------------------------- |
+  | Node, Bun                     | `NODE_EXTRA_CA_CERTS`, which pitchfork sets                                                              |
+  | Deno                          | `DENO_CERT`                                                                                              |
+  | Python                        | `REQUESTS_CA_BUNDLE` (`requests`), `SSL_CERT_FILE` (httpx), `GRPC_DEFAULT_SSL_ROOTS_FILE_PATH` (grpcio)  |
+  | Go on Linux, Rust with rustls | `SSL_CERT_FILE`, in place of the system's roots                                                          |
+  | Java                          | a copy of the JDK's `cacerts` with the CA added (`keytool -importcert`), as `-Djavax.net.ssl.trustStore` |
+  | PHP curl                      | `php -d curl.cainfo=<file>`                                                                              |
 
 - **Tasks, tests and the shell are not daemons:** pitchfork gives them no CA variable. The CA file is
   `{{ env.PITCHFORK_STATE_DIR | default(value=xdg_state_home ~ '/pitchfork') }}/proxy/ca.pem`. curl reads the system store.
   - **`[env]` takes only a variable that adds to the trust roots:** `NODE_EXTRA_CA_CERTS` with the CA file, or `NODE_USE_SYSTEM_CA = "1"` (Node 22.23 and 24).
   - **A variable that replaces the trust roots goes in the `env` of the one task that calls a name** (`SSL_CERT_FILE`, `REQUESTS_CA_BUNDLE`, etc.), never in `[env]`. (why: `[env]`
-    reaches every child of every task; `mise install` inside `mise run setup` and `uv sync` then trust only the proxy's CA and fail with "invalid peer certificate: UnknownIssuer".)
-- **A run on macOS does not prove the CA setup.** There curl, Go, Rust with native roots and Apple's Python read the keychain, which holds the CA, and need no variable; Node, Bun,
-  a Python from mise and Java need theirs on both systems. A variable that is missing for the first group fails on Linux only.
-- **WebSocket and SSE go through the proxy.** A WebSocket address is the name with `wss://` (`wss://realtime.acme-realtime.localhost:8443/ws`). After the response headers, a
-  response, a stream or a socket can be silent for any time; before them, the 120 s limit holds (see [Limits](#limits)).
-- **A subdomain under a service name reaches the service** (`https://t1.edge.globex-edge.localhost:8443`, e.g. one per tenant), in a worktree too, with the full host in
-  `X-Forwarded-Host`.
+    reaches every child of every task, and `mise install` and `uv sync` then trust only the proxy's CA.)
+- **WebSocket and SSE go through the proxy.** A WebSocket address is the name with `wss://` (`wss://realtime.acme-realtime.localhost:8443/ws`).
 - **A service sees `Host: localhost:<port>`.** The proxy sends the name in `X-Forwarded-Host` and `X-Forwarded-Proto`, and mise gives a service its own address as `<NAME>_URL`. An app that
-  builds absolute URLs or checks its host reads those. A redirect that a framework builds from `Host` leaves the name (FastAPI's slash redirect answers
-  `location: https://localhost:8000/…`), and the framework's proxy switch does not repair it: uvicorn reads no forwarded host, and Express `trust proxy` gives the host with no `:8443`.
-  Send relative redirects, or build the address from `<NAME>_URL`.
+  builds absolute URLs or checks its host reads those.
 - **Debug a service as a daemon.** The name follows the daemon only: a copy started by hand gets no name, and a call to the name starts the daemon again. Put the debugger flag in `[env]` of
-  `mise.local.toml` (e.g. `NODE_OPTIONS = "--inspect=127.0.0.1:9229"`) and restart the daemon. (why: a `[daemons.<name>]` block in `mise.local.toml` replaces the whole declaration.) When a
-  second process of that runtime reads the same variable (a build tool that `run` starts first, e.g. Maven before `java`), both take the debug port and one fails: `run` then passes a
-  variable of its own to the server only (`exec java ${API_JAVA_OPTS:-} …`), and `mise.local.toml` sets that one.
+  `mise.local.toml` (e.g. `NODE_OPTIONS = "--inspect=127.0.0.1:9229"`) and restart the daemon. (why: a `[daemons.<name>]` block in `mise.local.toml` replaces the whole declaration.) When
+  `run` first starts a build tool of the same runtime (e.g. Maven before `java`), both take the debug port: `run` then passes a variable of its own to the server only
+  (`exec java ${API_JAVA_OPTS:-} …`), and `mise.local.toml` sets that one.
 - **A request follows the caller's addresses.** A worktree of web that calls main billing gets main billing's api, also when api has a worktree.
 
 ## Worktrees and branches
