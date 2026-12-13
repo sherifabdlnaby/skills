@@ -13,8 +13,7 @@ Guidance on converting an existing project to be Mise-managed, or auditing one t
 ## Notes & gotchas:
 
 - **`~/.tool-versions` is not global** in mise (unlike asdf); global config is `~/.config/mise/config.toml`.
-- **The first `mise run` (or `install`/`exec`) trusts a fresh clone** outside CI, so setup needs no `mise trust` step. `mise lock` does not: with no terminal, it fails on a new config with
-  "not trusted" until one of those ran. Linked worktrees share the main checkout's trust. A bare repo
+- **The first `mise run` (or `install`/`exec`) trusts a fresh clone** outside CI, so setup needs no `mise trust` step. Linked worktrees share the main checkout's trust. A bare repo
   has no main checkout: there `mise trust --worktrees` (mise 2026.11.15+) trusts the config's path in every worktree, later ones included. Trust is a record in the user's trust store, not in
   the repo.
 - **Remove old managers only after** the mise path is verified, parallel mechanisms drift.
@@ -74,20 +73,17 @@ Per area, follow the matching reference, converse with user when required.
 
 ### 4. Verify
 
-`mise install`, then `mise lock`; `mise doctor` reports no issues, and `mise config explain` marks no unknown or deprecated key. In a shell with no `mise activate` (an agent's shell, a CI
-step), `mise doctor` always reports "mise is not activated" and exits 1: that one is about the shell, not the project. Every standard task runs green via `mise run`. Fresh-clone smoke test:
+`mise install`, then `mise lock` (on a new config, `mise lock` alone fails with "not trusted"); `mise doctor` reports no issues, and `mise config explain` marks no unknown or deprecated
+key. In a shell with no `mise activate` (an agent's shell, a CI step), `mise doctor` always reports "mise is not activated": that one is about the shell. Every standard task runs green via
+`mise run`. Fresh-clone smoke test:
 clone into a temp dir, `MISE_LOCKED=1 mise install --include-lazy && mise run setup && mise run check`, all green with no manual step in between, and `git status` clean at the end. The
 locked install proves every tool, lazy ones too, has a lock entry; the clean tree proves setup did not rewrite the lock. With services, `mise run dev` brings the stack up in that clone, and a second
 run changes nothing.
 
-- **A very slow download is not retried.** mise warns ("download from … is very slow") and stays on that connection until `http_download_timeout`. Cancel, and run the command again.
-- **The clone goes outside the repo.** Inside it, mise also reads the repo's own `mise.toml` as a parent config.
 - **A machine whose global mise config has tools fails the locked install** ("`<tool>` is not in the lockfile"). Run the test with
   `MISE_IGNORED_CONFIG_PATHS="$HOME/.config/mise/config.toml"`: a variable for this run, not a change to the user's config (rule 4).
-- **With services, the clone is a second clone, not a worktree.** A repo with names gives it its own `namespace` before `mise run setup`, which registers the daemons
-  ([`dev-names.md`](dev-names.md#limits)). Its port-block daemons ask for
-  the ports of the main checkout: stop the main checkout's stack for the test (`mise run dev:down` there), or declare each such daemon again, with another base, in the clone's
-  `mise.local.toml`.
+- **With services, the clone is a second clone, not a worktree.** A repo with names gives it its own `namespace` before `mise run setup` ([`dev-names.md`](dev-names.md#limits)). Its
+  port-block daemons ask for the ports of the main checkout: stop the main checkout's stack for the test, or give each one another base in the clone's `mise.local.toml`.
 
 ### 5. Document it (README + AGENTS.md)
 
@@ -142,7 +138,7 @@ The mise-fy isn't done until every box is accounted for:
 - [ ] CI auto-fix variant decided: report-only by default; opt-in write-access variant raised interactively or suggested without blocking when autonomous
       ([`ci/github.md`](ci/github.md#optional-auto-fix-prs))
 - [ ] `mise.local.toml` git-ignored; `mise run setup` works in a fresh clone with no `mise trust` step
-- [ ] `mise doctor` clean (but for "mise is not activated" in a shell with no activation); fresh-clone smoke test passes
+- [ ] `mise doctor` clean; fresh-clone smoke test passes
 - [ ] README + AGENTS.md/CLAUDE.md onboard a human and an agent per [`docs.md`](docs.md) (install, setup, run-via-mise + discovery, hk if used, how to extend).
 - [ ] Old managers (asdf/direnv/pre-commit/etc.) removed once verified
 
