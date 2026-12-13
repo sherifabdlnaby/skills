@@ -125,6 +125,10 @@ Make it a no-op when nothing changed with `sources` + `outputs` (explicit `outpu
 
 - `sources` = the manifest + lockfile(s), e.g. `package.json` + `package-lock.json`/`pnpm-lock.yaml`, `requirements.txt`/`uv.lock`, `go.mod` + `go.sum`.
 - `outputs` = the install dir, e.g. `node_modules`, `.venv`, `vendor`.
+  - An install dir outside the checkout (Go's module cache, `~/.cargo`, `~/.m2`), or a manifest with no dependency yet: `outputs = { auto = true }`. (why: with an `outputs` path that the
+    install never writes, the task runs every time.)
+  - A venv folder that exists before the install runs (e.g. made by `_.python.venv`): a stamp that `run` writes last, `outputs = [".venv/.deps"]` with `… && touch .venv/.deps`. (why:
+    with `outputs = [".venv"]` the task is fresh before it ran.)
 
 **Pre-deps steps** (e.g. npm auth against a private registry) get their own hidden idempotent task that
 `deps` `depends` on (`deps:auth`, not `setup:*`) so `mise run deps` works standalone. Add one only when the
