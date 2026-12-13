@@ -31,7 +31,9 @@ https://api.<worktree>.acme-api.localhost:8443  a linked worktree of it, named b
 
 ## Add it to a repo
 
-1. **Name the project.** The label is unique on the machine: `<org>-<repo>`, never a generic word.
+1. **Name the project and its daemons.** The label is unique on the machine: `<org>-<repo>`, never a generic word. A repo with one service names the daemon after the repo
+   (`acme/web`: `[daemons.web]`, so `web.acme-web` and `acme-web/web`); a monorepo names each daemon after its app folder, and a datastore or broker takes the name of its kind (`postgres`,
+   `kafka`). (why: another repo can then write the name before this repo has one.)
 
    ```toml
    [daemons_settings]
