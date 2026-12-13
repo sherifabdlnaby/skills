@@ -115,9 +115,9 @@ mise daemons register | prune [--dry-run] | tui
    - **Each step skips work already done**, since an uncached step runs on every `dev`. Cache a step on `sources` only when its result lives in the checkout: a database lives in a daemon's data
      dir, and `dev:reset` empties it without the cache knowing.
    - **`init` holds setup that belongs to one process.** (why: an `init` on each daemon runs shared setup once per daemon, at the same time.)
-   - **A oneshot daemon only when no entry task starts the stack:** a daemon that needs the setup starts on `cd` (`auto = ["start"]`), on demand through the proxy, or from another project
-     (`project = "../svc"`); or the setup must run again on every restart of what it needs (e.g. a queue or bucket in a container that loses its data). (why: a oneshot's only gain is ordering
-     inside pitchfork's start graph, and an entry task already gives that order.)
+   - **A oneshot daemon only when no entry task starts the stack:** a daemon that needs the setup starts on `cd` (`auto = ["start"]`), on demand through the proxy (a request to its name), or from
+     another project (`project = "../svc"`, or a `depends` on its ID in another repo, see [`dev-names.md`](dev-names.md#rules)); or the setup must run again on every restart of what it needs (e.g. a
+     queue or bucket in a container that loses its data). (why: a oneshot's only gain is ordering inside pitchfork's start graph, and an entry task already gives that order.)
    - **A oneshot runs the grouping task:** `oneshot = true` with `task = "dev:setup"`, and every daemon that needs the result `depends` on it. (why: the task keeps its cache, so a second start
      logs `sources up-to-date, skipping`; an inline `run` has no cache.) (verified on mise 2026.11.9)
 10. **Start infra from a task; reach app daemons through `dev`.** A task starts a daemon that needs nothing from `deps` (a preset, a compose file, an image) with `daemons = [...]`, e.g.
