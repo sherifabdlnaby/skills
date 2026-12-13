@@ -108,11 +108,20 @@ https://api.<worktree>.acme-api.localhost:8443  a linked worktree of it, named b
   - **A client calls `<service>.<project>.localhost:8443` with TLS and the proxy's CA.** A client that opens a plaintext channel needs a switch in its code, since no env variable turns
     TLS on: `[env]` holds it next to the address (`BILLING_ADDR = "billing.acme-billing.localhost:8443"`, `BILLING_TLS = "true"`).
   - **The probes call the daemon's own port, in plaintext:** `ready_cmd = "grpcurl -plaintext -max-time 2 127.0.0.1:$PORT grpc.health.v1.Health/Check"`, with `grpcurl` in `[tools]`.
-- **A service that is not HTTP has no name** (a datastore, a broker, a raw TCP or UDP service): the proxy carries HTTP only. A datastore belongs to one repo, and another repo calls the
-  service that owns it. When another repo must reach such a port, the caller lists the ID in `depends` and writes `127.0.0.1` and the fixed port in `[env]`, under the app's own variable
-  (`KAFKA_BROKERS = "127.0.0.1:9092"`).
-- **The repo that owns such a service** takes step 1 and the `mise daemons register` of step 4. Its daemon keeps the port block, with the well-known port as its base, and `proxy = false`. It
-  needs no `setup:proxy` unless one of its daemons has a name. Its README gives callers the address and the ID.
+- **A plain TCP or UDP service has a port, not a name** (a datastore, a broker, a line protocol): the proxy carries HTTP, and TLS that it passes through (below). A datastore
+  belongs to one repo, and another repo calls the service that owns it. When another repo must reach such a port, the caller lists the ID in `depends` and writes `127.0.0.1` and the
+  fixed port in `[env]`, under the app's own variable (`KAFKA_BROKERS = "127.0.0.1:9092"`).
+- **The repo that owns a service with no name** takes step 1 and the `mise daemons register` of step 4. Its daemon keeps the port block, with the well-known port as its base, and
+  `proxy = false`. It needs no `setup:proxy` unless one of its daemons has a name. Its README gives callers the address and the ID.
+- **A service that speaks TLS from its first byte can have a name:** `proxy_tls = "passthrough"` on its daemon (e.g. a TLS line protocol; Postgres 17 with clients that set
+  `sslnegotiation=direct`). The proxy reads the name from the TLS hello and passes the bytes on, on the host and from a container. Use it where callers must follow a worktree of the
+  service: the name follows the checkout, a port does not. It is no reason to put TLS on a datastore that has none.
+  - **The daemon** has the TLS port as `port` and no `proxy = false`: the proxy passes to the first port, never to a `ports.<name>`. mise exports its `<NAME>_URL` with `https://`,
+    whatever the protocol. (verified on pitchfork 2.38, Linux)
+  - **The certificate** holds the name of this checkout, and the proxy's CA signs it. The daemon's `init` makes it: the name is the host in the daemon's own `$<NAME>_URL`, and the CA's
+    key is `ca-key.pem` next to `$PITCHFORK_CA_FILE`. (why: each worktree has another name, and callers in other repos already trust that CA.)
+  - **A caller** connects to `<service>.<project>.localhost:8443`, sends that name as the TLS server name, and verifies with `PITCHFORK_CA_FILE` (a container: the mounted CA). No
+    file holds a path into the other repo.
 - **`dev:down` stops this repo's daemons only.** The services it started in other repos keep running; stop them in their repo.
 - **`dev:down` does not keep a service down.** The first request to its name and any `depends` on its ID start it again: stop its callers first. `mise x -- pitchfork disable <project>/<service>`
   keeps it down until `pitchfork enable`: its name answers 502, and `depends` skips it.
