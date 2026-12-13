@@ -1,6 +1,6 @@
 # Services across repos, by name
 
-Covers: when, the parts, adding it to a repo, rules, worktrees and branches, monorepos, browser apps, the docs a repo needs, limits, on failure.
+Covers: when, the parts, adding it to a repo, rules, worktrees and branches, monorepos, browser apps, the docs a repo needs, a machine with no root, limits, on failure.
 
 A service calls a service in another repo by its name, `https://<service>.<project>.localhost:8443`, written once in `[env]` as `<NAME>_URL`. No config holds another repo's path or port. It builds
 on [`dev.md`](dev.md): every rule there holds unless this page says otherwise. Verified on mise 2026.12.5 and pitchfork 2.38.0, on macOS and Linux.
@@ -73,13 +73,16 @@ https://api.<worktree>.acme-api.localhost:8443  a linked worktree of it, named b
    pitchfork proxy doctor >/dev/null 2>&1 && exit 0
    pitchfork settings set --global proxy.enable true
    pitchfork settings set --global proxy.port 8443
-   pitchfork proxy setup --yes
+   status=0
+   pitchfork proxy setup --yes || status=$?
    pitchfork supervisor stop
+   exit "$status"
    '''
    ```
 
    - `pitchfork proxy doctor` fails while the supervisor is stopped, so the task starts it first. A supervisor that already runs is left alone.
    - The supervisor loads proxy settings when it starts, so the task stops it once, with the daemons of every project (see Safety in `dev.md`). The next `mise run dev` starts it again.
+     It stops it also when `proxy setup` fails. (why: a supervisor that keeps running has the proxy off, and `mise run dev` then prints addresses that refuse connections.)
    - `mise daemons register` tells the machine about this repo's services without starting them, so another repo can depend on them and call them.
    - A CI job that starts the stack runs `setup` first. An agent that cannot answer the password prompt still adds the task: when `mise x -- pitchfork proxy doctor` fails, it tells the user to
      run `mise run setup`.
@@ -192,6 +195,16 @@ The repo must run without this skill. Add to `AGENTS.md` (and the same in the RE
 
 A README that has a "debug in the foreground" section says to debug the service as a daemon instead (see Rules).
 
+## A machine with no root
+
+Nobody can answer the password prompt (a cloud machine with no sudo, an agent with no terminal). `pitchfork proxy setup` then cannot add the CA to the system store or redirect port 443.
+
+- **`mise run setup` exits 1 there, each time**, in every repo that has `setup:proxy`, and `pitchfork proxy doctor` stays red. Each run stops the supervisor, with the daemons of every
+  project.
+- **The names still work, on `:8443`.** The next `mise run dev` starts the supervisor with the proxy on. Daemons trust the CA through their env, and a container through its mount.
+- **Nothing there can read the CA from the system store.** curl gets the CA file (`curl --cacert <file>`, or `CURL_CA_BUNDLE`), a task or a test gets its CA variable (see Rules), and
+  `NODE_USE_SYSTEM_CA` has no effect.
+
 ## Limits
 
 - **Each machine runs `mise run setup` once per repo.** Until then the repo's names do not answer.
@@ -212,6 +225,7 @@ A README that has a "debug in the foreground" section says to debug the service 
 
 - **`missing_dependency`** from `mise run dev`, or **"Unknown project"** from a name -> that repo never ran on this machine: `mise run setup` (or `mise run dev`) in it.
 - **A name does not answer** -> `mise x -- pitchfork proxy doctor` names the failed part, and `mise run setup:proxy` repairs it. After a reboot, `mise run dev` in any repo starts the supervisor.
+  Where `setup:proxy` fails on the password, see [A machine with no root](#a-machine-with-no-root).
 - **TLS errors from a service** -> its runtime does not read `NODE_EXTRA_CA_CERTS`; pass `PITCHFORK_CA_FILE` in its own variable (see Rules).
 - **TLS errors from a test, a task or the shell** -> it is not a daemon: set its CA variable (see Rules).
 - **"invalid peer certificate: UnknownIssuer" from `mise install`, `uv` or another download** -> `[env]` holds a variable that replaces the trust roots (`SSL_CERT_FILE`, etc.): move it to the
