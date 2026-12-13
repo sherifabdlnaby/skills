@@ -80,6 +80,7 @@ clone into a temp dir, `MISE_LOCKED=1 mise install --include-lazy && mise run se
 locked install proves every tool, lazy ones too, has a lock entry; the clean tree proves setup did not rewrite the lock. With services, `mise run dev` brings the stack up in that clone, and a second
 run changes nothing.
 
+- **A download that crawls is not retried.** mise warns ("download from … is very slow") and stays on that connection until `http_download_timeout`. Cancel, and run the command again.
 - **The clone goes outside the repo.** Inside it, mise also reads the repo's own `mise.toml` as a parent config.
 - **A machine whose global mise config has tools fails the locked install** ("`<tool>` is not in the lockfile"). Run the test with
   `MISE_IGNORED_CONFIG_PATHS="$HOME/.config/mise/config.toml"`: a variable for this run, not a change to the user's config (rule 4).
