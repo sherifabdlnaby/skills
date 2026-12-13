@@ -110,7 +110,8 @@ https://api.<worktree>.acme-api.localhost:8443  a linked worktree of it, named b
   - **The probes call the daemon's own port, in plaintext:** `ready_cmd = "grpcurl -plaintext -max-time 2 127.0.0.1:$PORT grpc.health.v1.Health/Check"`, with `grpcurl` in `[tools]`.
 - **A plain TCP or UDP service has a port, not a name** (a datastore, a broker, a line protocol): the proxy carries HTTP, and TLS that it passes through (below). A datastore
   belongs to one repo, and another repo calls the service that owns it. When another repo must reach such a port, the caller lists the ID in `depends` and writes `127.0.0.1` and the
-  fixed port in `[env]`, under the app's own variable (`KAFKA_BROKERS = "127.0.0.1:9092"`).
+  fixed port in `[env]`, under the app's own variable (`KAFKA_BROKERS = "127.0.0.1:9092"`). A caller cannot tell who listens on a fixed port: when another program holds it (macOS AirPlay on
+  7000, a port that OrbStack forwards), the connection opens and the caller talks to that program.
 - **The repo that owns a service with no name** takes step 1 and the `mise daemons register` of step 4. Its daemon keeps the port block, with the well-known port as its base, and
   `proxy = false`. It needs no `setup:proxy` unless one of its daemons has a name. Its README gives callers the address and the ID.
 - **A service that speaks TLS from its first byte can have a name:** `proxy_tls = "passthrough"` on its daemon (e.g. a TLS line protocol; Postgres 17 with clients that set

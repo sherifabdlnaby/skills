@@ -86,7 +86,7 @@ mise daemons register | prune [--dry-run] | tui
    `stride` has no project-wide setting, so repeat it on every daemon. (why: the default stride of 1 makes two daemons whose bases differ by less than 512 collide in some worktree, and presets on
    their default ports clash between projects.) A project that already has well-known ports may keep them as per-service bases (`base = 5432`, `6379`, `8081`, etc.), so the main checkout keeps its
    ports. Give each base its own last digit, or keep two that share one more than 5110 apart, so no worktree shift lands one daemon on another's port. These ports can still clash with another
-   project's.
+   project's. Never 5000 or 7000 as a base: macOS holds both (AirPlay Receiver).
 3. **Apps read connection settings from env, never hard-coded ports.** Presets export `DATABASE_URL`, `PG*`, `REDIS_URL`, etc.; a daemon with a port exports `<NAME>_PORT` (its name upper-cased,
    punctuation to `_`). They follow the worktree offset and reach the activated shell, tasks, `mise x`, and every daemon.
 4. **Pass a daemon its own port in the command:** `run = "exec node src/server.js --port $API_PORT"`. An app that reads its port from its own variable gets it there too:
@@ -243,7 +243,9 @@ services:
 - **Every daemon sees the same `PORT`.** `[env] PORT = …` overrides the per-daemon `PORT` that pitchfork sets. Fix: never set `PORT` in `[env]`; alias another name
   (`HTTP_PORT = "{{ env.API_PORT }}"`).
 - **"port N is already in use".** Another checkout, project, or app holds a port of the block (two worktrees on one slot, overlapping blocks, macOS AirPlay on 5000/7000, etc.). Fix: move that daemon
-  in `mise.local.toml`, as mise's hint says. It is rare and loud, so no code guards against it.
+  in `mise.local.toml`, with a copy of its whole `[daemons.<name>]` block and the new port, then `mise daemons restart <name>`. A block with only `port` fails ("requires run, task,
+  image, preset, or project"). A repo that calls the port by its number needs the new number in `[env]` of its own `mise.local.toml`. It is rare and loud for the owner, so no code
+  guards against it.
 - **"exceeds 65535 for this worktree".** `B` is too high for a high slot. Fix: keep `B + 5119 ≤ 65535`.
 - **Named ports sit outside the port block.** A preset's, unset, is its default plus the worktree offset, and that clashes between projects; a fixed number collides across worktrees. Custom
   daemons take `ports.<name>` too (mise 2026.11.6+). Fix: give each one a slot like `port`, `ports.<name> = { auto = true, base = <B+k>, stride = 10 }`.
