@@ -15,8 +15,7 @@ files and how the app behaves: `development`, `test` or `production`. Frameworks
 - **Each contributor renames their own `.env` to `.env.local` before they pull that change.** `git pull` replaces an ignored `.env` without a warning, and their values are gone. Say it in the PR
   and the README.
 - **Ignore the local files in the same commit:** `.env.local` and `.env.*.local`. Remove a blanket `.env` or `.env*` ignore line, or the committed files never reach the repo.
-- **Keep secrets out of committed files**, also as a default or in a comment. A secret that is already in a committed file has leaked: a move leaves it in the history, so tell the user to rotate
-  it.
+- **Keep secrets out of committed files**, also as a default or in a comment.
 - **The user enters a secret's value, and you never ask for one.** They fill in `.env.local`, or run `mise x -- fnox set <KEY>`, which prompts without echo (docs). A value in chat or on a
   command line stays in your context and in the shell history.
 - **Look at fnox secrets with `mise secrets ls`.** It prints names and grants. `fnox get`, `fnox export`, `fnox env` and `mise x --secrets … -- printenv` print values.
@@ -120,8 +119,8 @@ run = "APP_MODE=test mise x -- go test ./..."
 ## Secrets
 
 - **Keep how the project handles its secrets**, as long as none sits in a committed file: the local files, a store's own CLI (e.g. `op run`), sops, fnox.
-- **With nothing in place, or when the user wants a change, ask what the team uses:** the ignored local files, or a secret store (e.g. 1Password, Vault, a cloud secret manager). Unattended
-  ([`SKILL.md`](../SKILL.md#unattended)): the local files, and a store stays an open call.
+- **When a secret needs a home and the project has none, or the user wants a change, ask what the team uses:** the ignored local files, or a secret store (e.g. 1Password, Vault, a cloud secret
+  manager). Unattended ([`SKILL.md`](../SKILL.md#unattended)): the local files, and a store stays an open call.
 - **The local files alone are a complete answer.** `.env.local` (or `.env.<mode>.local`) needs no tool: git ignores it, the loader reads it, and mise redacts it when mise is the loader. A new
   secret gets a line with an empty value in `.env`, so the next person sees what to set, and the user puts the value in their `.env.local`. With mise as the loader, write the line as
   `KEY=${KEY:-}`: a plain `KEY=` replaces the variable that CI passes with an empty one.
@@ -158,17 +157,7 @@ experimental = true
 
 `fnox.toml` is committed, and what it holds follows the user's answer:
 
-- **A store the team has:** a provider for it and a reference per secret (docs; [providers](https://fnox.jdx.dev/providers/overview.html)), e.g. 1Password:
-
-  ```toml
-  [providers.op]
-  type = "1password"
-  vault = "Engineering"
-
-  [secrets]
-  STRIPE_KEY = { provider = "op", value = "Stripe/key" }
-  ```
-
+- **A store the team has:** a provider for it and a reference per secret. Read the page of that store in the [providers](https://fnox.jdx.dev/providers/overview.html) docs first.
 - **No store:** age, which keeps each secret in the repo as ciphertext, with no service to sign in to. Each person makes a key once and adds its public half to `recipients`
   ([key setup](https://fnox.jdx.dev/guide/quick-start.html)):
 
