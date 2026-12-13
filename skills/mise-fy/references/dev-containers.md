@@ -99,4 +99,6 @@ Docker socket (one compose project per machine, see [Limits](#limits)).
 
 - **`run through mise`** from compose -> it was started with a bare `docker compose up`. Use `mise run dev`.
 - **`failed to set IPV6_TRANSPARENT`** in `net`'s log -> harmless: the helper carries IPv4 loopback only.
-- **`external volume "dev-host-relay" not found`, or the app reaches nothing on the host** -> the relay is not running: `mise run dev:relay`, then `mise run dev`.
+- **`external volume "dev-host-relay" not found`** -> the relay never ran on this engine: `mise run dev:relay`, then `mise run dev`.
+- **Every call from the app to the host fails (TLS end of file, `ECONNRESET`, a timeout) while the daemons show `running`** -> the relay is gone: `mise run dev` in any repo that has
+  `dev:relay`. The apps need no restart.
