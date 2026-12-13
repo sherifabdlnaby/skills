@@ -89,10 +89,17 @@ https://api.<worktree>.acme-api.localhost:8443  a linked worktree of it, named b
 - **`depends` by ID is the start order, not the address.** It starts the main checkout's service. A stopped service also starts on the first request to its name.
 - **`<NAME>_PORT` of an HTTP daemon is the port it asked for, not always the port it got.** Use `<NAME>_URL` in the shell and in tests too. Never set `url` on a daemon with `bump`: mise renders
   it from the port it asked for.
-- **A datastore belongs to one repo.** The proxy carries HTTP only, so a datastore has no name. Another repo calls the service that owns it, not the datastore.
+- **A datastore belongs to one repo.** The proxy carries HTTP only, so a datastore has no name. Another repo calls the service that owns it, not the datastore. When two repos must share one,
+  the caller lists its ID in `depends` and writes its fixed port.
 - **`dev:down` stops this repo's daemons only.** The services it started in other repos keep running; stop them in their repo.
 - **Daemons trust the proxy's CA through env.** pitchfork gives each daemon `PITCHFORK_CA_FILE` and `NODE_EXTRA_CA_CERTS`. Another runtime gets its own variable in `run`:
   `run = 'REQUESTS_CA_BUNDLE="$PITCHFORK_CA_FILE" exec python worker.py'`.
+- **Tasks, tests and the shell are not daemons:** pitchfork gives them no CA variable. A test or script that calls a name gets one from `[env]`: `NODE_USE_SYSTEM_CA = "1"` for Node 24, and
+  the CA file for another runtime, e.g. `SSL_CERT_FILE = "{{ env.PITCHFORK_STATE_DIR | default(value=xdg_state_home ~ '/pitchfork') }}/proxy/ca.pem"`. curl reads the system store.
+- **A service sees `Host: localhost:<port>`.** The proxy sends the name in `X-Forwarded-Host` and `X-Forwarded-Proto`, and mise gives a service its own address as `<NAME>_URL`. An app that
+  builds absolute URLs or checks its host reads those.
+- **Debug a service as a daemon.** The name follows the daemon only: a copy started by hand gets no name, and a call to the name starts the daemon again. Put the debugger flag in `[env]` of
+  `mise.local.toml` (e.g. `NODE_OPTIONS = "--inspect=127.0.0.1:9229"`) and restart the daemon. (why: a `[daemons.<name>]` block in `mise.local.toml` replaces the whole declaration.)
 - **A request follows the caller's addresses.** A worktree of web that calls main billing gets main billing's api, also when api has a worktree.
 
 ## Worktrees and branches
@@ -135,10 +142,18 @@ The repo must run without this skill. Add to `AGENTS.md` (and the same in the RE
 - **Each machine runs `mise run setup` once per repo.** Until then the repo's names do not answer.
 - **One project label per repo.** Two repos or two worktrees whose labels are the same get no hostname; `pitchfork proxy status` lists them under Conflicts.
 - **The address holds `:8443`.** `pitchfork proxy setup` also redirects port 443, so a URL typed without the port works too.
+- **The browser treats each repo as its own site.** A `SameSite` cookie does not go from a page of one repo to an API of another; inside one repo it does. A frontend that needs it sends those
+  calls through its own server (a dev-server proxy to `API_URL`).
+- **Python 3.13 and later reject the proxy's certificates** ("Missing Authority Key Identifier", pitchfork 2.38). Such a client turns the strict flag off for local runs
+  (`ctx.verify_flags &= ~ssl.VERIFY_X509_STRICT`). Python 3.12 and Node accept them.
+- **One clone of a repo per machine.** A second clone cannot register the same `namespace`: give it its own in its `mise.local.toml`. Worktrees need nothing.
+- **Worktrees whose folders share a name get no name** (e.g. an `<id>/<repo>` layout), and their address answers from main. Commit a `pitchfork.toml` with
+  `worktree_label = "{{ worktree.parent }}"`. mise 2026.12.6 does not render that rule in the `<NAME>_URL` it exports for such a worktree's own services.
 
 ## On failure
 
 - **`missing_dependency`** from `mise run dev`, or **"Unknown project"** from a name -> that repo never ran on this machine: `mise run setup` (or `mise run dev`) in it.
 - **A name does not answer** -> `mise x -- pitchfork proxy doctor` names the failed part, and `mise run setup:proxy` repairs it. After a reboot, `mise run dev` in any repo starts the supervisor.
 - **TLS errors from a service** -> its runtime does not read `NODE_EXTRA_CA_CERTS`; pass `PITCHFORK_CA_FILE` in its own variable (see Rules).
+- **TLS errors from a test, a task or the shell** -> it is not a daemon: set its CA variable in `[env]` (see Rules).
 - **A name answers 404** -> the daemon is not registered yet: `mise run dev` in its repo (or `mise daemons register`).

@@ -5,6 +5,7 @@ services:
   net:
     image: gogost/gost@sha256:f266f957c6e4f8d433ed23202a5745fa4969d08f3f0ef034fb9357345e16ad67 # 3.3; the same image as in dev:relay
     cap_add: [NET_ADMIN]
+    networks: { default: { aliases: [app] } } # other containers of this project reach app by this name
     volumes: ["dev-host-relay:/relay:ro"]
     environment: { GOST_LOGGER_LEVEL: warn }
     ports: ["127.0.0.1:${PORT:?run through mise}:8000"] # PORT: the daemon's own port, set by pitchfork
