@@ -97,7 +97,9 @@ https://api.<worktree>.acme-api.localhost:8443  a linked worktree of it, named b
 ## Rules
 
 - **Code reads `<NAME>_URL`, never a hostname or a port.** `[env]` gives it to the shell, tasks, and every daemon. The same value works on the host and in a container.
-- **No path to another repo, in any committed file.** The machine finds a service by its name, wherever its repo is cloned.
+- **No path to another repo, in any committed file.** The machine finds a service by its name, wherever its repo is cloned. A git-ignored `.env` can hold such a path, which no
+  diff shows (e.g. the CA file of another repo's service): the service then fails to start where that repo is in another folder. Read the local `.env` in the
+  [audit](env-and-secrets.md#audit), and tell the user.
 - **The other repo runs once on the machine before it has a name.** Its `mise run setup` or `mise run dev` registers it. Until then `depends` on its ID fails, and its address answers "Unknown
   project". On a new machine, `mise run setup` runs in every repo first, in any order, then `mise run dev`.
 - **`depends` by ID is the start order, not the address.** It starts the main checkout's service. A stopped service also starts on the first request to its name.
