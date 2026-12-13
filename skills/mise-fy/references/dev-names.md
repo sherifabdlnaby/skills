@@ -97,8 +97,11 @@ https://api.<worktree>.acme-api.localhost:8443  a linked worktree of it, named b
   it from the port it asked for.
 - **A gRPC service sets `proxy_protocol = "h2c"`.** The proxy sends HTTP/1.1 to a service unless told otherwise, and a gRPC server rejects that (the name answers 502). A client calls
   `<service>.<project>.localhost:8443` with TLS and the proxy's CA. Such a daemon takes no WebSocket.
-- **A datastore belongs to one repo.** The proxy carries HTTP only, so a datastore has no name. Another repo calls the service that owns it, not the datastore. When two repos must share one,
-  the caller lists its ID in `depends` and writes its fixed port.
+- **A service that is not HTTP has no name** (a datastore, a broker, a raw TCP or UDP service): the proxy carries HTTP only. A datastore belongs to one repo, and another repo calls the
+  service that owns it. When another repo must reach such a port, the caller lists the ID in `depends` and writes `127.0.0.1` and the fixed port in `[env]`, under the app's own variable
+  (`KAFKA_BROKERS = "127.0.0.1:9092"`).
+- **The repo that owns such a service** takes step 1 and the `mise daemons register` of step 4. Its daemon keeps the port block, with the well-known port as its base, and `proxy = false`. It
+  needs no `setup:proxy` unless one of its daemons has a name. Its README gives callers the address and the ID.
 - **`dev:down` stops this repo's daemons only.** The services it started in other repos keep running; stop them in their repo.
 - **Daemons trust the proxy's CA through env.** pitchfork gives each daemon `PITCHFORK_CA_FILE` and `NODE_EXTRA_CA_CERTS`. Another runtime gets its own variable in `run`:
   `run = 'REQUESTS_CA_BUNDLE="$PITCHFORK_CA_FILE" exec python worker.py'`.
@@ -122,6 +125,7 @@ https://api.<worktree>.acme-api.localhost:8443  a linked worktree of it, named b
 
   `mise run dev` (or `mise daemons register`) in the other worktree gives it that name.
 
+- **A service with no name has another port in a worktree.** Read it from `mise run dev:status` there, and write it in the caller's `mise.local.toml`.
 - `mise.local.toml` goes in `.gitignore`.
 
 ## Monorepo
