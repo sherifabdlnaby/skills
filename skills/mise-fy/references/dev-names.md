@@ -65,6 +65,7 @@ https://api.<worktree>.acme-api.localhost:8443  a linked worktree of it, named b
    description = "Once per machine: turn on pitchfork's HTTPS proxy and trust its certificate, for https://*.localhost names (asks for a password)"
    raw = true
    run = '''
+   pitchfork supervisor start >/dev/null 2>&1
    pitchfork proxy doctor >/dev/null 2>&1 && exit 0
    pitchfork settings set --global proxy.enable true
    pitchfork settings set --global proxy.port 8443
@@ -73,6 +74,7 @@ https://api.<worktree>.acme-api.localhost:8443  a linked worktree of it, named b
    '''
    ```
 
+   - `pitchfork proxy doctor` fails while the supervisor is stopped, so the task starts it first. A supervisor that already runs is left alone.
    - The supervisor loads proxy settings when it starts, so the task stops it once, with the daemons of every project (see Safety in `dev.md`). The next `mise run dev` starts it again.
    - `mise daemons register` tells the machine about this repo's services without starting them, so another repo can depend on them and call them.
    - A CI job that starts the stack runs `setup` first. An agent that cannot answer the password prompt still adds the task: when `mise x -- pitchfork proxy doctor` fails, it tells the user to
