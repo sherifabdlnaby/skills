@@ -13,7 +13,8 @@ Guidance on converting an existing project to be Mise-managed, or auditing one t
 ## Notes & gotchas:
 
 - **`~/.tool-versions` is not global** in mise (unlike asdf); global config is `~/.config/mise/config.toml`.
-- **The first `mise run` (or `install`/`exec`) trusts a fresh clone** outside CI, so setup needs no `mise trust` step. Linked worktrees share the main checkout's trust. A bare repo
+- **The first `mise run` (or `install`/`exec`) trusts a fresh clone** outside CI, so setup needs no `mise trust` step. `mise lock` does not: with no terminal, it fails on a new config with
+  "not trusted" until one of those ran. Linked worktrees share the main checkout's trust. A bare repo
   has no main checkout: there `mise trust --worktrees` (mise 2026.11.15+) trusts the config's path in every worktree, later ones included. Trust is a record in the user's trust store, not in
   the repo.
 - **Remove old managers only after** the mise path is verified, parallel mechanisms drift.
@@ -73,7 +74,7 @@ Per area, follow the matching reference, converse with user when required.
 
 ### 4. Verify
 
-`mise lock`, then `mise install`; `mise doctor` reports no issues, and `mise config explain` marks no unknown or deprecated key. Every standard task runs green via `mise run`. Fresh-clone smoke test:
+`mise install`, then `mise lock`; `mise doctor` reports no issues, and `mise config explain` marks no unknown or deprecated key. Every standard task runs green via `mise run`. Fresh-clone smoke test:
 clone into a temp dir, `MISE_LOCKED=1 mise install --include-lazy && mise run setup && mise run check`, all green with no manual step in between, and `git status` clean at the end. The
 locked install proves every tool, lazy ones too, has a lock entry; the clean tree proves setup did not rewrite the lock. With services, `mise run dev` brings the stack up in that clone, and a second
 run changes nothing.
