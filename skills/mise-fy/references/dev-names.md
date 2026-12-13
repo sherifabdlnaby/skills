@@ -122,6 +122,9 @@ https://api.<worktree>.acme-api.localhost:8443  a linked worktree of it, named b
 - **The repo that owns a service with no name** takes step 1 and the `mise daemons register` of step 4. Its daemon keeps the port block, with the well-known port as its base, and
   `proxy = false`. A well-known port of 5000 or 7000 is not kept: `dev.md` rule 2 wins, the daemon takes a base from the project's block, and its callers write that port. (why: on
   macOS AirPlay holds both, so the daemon does not start there.) It needs no `setup:proxy` unless one of its daemons has a name. Its README gives callers the address and the ID.
+  Its probes speak its protocol. A line protocol with no client tool takes bash's `/dev/tcp`:
+  `ready_cmd = '''bash -c 'exec 3<>/dev/tcp/127.0.0.1/$LEDGER_PORT && echo PING >&3 && read -t 2 -r r <&3 && [[ $r == PONG* ]]' '''`. (why: a probe that only opens the port
+  passes on any program that holds it.)
 - **A service that speaks TLS from its first byte can have a name:** `proxy_tls = "passthrough"` on its daemon (e.g. a TLS line protocol; Postgres 17 with clients that set
   `sslnegotiation=direct`). The proxy reads the name from the TLS hello and passes the bytes on, on the host and from a container. Use it where callers must follow a worktree of the
   service: the name follows the checkout, a port does not. It is no reason to put TLS on a datastore that has none.
