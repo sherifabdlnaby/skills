@@ -15,14 +15,9 @@ older one lacks keys this page uses, such as `url` (pitchfork 2.36+).) Verified 
 - **One pitchfork supervisor serves every project of the user.** Restarting it (`pitchfork supervisor stop`, `supervisor start --force`, a proxy setting change) stops the daemons of every project.
   Start and stop daemons through `mise daemons …` or the `dev:*` tasks, which act on one project.
 - **Data lives outside the checkout**, in mise's state dir (`data_dir` in `mise daemons ls --json`), so `git clean` never touches it. Deleting it is `dev:reset`'s job.
-- **Data, ports and the compose project follow the checkout's path, not its branch.** A new worktree on a path that was used before gets the database of the old one: delete it first
-  (`dev:reset`). A moved worktree (`git worktree move`) is a new checkout, with empty data and new ports: run `mise run dev:down` before the move, and after it make each install that
-  holds absolute paths again (e.g. a Python `.venv`, which `deps` reports as up to date).
 - **Daemons outlive the shell and the checkout.** Nothing stops them when the terminal closes. Run `mise run dev:down` in a worktree before removing it, and for a compose daemon also
-  `mise x -- docker compose down --volumes` (its containers, volumes and network stay after `dev:down`). When the folder is gone already, stop its daemons by ID
-  (`mise x -- pitchfork stop <ID>`, with the ID from `mise x -- pitchfork list`) and its compose project by name (`docker compose -p <project> down --volumes`, with the name from
-  `docker ps -a`). `mise daemons prune` removes the state
-  of checkouts that are gone, for every project on the machine: read `mise daemons prune --dry-run` first, and leave it alone on a machine that other people share.
+  `mise x -- docker compose down --volumes` (its containers, volumes and network stay after `dev:down`). `mise daemons prune` removes the state of checkouts that are gone, for every
+  project on the machine: read `mise daemons prune --dry-run` first.
 
 ## Cheat sheet
 
@@ -105,15 +100,14 @@ mise daemons register | prune [--dry-run] | tui
    nodemon, etc.). The app must not exit 0 on SIGTERM. (why: pitchfork never retries a clean exit, and a watcher survives the crash and exits 0 when stopped, so the daemon never heals.)
    - **A browser dev server with hot reload (Vite, Next.js, etc.) is the server.** `exec` it on the daemon's port (`exec vite --port $WEB_PORT --strictPort`) and keep its hot reload; `watch`
      lists only what it does not reload by itself (the package manifest and lockfile).
-   - **A compiled service builds, then `exec`s the binary:** `run = "go build -o api . && exec ./api"`, not `go run` or `cargo run`, with the sources in `watch`. Give its ready check a
-     timeout that covers the first build: `ready_cmd = { run = "<probe>", timeout = "2m" }`.
+   - **A compiled service builds, then `exec`s the binary** (`run = "go build -o api . && exec ./api"`, not `go run` or `cargo run`), with a ready timeout that covers the first build:
+     `ready_cmd = { run = "<probe>", timeout = "2m" }`.
 7. **Readiness, health, and a bounded retry** on every custom daemon (no health check on a compose daemon, see [Compose](#compose)):
    - `ready_cmd`: `start`, and every daemon or task that waits on this one, blocks until it passes. A `port` alone only waits a fixed 3s.
    - `health_cmd`: probes for the daemon's whole life (every 10s; 3 failures kill it).
    - `retry = 3`: restarts it after a crash or a health kill; each `mise run dev` resets the count. Presets ship their own ready check; give them `retry = 3` too.
    - A timeout in each probe (`curl -sf -m 2 http://127.0.0.1:$API_PORT/health`) makes a hung process fail fast.
-   - `ready_cmd` and `health_cmd` run through `mise x`, so `$API_PORT` works there. pitchfork renders them, as it does `ready_http` and a daemon's `env`: they know `{{ port }}`,
-     not `{{ env.* }}` or `{{ vars.* }}`.
+   - `ready_cmd` and `health_cmd` run through `mise x`, so `$API_PORT` works there. pitchfork renders them: `{{ env.* }}` and `{{ vars.* }}` fail there (see Templates above).
 8. **Never `retry = true`.** A daemon that fails before it is ready is then retried forever, with a doubling delay. `start` (and `mise run dev`) waits with only a spinner, and Ctrl+C leaves the
    supervisor retrying until `mise daemons stop`.
 9. **Tasks do the work; daemons run processes.** Setup the stack needs before it starts (migrations, queue declares, seed data, etc.) lives in tasks that one `dev:setup` task lists. The entry
@@ -139,8 +133,7 @@ mise daemons register | prune [--dry-run] | tui
 
 ## The `dev:*` tasks
 
-Every project with daemons exposes the same set. Copy it from [`assets/mise.toml`](../assets/mise.toml), and keep every task, also one with nothing to do: a `dev:setup` with no step keeps only
-its `depends` (`["deps"]`, or none in a project with no `deps` task), and `dev` still depends on it.
+Every project with daemons exposes the same set. Copy it from [`assets/mise.toml`](../assets/mise.toml), and keep every task, also a `dev:setup` with no step.
 
 | Task                            | Does                                                                                                                                                       |
 | ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -211,8 +204,7 @@ services:
 
 - **Every host port comes from the daemon's env.** mise exports `<NAME>_PORT` and `<NAME>_<PORT>_PORT` to the compose process, with the worktree offset. `:?` makes a bare `docker compose up` fail
   instead of taking another checkout's port.
-- **Publish on `127.0.0.1`.** A port with no address is open on every interface of the machine. A container of another project that calls `host.docker.internal:<port>` loses that port; it
-  moves to [`dev-containers.md`](dev-containers.md), or the port stays on every interface until it does.
+- **Publish on `127.0.0.1`.** A port with no address is open on every interface of the machine.
 - **A service that advertises its own address listens inside on the published port** (e.g. a Kafka broker): `"127.0.0.1:${STACK_PORT:?run through mise}:${STACK_PORT}"`, with its listener
   on `${STACK_PORT}` and `127.0.0.1:${STACK_PORT}` as the address it advertises. (why: with a fixed port inside, the address it hands to clients is wrong in every worktree.)
 - **Name the compose project after the worktree.** Compose names a project after the compose file's folder, and that name can repeat across worktrees (a subfolder, or worktrees laid out as
@@ -222,24 +214,22 @@ services:
   `init: true` and no reloader inside the container.
 - **No `health_cmd`.** pitchfork kills a failed check with SIGKILL; the containers keep their ports, and every retry fails on "port already allocated".
 - **`ready_cmd` probes the service, not the published port.** Docker opens the host port before the service listens, so a TCP probe on the host passes too early. An HTTP probe on the host
-  waits for the service; for another protocol, probe inside the container, over TCP: `ready_cmd = "docker compose exec -T db pg_isready -q -h 127.0.0.1 -U postgres"`. (why: on a new
-  data folder the Postgres image first runs a setup server on its Unix socket only; a probe through the socket passes on that one, before the real server listens.)
+  waits for the service; for another protocol, probe inside the container, over TCP: `ready_cmd = "docker compose exec -T db pg_isready -q -h 127.0.0.1 -U postgres"`. (why: a new
+  Postgres container first runs a setup server on its Unix socket only.)
 - **Raise the stop timeout.** On stop, compose asks the engine to stop the containers (10s grace each). pitchfork kills the compose client after 5s; the engine still finishes, but `stop` returns
   before the containers are down, and an immediate `dev` races them. A `stop_signal` timeout above the slowest container's stop makes `stop` wait. (verified on mise 2026.11.6, Podman 5.8.2)
 - **One hostname per daemon, on its `port`.** Named ports get no `<NAME>_URL` of their own and no proxy hostname, so the service the browser or other services call goes on `port`. Rule 5
   (`proxy = false`) holds here too. A compose project with more than one service that needs a hostname ([`dev-names.md`](dev-names.md)) gets one daemon per such service: each runs
-  `docker compose up <its services>` in the same compose project, with daemon `depends` between them and no compose `depends_on` across them. (why: `up` also starts what its
-  services depend on, so each daemon would start the containers of another one.)
+  `docker compose up <its services>` in the same compose project, with daemon `depends` between them in place of compose `depends_on`. (why: `up` also starts what its services
+  depend on, the containers of another daemon.)
 - **It is a daemon like the others:** `depends`, `ready_cmd`, `retry`, `mise daemons logs` (every service's output, prefixed) and the `dev:*` tasks work with no compose-specific branch.
 - **Labelled ports in `dev:status`:** pitchfork's JSON has no names for named ports, so add compose's own view. `{% raw %}` keeps mise's templates off compose's `{{ }}`:
   `"docker compose ps --format 'table {% raw %}{{.Service}}\t{{.Status}}\t{{.Ports}}{% endraw %}'"`.
 - **A task that calls `docker compose` gives it every variable the file requires.** The port block's variables reach tasks. A variable that exists only inside the daemon does not (`$PORT` of
-  a daemon with `expect` and `bump`, `PITCHFORK_CA_FILE`): put a placeholder in front, `PORT=0 docker compose ps`. (why: compose reads the whole file for every command; without the value
-  an older Compose fails, and Compose 5 warns and falls back to the project's labels.) A command by hand takes the port block's variables from `mise x --`
-  (`mise x -- docker compose down`), with the same placeholders: a bare one in a shell with no activation fails with "required variable … is missing a value".
+  a daemon with `expect` and `bump`, `PITCHFORK_CA_FILE`): put a placeholder in front, `PORT=0 docker compose ps`. (why: compose reads the whole file for every command.)
 - **`dev:reset` for a compose daemon:** `mise daemons stop <name>`, then `docker compose down --volumes`. (why: its data is in compose volumes, not in a `data_dir`, so the asset's
-  `dev:reset` reports that it keeps no data.) Where several daemons share the compose project, `down` stops and empties all of them: stop the daemons that use the data, then
-  remove that one service and its volume (`docker compose rm -sf db`, then `docker volume rm "${COMPOSE_PROJECT_NAME}_db-data"`).
+  `dev:reset` reports that it keeps no data.) Where several daemons share the compose project, `down` empties all of them: remove that one service and its volume
+  (`docker compose rm -sf db`, then `docker volume rm "${COMPOSE_PROJECT_NAME}_db-data"`).
 - **Docker is a prerequisite:** declare it as a `[doctor.checks]` probe (see [prerequisite checks](reference-setup-and-patterns.md#prerequisite-checks)).
 
 ## Notes & gotchas:
@@ -258,28 +248,17 @@ services:
 - **Every daemon sees the same `PORT`.** `[env] PORT = …` overrides the per-daemon `PORT` that pitchfork sets. Fix: never set `PORT` in `[env]`; alias another name
   (`HTTP_PORT = "{{ env.API_PORT }}"`).
 - **"port N is already in use".** Another checkout, project, or app holds a port of the block (two worktrees on one slot, overlapping blocks, macOS AirPlay on 5000/7000, etc.). Fix: move that daemon
-  in `mise.local.toml`, with a copy of its whole `[daemons.<name>]` block and the new port, then `mise daemons restart <name>`. A block with only `port` fails ("requires run, task,
-  image, preset, or project"). A repo that calls the port by its number needs the new number in `[env]` of its own `mise.local.toml`. It is rare and loud for the owner, so no code
-  guards against it.
-- **"port N is already in use …, but no process holding it could be found".** A container of this compose daemon outlived its supervisor (a kill, or a stop through systemd) and
-  still holds the published port. `mise run dev` and `dev:down` do not remove it. Fix: `mise x -- docker compose down` in that checkout, then `mise run dev`.
-- **"all predefined address pools have been fully subnetted".** Each checkout with a compose daemon holds one Docker network, also after `dev:down`, and Docker's default pools hold
-  about 30. Fix: `mise x -- docker compose down` in the checkouts that are stopped (their volumes stay).
+  in `mise.local.toml`, with a copy of its whole `[daemons.<name>]` block and the new port (a block with only `port` fails: "requires run, task, image, preset, or project"). It is rare
+  and loud, so no code guards against it.
 - **"exceeds 65535 for this worktree".** `B` is too high for a high slot. Fix: keep `B + 5119 ≤ 65535`.
 - **Named ports sit outside the port block.** A preset's, unset, is its default plus the worktree offset, and that clashes between projects; a fixed number collides across worktrees. Custom
   daemons take `ports.<name>` too (mise 2026.11.6+). Fix: give each one a slot like `port`, `ports.<name> = { auto = true, base = <B+k>, stride = 10 }`.
-- **A worktree in a folder under the repo (`.worktrees/<name>`) also reads the main checkout's `mise.local.toml`.** mise reads the configs of parent folders, so a value that main sets
-  there applies in the worktree too. A `**` pattern in the `watch` of a main daemon also covers the worktree's files: a save there restarts main's daemon. Fix: keep worktrees outside
-  the repo's folder.
 - **The pitchfork CLI warns "CLI version … differs from supervisor version".** Another project started the shared supervisor with its own pin. Harmless: after a reboot the first project to start sets
   the version. Restarting the supervisor to match stops every project's daemons (see Safety).
 - **A save right after a `watch` restart is missed.** pitchfork drops a change within about 10s of the restart it caused. Save again, or `mise daemons restart <name>`.
 - **Right after `dev`, the last daemon's port shows without `(active)`.** pitchfork marks ports a few seconds later; `Status: running` is the signal.
 - **`mise daemons urls` lists `project: https://<project>.localhost`** with the proxy off. Only the proxy serves it; `mise daemons status` shows the ports without it.
-- **`mise daemons prune --yes` keeps the state of a checkout whose parent folder is gone too** (e.g. a worktree folder `<id>/<repo>` removed whole): "keeping state that may still be in use; prune
-  without --yes to decide". Without `--yes` it asks, so it needs a terminal. It prunes mise's state of the checkout and stops a daemon of it that still runs. It leaves the row in `pitchfork list`
-  (`mise x -- pitchfork clean` removes it, and sets the stopped daemons of every project to `available`), an empty state dir, the `[namespaces.<label>]` entry in `~/.config/pitchfork/config.toml`, and
-  a compose daemon's containers, volumes, network and image (see Safety).
+- **`mise daemons prune` leaves an empty state dir and the project's namespace entry behind.** Harmless.
 - **The Redis preset has no Windows build.**
 
 ## Checklist
