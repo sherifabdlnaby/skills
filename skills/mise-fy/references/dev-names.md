@@ -211,28 +211,19 @@ Nobody can answer the password prompt (a cloud machine with no sudo, an agent wi
 ## Limits
 
 - **Each machine runs `mise run setup` once per repo.** Until then the repo's names do not answer.
-- **One project label per repo.** The second repo that registers a label fails, in `mise run setup` and in `mise run dev`: "external configuration conflicts with namespace
-  '<label>' (<folder of the first>)". `pitchfork proxy status` shows no conflict.
-- **A label belongs to the project that registered it first.** When an older project on the machine holds the label of another repo, `depends` on its ID and a call to its name reach
-  that project, with no error, and start its stopped daemons. `mise x -- pitchfork proxy status` shows the folder (`Dir`) behind each label.
-- **The address holds `:8443`, and the port is part of the origin.** `pitchfork proxy setup` also redirects port 443, but the address without the port is another origin: lists of
-  origins, CORS and host checks that hold `:8443` reject it (a login answers 400). It is also not there on every machine: another program can hold 443 (e.g. Tailscale), and on
-  Linux a reboot removes the redirect. `mise run setup` does not put it back: `pitchfork proxy doctor` passes with `[warn] standard port`, so `setup:proxy` ends early
-  (`mise x -- pitchfork proxy setup --yes` does, until the next reboot). Write and open the address with the port.
+- **One project label per repo.** The second repo that registers a label fails, in `mise run setup` and in `mise run dev` ("external configuration conflicts with namespace").
+- **The address holds `:8443`, and the port is part of the origin.** The address without the port (the 443 redirect of `pitchfork proxy setup`) is another origin, and it is not there
+  on every machine. Write and open the address with the port.
 - **A first request to a stopped service waits 30 s for its start** (`proxy.auto_start_timeout`), then answers 502 while the start goes on; a request after the start answers. A
   caller gets the 502, not a longer wait: `mise run dev` or a `depends` on its ID starts a slower service (a first build, an image pull) and waits for its ready check.
-- **The proxy waits 120 s for the response headers**, counted from the start of the request, then answers 504. pitchfork 2.38 has no setting for it. A route that computes for longer
-  before its first byte, a gRPC stream whose first message comes later, and an upload that takes longer all fail by name and pass by port. A service with such a response sends its headers
-  first (Node `res.flushHeaders()`, gRPC `SendHeader`).
+- **The proxy waits 120 s for the response headers**, then answers 504 (pitchfork 2.38 has no setting for it). A response that takes longer sends its headers first.
 - **Python 3.13 and later reject the proxy's certificates** ("Missing Authority Key Identifier", pitchfork 2.38). Such a client turns the strict flag off for local runs
   (`ctx.verify_flags &= ~ssl.VERIFY_X509_STRICT`). Python 3.12 and Node accept them.
-- **One clone of a repo per machine.** A second clone cannot register the same `namespace`: before its first `mise run setup`, give it its own in its `mise.local.toml`. It is a
-  main checkout, so its port-block daemons ask for the ports of the first clone ("daemon <name> would use port <n>, in use by <name> running in <folder>"): each one gets a copy
-  of its whole block there, with another base. Daemons with `expect` and `bump` move by themselves, and worktrees need nothing. The clone of the fresh-clone smoke test is a second
-  clone: `[daemons_settings] namespace = "<label>-smoke"` ([`mise-fy.md`](mise-fy.md#4-verify)).
-- **A worktree folder named like a service takes that service's name from the main checkout.** `<folder>.<project>.localhost` is the worktree's stack page, so with a worktree in a folder
-  `auth`, `auth.acme-auth.localhost` serves that page to every caller on the machine, and `pitchfork proxy status` shows no conflict. A registered worktree is enough, e.g. the first one in an
-  `<id>/<repo>` layout of a repo whose service has the repo's name. Name a worktree folder after its branch; the name comes back when the worktree is removed.
+- **One clone of a repo per machine.** A second clone cannot register the same `namespace`: before its first `mise run setup`, its `mise.local.toml` gives it its own, and gives each
+  port-block daemon a copy of its whole block with another base. Worktrees need neither. The clone of the fresh-clone smoke test is a second clone
+  ([`mise-fy.md`](mise-fy.md#4-verify)).
+- **A worktree folder named like a service takes that service's name from the main checkout**, for every caller on the machine and with no conflict shown (e.g. the first worktree of
+  an `<id>/<repo>` layout, in a repo whose service has the repo's name). Name a worktree folder after its branch.
 - **Worktrees whose folders share a name get no name** (e.g. an `<id>/<repo>` layout), and their address answers from main. Commit a `pitchfork.toml` with
   `worktree_label = "{{ worktree.parent }}"`. mise 2026.12.6 does not render that rule in the `<NAME>_URL` it exports for such a worktree's own services: write those in the worktree's
   `mise.local.toml`.
@@ -240,11 +231,8 @@ Nobody can answer the password prompt (a cloud machine with no sudo, an agent wi
 ## On failure
 
 - **`missing_dependency`** from `mise run dev`, or **"Unknown project"** from a name -> that repo never ran on this machine: `mise run setup` (or `mise run dev`) in it.
-  pitchfork's own `help:` line (add the daemon to `pitchfork.toml`) does not apply.
 - **A name does not answer** -> `mise x -- pitchfork proxy doctor` names the failed part, and `mise run setup:proxy` repairs it. After a reboot, `mise run dev` in any repo starts the supervisor.
   Where `setup:proxy` fails on the password, see [A machine with no root](#a-machine-with-no-root).
-- **"Failed to bind proxy server to port 8443"** in the output of `mise run dev`, which still exits 0 and prints the addresses -> another program holds 8443, and no name answers.
-  Stop that program, then `mise x -- pitchfork supervisor stop` (it stops every project's daemons) and `mise run dev`: the proxy does not come back by itself.
 - **TLS errors from a service** -> its runtime does not read `NODE_EXTRA_CA_CERTS`; pass `PITCHFORK_CA_FILE` in its own variable (see Rules).
 - **TLS errors from a test, a task or the shell** -> it is not a daemon: set its CA variable (see Rules).
 - **"invalid peer certificate: UnknownIssuer" from `mise install`, `uv` or another download** -> `[env]` holds a variable that replaces the trust roots (`SSL_CERT_FILE`, etc.): move it to the
