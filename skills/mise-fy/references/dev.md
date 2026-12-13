@@ -70,8 +70,8 @@ mise daemons register | prune [--dry-run] | tui
 
 - **Exported** to the shell, tasks, `mise x` and every daemon: `<NAME>_PORT`, and each preset's connection vars (e.g. `DATABASE_URL`, `PG*`, `REDIS_URL`; the presets page lists them). Inside a daemon,
   pitchfork also sets `PORT`/`PORT0` to that daemon's own port.
-- **Templates:** `run` renders mise's (`{{ env.X }}`, `{{ vars.X }}`). Fields that pitchfork renders (a daemon's `env`, `ready_http`, etc.) know `{{ daemons.<name>.port }}` and similar, not
-  `{{ env.* }}`.
+- **Templates:** `run` renders mise's (`{{ env.X }}`, `{{ vars.X }}`). Fields that pitchfork renders (a daemon's `env`, `ready_http`, etc.) know the daemon's own `{{ port }}` and `{{ url }}`, not
+  `{{ env.* }}`. `{{ daemons.<name>.port }}` there holds only the daemons that already run: one in `depends` works, the daemon's own name fails on its first start. (verified on mise 2026.12.6)
 - **Elsewhere:** a task's `daemons = [...]` starts daemons before it runs (rule 10 says when to use it), and `[daemon_groups]` names sets of daemons (`default` is what `start` uses
   with no names).
 
@@ -88,12 +88,12 @@ mise daemons register | prune [--dry-run] | tui
    project's.
 3. **Apps read connection settings from env, never hard-coded ports.** Presets export `DATABASE_URL`, `PG*`, `REDIS_URL`, etc.; a daemon with a port exports `<NAME>_PORT` (its name upper-cased,
    punctuation to `_`). They follow the worktree offset and reach the activated shell, tasks, `mise x`, and every daemon.
-4. **Pass a daemon its own port in the command:** `run = "exec node src/server.js --port $API_PORT"`. An app that can't take it there gets it from the daemon's own
-   `env = { HTTP_PORT = "{{ daemons.api.port }}" }`, which reaches only that process. `[env]` holds what the shell, tasks and tests need; a daemon's `env` holds settings for that process only.
+4. **Pass a daemon its own port in the command:** `run = "exec node src/server.js --port $API_PORT"`. An app that reads its port from its own variable gets it there too:
+   `run = 'HTTP_PORT="$API_PORT" exec node src/server.js'`. `[env]` holds what the shell, tasks and tests need; a daemon's `env` holds settings for that process only.
 5. **`proxy = false` on custom daemons** (with [`dev-names.md`](dev-names.md), non-HTTP daemons only). Otherwise mise exports `<NAME>_URL` with a `https://<name>.<project>.localhost` hostname that
    only the machine-wide pitchfork proxy serves. (why: hostnames need global pitchfork config, a supervisor restart and certificate trust: the machine step that `dev-names.md` adds.) Such a daemon
-   has no URL until you set `url = "http://127.0.0.1:{{ port }}"` on it (pitchfork 2.36+). mise then exports it as `<NAME>_URL` (mise 2026.11.13+), for `[env]` (`{{ env.API_URL }}`) and for fields
-   that need `{{ daemons.<name>.url }}`.
+   has no URL until you set `url = "http://127.0.0.1:{{ port }}"` on it (pitchfork 2.36+). mise then exports it as `<NAME>_URL` (mise 2026.11.13+), for `[env]` (`{{ env.API_URL }}`) and for `run`
+   (`$API_URL`).
 6. **Run the plain server process, and let pitchfork reload it.** `exec` the server itself and list its sources in `watch = ["src/**", …]`, not a dev server that runs its own watcher (`node --watch`,
    nodemon, etc.). The app must not exit 0 on SIGTERM. (why: pitchfork never retries a clean exit, and a watcher survives the crash and exits 0 when stopped, so the daemon never heals.)
 7. **Readiness, health, and a bounded retry** on every custom daemon (no health check on a compose daemon, see [Compose](#compose)):
@@ -101,8 +101,7 @@ mise daemons register | prune [--dry-run] | tui
    - `health_cmd`: probes for the daemon's whole life (every 10s; 3 failures kill it).
    - `retry = 3`: restarts it after a crash or a health kill; each `mise run dev` resets the count. Presets ship their own ready check; give them `retry = 3` too.
    - A timeout in each probe (`curl -sf -m 2 http://127.0.0.1:$API_PORT/health`) makes a hung process fail fast.
-   - `ready_cmd` and `health_cmd` run through `mise x`, so `$API_PORT` works there. Fields pitchfork renders itself (`ready_http`, a daemon's `env`) know `{{ daemons.<name>.port }}`, not
-     `{{ env.* }}`.
+   - `ready_cmd` and `health_cmd` run through `mise x`, so `$API_PORT` works there. Fields pitchfork renders itself (`ready_http`, a daemon's `env`) know `{{ port }}`, not `{{ env.* }}`.
 8. **Never `retry = true`.** A daemon that fails before it is ready is then retried forever, with a doubling delay. `start` (and `mise run dev`) waits with only a spinner, and Ctrl+C leaves the
    supervisor retrying until `mise daemons stop`.
 9. **Tasks do the work; daemons run processes.** Setup the stack needs before it starts (migrations, queue declares, seed data, etc.) lives in tasks that one `dev:setup` task lists. The entry
@@ -218,8 +217,10 @@ services:
 - **A dev server exits 0 right after start, while its port still answers.** It put itself in the background (some do when they detect an agent or a lock file), and pitchfork lost the process. Fix:
   the tool's foreground flag.
 - **`start` reports started, then the first requests get "connection refused".** No ready check: a `port` alone waits a fixed 3s. Fix: `ready_cmd`.
-- **"Variable `env` is not defined", and the daemon never starts.** `{{ env.X }}` in a field pitchfork renders (a daemon's `env`, `ready_http`). Fix: `{{ daemons.<name>.port }}` there, or `$VAR` in
+- **"Variable `env` is not defined", and the daemon never starts.** `{{ env.X }}` in a field pitchfork renders (a daemon's `env`, `ready_http`). Fix: `{{ port }}` there, or `$VAR` in
   `run`/`ready_cmd`/`health_cmd`. `{{config_root}}` in `run` fails the same way; paths in `run` resolve from the project root.
+- **"Field `<name>` is not defined", and the daemon never starts.** `{{ daemons.<name>.port }}` or `.url` names a daemon that does not run yet, the daemon's own name included. Fix:
+  `{{ port }}` or `{{ url }}` for its own, or `$<NAME>_PORT` and `$<NAME>_URL` in `run`.
 - **Every daemon sees the same `PORT`.** `[env] PORT = …` overrides the per-daemon `PORT` that pitchfork sets. Fix: never set `PORT` in `[env]`; alias another name
   (`HTTP_PORT = "{{ env.API_PORT }}"`).
 - **"port N is already in use".** Another checkout, project, or app holds a port of the block (two worktrees on one slot, overlapping blocks, macOS AirPlay on 5000/7000, etc.). Fix: move that daemon
