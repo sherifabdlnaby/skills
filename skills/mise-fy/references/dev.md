@@ -15,8 +15,8 @@ older one lacks keys this page uses, such as `url` (pitchfork 2.36+).) Verified 
 - **One pitchfork supervisor serves every project of the user.** Restarting it (`pitchfork supervisor stop`, `supervisor start --force`, a proxy setting change) stops the daemons of every project.
   Start and stop daemons through `mise daemons …` or the `dev:*` tasks, which act on one project.
 - **Data lives outside the checkout**, in mise's state dir (`data_dir` in `mise daemons ls --json`), so `git clean` never touches it. Deleting it is `dev:reset`'s job.
-- **Daemons outlive the shell and the checkout.** Nothing stops them when the terminal closes. Run `mise run dev:down` in a worktree before removing it; `mise daemons prune` cleans up the state of
-  checkouts that are already gone.
+- **Daemons outlive the shell and the checkout.** Nothing stops them when the terminal closes. Run `mise run dev:down` in a worktree before removing it. `mise daemons prune` removes the state
+  of checkouts that are gone, for every project on the machine: read `mise daemons prune --dry-run` first, and leave it alone on a machine that other people share.
 
 ## Cheat sheet
 
