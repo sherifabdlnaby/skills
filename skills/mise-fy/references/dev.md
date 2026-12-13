@@ -251,6 +251,9 @@ services:
 - **"exceeds 65535 for this worktree".** `B` is too high for a high slot. Fix: keep `B + 5119 ≤ 65535`.
 - **Named ports sit outside the port block.** A preset's, unset, is its default plus the worktree offset, and that clashes between projects; a fixed number collides across worktrees. Custom
   daemons take `ports.<name>` too (mise 2026.11.6+). Fix: give each one a slot like `port`, `ports.<name> = { auto = true, base = <B+k>, stride = 10 }`.
+- **A worktree in a folder under the repo (`.worktrees/<name>`) also reads the main checkout's `mise.local.toml`.** mise reads the configs of parent folders, so a value that main sets
+  there applies in the worktree too. A `**` pattern in the `watch` of a main daemon also covers the worktree's files: a save there restarts main's daemon. Fix: keep worktrees outside
+  the repo's folder.
 - **The pitchfork CLI warns "CLI version … differs from supervisor version".** Another project started the shared supervisor with its own pin. Harmless: after a reboot the first project to start sets
   the version. Restarting the supervisor to match stops every project's daemons (see Safety).
 - **A save right after a `watch` restart is missed.** pitchfork drops a change within about 10s of the restart it caused. Save again, or `mise daemons restart <name>`.

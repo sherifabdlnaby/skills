@@ -166,7 +166,8 @@ https://api.<worktree>.acme-api.localhost:8443  a linked worktree of it, named b
 
 ## Worktrees and branches
 
-- **A worktree has its own names and data**, in any folder, and it calls the main checkout of the other repos. `mise trust && mise run dev` in it is enough.
+- **A worktree has its own names and data**, in any folder (one under the repo's own folder also reads main's `mise.local.toml`, see the gotchas in `dev.md`), and it calls the main
+  checkout of the other repos. `mise trust && mise run dev` in it is enough.
 - **A branch across repos is one line per repo it calls.** The worktree that calls sets the address of the other repo's worktree in its `mise.local.toml`, then `mise daemons restart <caller>`:
 
   ```toml
