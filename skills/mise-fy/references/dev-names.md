@@ -100,6 +100,9 @@ https://api.<worktree>.acme-api.localhost:8443  a linked worktree of it, named b
 - **The other repo runs once on the machine before it has a name.** Its `mise run setup` or `mise run dev` registers it. Until then `depends` on its ID fails, and its address answers "Unknown
   project". On a new machine, `mise run setup` runs in every repo first, in any order, then `mise run dev`.
 - **`depends` by ID is the start order, not the address.** It starts the main checkout's service. A stopped service also starts on the first request to its name.
+- **A dependency that fails to start stops the start of everything above it**, across repos, and also when the direct dependency already runs: pitchfork starts the whole chain
+  ("Dependency failed, aborting remaining starts"). One broken repo stops `mise run dev` in every repo that reaches it. Repair that repo: the output names its daemon and its
+  error. To work without it until then, `mise.local.toml` holds a copy of the calling daemon's whole block without that ID.
 - **A start from another repo runs the daemon only.** A `depends` on its ID and a request to its name skip the `dev:setup` of the service's repo: the service then runs with no schema
   or no certificate, and its ready check can still pass. Setup that the service cannot run without goes on the daemon (`dev.md` rule 9): its `init` for setup of that one process
   (`init = "{{ mise_bin }} run dev:cert"`, never a bare `mise`), or a oneshot daemon with `task = "dev:setup"` that the service lists in `depends`.
