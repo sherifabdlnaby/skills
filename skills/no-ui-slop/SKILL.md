@@ -1,5 +1,5 @@
 ---
-name: no-ui
+name: no-ui-slop
 description: Apply the ui skill's rules to the UI in a diff.
 license: MIT
 metadata:
@@ -7,7 +7,7 @@ metadata:
   version: "0.1.0"
 ---
 
-# no-ui
+# no-ui-slop
 
 The rules live in the **ui** skill. Load it first and read its `finish` reference: this skill runs that pass and leads with the mistakes agents make most.
 

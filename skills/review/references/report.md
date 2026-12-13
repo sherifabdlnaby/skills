@@ -24,7 +24,7 @@ Steps: the five of [Every review](../SKILL.md#every-review), then `V3` (the chan
 
 **🔍 Steps <n>/6**
 - correctness: <what the subagent or pass found>
-- no-comments, no-docs, no-ui: <result>
+- no-comments, no-docs, no-ui-slop: <result>
 - past the diff: <callers read, what they need>
 - tests: `<command>` <result>; no-tests: <result>
 - findings checked: <n kept>, <n dropped and the proof>
