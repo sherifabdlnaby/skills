@@ -115,15 +115,17 @@ mise daemons register | prune [--dry-run] | tui
    - **Start the stack through `dev`.** A bare `mise daemons start api` skips the setup.
    - **Each step skips work already done**, since an uncached step runs on every `dev`. Cache a step on `sources` only when its result lives in the checkout: a database lives in a daemon's data
      dir, and `dev:reset` empties it without the cache knowing.
-   - **`init` holds setup that belongs to one process.** (why: an `init` on each daemon runs shared setup once per daemon, at the same time.)
-   - **No bare `mise` in a daemon's `init` or `run`, or in the `run` of a task that a oneshot daemon runs.** They get the `PATH` of whoever started the supervisor. Under pitchfork's
-     boot unit (also an IDE or cron) `mise` is not on it: `mise: not found`, exit 127, and a `mise run dev` from a shell fails the same way. Write
-     `init = "{{ mise_bin }} run dev:cert"`, which holds mise's full path; a daemon's `task` and that task's `depends` need none. (verified on mise 2026.12.6 and pitchfork 2.38, systemd)
-   - **A oneshot daemon only when no entry task starts the stack:** a daemon that needs the setup starts on `cd` (`auto = ["start"]`), on demand through the proxy (a request to its name), or from
-     another project (`project = "../svc"`, or a `depends` on its ID in another repo, see [`dev-names.md`](dev-names.md#rules)); or the setup must run again on every restart of what it needs (e.g. a
-     queue or bucket in a container that loses its data). (why: a oneshot's only gain is ordering inside pitchfork's start graph, and an entry task already gives that order.)
-   - **A oneshot runs the grouping task:** `oneshot = true` with `task = "dev:setup"`, and every daemon that needs the result `depends` on it. (why: the task keeps its cache, so a second start
-     logs `sources up-to-date, skipping`; an inline `run` has no cache.) (verified on mise 2026.11.9)
+   - **Setup that a daemon cannot run without is also on the daemon**, when more than `dev` can start it: a request to its name or a `depends` in another repo
+     ([`dev-names.md`](dev-names.md)), `auto = ["start"]`, `project = "../svc"`, a start at boot. (why: those starts run no task.) The step stays a task:
+     - **One daemon needs it:** `init = "{{ mise_bin }} run dev:cert"`. `init` runs before every start, after the daemon's `depends` are ready, so a migration there finds its
+       datastore up.
+     - **More than one needs it:** a oneshot daemon (`task = "db:migrate"`, `oneshot = true`, `depends = ["postgres"]`) that each of them lists in `depends`. (why: an `init` on each
+       daemon runs the step once per daemon, at the same time.) A oneshot also fits setup that must run again on every restart of what it needs (e.g. a queue in a container that loses
+       its data).
+     - **`{{ mise_bin }}`, never a bare `mise`, in `init` and `run`:** they get the `PATH` of whoever started the supervisor (pitchfork's boot unit, an IDE), where `mise` can be
+       missing (exit 127). A daemon's `task` needs none.
+
+     (verified on mise 2026.12.6 and pitchfork 2.38: `mise run dev`, a start by name from another project, pitchfork's boot unit)
 10. **Start infra from a task; reach app daemons through `dev`.** A task starts a daemon that needs nothing from `deps` (a preset, a compose file, an image) with `daemons = [...]`, e.g.
     `db:migrate` with `daemons = ["postgres"]`, instead of a `db:up` task that starts the service and polls it. A daemon that runs project code is ordered with daemon `depends`
     (`mise daemons start api` starts `api`'s `depends` first and waits until each is ready), and a task reaches it with `depends = ["dev"]`. (why: `daemons = [...]` starts the daemons before the
@@ -270,7 +272,7 @@ services:
 - [ ] Custom daemons: the plain process with `exec` and its port in the command, `watch`, `proxy = false`, `ready_cmd` and `health_cmd` (not on compose) with a timeout, `depends`
 - [ ] A service in another repo, or names for the browser: [`dev-names.md`](dev-names.md#add-it-to-a-repo); `depends` on another repo only for what a daemon cannot start without
 - [ ] `retry = 3` on every daemon but oneshots, never `true`
-- [ ] Shared setup in tasks that `dev:setup` lists and the entry tasks depend on, safe to repeat; a oneshot daemon only for the rule 9 cases
+- [ ] Setup in tasks that `dev:setup` lists and the entry tasks depend on, safe to repeat; what a daemon cannot run without also on the daemon (rule 9)
 - [ ] The `dev:*` tasks from the asset; tests that need services use `depends = ["dev"]`
 - [ ] App code reads connection env, not hard-coded ports
 - [ ] `mise run dev` works from a fresh clone and in a second worktree at the same time, and a second run changes nothing

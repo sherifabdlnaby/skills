@@ -66,7 +66,10 @@ https://api.<worktree>.acme-api.localhost:8443  a linked worktree of it, named b
    retry = 3
    ```
 
-4. **Add the machine steps to `setup`** (slow path, see the [lane map](reference-setup-and-patterns.md#fast-path-vs-slow-path)): `mise daemons register` at the end of `setup`'s `run`, and
+4. **Put the setup that a service cannot run without on the service**, by `dev.md` rule 9: a certificate, a database schema, the relay of a container service. (why: a request to its
+   name, a `depends` in another repo and a start at boot run the service only, not the `dev:setup` of its repo. It then runs with no schema or no certificate, and its ready check
+   can still pass.)
+5. **Add the machine steps to `setup`** (slow path, see the [lane map](reference-setup-and-patterns.md#fast-path-vs-slow-path)): `mise daemons register` at the end of `setup`'s `run`, and
    `setup:proxy` in `setup`'s `depends_post` and in `setup:stamp`'s `depends`. A repo that already has a setup stamp raises `setup_version`.
 
    ```toml
@@ -92,7 +95,7 @@ https://api.<worktree>.acme-api.localhost:8443  a linked worktree of it, named b
    - A CI job that starts the stack runs `setup` first. An agent that cannot answer the password prompt still adds the task: when `mise x -- pitchfork proxy doctor` fails, it tells the user to
      run `mise run setup`.
 
-5. **`mise run dev`** starts this repo's daemons and the ones they depend on in other repos. `mise daemons urls` lists this repo's URLs.
+6. **`mise run dev`** starts this repo's daemons and the ones they depend on in other repos. `mise daemons urls` lists this repo's URLs.
 
 ## Rules
 
@@ -104,8 +107,6 @@ https://api.<worktree>.acme-api.localhost:8443  a linked worktree of it, named b
 - **`depends` by ID starts the main checkout's service and waits until it is ready.** It lists only what a service cannot start without (step 3): one ID that fails to start stops
   the start of everything above it, across repos ("Dependency failed, aborting remaining starts"). Every other service starts on the first request to its name; a start that takes
   more than 30 s answers that request with 502 (see [Limits](#limits)).
-- **A start from another repo runs the daemon only.** A `depends` on its ID and a request to its name skip the `dev:setup` of the service's repo: the service then runs with no schema
-  or no certificate, and its ready check can still pass. Setup that the service cannot run without goes on the daemon (`dev.md` rule 9).
 - **A daemon with `expect` and `bump` has its port in `$PORT` only, inside the daemon:** mise exports no `<NAME>_PORT` for it. An app that reads its port from its own variable gets
   it in `run` (`run = 'GATEWAY_PORT="$PORT" exec node src/server.js'`), and the shell and tests use `<NAME>_URL`. Never set `url` on such a daemon: mise renders it from the port it
   asked for.
@@ -116,7 +117,7 @@ https://api.<worktree>.acme-api.localhost:8443  a linked worktree of it, named b
 - **A plain TCP or UDP service has a port, not a name** (a datastore, a broker, a line protocol): the proxy carries HTTP, and TLS that it passes through (below). A datastore
   belongs to one repo, and another repo calls the service that owns it. When another repo must reach such a port, the caller lists the ID in `depends` and writes `127.0.0.1` and the
   fixed port in `[env]`, under the app's own variable (`KAFKA_BROKERS = "127.0.0.1:9092"`).
-- **The repo that owns a service with no name** takes step 1 and the `mise daemons register` of step 4, and no `setup:proxy` unless one of its daemons has a name. Its daemon keeps
+- **The repo that owns a service with no name** takes step 1 and the `mise daemons register` of step 5, and no `setup:proxy` unless one of its daemons has a name. Its daemon keeps
   the port block and `proxy = false`, with the well-known port as its base (not 5000 or 7000, `dev.md` rule 2). Its README gives callers the address and the ID.
 - **A service that speaks TLS from its first byte can have a name:** `proxy_tls = "passthrough"` on its daemon, with the TLS port as `port` and no `proxy = false`. The proxy reads
   the name from the TLS hello and passes the bytes on. Its certificate holds the name of the checkout and is signed by the proxy's CA (`ca-key.pem` next to `$PITCHFORK_CA_FILE`), so

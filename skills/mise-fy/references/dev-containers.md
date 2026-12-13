@@ -35,6 +35,7 @@ Docker socket (one compose project per machine, see [Limits](#limits)).
 
    [daemons.reports]
    run = "docker compose down --remove-orphans; docker compose up --build --abort-on-container-exit; exit 1" # any end but a stop is a crash
+   init = "{{ mise_bin }} run dev:relay"
    port = { expect = [8000], bump = true }
    ready_cmd = { run = "curl -sf -m 2 http://127.0.0.1:$PORT/health", timeout = "2m" }
    stop_signal = { signal = "SIGTERM", timeout = "30s" }
@@ -42,8 +43,8 @@ Docker socket (one compose project per machine, see [Limits](#limits)).
    retry = 3
    ```
 
-3. **The relay task**, listed in `dev:setup` so every `mise run dev` makes sure the relay runs. It is safe to run again and from any repo: the first repo to run it starts the one relay, and Docker
-   restarts it with the engine.
+3. **The relay task**, which the daemon's `init` runs: every start makes sure the relay runs, also a start from another repo (`dev.md` rule 9). It is safe to run again and from any
+   repo: the first repo to run it starts the one relay, and Docker restarts it with the engine.
 
    ```toml
    [tasks."dev:relay"]
