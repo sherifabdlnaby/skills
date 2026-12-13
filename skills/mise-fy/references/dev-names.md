@@ -107,6 +107,8 @@ https://api.<worktree>.acme-api.localhost:8443  a linked worktree of it, named b
 - **The repo that owns such a service** takes step 1 and the `mise daemons register` of step 4. Its daemon keeps the port block, with the well-known port as its base, and `proxy = false`. It
   needs no `setup:proxy` unless one of its daemons has a name. Its README gives callers the address and the ID.
 - **`dev:down` stops this repo's daemons only.** The services it started in other repos keep running; stop them in their repo.
+- **`dev:down` does not keep a service down.** The first request to its name and any `depends` on its ID start it again: stop its callers first. `mise x -- pitchfork disable <project>/<service>`
+  keeps it down until `pitchfork enable`: its name answers 502, and a `depends` on it is skipped.
 - **Daemons trust the proxy's CA through env.** pitchfork gives each daemon `PITCHFORK_CA_FILE` and `NODE_EXTRA_CA_CERTS`. Another runtime gets its own variable in `run`:
   `run = 'REQUESTS_CA_BUNDLE="$PITCHFORK_CA_FILE" exec python worker.py'`.
 
