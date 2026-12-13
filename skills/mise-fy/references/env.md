@@ -25,6 +25,8 @@ Guidance on managing project environment and variables via Mise `[env]`.
    Don't paste either into logs.
 9. If a value depends on an installed tool, defer it with `tools = true` (lazy eval). (why: `[env]` resolves _before_ tools by default, so `{{tools.node.version}}` is empty otherwise.)
 10. mise supports shell expansion in env values (e.g. "prefix/${VAR:-default}/suffix"); the bare `$VAR` form works too.
+11. Group the `[env]` keys under a one-line comment that says what the group is for, and sort the keys by name inside each group. An entry that another one reads stays above it (`APP_MODE` above the
+    `_.file` that uses it), because `[env]` resolves in written order.
 
 ## Notes & gotchas:
 
