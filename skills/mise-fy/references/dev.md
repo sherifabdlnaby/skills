@@ -140,6 +140,7 @@ Every project with daemons exposes the same set. Copy it from [`assets/mise.toml
   holds spaces (`--grep "a b"`); call `mise daemons logs` directly for that.
 - **`dev:status` is the state of the dev environment**, not only of the daemons: whatever `dev` starts (compose services, etc.), and `dev` ends by showing it. Use each tool's own status view
   rather than parsing text; skip `mise daemons urls`, whose hostnames only the proxy serves.
+- **`dev:reset` with nobody to ask:** `mise run --yes dev:reset <name>`. The flag goes before the task name; after it, mise still asks and fails.
 - **Adding a service** is one `[daemons.<name>]` block. The tasks and their completion need no change. The `dev:` verbs are reserved: no daemon takes one as its name.
 - **`dev` depends on `deps`**, the one allowed fast-path crossing (see the [lane map](reference-setup-and-patterns.md#fast-path-vs-slow-path)). Everything else it needs, pitchfork and the preset
   binaries, mise installs on the first run; `setup`'s `mise install` and `mise lock` cover them too. A new worktree needs only `mise run dev`.
