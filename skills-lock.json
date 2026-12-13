@@ -1,5 +1,12 @@
 {
   "skills": {
+    "ast-grep": {
+      "commit": "eeaf83b410a230308f611dccdb8c701c1c667e20",
+      "computedHash": "f6bea30f83c01f1108a435d113c6c5bcd56d0cc95b7175721942acdadeafda78",
+      "skillPath": "ast-grep/skills/ast-grep/SKILL.md",
+      "source": "ast-grep/agent-skill",
+      "sourceType": "github"
+    },
     "codebase-design": {
       "commit": "de544d8daf3a6da0c6e55fee8b0c136bef0b1b8e",
       "computedHash": "d40f025dc1b0f2020663260f38f2bcb8d6ed3523afb11e5fda624b01238677e8",
