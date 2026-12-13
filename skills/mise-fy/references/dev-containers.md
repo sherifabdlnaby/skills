@@ -75,6 +75,7 @@ Docker socket.
 
 - **A container that mounts the `dev-host-relay` volume reaches every port on the host's `127.0.0.1`.** Only `net` mounts it.
 - **`net` needs `NET_ADMIN`**, a permission inside that one container, and an image with iptables TPROXY support.
+- **`net` carries TCP only.** A UDP packet to `127.0.0.1` (e.g. StatsD) stays in the container and does not reach the host.
 - Untested: Docker Desktop, Colima, Windows.
 
 ## On failure
