@@ -19,7 +19,7 @@ older one lacks keys this page uses, such as `url` (pitchfork 2.36+).) Verified 
   (`dev:reset`). A moved worktree (`git worktree move`) is a new checkout, with empty data and new ports: run `mise run dev:down` before the move, and after it make each install that
   holds absolute paths again (e.g. a Python `.venv`, which `deps` reports as up to date).
 - **Daemons outlive the shell and the checkout.** Nothing stops them when the terminal closes. Run `mise run dev:down` in a worktree before removing it, and for a compose daemon also
-  `docker compose down --volumes` (its containers, volumes and network stay after `dev:down`). When the folder is gone already, stop its daemons by ID
+  `mise x -- docker compose down --volumes` (its containers, volumes and network stay after `dev:down`). When the folder is gone already, stop its daemons by ID
   (`mise x -- pitchfork stop <ID>`, with the ID from `mise x -- pitchfork list`) and its compose project by name (`docker compose -p <project> down --volumes`, with the name from
   `docker ps -a`). `mise daemons prune` removes the state
   of checkouts that are gone, for every project on the machine: read `mise daemons prune --dry-run` first, and leave it alone on a machine that other people share.
@@ -232,7 +232,8 @@ services:
   `"docker compose ps --format 'table {% raw %}{{.Service}}\t{{.Status}}\t{{.Ports}}{% endraw %}'"`.
 - **A task that calls `docker compose` gives it every variable the file requires.** The port block's variables reach tasks. A variable that exists only inside the daemon does not (`$PORT` of
   a daemon with `expect` and `bump`, `PITCHFORK_CA_FILE`): put a placeholder in front, `PORT=0 docker compose ps`. (why: compose reads the whole file for every command; without the value
-  an older Compose fails, and Compose 5 warns and falls back to the project's labels.)
+  an older Compose fails, and Compose 5 warns and falls back to the project's labels.) A command by hand takes the port block's variables from `mise x --`
+  (`mise x -- docker compose down`), with the same placeholders: a bare one in a shell with no activation fails with "required variable … is missing a value".
 - **`dev:reset` for a compose daemon:** `mise daemons stop <name>`, then `docker compose down --volumes`. (why: its data is in compose volumes, not in a `data_dir`, so the asset's
   `dev:reset` reports that it keeps no data.)
 - **Docker is a prerequisite:** declare it as a `[doctor.checks]` probe (see [prerequisite checks](reference-setup-and-patterns.md#prerequisite-checks)).
@@ -258,7 +259,7 @@ services:
 - **"port N is already in use …, but no process holding it could be found".** A container of this compose daemon outlived its supervisor (a kill, or a stop through systemd) and
   still holds the published port. `mise run dev` and `dev:down` do not remove it. Fix: `mise x -- docker compose down` in that checkout, then `mise run dev`.
 - **"all predefined address pools have been fully subnetted".** Each checkout with a compose daemon holds one Docker network, also after `dev:down`, and Docker's default pools hold
-  about 30. Fix: `docker compose down` in the checkouts that are stopped (their volumes stay).
+  about 30. Fix: `mise x -- docker compose down` in the checkouts that are stopped (their volumes stay).
 - **"exceeds 65535 for this worktree".** `B` is too high for a high slot. Fix: keep `B + 5119 ≤ 65535`.
 - **Named ports sit outside the port block.** A preset's, unset, is its default plus the worktree offset, and that clashes between projects; a fixed number collides across worktrees. Custom
   daemons take `ports.<name>` too (mise 2026.11.6+). Fix: give each one a slot like `port`, `ports.<name> = { auto = true, base = <B+k>, stride = 10 }`.
