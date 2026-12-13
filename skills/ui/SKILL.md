@@ -21,6 +21,9 @@ metadata:
   widgets fail.)
 - **Keyboard is a first-class input.** Every flow works with the keyboard alone, per [`keyboard.md`](references/keyboard.md).
 - **Design every state**: loading, empty, error, partial, and long content, per [`states.md`](references/states.md).
+- **Less is the default.** Agents over-build UI: a subtitle under every heading, helper text that repeats the label, a toast after every click, a badge or icon on every row. Each word and
+  element passes the deletion test in [`copy.md`](references/copy.md#noise-first): delete it, and if the person loses nothing they need, it stays deleted. (why: noise buries the one line or
+  control the person came for.)
 - **UI text** follows [`copy.md`](references/copy.md) and the **coding** skill's Human-facing text rules.
 - **Prove it on the render.** Look at the running UI at the sizes it ships, in every state you touched, before you call it done. No way to run it: say so and review the code only.
 
@@ -33,8 +36,8 @@ reads `visual.md`, `states.md`, and `keyboard.md`.
 
 ## Router
 
-**Write or review UI text** (`copy`) -> [`references/copy.md`](references/copy.md)
-Reading the flow, verb and object labels, destructive confirmations, forms, errors, loading, empty states by cause, success, tone by stakes, translation.
+**Write or review UI text** (`copy`) -> [`references/copy.md`](references/copy.md) Noise and the deletion test, the tells table (restating subtitles, intros, helper text, happy talk, toasts, filler),
+headings, reading the flow, verb and object labels, destructive confirmations, forms, errors, loading, empty states by cause, success, tone by stakes, translation.
 
 **Add keyboard support or shortcuts** (`keyboard`) -> [`references/keyboard.md`](references/keyboard.md) Tab order, focus visibility, return, and trapping, composite widgets and roving focus, Escape
 layering, app shortcuts, discoverability, reserved keys, text fields, platform modifiers, shortcut libraries.

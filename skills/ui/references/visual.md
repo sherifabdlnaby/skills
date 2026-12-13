@@ -25,6 +25,7 @@ These are the defaults that make a UI look generated. Rewrite the element instea
 - Emoji or Unicode glyphs as icons (use the project's icon set); monospace as a "technical" look for text that is not code or data.
 - A modal for a task that needs neither interruption nor protected focus.
 - The same fade-in on every section; motion on every hover.
+- Visual noise: an icon beside every label, a badge or chip on every row, a border, a card, and a divider around the same group, two or more primary buttons on one screen.
 
 ## Layout
 

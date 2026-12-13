@@ -1,21 +1,65 @@
 # UI text
 
-Covers: reading the flow, actions, destructive actions, forms, errors, loading, empty and success states, tone, translation, check.
+Covers: noise and the deletion test, the tells, headings, actions, destructive actions, forms, errors, loading, empty and success states, tone, translation, check.
 
-The product's existing voice and terms win over every default here. Ask before you change a factual claim, a legal meaning, or a domain term.
+People scan a screen; they do not read it. Every word competes with the one they need. The product's existing voice and terms win over every default here. Ask before you change a factual
+claim, a legal meaning, or a domain term.
+
+## Noise first
+
+Agents over-write UI: a subtitle under every heading, an intro above every section, helper text under every field, a toast after every click. Each line looks helpful alone; together they bury
+the one line that matters.
+
+- **The deletion test.** Delete the line. If the person loses nothing they need to act, it stays deleted. If deleting 30% of the text improves the screen, keep deleting.
+- **Utility language**: orientation (where am I), status (what is true now), action (what can I do). Not mood, brand, or aspiration.
+- **Instructions longer than one sentence mean the design failed.** Fix the interaction, then cut the instructions.
+- **Add text only to answer a question the person would ask here**: a format, a consequence, a reason, a limit. A label that answers it alone needs nothing more.
+
+## The tells
+
+Find and fix these on sight:
+
+| Tell                                                                                                                                                              | Instead                                                               |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| A subtitle that restates its heading: "Notifications" / "Manage how you receive notifications"                                                                    | "Notifications" alone                                                 |
+| A section or page intro: "Here you can manage your team", "This page lets you…"                                                                                   | Delete it; the heading and controls say it                            |
+| Helper text that repeats the label: Email / "Enter your email address"                                                                                            | No helper; or one that answers a question: "We send receipts here"    |
+| A placeholder that repeats the label                                                                                                                              | An example value, or nothing                                          |
+| A description under every card or settings row                                                                                                                    | A description only where the label is ambiguous                       |
+| A tooltip that repeats the visible label                                                                                                                          | No tooltip; tooltips name icon-only controls or add a fact            |
+| Happy talk: "Welcome back, Sam! 👋", "Let's get started!", "You're all set!"                                                                                      | The content itself; greet in onboarding only                          |
+| Marketing voice in the app: "Unlock the power of…", "Seamlessly manage…"                                                                                          | The plain verb: "Manage billing"                                      |
+| Filler words: "easily", "simply", "just", "quickly", "powerful", "seamless"                                                                                       | Delete them                                                           |
+| Explaining the obvious: "Click the button below to save your changes"                                                                                             | A button labelled "Save changes"                                      |
+| Restating what the person just did: "You have successfully updated your profile settings."                                                                        | "Profile saved", or no message when the change is visible             |
+| A toast for every success                                                                                                                                         | A toast only when the result is out of view or delayed                |
+| Three signals for one state: a spinner, a skeleton, and "Loading…"                                                                                                | One indicator                                                         |
+| A dialog that says it four times: title "Delete project", body "Are you sure you want to delete this project?", a "Warning" badge, "This action cannot be undone" | Title "Delete 'Q3 report'?", one line of consequence, button "Delete" |
+| A label that repeats its column: "Status: Active" under a "Status" header                                                                                         | "Active"                                                              |
+| Badges and chips on everything: "New", "Beta", "AI-powered", counts                                                                                               | Only a badge that changes what the person does                        |
+| "Oops!", "Uh oh", exclamation marks, emoji                                                                                                                        | Plain words, a period                                                 |
+| Hedging and apology: "Sorry, it seems something may have gone wrong"                                                                                              | "Couldn't save. Check your connection and try again."                 |
+| Long button labels: "Click here to continue to the next step"                                                                                                     | "Continue"                                                            |
+| An empty state with a paragraph and an illustration for a filter that matched nothing                                                                             | "No results for 'xyz'" and "Clear filters"                            |
+| Invented content: fake stats, testimonials, sample names left in, lorem ipsum                                                                                     | Real data, or a designed empty state                                  |
+| Title Case Or ALL CAPS on headings, labels, and buttons                                                                                                           | Sentence case, unless the product already uses another case           |
+
+## Headings
+
+- **A heading names the area or the task**: "Plan status", "Members", "Connect a domain". Not a slogan ("Your team, supercharged").
+- **No subtitle by default.** Add one only when it carries a fact the heading cannot (a limit, a state: "3 of 5 seats used").
 
 ## Read the flow, not the string
 
 - **Read the whole path** the person walks (trigger, dialog, result, error), then rewrite. A string fixed alone repeats or contradicts its neighbors.
 - **Per state, one fact and one action.** Decide the one thing the person must know now and the next action available; supporting text stays only when it changes their decision.
-- **Say it once.** A heading that already explains the state needs no intro line that repeats it. Title, body, badge, and button never say the same thing.
+- **Say it once.** Title, body, badge, and button never say the same thing.
 - **One word per concept**, the same noun and verb everywhere in the product. Interface text never varies words for style.
 
 ## Actions
 
 - **Verb and object**: "Send invite", "Delete project". Never "OK", "Submit", "Yes", or "Click here". The label says what happens, not the gesture.
-- **Destructive actions** name the object and the consequence: "Delete 'Q3 report'? This removes it for everyone." The confirm button repeats the action ("Delete report"). Prefer an undo window
-  over a confirmation when recovery is safe.
+- **Destructive actions** name the object and the consequence once. The confirm button repeats the verb ("Delete"). Prefer an undo window over a confirmation when recovery is safe.
 - **"Cancel" only while the person can still cancel the operation.** Closing a dialog does not undo a saved record; an optional follow-up says "Skip".
 - **Links make sense out of context**; icon-only controls get an accessible name that matches the visible outcome.
 
@@ -24,6 +68,7 @@ The product's existing voice and terms win over every default here. Ask before y
 - **Persistent labels.** A placeholder is an example (`name@example.com`), never the label.
 - **Requirements before submit**: format, length, and eligibility next to the field, not only as an error after.
 - **Validation says what to fix**, beside the field, without blame: "Use 8 or more characters", not "Invalid password".
+- **Mark the minority**: when most fields are required, mark the optional ones, and the reverse.
 
 ## Errors
 
@@ -36,15 +81,15 @@ An error answers three questions: what failed, why (when known and useful), and 
 
 ## Loading, empty, success
 
-- **Loading names the real operation** ("Saving draft…") and ends with `…`. Show real progress when it exists; never invent it.
-- **Empty states differ by cause**: first use (what goes here, why it helps, the action to start), cleared by the person (light, easy to refill), no results (change the query, clear filters), no
-  permission (why, and how to get access), failed to load (what happened, retry).
-- **Success confirms the outcome** in past tense ("Project deleted"), not the interface action. Routine success stays short; mention the next step only when it changes what the person does.
+- **Loading names the real operation** ("Saving draft…") and ends with `…`. Show real progress when it exists; never invent it. A wait under about a second needs no text.
+- **Empty states differ by cause**: first use (what goes here and the action to start, in one or two lines), cleared by the person (light, easy to refill), no results (change the query, clear
+  filters), no permission (why, and how to get access), failed to load (what happened, retry).
+- **Success confirms the outcome** in past tense ("Project deleted"), not the interface action. When the screen already shows the result, say nothing.
 
 ## Tone
 
 Voice stays constant; tone follows the stakes. Routine: short and direct ("Saved"). Confused or first use: patient, one step at a time. High stakes: serious, consequences first. Success:
-proportional to the achievement.
+proportional to the achievement, and quieter each time it repeats.
 
 ## Translation and accessibility
 
@@ -55,5 +100,6 @@ proportional to the achievement.
 
 ## Check
 
-Read the flow as someone without product knowledge: they can tell what happened and what to do at every error, empty state, and decision point. The copy is as short as it can be without losing
-meaning or the way to recover.
+1. Count the words on each changed screen, then run the deletion test on every line that is not a label, a value, or an action. Report the count before and after.
+2. Read the flow as someone without product knowledge: at every error, empty state, and decision point they can tell what happened and what to do.
+3. No tell from the table survives.

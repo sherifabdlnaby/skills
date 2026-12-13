@@ -14,7 +14,7 @@ the app alone.
 1. **Code.** The anti-patterns in [`frontend.md`](frontend.md#anti-patterns) and the names and semantics in [`accessibility.md`](accessibility.md#names-and-semantics), over the changed files.
 2. **Keyboard.** The check in [`keyboard.md`](keyboard.md#check).
 3. **States.** The check in [`states.md`](states.md#check). A state the code cannot reach is fine; a reachable one with no design is a finding.
-4. **Text.** Each changed string against [`copy.md`](copy.md) and the **coding** skill's Human-facing text rules.
+4. **Text.** The check in [`copy.md`](copy.md#check): word count, the deletion test, and the tells table, then each changed string against the **coding** skill's Human-facing text rules.
 5. **Visual.** The floor and the refuse list in [`visual.md`](visual.md), on the render at each supported size and theme.
 
 Fix findings in your own work. On someone else's change, report them.
