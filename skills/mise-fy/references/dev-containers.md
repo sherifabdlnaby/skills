@@ -63,8 +63,9 @@ Docker socket.
   other daemon.
 - **Other containers of the compose project keep their compose names.** The app reaches them by service name (`db:5432`), and they reach the app as `app`, an alias on `net`.
 - **Pass each `<NAME>_URL` with no value** (`API_URL:`). Compose copies it from the daemon's env, so the container gets this checkout's value.
-- **Mount the CA and point the runtime at it** (`SSL_CERT_FILE`, `NODE_EXTRA_CA_CERTS`, etc.), as in the asset. pitchfork sets `PITCHFORK_CA_FILE` for the daemon. `create_host_path: false` makes a
-  missing CA an error, not an empty folder.
+- **Mount the CA and point the runtime at it**, as in the asset. pitchfork sets `PITCHFORK_CA_FILE` for the daemon. `create_host_path: false` makes a missing CA an error, not an empty folder.
+  The asset's `SSL_CERT_FILE` is a placeholder: set the variable that each library in the app reads, more than one when it has more than one (the table in
+  [`dev-names.md`](dev-names.md#rules)). `requests`, grpcio and PHP's curl do not read `SSL_CERT_FILE`.
 - **The [compose rules in `dev.md`](dev.md#compose) hold:** a crash must end the daemon (`init: true`, no reloader in the container, `; exit 1`), and no `health_cmd`.
 - **`docker compose down` before each `up`, and `--pids-limit=-1` on the relay, are for Podman.** Podman cannot replace `net` while `app` uses its network, and its Docker API gives a
   `docker run` container a limit of no extra processes. Both are harmless on Docker.
