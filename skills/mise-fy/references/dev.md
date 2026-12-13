@@ -133,7 +133,7 @@ Every project with daemons exposes the same set. Copy it from [`assets/mise.toml
 | `dev:status`                    | The state of the dev environment, without starting anything.                                                                                               |
 | `dev:logs [names…]`             | Follow the logs (history first; `-n 50` skips old lines). Ctrl+C closes the view only.                                                                     |
 | `dev:down [names…]`             | Stop; the data is kept.                                                                                                                                    |
-| `dev:reset <name>`              | Stop one daemon and delete its data, behind `confirm`.                                                                                                     |
+| `dev:reset <name>`              | Stop one daemon and delete its data, behind `confirm`. A compose daemon needs its own (see [Compose](#compose)).                                           |
 
 - **Thin wrappers.** Each task `run`s `mise daemons <cmd>`. A `usage` arg (`var=#true double_dash="automatic"`) takes names and flags, `{{usage.daemons | join(sep=' ')}}` puts them in `run`
   (with a spec, args no longer append on their own), and `complete` lists the daemon names from `mise daemons ls --json` (`mise daemons` itself doesn't complete them). The `join` splits an arg that
@@ -187,19 +187,25 @@ proxy = false
 # compose.yaml
 services:
   web:
-    ports: ["${STACK_PORT:?run through mise}:80"]
+    ports: ["127.0.0.1:${STACK_PORT:?run through mise}:80"]
   cache:
-    ports: ["${STACK_CACHE_PORT:?run through mise}:6379"]
+    ports: ["127.0.0.1:${STACK_CACHE_PORT:?run through mise}:6379"]
 ```
 
 - **Every host port comes from the daemon's env.** mise exports `<NAME>_PORT` and `<NAME>_<PORT>_PORT` to the compose process, with the worktree offset. `:?` makes a bare `docker compose up` fail
   instead of taking another checkout's port.
+- **Publish on `127.0.0.1`.** A port with no address is open on every interface of the machine. A container of another project that calls `host.docker.internal:<port>` loses that port; it
+  moves to [`dev-containers.md`](dev-containers.md), or the port stays on every interface until it does.
+- **A service that advertises its own address listens inside on the published port** (e.g. a Kafka broker): `"127.0.0.1:${STACK_PORT:?run through mise}:${STACK_PORT}"`, with its listener
+  on `${STACK_PORT}` and `127.0.0.1:${STACK_PORT}` as the address it advertises. (why: with a fixed port inside, the address it hands to clients is wrong in every worktree.)
 - **Name the compose project after the worktree.** Compose names a project after the compose file's folder, and that name can repeat across worktrees (a subfolder, or worktrees laid out as
   `<branch>/<repo>`), so two checkouts would share containers and volumes. Set
   `COMPOSE_PROJECT_NAME = "{{ config_root | basename | slugify }}-{{ config_root | hash(len=8) }}"` in `[env]`: the hash keeps two folders of one name apart.
 - **A crash must end the daemon.** Compose can exit 0 when one service stops, and pitchfork never retries a clean exit: hence `--abort-on-container-exit` and `; exit 1`. Give app containers
   `init: true` and no reloader inside the container.
 - **No `health_cmd`.** pitchfork kills a failed check with SIGKILL; the containers keep their ports, and every retry fails on "port already allocated".
+- **`ready_cmd` probes the service, not the published port.** Docker opens the host port before the service listens, so a TCP probe on the host passes too early. An HTTP probe on the host
+  waits for the service; for another protocol, probe inside the container: `ready_cmd = "docker compose exec -T db pg_isready -q -U postgres"`.
 - **Raise the stop timeout.** On stop, compose asks the engine to stop the containers (10s grace each). pitchfork kills the compose client after 5s; the engine still finishes, but `stop` returns
   before the containers are down, and an immediate `dev` races them. A `stop_signal` timeout above the slowest container's stop makes `stop` wait. (verified on mise 2026.11.6, Podman 5.8.2)
 - **One hostname per daemon, on its `port`.** Named ports get no `<NAME>_URL` of their own and no proxy hostname, so the service the browser or other services call goes on `port`. Rule 5
@@ -207,6 +213,11 @@ services:
 - **It is a daemon like the others:** `depends`, `ready_cmd`, `retry`, `mise daemons logs` (every service's output, prefixed) and the `dev:*` tasks work with no compose-specific branch.
 - **Labelled ports in `dev:status`:** pitchfork's JSON has no names for named ports, so add compose's own view. `{% raw %}` keeps mise's templates off compose's `{{ }}`:
   `"docker compose ps --format 'table {% raw %}{{.Service}}\t{{.Status}}\t{{.Ports}}{% endraw %}'"`.
+- **A task that calls `docker compose` gives it every variable the file requires.** The port block's variables reach tasks. A variable that exists only inside the daemon does not (`$PORT` of
+  a daemon with `expect` and `bump`, `PITCHFORK_CA_FILE`): put a placeholder in front, `PORT=0 docker compose ps`. (why: compose reads the whole file for every command; without the value
+  an older Compose fails, and Compose 5 warns and falls back to the project's labels.)
+- **`dev:reset` for a compose daemon:** `mise daemons stop <name>`, then `docker compose down --volumes`. (why: its data is in compose volumes, not in a `data_dir`, so the asset's
+  `dev:reset` reports that it keeps no data.)
 - **Docker is a prerequisite:** declare it as a `[doctor.checks]` probe (see [prerequisite checks](reference-setup-and-patterns.md#prerequisite-checks)).
 
 ## Notes & gotchas:
