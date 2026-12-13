@@ -3,7 +3,7 @@ name: mise-fy
 description: >
   Use when installing or working with mise (mise-en-place) or planning to update mise.toml.
   If the project uses mise, consult it even for one-line edits to mise.toml/hk.pkl, hooks, or CI tool setup, as it has the practices and security defaults you'd otherwise skip.
-  Trigger on the intent even when the user never says "mise" (e.g. "update/pin the node version", "set up pre-commit") as long as the project already uses mise.
+  Trigger on the intent even when the user never says "mise" (e.g. "update/pin the node version", "set up pre-commit", "sort out our .env files or secrets") as long as the project already uses mise.
   Don't load for routine mise *use* (run/trust/`mise install`) that isn't changing config. Optionally use the skill to transform local development into using mise, aka (mise-fy).
 license: MIT
 argument-hint: "Mise-fy this project | Audit this project | Add x tool via Mise"
@@ -19,7 +19,7 @@ metadata:
 The skill uses progressive disclosure: each area routes to a `references/` file holding the actual rules and best practices.
 Read the matching one **before** planning or acting, not after. SKILL.md alone is not enough. Plan ahead, and read all references you'll need!
 
-**Versions.** Checked against mise 2026.12.6, hk 2.16.0 and pitchfork 2.38.0 on 2026-12-11.
+**Versions.** Checked against mise 2026.12.6, hk 2.16.0 and pitchfork 2.38.0 on 2026-12-11, and fnox 1.52.0 on 2026-12-12.
 
 ## When to read references
 
@@ -42,6 +42,10 @@ Version pin policy, `mise use`, backends by safety, `disable_backends`, `minimum
 
 **Env & vars** (project env, dotenv, secrets) -> [`references/env.md`](references/env.md)
 `[env]`, `_.file`/`_.path`/`_.source`, templating, required vars, default fallbacks, redaction, updating PATH, loading .env files, config environments (`MISE_ENV`), shell aliases.
+
+**Add, layer or audit `.env` files (`.env.local`, `.env.test`, a `NODE_ENV` style switch), or decide where secrets go** -> [`references/env-files.md`](references/env-files.md)
+Committing `.env` safely, the file order, modes (`development`, `test`, `production`) and `APP_MODE`, one loader (the app's dotenv or mise `_.file`), the `_.file` override trap, secrets (as the
+project has them, `.env.local`, fnox on request), the env audit.
 
 **Tasks** (run scripts, build pipelines, watch) -> [`references/tasks.md`](references/tasks.md)
 TOML vs file tasks, `depends`/`wait_for`, `sources`/`outputs` caching, running and parallelism, `mise watch` (re-run on change).

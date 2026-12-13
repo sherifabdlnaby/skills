@@ -6,6 +6,6 @@
 
 - A fresh clone sets up with one command, and the same task names run locally, in the git hooks, and in CI.
 - It pins and locks tools, gives each worktree its own local services, and sets the trust and security defaults you would otherwise skip.
-- Example asks: "pin Node and pnpm", "set up pre-commit checks", "run Postgres and our API locally", "audit this mise config".
+- Example asks: "pin Node and pnpm", "set up pre-commit checks", "run Postgres and our API locally", "layer our `.env` files by mode and keep secrets out of git", "audit this mise config".
 
 Works with [`cicd-fy`](../cicd-fy/README.md) for the pipeline side.

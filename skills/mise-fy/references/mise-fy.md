@@ -45,6 +45,12 @@ you're here: any existing watch/rerun loop (`nodemon`, `webpack --watch`, `cargo
 Find what the project runs next to its code: a compose file, a Procfile, `docker run` lines in docs or scripts, `DATABASE_URL`/`REDIS_URL` in `.env.example`, "start Postgres" steps in the README, etc.
 Note each service's version and how the app finds it (an env var, or a hard-coded port).
 
+#### Env files and secrets
+
+Find how settings reach the app: the `.env*` files and which of them are committed, what loads them (a framework, a dotenv library, an `.envrc`, nothing), the selector (`NODE_ENV`, `APP_ENV`, etc.),
+and where secrets come from. Sort what you find per [`env-files.md`](env-files.md#audit): a rework of the loading is a discussion with the user, and its Safety rules come before any
+`.env` is committed.
+
 #### CI & hooks
 
 Explore the CI, and Local Validations / Tests / Setup / Linters and identify what's already being done, and what can we add. Read [`ci.md`](ci.md) (and Github's if using github actions).
@@ -110,6 +116,7 @@ The mise-fy isn't done until every box is accounted for:
 - [ ] Prerequisites mise can't install declared as `[doctor.checks]`, run first by setup
       ([`reference-setup-and-patterns.md`](reference-setup-and-patterns.md#prerequisite-checks))
 - [ ] `[env]` replaces `.envrc`/manual exports; secrets policy applied; shell `${VAR:-default}` fallbacks converted to `{ default = ... }`.
+- [ ] `.env` files have one loader, no committed file holds a secret, and the user chose any rework of the loading ([`env-files.md`](env-files.md#audit))
 - [ ] Secret redaction applied
 - [ ] Tasks migrated; lint/test/build runnable via `mise run`
 - [ ] Lanes respected: no fast-path task depends on `setup`; only a cached `deps` crosses
