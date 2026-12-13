@@ -147,8 +147,7 @@ https://api.<worktree>.acme-api.localhost:8443  a linked worktree of it, named b
 
 ## Worktrees and branches
 
-- **A worktree has its own names and data**, in any folder (one under the repo's own folder also reads main's `mise.local.toml`, see the gotchas in `dev.md`), and it calls the main
-  checkout of the other repos. `mise trust && mise run dev` in it is enough.
+- **A worktree has its own names and data**, in any folder, and it calls the main checkout of the other repos. `mise trust && mise run dev` in it is enough.
 - **A branch across repos is one line per repo it calls.** The worktree that calls sets the address of the other repo's worktree in its `mise.local.toml`, then `mise daemons restart <caller>`:
 
   ```toml
@@ -156,11 +155,8 @@ https://api.<worktree>.acme-api.localhost:8443  a linked worktree of it, named b
   API_URL = "https://api.api-fix-login.acme-api.localhost:8443"
   ```
 
-  `mise run dev` in the other worktree gives it that name. `mise daemons register` alone is not enough in a new worktree: the first request then starts the daemon with no `deps` and no
-  `dev:setup`, and the name answers 502.
+  `mise run dev` in the other worktree gives it that name. `mise daemons register` alone does not: the name then answers 502.
 
-- **A value that a template builds from an address keeps the committed address.** With `VITE_AUTH_URL = "{{ env.AUTH_URL }}"` in `mise.toml`, an `AUTH_URL` in `mise.local.toml`
-  reaches the server and not the browser: mise renders the template before it reads the local file. The worktree's `mise.local.toml` sets both.
 - **A service with no name has another port in a worktree.** Read it from `mise run dev:status` there, and write it in the caller's `mise.local.toml`.
 - **A worktree of a service that reads a queue or a topic takes messages from the main checkout.** Both read the main checkout's broker: a queue splits the messages between them, and a
   Kafka group gives them to one member. For the time of the branch, keep main's consumer down (`mise x -- pitchfork disable <project>/<service>`, then `mise run dev:down`, in the main
@@ -175,18 +171,14 @@ One `mise.toml` at the git root, as in `dev.md`. mise exports `<NAME>_URL` for e
 ## Browser apps
 
 - **The browser treats each repo as its own site.** A call from a page of one repo to a service of another needs CORS headers from that service, and a `SameSite` cookie does not go with it; inside one
-  repo both work. The cookie fails in silence: the call that sets it answers 200, the browser drops it, and the next call answers 401. A frontend sends such calls through its own dev server, which
-  passes them on to `API_URL` (Vite `server.proxy`, Next.js `rewrites`): a few lines in the frontend's config.
-- **Linux browsers do not read the system store**, which is the only place where `pitchfork proxy setup` puts the CA and where `pitchfork proxy doctor` looks. Chrome and Chromium
-  reject every name until the CA is in their own database:
-  `certutil -d sql:$HOME/.pki/nssdb -A -t C,, -n pitchfork -i <CA file>` (package `libnss3-tools`; a machine with no database first runs
-  `certutil -d sql:$HOME/.pki/nssdb -N --empty-password`). Firefox reads neither store. A test browser is the same: Chromium reads that database, WebKit the system store.
+  repo both work. A frontend sends such calls through its own dev server, which passes them on to `API_URL` (Vite `server.proxy`, Next.js `rewrites`): a few lines in the frontend's config.
+- **Linux Chrome does not read the system store**, where `pitchfork proxy setup` puts the CA: it rejects every name until the CA is in its own database
+  (`certutil -d sql:$HOME/.pki/nssdb -A -t C,, -n pitchfork -i <CA file>`, package `libnss3-tools`).
 - **A dev server that checks the host of a request refuses the proxy's names** until its allow-list holds them, the worktree names too (Next.js:
   `allowedDevOrigins: ["*.<project>.localhost", "*.*.<project>.localhost"]`). Vite accepts `.localhost` names as it is.
 - **A list of allowed origins in another repo** (CORS origins, redirect URIs) holds the frontend's main origin, with `:8443`: `https://web.acme-web.localhost:8443`. A worktree of the
-  frontend has another origin, which the list lacks: a login from it answers 400. For that worktree, `[env]` in the `mise.local.toml` of the service that owns the list holds the whole
-  list plus the new origin, then `mise daemons restart <service>`: a value in `[env]` there wins over the daemon's own `env`, and it replaces the list. (why: a `[daemons.<name>]` block
-  there must repeat the whole declaration; one with only the changed key fails with "requires run".)
+  frontend has another origin, which the list lacks. For that worktree, `[env]` in the `mise.local.toml` of the service that owns the list holds the whole list plus the new origin,
+  then `mise daemons restart <service>`: a value in `[env]` there wins over the daemon's own `env`.
 
 ## Docs in the repo
 
