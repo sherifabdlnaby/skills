@@ -146,7 +146,8 @@ https://api.<worktree>.acme-api.localhost:8443  a linked worktree of it, named b
   API_URL = "https://api.api-fix-login.acme-api.localhost:8443"
   ```
 
-  `mise run dev` (or `mise daemons register`) in the other worktree gives it that name.
+  `mise run dev` in the other worktree gives it that name. `mise daemons register` alone is not enough in a new worktree: the first request then starts the daemon with no `deps` and no
+  `dev:setup`, and the name answers 502.
 
 - **A service with no name has another port in a worktree.** Read it from `mise run dev:status` there, and write it in the caller's `mise.local.toml`.
 - `mise.local.toml` goes in `.gitignore`.
@@ -197,3 +198,4 @@ A README that has a "debug in the foreground" section says to debug the service 
 - **"invalid peer certificate: UnknownIssuer" from `mise install`, `uv` or another download** -> `[env]` holds a variable that replaces the trust roots (`SSL_CERT_FILE`, etc.): move it to the
   task that needs it (see Rules).
 - **A name answers 404** -> the daemon is not registered yet: `mise run dev` in its repo (or `mise daemons register`). The name of a new worktree can take a second or two after its first start.
+- **A name answers 502** -> its daemon does not start: `mise run dev` in that checkout (a new worktree needs it once), then `mise daemons logs <name>`.
