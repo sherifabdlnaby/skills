@@ -74,7 +74,8 @@ Per area, follow the matching reference, converse with user when required.
 
 ### 4. Verify
 
-`mise install`, then `mise lock`; `mise doctor` reports no issues, and `mise config explain` marks no unknown or deprecated key. Every standard task runs green via `mise run`. Fresh-clone smoke test:
+`mise install`, then `mise lock`; `mise doctor` reports no issues, and `mise config explain` marks no unknown or deprecated key. In a shell with no `mise activate` (an agent's shell, a CI
+step), `mise doctor` always reports "mise is not activated" and exits 1: that one is about the shell, not the project. Every standard task runs green via `mise run`. Fresh-clone smoke test:
 clone into a temp dir, `MISE_LOCKED=1 mise install --include-lazy && mise run setup && mise run check`, all green with no manual step in between, and `git status` clean at the end. The
 locked install proves every tool, lazy ones too, has a lock entry; the clean tree proves setup did not rewrite the lock. With services, `mise run dev` brings the stack up in that clone, and a second
 run changes nothing.
@@ -132,7 +133,7 @@ The mise-fy isn't done until every box is accounted for:
 - [ ] CI auto-fix variant decided: report-only by default; opt-in write-access variant raised interactively or suggested without blocking when autonomous
       ([`ci/github.md`](ci/github.md#optional-auto-fix-prs))
 - [ ] `mise.local.toml` git-ignored; `mise run setup` works in a fresh clone with no `mise trust` step
-- [ ] `mise doctor` clean; fresh-clone smoke test passes
+- [ ] `mise doctor` clean (but for "mise is not activated" in a shell with no activation); fresh-clone smoke test passes
 - [ ] README + AGENTS.md/CLAUDE.md onboard a human and an agent per [`docs.md`](docs.md) (install, setup, run-via-mise + discovery, hk if used, how to extend).
 - [ ] Old managers (asdf/direnv/pre-commit/etc.) removed once verified
 
