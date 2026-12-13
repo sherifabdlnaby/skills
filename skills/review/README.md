@@ -23,4 +23,4 @@ On someone else's PR, a `C0` breach is raised and never blocks.
 - Each use ends with a short report: the verdict, the steps it ran (`n/N`) with proof, then numbered items for you, with links to every file, PR, and thread it names.
 - Nothing reaches a person before you OK it, unless the run is unattended and its prompt says to post.
 
-Needs: `coding`, `no-comments`, `no-docs`, and `git` for PRs.
+Needs: `coding`, `no-comments`, `no-docs`, `no-tests`, and `git` for PRs.

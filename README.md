@@ -66,7 +66,7 @@ npx skills add sherifabdlnaby/skills --skill git
 | Skill                                                                                                                                               | What it does                                                                                                                                                                        |
 | --------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [coding](skills/coding/)                                                                                                                            | My rules for code, tests, comments, and docs. Loads itself before the agent writes any.                                                                                             |
-| [review](skills/review/)                                                                                                                            | Reviews a diff against `coding`, and runs `no-comments` and `no-docs` on it. `/review` on your work before a PR, `/review #123` on someone else's.                                  |
+| [review](skills/review/)                                                                                                                            | Reviews a diff against `coding`, and runs `no-comments`, `no-docs`, and `no-tests` on it. `/review` on your work before a PR, `/review #123` on someone else's.                     |
 | [no-comments](skills/no-comments/), [no-docs](skills/no-docs/), [no-tests](skills/no-tests/)                                                        | Cuts the comments, docs, or tests in a diff down to what earns its place. `/no-comments`, `/no-docs`, `/no-tests`.                                                                  |
 | [git](skills/git/)                                                                                                                                  | My git and GitHub conventions: commits, branches, PRs, rebases, review replies. Loads itself.                                                                                       |
 | [watch-pr](skills/variants/watch-pr/)<br>[watch-pr-ci](skills/variants/watch-pr-ci/) \| [watch-pr-comments](skills/variants/watch-pr-comments/)     | Watches a PR, fixes red CI, and answers review comments until it is green and quiet. `/watch-pr 123 1h`; the variants watch only CI or only reviews.                                |
@@ -87,7 +87,7 @@ npx skills add sherifabdlnaby/skills --skill git
 
 ## Dependencies
 
-Skills depend on each other: `review` runs `no-comments` and `no-docs`, and `watch-pr-ci` builds on `watch-pr`. Plugins are standalone and include all their dependencies.
+Skills depend on each other: `review` runs `no-comments`, `no-docs`, and `no-tests`, and `watch-pr-ci` builds on `watch-pr`. Plugins are standalone and include all their dependencies.
 
 ## Contributing
 

@@ -2,10 +2,22 @@
 
 [All skills](../) | [SKILL.md](SKILL.md)
 
-**Use:** `/no-tests` to cut the tests in a diff down to the ones that catch a real break.
+**Use:** `/no-tests` to cut the tests in a diff down to the ones that catch a real break. The **review** skill runs it on every review.
 
-- It deletes each test that passes for broken code too, tests the internals, or repeats another test, per [`coding`](../coding/README.md)'s test rules.
-- It does not add tests, and it reports a flaky test in place of deleting it.
-- When the caller asks for a report only, it edits nothing and returns each cut as a finding.
+- It deletes each test that passes for broken code too, tests the internals, repeats another test, or only fails on a deliberate change (a constant, a source grep, "deleted code stays deleted"), per
+  [`coding`](../coding/README.md)'s test rules.
+- It repairs a test that proves less than it claims, keeps the only proof of a contract, and reports a flaky test in place of deleting it.
+- It does not add tests. When the caller asks for a report only, it edits nothing and returns each cut as a finding.
 
 Needs: `coding`.
+
+## Credits
+
+The checklist distills ideas from these, in our own words. We copied no text.
+
+- OpenClaw's [`test-audit`](https://github.com/openclaw/openclaw/tree/main/.agents/skills/test-audit) (MIT) gave the junk patterns, the keep list, and the evidence before a cut.
+- gstack's [`test-audit`](https://github.com/garrytan/gstack/tree/main/test-audit) (MIT), by Garry Tan, gave the break check as a filter.
+- Matt Pocock's [`tdd`](https://github.com/mattpocock/skills/tree/main/skills/engineering/tdd) (MIT) gave tautological tests and mock drift.
+- obra's superpowers [`writing-good-tests`](https://github.com/obra/superpowers/blob/main/skills/test-driven-development/writing-good-tests.md) (MIT) gave change detectors and assertions on mocks.
+- pstack's [`principle-test-behavior-not-implementation`](https://github.com/cursor/plugins/tree/main/harness/pstack/claude-code/skills/principle-test-behavior-not-implementation) gave negative tests
+  and error types.
