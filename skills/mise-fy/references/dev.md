@@ -228,7 +228,8 @@ services:
   before the containers are down, and an immediate `dev` races them. A `stop_signal` timeout above the slowest container's stop makes `stop` wait. (verified on mise 2026.11.6, Podman 5.8.2)
 - **One hostname per daemon, on its `port`.** Named ports get no `<NAME>_URL` of their own and no proxy hostname, so the service the browser or other services call goes on `port`. Rule 5
   (`proxy = false`) holds here too. A compose project with more than one service that needs a hostname ([`dev-names.md`](dev-names.md)) gets one daemon per such service: each runs
-  `docker compose up <its services>` in the same compose project, with daemon `depends` between them.
+  `docker compose up <its services>` in the same compose project, with daemon `depends` between them and no compose `depends_on` across them. (why: `up` also starts what its
+  services depend on, so each daemon would start the containers of another one.)
 - **It is a daemon like the others:** `depends`, `ready_cmd`, `retry`, `mise daemons logs` (every service's output, prefixed) and the `dev:*` tasks work with no compose-specific branch.
 - **Labelled ports in `dev:status`:** pitchfork's JSON has no names for named ports, so add compose's own view. `{% raw %}` keeps mise's templates off compose's `{{ }}`:
   `"docker compose ps --format 'table {% raw %}{{.Service}}\t{{.Status}}\t{{.Ports}}{% endraw %}'"`.
