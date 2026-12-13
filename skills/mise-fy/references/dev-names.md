@@ -93,8 +93,9 @@ https://api.<worktree>.acme-api.localhost:8443  a linked worktree of it, named b
 - **The other repo runs once on the machine before it has a name.** Its `mise run setup` or `mise run dev` registers it. Until then `depends` on its ID fails, and its address answers "Unknown
   project".
 - **`depends` by ID is the start order, not the address.** It starts the main checkout's service. A stopped service also starts on the first request to its name.
-- **`<NAME>_PORT` of an HTTP daemon is the port it asked for, not always the port it got.** Use `<NAME>_URL` in the shell and in tests too. Never set `url` on a daemon with `bump`: mise renders
-  it from the port it asked for.
+- **A daemon with `expect` and `bump` has its port in `$PORT` only, inside the daemon.** mise exports no `<NAME>_PORT` for it, and pitchfork's `{{ port }}` is the port it asked for, not
+  always the port it got (mise 2026.12.6). An app that reads its port from its own variable gets it in `run`: `run = 'GATEWAY_PORT="$PORT" exec node src/server.js'`. Use `<NAME>_URL` in the
+  shell and in tests. Never set `url` on such a daemon: mise renders it from the port it asked for.
 - **A gRPC service sets `proxy_protocol = "h2c"`.** The proxy sends HTTP/1.1 to a service unless told otherwise, and a gRPC server rejects that (the name answers 502). A client calls
   `<service>.<project>.localhost:8443` with TLS and the proxy's CA. Such a daemon takes no WebSocket.
 - **A service that is not HTTP has no name** (a datastore, a broker, a raw TCP or UDP service): the proxy carries HTTP only. A datastore belongs to one repo, and another repo calls the
