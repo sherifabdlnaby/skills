@@ -217,7 +217,8 @@ services:
   `init: true` and no reloader inside the container.
 - **No `health_cmd`.** pitchfork kills a failed check with SIGKILL; the containers keep their ports, and every retry fails on "port already allocated".
 - **`ready_cmd` probes the service, not the published port.** Docker opens the host port before the service listens, so a TCP probe on the host passes too early. An HTTP probe on the host
-  waits for the service; for another protocol, probe inside the container: `ready_cmd = "docker compose exec -T db pg_isready -q -U postgres"`.
+  waits for the service; for another protocol, probe inside the container, over TCP: `ready_cmd = "docker compose exec -T db pg_isready -q -h 127.0.0.1 -U postgres"`. (why: on a new
+  data folder the Postgres image first runs a setup server on its Unix socket only; a probe through the socket passes on that one, before the real server listens.)
 - **Raise the stop timeout.** On stop, compose asks the engine to stop the containers (10s grace each). pitchfork kills the compose client after 5s; the engine still finishes, but `stop` returns
   before the containers are down, and an immediate `dev` races them. A `stop_signal` timeout above the slowest container's stop makes `stop` wait. (verified on mise 2026.11.6, Podman 5.8.2)
 - **One hostname per daemon, on its `port`.** Named ports get no `<NAME>_URL` of their own and no proxy hostname, so the service the browser or other services call goes on `port`. Rule 5
