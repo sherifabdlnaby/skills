@@ -79,10 +79,15 @@ https://api.<worktree>.acme-api.localhost:8443  a linked worktree of it, named b
    run = '''
    pitchfork supervisor start >/dev/null 2>&1
    pitchfork proxy doctor >/dev/null 2>&1 && exit 0
+   [ -t 0 ] || sudo -n true 2>/dev/null || {
+     echo "setup:proxy: no terminal and no sudo: the system trust store and port 443 are skipped (run it in a terminal to add them). Names work on :8443, and curl, tests and scripts need the CA file."
+     [ "$(pitchfork settings get proxy.enable)" != true ] || exit 0
+     no_root=1
+   }
    pitchfork settings set --global proxy.enable true
    pitchfork settings set --global proxy.port 8443
    status=0
-   pitchfork proxy setup --yes || status=$?
+   [ -n "${no_root:-}" ] || pitchfork proxy setup --yes || status=$?
    pitchfork supervisor stop
    exit "$status"
    '''
@@ -91,9 +96,10 @@ https://api.<worktree>.acme-api.localhost:8443  a linked worktree of it, named b
    - `pitchfork proxy doctor` fails while the supervisor is stopped, so the task starts it first. A supervisor that already runs is left alone.
    - The supervisor loads proxy settings when it starts, so the task stops it once, also when `proxy setup` fails, with the daemons of every project (see Safety in `dev.md`). The next
      `mise run dev` starts it again.
+   - **Where nobody can answer the password prompt** (no terminal, and `sudo` needs a password: an agent, a cloud machine), the task turns the proxy on, skips
+     `pitchfork proxy setup`, says in one line what is missing, and exits 0. A second run there changes nothing and stops nothing. See [A machine with no root](#a-machine-with-no-root).
    - `mise daemons register` tells the machine about this repo's services without starting them, so another repo can depend on them and call them.
-   - A CI job that starts the stack runs `setup` first. An agent that cannot answer the password prompt still adds the task: when `mise x -- pitchfork proxy doctor` fails, it tells the user to
-     run `mise run setup`.
+   - A CI job that starts the stack runs `setup` first.
 
 6. **`mise run dev`** starts this repo's daemons and the ones they depend on in other repos. `mise daemons urls` lists this repo's URLs.
 
@@ -205,13 +211,12 @@ A README that has a "debug in the foreground" section says to debug the service 
 
 ## A machine with no root
 
-Nobody can answer the password prompt (a cloud machine with no sudo, an agent with no terminal). `pitchfork proxy setup` then cannot add the CA to the system store or redirect port 443.
+`setup:proxy` skips the password step there (step 5), so `pitchfork proxy doctor` stays red on the certificate.
 
-- **`mise run setup` exits 1 there, each time**, in every repo that has `setup:proxy`, and `pitchfork proxy doctor` stays red. Each run stops the supervisor, with the daemons of every
-  project. The setup writes no stamp, so the `enter` hook keeps its warning.
-- **The names still work, on `:8443`.** The next `mise run dev` starts the supervisor with the proxy on. Daemons trust the CA through their env, and a container through its mount.
+- **The names work on `:8443`:** daemons trust the CA through their env, and a container through its mount.
 - **Nothing there can read the CA from the system store.** curl gets the CA file (`curl --cacert <file>`, or `CURL_CA_BUNDLE`), a task or a test gets its CA variable (see Rules), and
   `NODE_USE_SYSTEM_CA` has no effect.
+- **A person with a terminal and no `sudo` rights** runs `mise run setup </dev/null`, so the task does not ask.
 
 ## Limits
 
@@ -238,7 +243,7 @@ Nobody can answer the password prompt (a cloud machine with no sudo, an agent wi
 - **`missing_dependency`** from `mise run dev`, or **"Unknown project"** from a name -> that repo never ran on this machine: `mise run setup` (or `mise run dev`) in it. To start
   without that repo, `mise.local.toml` holds a copy of the daemon's whole block without the ID.
 - **A name does not answer** -> `mise x -- pitchfork proxy doctor` names the failed part, and `mise run setup:proxy` repairs it. After a reboot, `mise run dev` in any repo starts the supervisor.
-  Where `setup:proxy` fails on the password, see [A machine with no root](#a-machine-with-no-root).
+  Where the doctor fails only on the certificate, see [A machine with no root](#a-machine-with-no-root).
 - **TLS errors from a service** -> its runtime does not read `NODE_EXTRA_CA_CERTS`; pass `PITCHFORK_CA_FILE` in its own variable (see Rules).
 - **TLS errors from a test, a task or the shell** -> it is not a daemon: set its CA variable (see Rules).
 - **"invalid peer certificate: UnknownIssuer" from `mise install`, `uv` or another download** -> `[env]` holds a variable that replaces the trust roots (`SSL_CERT_FILE`, etc.): move it to the
