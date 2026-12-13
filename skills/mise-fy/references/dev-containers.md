@@ -62,6 +62,8 @@ Docker socket.
 - **The app listens on `0.0.0.0:<container port>`**, the same port in every container. `net` publishes it as the daemon's port on the host's `127.0.0.1`, and the proxy gives it a name like any
   other daemon.
 - **Other containers of the compose project keep their compose names.** The app reaches them by service name (`db:5432`), and they reach the app as `app`, an alias on `net`.
+- **Two apps in one compose project get one daemon and one `net` each.** Each `net` (a YAML anchor holds the shared lines) publishes its app's port and has its app's name as alias, and each
+  daemon runs `docker compose up --abort-on-container-exit <its net> <its app>; exit 1`, with no `docker compose down` in `run`: that stops the other daemon's containers too.
 - **Pass each `<NAME>_URL` with no value** (`API_URL:`). Compose copies it from the daemon's env, so the container gets this checkout's value.
 - **Mount the CA and point the runtime at it**, as in the asset. pitchfork sets `PITCHFORK_CA_FILE` for the daemon. `create_host_path: false` makes a missing CA an error, not an empty folder.
   The asset's `SSL_CERT_FILE` is a placeholder: set the variable that each library in the app reads, more than one when it has more than one (the table in
