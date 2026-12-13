@@ -49,7 +49,8 @@ https://api.<worktree>.acme-api.localhost:8443  a linked worktree of it, named b
      exports no variable for a port of the list, and a taken port moves the service with no error), or it is a UDP port (`bump` tests TCP only). mise refuses `expect` and `bump` next
      to `ports.<name>` ("ports cannot be combined with pitchfork's structured port"). Still drop `proxy = false`: `port` gets the name, and the probes read `$<NAME>_PORT`.
 3. **Write the address of each service in another repo, and depend on it by ID.** Both are names: the address is `<service>.<project>`, the ID is `<project>/<service>`, with the other repo's
-   `namespace` as `<project>`.
+   `namespace` as `<project>`. The variable is `<SERVICE>_URL`, with the owner in front (`ACME_API_URL`) when this repo has a daemon of that name or calls two services of that
+   name. (why: mise exports `<NAME>_URL` for each of the repo's own daemons, and an `[env]` line of that name replaces the repo's own address with no warning.)
 
    ```toml
    [env]
