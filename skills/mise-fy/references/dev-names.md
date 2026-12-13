@@ -167,6 +167,8 @@ https://api.<worktree>.acme-api.localhost:8443  a linked worktree of it, named b
   `mise run dev` in the other worktree gives it that name. `mise daemons register` alone is not enough in a new worktree: the first request then starts the daemon with no `deps` and no
   `dev:setup`, and the name answers 502.
 
+- **A value that a template builds from an address keeps the committed address.** With `VITE_AUTH_URL = "{{ env.AUTH_URL }}"` in `mise.toml`, an `AUTH_URL` in `mise.local.toml`
+  reaches the server and not the browser: mise renders the template before it reads the local file. The worktree's `mise.local.toml` sets both.
 - **A service with no name has another port in a worktree.** Read it from `mise run dev:status` there, and write it in the caller's `mise.local.toml`.
 - **A worktree of a service that reads a queue or a topic takes messages from the main checkout.** Both read the main checkout's broker: a queue splits the messages between them, and a
   Kafka group gives them to one member. For the time of the branch, keep main's consumer down (`mise x -- pitchfork disable <project>/<service>`, then `mise run dev:down`, in the main
