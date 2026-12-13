@@ -163,4 +163,4 @@ A README that has a "debug in the foreground" section says to debug the service 
 - **A name does not answer** -> `mise x -- pitchfork proxy doctor` names the failed part, and `mise run setup:proxy` repairs it. After a reboot, `mise run dev` in any repo starts the supervisor.
 - **TLS errors from a service** -> its runtime does not read `NODE_EXTRA_CA_CERTS`; pass `PITCHFORK_CA_FILE` in its own variable (see Rules).
 - **TLS errors from a test, a task or the shell** -> it is not a daemon: set its CA variable in `[env]` (see Rules).
-- **A name answers 404** -> the daemon is not registered yet: `mise run dev` in its repo (or `mise daemons register`).
+- **A name answers 404** -> the daemon is not registered yet: `mise run dev` in its repo (or `mise daemons register`). The name of a new worktree can take a second or two after its first start.

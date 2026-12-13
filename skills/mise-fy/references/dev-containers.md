@@ -79,4 +79,5 @@ Docker socket.
 ## On failure
 
 - **`run through mise`** from compose -> it was started with a bare `docker compose up`. Use `mise run dev`.
+- **`failed to set IPV6_TRANSPARENT`** in `net`'s log -> harmless: the helper carries IPv4 loopback only.
 - **`external volume "dev-host-relay" not found`, or the app reaches nothing on the host** -> the relay is not running: `mise run dev:relay`, then `mise run dev`.
