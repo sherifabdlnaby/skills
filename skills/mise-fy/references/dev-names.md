@@ -62,7 +62,7 @@ https://api.<worktree>.acme-api.localhost:8443  a linked worktree of it, named b
    ```
 
 4. **Add the machine steps to `setup`** (slow path, see the [lane map](reference-setup-and-patterns.md#fast-path-vs-slow-path)): `mise daemons register` at the end of `setup`'s `run`, and
-   `setup:proxy` in `setup`'s `depends_post` and in `setup:stamp`'s `wait_for`. A repo that already has a setup stamp raises `setup_version`.
+   `setup:proxy` in `setup`'s `depends_post` and in `setup:stamp`'s `depends`. A repo that already has a setup stamp raises `setup_version`.
 
    ```toml
    [tasks."setup:proxy"]
@@ -200,7 +200,7 @@ A README that has a "debug in the foreground" section says to debug the service 
 Nobody can answer the password prompt (a cloud machine with no sudo, an agent with no terminal). `pitchfork proxy setup` then cannot add the CA to the system store or redirect port 443.
 
 - **`mise run setup` exits 1 there, each time**, in every repo that has `setup:proxy`, and `pitchfork proxy doctor` stays red. Each run stops the supervisor, with the daemons of every
-  project.
+  project. No setup stamp is written, so the `enter` hook keeps its warning.
 - **The names still work, on `:8443`.** The next `mise run dev` starts the supervisor with the proxy on. Daemons trust the CA through their env, and a container through its mount.
 - **Nothing there can read the CA from the system store.** curl gets the CA file (`curl --cacert <file>`, or `CURL_CA_BUNDLE`), a task or a test gets its CA variable (see Rules), and
   `NODE_USE_SYSTEM_CA` has no effect.

@@ -69,7 +69,7 @@ run = "node --test 'test/integration/**/*.test.js'"
 
 [tasks.setup] # one-time, idempotent bootstrap; re-run when `enter` warns it's stale
 description = "One-time, idempotent project bootstrap: check prerequisites, install tools, then runtime deps"
-depends_post = ["deps", "setup:stamp"]               # deps after `mise install`; stamp last (see setup:stamp wait_for)
+depends_post = ["deps", "setup:stamp"]               # deps after `mise install`; stamp last (see setup:stamp depends)
 run = "mise doctor project && mise install"          # stop early on a missing prerequisite (see [doctor.checks]); runtime deps live in the deps task
 
 [tasks.deps] # install runtime/project dependencies; runnable on its own after a lockfile change
@@ -82,7 +82,7 @@ run = "npm ci"                                        # per runtime: pnpm instal
 [tasks."setup:stamp"] # write the version of the last run setup to .config/mise/setup
 hide = true
 quiet = true
-wait_for = ["deps"]                                  # only stamp success once deps finished (waits iff deps is in the run)
+depends = ["deps"]                                   # no stamp when deps failed; wait_for only orders, so it would stamp a failed setup
 run = 'printf %s "{{vars.setup_version}}" > .config/mise/setup && echo "✅ Setup v{{vars.setup_version}} stamped"'
 
 [tasks.dev]
