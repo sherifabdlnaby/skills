@@ -3,8 +3,8 @@
 What each skill costs an agent's context window. The [project README](../README.md) says what each one does.
 
 <p>
-  <img src="https://img.shields.io/badge/All%20SKILL.md-43%2C350%20tokens-2f80ed?style=flat-square" alt="All SKILL.md: 43,350 tokens" />
-  <img src="https://img.shields.io/badge/All%20Markdown-132%2C746%20tokens-2ea44f?style=flat-square" alt="All Markdown: 132,746 tokens" />
+  <img src="https://img.shields.io/badge/All%20SKILL.md-44%2C401%20tokens-2f80ed?style=flat-square" alt="All SKILL.md: 44,401 tokens" />
+  <img src="https://img.shields.io/badge/All%20Markdown-139%2C003%20tokens-2ea44f?style=flat-square" alt="All Markdown: 139,003 tokens" />
 </p>
 
 Token estimates use tiktoken's `o200k_base` encoding. `SKILL.md` is the entry prompt; the total adds every
@@ -30,6 +30,7 @@ than read, so they are left out.
 | [`review`](review/)                                         |  `2,158` |  `3,848` |
 | [`skill-fy`](skill-fy/)                                     |  `3,403` |  `8,404` |
 | [`stop-asking`](stop-asking/)                               |    `228` |    `228` |
+| [`ui`](ui/)                                                 |  `1,051` |  `6,257` |
 | [`variants/afk-careful`](variants/afk-careful/)             |     `97` |     `97` |
 | [`variants/afk-soon`](variants/afk-soon/)                   |    `152` |    `152` |
 | [`variants/afk-yolo`](variants/afk-yolo/)                   |    `110` |    `110` |
@@ -105,6 +106,14 @@ than read, so they are left out.
 | `skill-fy`                   | [`references/scaffold.md`](skill-fy/references/scaffold.md)                                        | `1,632` |
 | `skill-fy`                   | [`references/skill-fy.md`](skill-fy/references/skill-fy.md)                                        | `1,432` |
 | `stop-asking`                | [`SKILL.md`](stop-asking/SKILL.md)                                                                 |   `228` |
+| `ui`                         | [`SKILL.md`](ui/SKILL.md)                                                                          | `1,051` |
+| `ui`                         | [`references/accessibility.md`](ui/references/accessibility.md)                                    |   `646` |
+| `ui`                         | [`references/copy.md`](ui/references/copy.md)                                                      |   `949` |
+| `ui`                         | [`references/finish.md`](ui/references/finish.md)                                                  |   `314` |
+| `ui`                         | [`references/frontend.md`](ui/references/frontend.md)                                              |   `755` |
+| `ui`                         | [`references/keyboard.md`](ui/references/keyboard.md)                                              |   `802` |
+| `ui`                         | [`references/states.md`](ui/references/states.md)                                                  |   `723` |
+| `ui`                         | [`references/visual.md`](ui/references/visual.md)                                                  | `1,017` |
 | `variants/afk-careful`       | [`SKILL.md`](variants/afk-careful/SKILL.md)                                                        |    `97` |
 | `variants/afk-soon`          | [`SKILL.md`](variants/afk-soon/SKILL.md)                                                           |   `152` |
 | `variants/afk-yolo`          | [`SKILL.md`](variants/afk-yolo/SKILL.md)                                                           |   `110` |
