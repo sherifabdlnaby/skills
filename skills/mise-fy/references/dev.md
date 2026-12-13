@@ -238,7 +238,8 @@ services:
   an older Compose fails, and Compose 5 warns and falls back to the project's labels.) A command by hand takes the port block's variables from `mise x --`
   (`mise x -- docker compose down`), with the same placeholders: a bare one in a shell with no activation fails with "required variable … is missing a value".
 - **`dev:reset` for a compose daemon:** `mise daemons stop <name>`, then `docker compose down --volumes`. (why: its data is in compose volumes, not in a `data_dir`, so the asset's
-  `dev:reset` reports that it keeps no data.)
+  `dev:reset` reports that it keeps no data.) Where several daemons share the compose project, `down` stops and empties all of them: stop the daemons that use the data, then
+  remove that one service and its volume (`docker compose rm -sf db`, then `docker volume rm "${COMPOSE_PROJECT_NAME}_db-data"`).
 - **Docker is a prerequisite:** declare it as a `[doctor.checks]` probe (see [prerequisite checks](reference-setup-and-patterns.md#prerequisite-checks)).
 
 ## Notes & gotchas:
