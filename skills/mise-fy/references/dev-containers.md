@@ -23,14 +23,12 @@ project keeps its own network: a container reaches a container of another projec
 
 1. **Copy [`assets/containers/compose.yaml`](../assets/containers/compose.yaml).** Change only the `app` service and the container port (`8000`). Keep `net` and the pinned image digest as they are.
    The service names stay the same in every repo: the compose project name keeps them apart.
-2. **The daemon in `mise.toml`**, with a reference for each service the container calls:
+2. **The daemon in `mise.toml`**, with the address and the ID of each service the container calls ([`dev-names.md`](dev-names.md#add-it-to-a-repo) step 3):
 
    ```toml
    [env]
+   API_URL = "https://api.acme-api.localhost:8443"
    COMPOSE_PROJECT_NAME = "{{ config_root | basename | slugify }}-{{ config_root | hash(len=8) }}"
-
-   [daemons.api]
-   project = "../api"
 
    [daemons.reports]
    run = "docker compose down --remove-orphans; docker compose up --build --abort-on-container-exit; exit 1" # any end but a stop is a crash
@@ -38,7 +36,7 @@ project keeps its own network: a container reaches a container of another projec
    ready_cmd = { run = "curl -sf -m 2 http://127.0.0.1:$PORT/health", timeout = "2m" }
    stop_signal = { signal = "SIGTERM", timeout = "30s" }
    watch = ["src/**", "Dockerfile", "compose.yaml"] # a restart rebuilds the image (--build)
-   depends = ["api"]
+   depends = ["acme-api/api"]
    retry = 3
    ```
 
@@ -62,7 +60,7 @@ project keeps its own network: a container reaches a container of another projec
 
 - **The app listens on `0.0.0.0:<container port>`**, the same port in every container. `net` publishes it as the daemon's port on the host's `127.0.0.1`, and the proxy gives it a name like any
   other daemon.
-- **Pass each `<NAME>_URL` with no value** (`API_URL:`). Compose copies it from the daemon's env, so the container gets the URL of this checkout's reference.
+- **Pass each `<NAME>_URL` with no value** (`API_URL:`). Compose copies it from the daemon's env, so the container gets this checkout's value.
 - **Mount the CA and point the runtime at it** (`SSL_CERT_FILE`, `NODE_EXTRA_CA_CERTS`, etc.), as in the asset. pitchfork sets `PITCHFORK_CA_FILE` for the daemon. `create_host_path: false` makes a
   missing CA an error, not an empty folder.
 - **The [compose rules in `dev.md`](dev.md#compose) hold:** a crash must end the daemon (`init: true`, no reloader in the container, `; exit 1`), and no `health_cmd`.
