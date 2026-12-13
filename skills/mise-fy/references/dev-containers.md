@@ -75,6 +75,10 @@ Docker socket (one compose project per machine, see [Limits](#limits)).
   [`dev-names.md`](dev-names.md#rules)). `requests`, grpcio and PHP's curl do not read `SSL_CERT_FILE`.
 - **A broker or a datastore of another repo has the same address as on the host:** `127.0.0.1` and its fixed port (`KAFKA_BROKERS = "127.0.0.1:9092"`), passed with no value like a
   `<NAME>_URL`. The relay carries it. A container that calls only such ports, and no `https://` name, needs no CA mount and no CA variable.
+- **A one-off command in the app's image that calls a name** (a test, a script) runs in a task that depends on `dev`: `docker compose exec -T app <cmd>`, or
+  `docker compose run --rm --no-deps app <cmd>` for a new container. The task's `env` sets `PORT = "0"` and `PITCHFORK_CA_FILE` to the CA file (its path is in the
+  [rules of `dev-names.md`](dev-names.md#rules)), because only the daemon has them. Keep `--no-deps`. (why: without it compose sees another `PORT`, makes `net` again, and the running
+  app loses its network.) A plain `docker run <image>` is outside `net`, so no name reaches the host.
 - **The [compose rules in `dev.md`](dev.md#compose) hold:** a crash must end the daemon (`init: true`, no reloader in the container, `; exit 1`), and no `health_cmd`.
 - **`docker compose down` before each `up`, and `--pids-limit=-1` on the relay, are for Podman.** Podman cannot replace `net` while `app` uses its network, and its Docker API gives a
   `docker run` container a limit of no extra processes. Both are harmless on Docker.
