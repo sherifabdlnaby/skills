@@ -101,7 +101,7 @@ https://api.<worktree>.acme-api.localhost:8443  a linked worktree of it, named b
 - **`depends` by ID is the start order, not the address.** It starts the main checkout's service. A stopped service also starts on the first request to its name.
 - **A start from another repo runs the daemon only.** A `depends` on its ID and a request to its name skip the `dev:setup` of the service's repo: the service then runs with no schema
   or no certificate, and its ready check can still pass. Setup that the service cannot run without goes on the daemon (`dev.md` rule 9): its `init` for setup of that one process
-  (`init = "mise run dev:cert"`), or a oneshot daemon with `task = "dev:setup"` that the service lists in `depends`.
+  (`init = "{{ mise_bin }} run dev:cert"`, never a bare `mise`), or a oneshot daemon with `task = "dev:setup"` that the service lists in `depends`.
 - **Other repos start the declaration that the machine last saw.** After a change to a `[daemons]` block (a `git pull` too), run `mise run dev` or `mise daemons register` in that repo.
 - **A daemon with `expect` and `bump` has its port in `$PORT` only, inside the daemon.** mise exports no `<NAME>_PORT` for it, and pitchfork's `{{ port }}` is the port it asked for, not
   always the port it got (mise 2026.12.6). An app that reads its port from its own variable gets it in `run`: `run = 'GATEWAY_PORT="$PORT" exec node src/server.js'`. Use `<NAME>_URL` in the

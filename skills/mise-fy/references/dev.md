@@ -120,6 +120,9 @@ mise daemons register | prune [--dry-run] | tui
    - **Each step skips work already done**, since an uncached step runs on every `dev`. Cache a step on `sources` only when its result lives in the checkout: a database lives in a daemon's data
      dir, and `dev:reset` empties it without the cache knowing.
    - **`init` holds setup that belongs to one process.** (why: an `init` on each daemon runs shared setup once per daemon, at the same time.)
+   - **No bare `mise` in a daemon's `init` or `run`, or in the `run` of a task that a oneshot daemon runs.** They get the `PATH` of whoever started the supervisor. Under pitchfork's
+     boot unit (also an IDE or cron) `mise` is not on it: `mise: not found`, exit 127, and a `mise run dev` from a shell fails the same way. Write
+     `init = "{{ mise_bin }} run dev:cert"`, which holds mise's full path; a daemon's `task` and that task's `depends` need none. (verified on mise 2026.12.6 and pitchfork 2.38, systemd)
    - **A oneshot daemon only when no entry task starts the stack:** a daemon that needs the setup starts on `cd` (`auto = ["start"]`), on demand through the proxy (a request to its name), or from
      another project (`project = "../svc"`, or a `depends` on its ID in another repo, see [`dev-names.md`](dev-names.md#rules)); or the setup must run again on every restart of what it needs (e.g. a
      queue or bucket in a container that loses its data). (why: a oneshot's only gain is ordering inside pitchfork's start graph, and an entry task already gives that order.)
