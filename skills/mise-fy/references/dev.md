@@ -153,7 +153,7 @@ a setup stamp raises `setup_version`.
 
 - `mise daemons register` tells the machine about this repo's services without starting them. A request to the name of a stopped service then starts it.
 - `setup:proxy` turns the proxy on once per machine and asks for a password. The supervisor loads proxy settings when it starts, so the task stops it once, with the services of every project (see
-  Safety); the next `mise run dev` starts it again. It also sets pitchfork's `supervisor.watch_interval` to 250ms (why: pitchfork misses each save for one interval after a `watch`
+  Safety); the next `mise run dev` starts it again. It also sets pitchfork's `supervisor.watch_interval` to 500ms (why: pitchfork misses each save for one interval after a `watch`
   restart, and the default is 10s). Where the proxy is on, the task changes nothing.
 - `dev:missing` runs at the end of `setup` and first in `dev`. It prints one line for each repo that an address in `[env]` names and that the machine does not know
   ([`dev/connect.md`](dev/connect.md)). With no such address it prints nothing.
