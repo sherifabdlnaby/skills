@@ -125,7 +125,7 @@ PR checks run `--pr`, so they stay green meanwhile. The push-to-trunk and schedu
 The mise-fy isn't done until every box is accounted for:
 
 - [ ] Inventoried existing tool/env/task/hook/CI mechanisms
-- [ ] `mise.toml` `[tools]` covers all runtimes; old version files removed
+- [ ] `mise.toml` `[tools]` covers all runtimes; old version files removed (the gradual path keeps them, as an open call)
 - [ ] Lazy/uncommon tools placed by the decision order in [`tools.md`](tools.md#lazy-install-for-uncommon-tools)
 - [ ] Lockfile decision made (`mise.lock`, plus anything `mise lock` writes beside it, committed if enabled); an older lockfile revision upgraded (`mise lock --upgrade`) with `min_version` raised to
       match; `lockfile_platforms` set and `mise lock --check` passing as the `mise-lock` commit gate

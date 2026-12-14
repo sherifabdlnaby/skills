@@ -86,7 +86,8 @@ Connection settings come from mise, not from a `.env` file: `DATABASE_URL`, `PGH
 (with mise activated), `psql` connects with no flags and `redis-cli -u $REDIS_URL` reaches Redis.
 
 The API restarts when you save a file under `src/`. Each `mise run dev` applies new migrations first, and the API waits for them. If it crashes or stops answering its health check, it restarts a few
-times on its own; after that it shows as `errored` (`mise run dev:status`) until you fix it and run `mise run dev`.
+times on its own; after that it shows as `errored` (`mise run dev:status`) until you fix it and run `mise run dev`. After a pull or an edit that changes `mise.toml`, run `mise daemons restart`:
+`mise run dev` leaves a running service as it is.
 
 ### Many checkouts at once
 

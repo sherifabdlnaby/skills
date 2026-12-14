@@ -141,6 +141,8 @@ run = "APP_MODE=test mise x -- go test ./..."
 - **The local files alone are a complete answer.** `.env.local` (or `.env.<mode>.local`) needs no tool: git ignores it, the loader reads it, and mise redacts it when mise is the loader. A new
   secret gets a line with an empty value in `.env`, so the next person sees what to set, and the user puts the value in their `.env.local`. With mise as the loader, write the line as
   `KEY=${KEY:-}`: a plain `KEY=` replaces the variable that CI passes with an empty one.
+- **A secret that only has to be random and local** (a session key, a cookie secret) is written by a `setup:*` task: a random value in `.env.local`, only while the key has none. (why: a fresh
+  clone then runs after `mise run setup`, with no value to ask for.)
 - **Where the local files already hold the secrets, the user brings up a store, never you.** The reply says where the value goes and stops there: no store, no fnox, no "if this becomes a problem". The
   user brings it up when they ask for a store, name the one they have, or name a problem with the local files (plaintext on disk, values shared by hand, every task sees every secret).
 - **Then a store goes through fnox, run by mise** ([Secrets with fnox](#secrets-with-fnox)). The same route serves a team with no store that wants its secrets in the repo as ciphertext. Offer
@@ -248,7 +250,8 @@ Then act:
 - **Talk to the user before you rework how `.env` files load:** the layout, the loader, the first commit of `.env`, a secret store. Bring the findings and what each change does, and apply what
   they approve. A change to app code always needs a yes.
 - **Fix a small thing that is easy to undo** without a question, e.g. a missing ignore line.
-- **Unattended** ([`SKILL.md`](../SKILL.md#unattended)): leave the env setup as it is, apply the small fixes, and report the rework as an open call.
+- **Unattended** ([`SKILL.md`](../SKILL.md#unattended)): fix each defect with the smallest change, apply the small fixes, and report each suggestion as an open call. A secret leaves the committed
+  file also when the app's loader must learn to read `.env.local` for it.
 
 ## Notes & gotchas:
 

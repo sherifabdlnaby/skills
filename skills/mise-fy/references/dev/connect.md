@@ -76,8 +76,9 @@ another repo's path or port. It builds on [`dev.md`](../dev.md), which gives eac
   - **`[env]` takes only a variable that adds to the trust roots:** `NODE_EXTRA_CA_CERTS` with the CA file, or `NODE_USE_SYSTEM_CA = "1"` (Node 22.23 and 24).
   - **A variable that replaces the trust roots goes in the `env` of the one task that calls a name** (`SSL_CERT_FILE`, `REQUESTS_CA_BUNDLE`, etc.), never in `[env]`. (why: `[env]`
     reaches every child of every task; `mise install` and `uv sync` then trust only the proxy's CA and fail with "UnknownIssuer".)
-- **Python 3.13 and later reject the proxy's certificates** ("Missing Authority Key Identifier", pitchfork 2.38), with any CA variable. Such a client turns the strict flag off for local runs
-  (`ctx.verify_flags &= ~ssl.VERIFY_X509_STRICT`). Python 3.12 and Node accept them. Tell the user: this is a change to app code.
+- **Python 3.13 and later reject the proxy's certificates** ("Missing Authority Key Identifier", pitchfork 2.38), with any CA variable. Such a client turns the strict flag off for `*.localhost` hosts
+  (`ctx.verify_flags &= ~ssl.VERIFY_X509_STRICT`; `requests` takes the context from an `HTTPAdapter` that passes it as `ssl_context` in `init_poolmanager`), and keeps the certificate check on.
+  Python 3.12 and Node accept them. Tell the user: this is a change to app code.
 - **Linux Chrome reads its own CA database, not the system store:** add the CA with `certutil -d sql:$HOME/.pki/nssdb -A -t C,, -n pitchfork -i <CA file>`.
 
 ## Other protocols

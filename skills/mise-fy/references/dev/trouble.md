@@ -37,6 +37,8 @@ curl gets `--cacert <CA file>`, and a task or a test its CA variable ([`dev/conn
 - **Right after `dev`, the last daemon's port shows without `(active)`.** pitchfork marks ports a few seconds later; `Status: running` is the signal.
 - **`mise daemons prune` leaves an empty state dir and the project's namespace entry behind.** Harmless.
 - **The Redis preset has no Windows build.**
+- **`mise lock` fails with "failed to solve postgresql for macos-arm64".** On a Linux host the Postgres 18 preset does not lock for macOS; 16 and 17 do, and a Mac locks all of them
+  (mise 2026.12.6). Fix: run `mise lock` on a Mac, or set `version = "17"`.
 
 ## Limits
 
@@ -46,7 +48,8 @@ curl gets `--cacert <CA file>`, and a task or a test its CA variable ([`dev/conn
   slower service (a first build, an image pull), `mise run dev` in its repo starts it and waits.
 - **One clone of a repo per machine.** A second clone cannot register the same namespace: before its first `mise run setup`, its `mise.local.toml` gives it its own `namespace`,
   and gives each port-block service a copy of its whole block with another base. Worktrees need neither. The clone of the fresh-clone smoke test is a second clone
-  ([`mise-fy.md`](../mise-fy.md#4-verify)).
+  ([`mise-fy.md`](../mise-fy.md#4-verify)). After the test, `mise run dev:down` in the clone, then delete it: what the machine keeps for a deleted folder is
+  harmless, and a namespace is free again when its folder is gone.
 - **A worktree folder named like a service takes that service's name from the main checkout**, for every caller on the machine, and pitchfork shows no conflict.
 - **Worktrees whose folders share a name get no name** (e.g. an `<id>/<repo>` layout), and their address answers from main. Commit a `pitchfork.toml` with
   `worktree_label = "{{ worktree.parent }}"`. mise 2026.12.6 does not render that rule in the `<NAME>_URL` it exports for such a worktree's own services: write those in the worktree's

@@ -120,11 +120,11 @@ mise x -- pitchfork list                                  # the services of ever
    10 × its slot (1 to 511, derived from its path). `stride` has no project-wide setting, so repeat it on every daemon. (why: the default stride of 1 makes two daemons whose bases differ by less than
    512 collide in some worktree, and presets on their default ports clash between projects.) A project that already has well-known ports may keep them as per-service bases (`base = 5432`, `6379`,
    etc.), so the main checkout keeps its ports. Give each base its own last digit, or keep two that share one more than 5110 apart. These ports can still clash with another project's. Never 5000
-   or 7000 as a base: macOS AirPlay holds both.
+   or 7000 as a base: macOS AirPlay holds both (an `expect` port moves up by itself). A service that listens on nothing (a worker) takes no port and no `proxy = false`.
 5. **Apps read connection settings from env, never a port or an address in code.** mise exports `<NAME>_URL`, `<NAME>_PORT` (the name upper-cased, punctuation to `_`), and the presets'
    `DATABASE_URL`, `PG*`, `REDIS_URL`, etc. They follow the worktree and reach the activated shell, tasks, `mise x`, and every daemon. No `.env` file sets them:
    [`env-and-secrets.md`](env-and-secrets.md#where-a-key-goes) says which file holds a key. `[env]` holds what the shell, tasks and tests need; a daemon's `env` holds settings for that process
-   only.
+   only, and cannot replace a key that mise exports: the exported value wins.
 6. **Run the plain server process, and let pitchfork reload it.** `exec` the server itself and list its sources in `watch = ["src/**", …]`, not a dev server that runs its own watcher (`node --watch`,
    nodemon, etc.). The app must not exit 0 on SIGTERM. (why: pitchfork never retries a clean exit, and a watcher survives the crash and exits 0 when stopped, so the daemon never heals.)
    - **A browser dev server with hot reload (Vite, Next.js, etc.) is the server.** `exec` it on the daemon's port (`exec vite --port $PORT --strictPort`) and keep its hot reload; `watch`
@@ -134,7 +134,8 @@ mise x -- pitchfork list                                  # the services of ever
    - **A compiled service builds, then `exec`s the binary** (`run = "go build -o api . && exec ./api"`, not `go run` or `cargo run`), with a ready timeout that covers the first build:
      `ready_cmd = { run = "<probe>", timeout = "2m" }`.
 7. **Readiness, health, and a bounded retry** on every custom daemon (no health check on a compose daemon, see [`dev/compose.md`](dev/compose.md#a-compose-stack)):
-   - `ready_cmd`: `start`, and every daemon or task that waits on this one, blocks until it passes. A `port` alone only waits a fixed 3s.
+   - `ready_cmd`: `start`, and every daemon or task that waits on this one, blocks until it passes. A `port` alone only waits a fixed 3s. A worker with no port takes `ready_output` (a line of
+     its log) and no health check.
    - `health_cmd`: probes for the daemon's whole life (every 10s; 3 failures kill it).
    - `retry = 3`: restarts it after a crash or a health kill; each `mise run dev` resets the count. Presets ship their own ready check; give them `retry = 3` too.
    - A timeout in each probe (`curl -sf -m 2 http://127.0.0.1:$PORT/health`) makes a hung process fail fast. The probes run through `mise x`, so the exported variables work there too.
@@ -203,6 +204,8 @@ Every project with daemons exposes the same set. Copy it from [`assets/mise.toml
 - **Adding a service** is one `[daemons.<name>]` block. The tasks and their completion need no change. The `dev:` verbs are reserved: no daemon takes one as its name.
 - **`dev` depends on `deps`**, the one allowed fast-path crossing (see the [lane map](reference-setup-and-patterns.md#fast-path-vs-slow-path)). Everything else it needs, pitchfork and the preset
   binaries, mise installs on the first run; `setup`'s `mise install` and `mise lock` cover them too.
+- **`dev` leaves a running service as it is.** A change in `mise.toml` reaches it at its next restart: `[env]` at any restart (a `watch` restart too), its own block only at
+  `mise daemons restart <service>`. (verified on mise 2026.12.6)
 - **`dev:down` stops this repo's services, and does not keep them down:** a request to a name starts a stopped service again. `mise x -- pitchfork disable <namespace>/<service>` keeps one
   down until `pitchfork enable`.
 - **Tests:** bare `test` stays fast and starts nothing. A test task that needs services (`test:integration`, `test:e2e`, etc.) uses `depends = ["dev"]`, calls a service by its `<NAME>_URL`, and
@@ -235,8 +238,9 @@ Each box is a fact of the config, and the last three are runs.
 - [ ] A namespace, `<org>-<repo>` (rule 2)
 - [ ] Each service is a preset, a custom daemon, a container daemon or a compose daemon; an existing compose file is kept ([`dev/compose.md`](dev/compose.md#checklist))
 - [ ] Each HTTP service of the project: `expect` and `bump`, listens on `$PORT`, no `proxy = false`, no `url` (rule 3)
-- [ ] Each service with no HTTP: the port block with `stride = 10`, the block named in a comment, `proxy = false` on a custom one (rule 4)
-- [ ] Custom daemons: the plain process with `exec`, `watch`, `ready_cmd` and `health_cmd` with a timeout, `depends`; `retry = 3` on every daemon but oneshots, never `true`
+- [ ] Each service with no HTTP that listens on a port: the port block with `stride = 10`, the block named in a comment, `proxy = false` on a custom one (rule 4)
+- [ ] Custom daemons: the plain process with `exec`, `watch`, `ready_cmd` and `health_cmd` with a timeout (a worker with no port: `ready_output`), `depends`; `retry = 3` on every daemon but
+      oneshots, never `true`
 - [ ] Setup in tasks that `dev:setup` lists, safe to repeat; what a daemon cannot run without also on the daemon (rule 9)
 - [ ] `setup` registers the services and runs `setup:proxy`; the `dev:*` tasks and `dev:missing` are the asset's
 - [ ] App code reads connection env; no port and no address in code, and none of these keys in a `.env` file (rule 5)

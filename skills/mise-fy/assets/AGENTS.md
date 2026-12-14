@@ -22,7 +22,7 @@ Prefer `mise run <task>` over calling the tool directly, so local, hooks, and CI
 ## Local services (mise daemons)
 
 - **`mise run dev`** starts the local stack in the background and prints its status and ports. It is safe to run again, and it is the repair command for a crashed or `errored` service. In a new
-  worktree, `mise run dev` brings up that checkout's own stack.
+  worktree, `mise run dev` brings up that checkout's own stack. It leaves a running service as it is: after a change in `mise.toml`, `mise daemons restart [name]` applies it.
 - **Connect through env**, never a port or an address in code: `DATABASE_URL`, `PG*`, `REDIS_URL`, and each service's address, `<NAME>_URL`, come from mise (the shell, tasks, `mise x`). No
   `.env` file sets them. Every checkout has its own names, ports and data.
 - **Each HTTP service has an address**, `https://<service>.[<worktree>.]<namespace>.localhost:8443`, with the `namespace` of `mise.toml`. `mise daemons urls` prints them, and a request to
