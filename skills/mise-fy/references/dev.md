@@ -89,7 +89,8 @@ mise daemons register | prune [--dry-run] | tui
    ports. Give each base its own last digit, or keep two that share one more than 5110 apart, so no worktree shift lands one daemon on another's port. These ports can still clash with another
    project's. Never 5000 or 7000 as a base: macOS AirPlay holds both.
 3. **Apps read connection settings from env, never hard-coded ports.** Presets export `DATABASE_URL`, `PG*`, `REDIS_URL`, etc.; a daemon with a port exports `<NAME>_PORT` (its name upper-cased,
-   punctuation to `_`). They follow the worktree offset and reach the activated shell, tasks, `mise x`, and every daemon.
+   punctuation to `_`). They follow the worktree offset and reach the activated shell, tasks, `mise x`, and every daemon. No `.env` file sets them:
+   [`env-and-secrets.md`](env-and-secrets.md#where-a-key-goes) says which file holds a key.
 4. **Pass a daemon its own port in the command:** `run = "exec node src/server.js --port $API_PORT"`. An app that reads its port from its own variable gets it there too:
    `run = 'HTTP_PORT="$API_PORT" exec node src/server.js'`. `[env]` holds what the shell, tasks and tests need; a daemon's `env` holds settings for that process only.
 5. **`proxy = false` on custom daemons** (with [`dev-names.md`](dev-names.md), non-HTTP daemons only). Otherwise mise exports `<NAME>_URL` with a `https://<name>.<project>.localhost` hostname that
