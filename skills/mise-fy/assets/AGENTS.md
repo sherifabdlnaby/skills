@@ -5,7 +5,7 @@
 This project uses [**mise**](https://mise.jdx.dev) to pin tools, expose tasks, run the local services, and wire git hooks. `mise.toml` is the source of truth. Don't install tools by hand or add
 ad-hoc scripts; add a mise tool or task instead.
 
-**Setup** (once, and per new worktree): `mise run setup`.
+**Setup** (once, and per new worktree): `mise run setup`. The first one on a machine turns on the HTTPS names of the local services, and asks for a password.
 
 **Run via mise.** The git hooks run `mise run check` and the tests; run them by hand only outside the hooks. A few examples, not the full list:
 
@@ -23,12 +23,16 @@ Prefer `mise run <task>` over calling the tool directly, so local, hooks, and CI
 
 - **`mise run dev`** starts the local stack in the background and prints its status and ports. It is safe to run again, and it is the repair command for a crashed or `errored` service. In a new
   worktree, `mise run dev` brings up that checkout's own stack.
-- **Connect through env**, never hard-coded ports: `DATABASE_URL`, `PG*`, `REDIS_URL`, and `<NAME>_PORT` come from mise (the shell, tasks, `mise x`). Every checkout has its own ports and data.
+- **Connect through env**, never a port or an address in code: `DATABASE_URL`, `PG*`, `REDIS_URL`, and each service's address, `<NAME>_URL`, come from mise (the shell, tasks, `mise x`). No
+  `.env` file sets them. Every checkout has its own names, ports and data.
+- **Each HTTP service has an address**, `https://<service>.[<worktree>.]<namespace>.localhost:8443`, with the `namespace` of `mise.toml`. `mise daemons urls` prints them, and a request to
+  a stopped service starts it. `mise x -- pitchfork list` shows the services of every repo on this machine.
 - **The services outlive your shell.** See them with `mise run dev:status`, read `mise run dev:logs <name> -n 50`, and stop them with `mise run dev:down`.
 - **Schema changes** are a new migration file. `mise run dev` applies it (through `dev:setup`) before the services start. Start the stack through `mise run dev`, not `mise daemons start`, which
   skips that setup.
-- **Adding a service** is one `[daemons.<name>]` block in `mise.toml`: a preset when mise has one, else the plain process (`exec`, its port in the command, `watch`, `proxy = false`); the next free
-  port in the project's block with `stride = 10`; a ready and a health check; `retry = 3`; `depends` on the services it calls. The `dev:*` tasks and their completion pick it up with no
+- **Adding a service** is one `[daemons.<name>]` block in `mise.toml`: a preset when mise has one, else the plain process (`exec`, `watch`). An HTTP
+  service listens on `$PORT` with `port = { expect = [<n>], bump = true }`; a service with no HTTP takes the next free port in the project's block with `stride = 10`, and `proxy = false`.
+  A ready and a health check; `retry = 3`; `depends` on what it cannot start without. The `dev:*` tasks and their completion pick it up with no
   change.
 
 ## Git hooks (hk)

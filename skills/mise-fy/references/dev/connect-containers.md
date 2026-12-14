@@ -1,6 +1,6 @@
 # Containers that call host services
 
-Covers: when, the parts and why each, adding it to a repo, rules, all services in containers, limits, on failure.
+Covers: when, the parts and why each, adding it to a repo, rules, all services in containers, limits, on failure, checklist.
 
 A service that runs in a container calls the services on the host with the same `<NAME>_URL` as a host process, a `https://*.localhost` name or a `127.0.0.1` port, with no host network. Each compose
 project keeps its own network: a container reaches a container of another project through the host, by name. It builds on [`connect.md`](connect.md) and on
@@ -27,7 +27,7 @@ Docker socket (one compose project per machine, see [Limits](#limits)).
    The compose names stay the same in every repo: the compose project name keeps them apart.
    - **A repo that already has a compose file keeps it** (`dev.md` rule 1), with its file name and its compose names. Add `net` from the asset, give the container that calls the host the
      lines of `app`, and set `net`'s alias to its name. An image whose `CMD` is a reloader gets `command:` with the plain process.
-2. **The service in `mise.toml`**, with the address of each service the container calls, and the ID of each one it cannot start without ([`connect.md`](connect.md#add-it-to-a-repo) step 3):
+2. **The service in `mise.toml`**, with the address of each service the container calls, and the ID of each one it cannot start without ([`connect.md`](connect.md#the-address-of-a-service) step 3):
 
    ```toml
    [env]
@@ -70,7 +70,7 @@ Docker socket (one compose project per machine, see [Limits](#limits)).
   containers too.)
 - **Pass each `<NAME>_URL` with no value** (`API_URL:`). Compose copies it from the service's env, so the container gets this checkout's value.
 - **Mount the CA and point the runtime at it**, as in the asset. pitchfork sets `PITCHFORK_CA_FILE` for the service. `create_host_path: false` makes a missing CA an error, not an empty folder.
-  The asset's `SSL_CERT_FILE` is a placeholder: set the variable that each library in the app reads (the table in [`connect.md`](connect.md#rules)). `requests`, grpcio and
+  The asset's `SSL_CERT_FILE` is a placeholder: set the variable that each library in the app reads (the table in [`connect.md`](connect.md#certificates)). `requests`, grpcio and
   PHP's curl do not read `SSL_CERT_FILE`.
 - **A broker or a datastore of another repo has the same address as on the host:** `127.0.0.1` and its fixed port (`KAFKA_BROKERS = "127.0.0.1:9092"`), passed with no value like a
   `<NAME>_URL`. A container that calls only such ports needs no CA mount and no CA variable.
@@ -104,3 +104,12 @@ When every service of every repo runs in a container, the compose projects can s
 - **`failed to set IPV6_TRANSPARENT`** in `net`'s log -> harmless: the helper carries IPv4 loopback only.
 - **`external volume "dev-host-relay" not found`, or every call from the app to the host fails while `mise daemons status` shows `running`** -> the relay is not running:
   `mise run dev:relay`, then `mise run dev`.
+
+## Checklist
+
+- [ ] `net` is the asset's, unchanged, with the same image digest as the `dev:relay` task
+- [ ] The app uses `network_mode: service:net`, listens on `0.0.0.0`, and gets each `<NAME>_URL` with no value
+- [ ] The service's `init` runs `dev:relay`
+- [ ] The CA file is mounted, and the variable of each library in the app points to it
+- [ ] **Run:** the container reaches a name on the host, and a caller on the host reaches the container by its name
+- [ ] **Run:** `dev:relay` from two repos leaves one `dev-host-relay` container

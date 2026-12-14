@@ -60,6 +60,8 @@ From the repo root:
 mise run setup  # install the pinned tools (git hooks self-install via mise)
 ```
 
+The first setup on a machine asks for your password once: it turns on the HTTPS names of the local services (`https://*.localhost`).
+
 That's everything. You're ready to work.
 
 ## Run it locally
@@ -68,8 +70,9 @@ That's everything. You're ready to work.
 mise run dev    # alias: mise run dev:up
 ```
 
-This starts the local services (Postgres, Redis, and the API) in the background, then prints their status and ports. No Docker is needed: mise downloads the services like any other project tool.
-`mise run dev` is safe to run again: it starts what is down and leaves the rest alone, so it is also the repair command. The services keep running after you close the terminal.
+This starts the local services (Postgres, Redis, and the API) in the background, then prints their status. The API answers at `https://api.acme-app.localhost:8443`. No Docker is needed: mise downloads
+the services like any other project tool. `mise run dev` is safe to run again: it starts what is down and leaves the rest alone, so it is also the repair command. The services keep running after you
+close the terminal.
 
 | Command                     | What it does                                                        |
 | --------------------------- | ------------------------------------------------------------------- |
@@ -79,15 +82,15 @@ This starts the local services (Postgres, Redis, and the API) in the background,
 | `mise run dev:down [name…]` | Stop everything, or one service; the data is kept                   |
 | `mise run dev:reset <name>` | Delete a service's data, e.g. a broken local database               |
 
-Connection settings come from mise, not from a `.env` file: `DATABASE_URL`, `PGHOST`/`PGPORT`/…, `REDIS_URL`, and `API_PORT`. In your shell (with mise activated), `psql` connects with no flags and
-`redis-cli -u $REDIS_URL` reaches Redis.
+Connection settings come from mise, not from a `.env` file: `DATABASE_URL`, `PGHOST`/`PGPORT`/…, `REDIS_URL`, and `API_URL`, the API's address. `mise daemons urls` prints the addresses. In your shell
+(with mise activated), `psql` connects with no flags and `redis-cli -u $REDIS_URL` reaches Redis.
 
 The API restarts when you save a file under `src/`. Each `mise run dev` applies new migrations first, and the API waits for them. If it crashes or stops answering its health check, it restarts a few
 times on its own; after that it shows as `errored` (`mise run dev:status`) until you fix it and run `mise run dev`.
 
 ### Many checkouts at once
 
-Each git worktree runs its own stack, with its own data and ports. This project owns ports 14100–14109, and each worktree shifts that block by a multiple of 10. In a new worktree:
+Each git worktree runs its own stack, with its own data, ports and names: the API of a worktree in the folder `fix-login` answers at `https://api.fix-login.acme-app.localhost:8443`. In a new worktree:
 
 ```sh
 mise run dev
@@ -95,12 +98,17 @@ mise run dev
 
 Before you delete a worktree, run `mise run dev:down` in it.
 
-### Debug a service in the foreground
+### Debug a service
+
+Debug the service that runs in the background: its address follows it. Put the debugger flag in `mise.local.toml`, which git ignores, then restart the service:
+
+```toml
+[env]
+NODE_OPTIONS = "--inspect=127.0.0.1:9229"
+```
 
 ```sh
-mise run dev:down api                           # the other services keep running
-mise x -- node src/server.js --port $API_PORT   # same env as the background service
-mise run dev                                    # put it back in the background when you're done
+mise daemons restart api
 ```
 
 ## Everyday commands

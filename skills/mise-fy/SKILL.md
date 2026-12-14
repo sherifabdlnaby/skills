@@ -52,9 +52,11 @@ redaction, where secrets live (`.env.local`, or a store the user names), fnox ru
 TOML vs file tasks, `depends`/`wait_for`, `sources`/`outputs` caching, running and parallelism, `mise watch` (re-run on change).
 
 **Local dev stack** (databases, caches, app servers and workers in the background; a stack per worktree) -> [`references/dev.md`](references/dev.md)
-`[daemons]` presets and custom daemons, the port block, ready/health/retry, migrations, the `dev:*` tasks, container images, compose files as daemons.
-A service in another repo, `<NAME>_URL` and HTTPS `*.localhost` names, a branch across repos -> also [`references/dev/connect.md`](references/dev/connect.md); a container that calls services on the
-host -> also [`references/dev/connect-containers.md`](references/dev/connect-containers.md).
+`[daemons]` presets and custom daemons, an HTTPS `*.localhost` name and the next free port for each HTTP service, the port block, ready/health/retry, migrations, the `dev:*` tasks, the
+machine step, worktrees. It is the first level, and each next one adds to it:
+a container image or a compose file as a service -> also [`references/dev/compose.md`](references/dev/compose.md); a service that calls another service, in this repo or in another one
+(`<NAME>_URL`, certificates, a branch across repos) -> also [`references/dev/connect.md`](references/dev/connect.md); a container that calls services on the host -> also
+[`references/dev/connect-containers.md`](references/dev/connect-containers.md).
 
 **Hooks** (directory & lifecycle: `enter`/`cd`, `watch_files`, `postinstall`) -> [`references/hooks.md`](references/hooks.md)
 Keeping `enter`/`cd` hooks offline-safe (plain shell, not `mise run`), trust impact, the shim caveat. For git/pre-commit hooks specifically, see hk below.

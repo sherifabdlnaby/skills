@@ -64,8 +64,17 @@ When there is no user to ask, pick the gradual path, keep the old managers, and 
 
 Depending on user request, you might suggest new additions (like introduction of hk for pre-commit, as well as other linters)
 
-A project that already has a compose file keeps it, as one compose daemon with its host ports in the port block. Map every other service to a preset, a custom daemon, a container daemon, or a
-compose daemon, per [`dev.md`](dev.md).
+A project that already has a compose file keeps it, as one compose daemon. Map every other service to a preset, a custom daemon, a container daemon, or a compose daemon, per
+[`dev.md`](dev.md).
+
+**Pick how far the services go**, with the user. Each level adds to the one before, so a repo that stops early needs no rework later:
+
+1. **Run** ([`dev.md`](dev.md)): the repo's services start with one command, and each HTTP service has a name. Every project with services takes it.
+2. **Containers** ([`dev/compose.md`](dev/compose.md)): only when a service runs in a container.
+3. **Connect** ([`dev/connect.md`](dev/connect.md)): only when a service calls another one, in this repo or in another repo; with a container that calls the host, also
+   [`dev/connect-containers.md`](dev/connect-containers.md).
+
+Name the levels the project did not take in the summary, so the user knows they exist.
 
 ### 3. Convert
 
@@ -82,7 +91,7 @@ run changes nothing.
 
 - **A machine whose global mise config has tools fails the locked install** ("`<tool>` is not in the lockfile"). Run the test with
   `MISE_IGNORED_CONFIG_PATHS="$HOME/.config/mise/config.toml"`: a variable for this run, not a change to the user's config (rule 4).
-- **With services, the clone is a second clone, not a worktree.** A repo with names gives it its own `namespace` before `mise run setup` ([`dev/connect.md`](dev/connect.md#limits)). Its
+- **With services, the clone is a second clone, not a worktree.** It gets its own `namespace` before `mise run setup` ([`dev/trouble.md`](dev/trouble.md#limits)). Its
   port-block daemons ask for the ports of the main checkout: stop the main checkout's stack for the test, or give each one another base in the clone's `mise.local.toml`.
 
 ### 5. Document it (README + AGENTS.md)
@@ -123,13 +132,15 @@ The mise-fy isn't done until every box is accounted for:
 - [ ] Prerequisites mise can't install declared as `[doctor.checks]`, run first by setup
       ([`reference-setup-and-patterns.md`](reference-setup-and-patterns.md#prerequisite-checks))
 - [ ] `[env]` replaces `.envrc`/manual exports; secrets policy applied; shell `${VAR:-default}` fallbacks converted to `{ default = ... }`.
-- [ ] `.env` files have one loader, no committed file holds a secret, and the user chose any rework of the loading ([`env-and-secrets.md`](env-and-secrets.md#audit))
+- [ ] `.env` files have one loader, no committed file holds a secret, no `.env` file sets a key that mise exports ([`env-and-secrets.md`](env-and-secrets.md#where-a-key-goes)), and the user
+      chose any rework of the loading ([`env-and-secrets.md`](env-and-secrets.md#audit))
 - [ ] Secret redaction applied
-- [ ] Tasks migrated; lint/test/build runnable via `mise run`
+- [ ] Tasks migrated; lint/test/build runnable via `mise run`; each new task passes the [task checklist](tasks.md#checklist)
 - [ ] Lanes respected: no fast-path task depends on `setup`; only a cached `deps` crosses
       ([`reference-setup-and-patterns.md`](reference-setup-and-patterns.md#fast-path-vs-slow-path))
 - [ ] Bespoke file-watchers (nodemon/`--watch`/cargo-watch) replaced by `mise watch` + `sources` (`watchexec` pinned if used), or by a daemon's `watch` for a background server
-- [ ] Local services run as `[daemons]` behind the `dev:*` tasks, and the app reads their connection env ([`dev.md`](dev.md#checklist))
+- [ ] Local services: the checklist of each level the project took, its run boxes included: [`dev.md`](dev.md#checklist), [`dev/compose.md`](dev/compose.md#checklist),
+      [`dev/connect.md`](dev/connect.md#checklist), [`dev/connect-containers.md`](dev/connect-containers.md#checklist)
 - [ ] Pre-commit hooks configured, and have a CI counterpart.
 - [ ] `.config/` layout applied: `hk.pkl`, linter configs, and the setup stamp live under `.config/`, not the repo root
       ([`hk.md`](hk.md#linter-config-lives-in-config-default)). Auditing an existing repo: 3+ relocatable configs at root → suggest migrating (non-blocking).
@@ -139,7 +150,7 @@ The mise-fy isn't done until every box is accounted for:
       ([`ci/github.md`](ci/github.md#optional-auto-fix-prs))
 - [ ] `mise.local.toml` git-ignored; `mise run setup` works in a fresh clone with no `mise trust` step
 - [ ] `mise doctor` clean; fresh-clone smoke test passes
-- [ ] README + AGENTS.md/CLAUDE.md onboard a human and an agent per [`docs.md`](docs.md) (install, setup, run-via-mise + discovery, hk if used, how to extend).
+- [ ] README + AGENTS.md/CLAUDE.md onboard a human and an agent per [`docs.md`](docs.md#audit-checklist) (install, setup, run-via-mise + discovery, hk if used, how to extend).
 - [ ] Old managers (asdf/direnv/pre-commit/etc.) removed once verified
 
 ## Docs:

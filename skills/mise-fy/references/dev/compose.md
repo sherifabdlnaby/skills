@@ -1,6 +1,6 @@
 # Containers and compose stacks as services
 
-Covers: a container image as a service, a compose stack as a service.
+Covers: a container image as a service, a compose stack as a service, checklist.
 
 A service that runs in a container is a daemon like the others in [`dev.md`](../dev.md): read that page first. A container that calls services on the host needs
 [`connect-containers.md`](connect-containers.md) on top.
@@ -33,12 +33,11 @@ is one custom daemon running `docker compose up` in the foreground, with its hos
 ```toml
 [daemons.stack]
 run = "docker compose up --abort-on-container-exit; exit 1" # runs until pitchfork stops it; any other end is a crash
-port = { auto = true, base = 14105, stride = 10 }         # the HTTP service: STACK_PORT, and the hostname
+port = { auto = true, base = 14105, stride = 10 }         # the HTTP service: STACK_PORT, and the name
 ports.cache = { auto = true, base = 14106, stride = 10 }  # every other host port: STACK_CACHE_PORT
 ready_cmd = "curl -sf -m 2 http://127.0.0.1:$STACK_PORT/ >/dev/null"
 stop_signal = { signal = "SIGTERM", timeout = "30s" }     # longer than the slowest container's stop
 retry = 3
-proxy = false
 ```
 
 ```yaml
@@ -66,9 +65,10 @@ services:
   Postgres container first listens on its Unix socket only.)
 - **Raise the stop timeout.** On stop, compose asks the engine to stop the containers (10s grace each). pitchfork kills the compose client after 5s; the engine still finishes, but `stop` returns
   before the containers are down, and an immediate `dev` races them. A `stop_signal` timeout above the slowest container's stop makes `stop` wait. (verified on mise 2026.11.6, Podman 5.8.2)
-- **One hostname per daemon, on its `port`.** Named ports get no `<NAME>_URL` of their own and no proxy hostname, so the service the browser or other services call goes on `port`. Rule 5
-  (`proxy = false`) holds here too. A compose project with more than one service that needs a hostname ([`connect.md`](connect.md)) gets one daemon per such service: each runs
-  `docker compose up <its services>` in the same compose project, with daemon `depends` between them in place of compose `depends_on`.
+- **One name per daemon, on its `port`.** Named ports get no `<NAME>_URL` of their own and no name, so the service the browser or other services call goes on `port`. A stack with one host
+  port, an HTTP one, takes `expect` and `bump` as in `dev.md` rule 3, and publishes `"127.0.0.1:${PORT:?run through mise}:<container port>"`. A stack with no HTTP service sets
+  `proxy = false`. A compose project with more than one service that needs a name gets one daemon per such service: each runs `docker compose up <its services>` in the same compose
+  project, with daemon `depends` between them in place of compose `depends_on`.
 - **It is a daemon like the others:** `depends`, `ready_cmd`, `retry`, `mise daemons logs` (every service's output, prefixed) and the `dev:*` tasks work with no compose-specific branch.
 - **Labelled ports in `dev:status`:** pitchfork's JSON has no names for named ports, so add compose's own view. `{% raw %}` keeps mise's templates off compose's `{{ }}`:
   `"docker compose ps --format 'table {% raw %}{{.Service}}\t{{.Status}}\t{{.Ports}}{% endraw %}'"`.
@@ -78,3 +78,11 @@ services:
   data is in compose volumes, not in a `data_dir`.) Where several daemons share the compose project, remove only that service and its volume (`docker compose rm -sf db`, then
   `docker volume rm "${COMPOSE_PROJECT_NAME}_db-data"`).
 - **Docker is a prerequisite:** declare it as a `[doctor.checks]` probe (see [prerequisite checks](../reference-setup-and-patterns.md#prerequisite-checks)).
+
+## Checklist
+
+- [ ] An existing compose file is kept, as one compose daemon: its ports on `127.0.0.1` from the daemon's env, a stop timeout, no `health_cmd`
+- [ ] A crash ends the daemon: `--abort-on-container-exit`, `; exit 1`, and `init: true` on app containers
+- [ ] `COMPOSE_PROJECT_NAME` comes from the worktree's path
+- [ ] Docker or Podman is behind a `[doctor.checks]` probe
+- [ ] **Run:** a second `mise run dev` changes nothing, and after `mise run dev:down` no container of the stack runs
