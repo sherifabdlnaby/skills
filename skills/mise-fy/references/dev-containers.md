@@ -1,6 +1,6 @@
 # Containers that call host services
 
-Covers: when, the parts and why each, adding it to a repo, rules, limits, on failure.
+Covers: when, the parts and why each, adding it to a repo, rules, all services in containers, limits, on failure.
 
 A service that runs in a container calls the services on the host with the same `<NAME>_URL` as a host process, a `https://*.localhost` name or a `127.0.0.1` port, with no host network. Each compose
 project keeps its own network: a container reaches a container of another project through the host, by name. It builds on [`dev-names.md`](dev-names.md) and on
@@ -11,6 +11,7 @@ Docker socket (one compose project per machine, see [Limits](#limits)).
 
 - **Use it** for a service that must run in a container (an image the project builds, a runtime with no mise tool) and calls services on the host.
 - **Not for datastores or a container that calls nothing on the host:** a container daemon or a compose daemon from [`dev.md`](dev.md) is enough.
+- **Every service of every repo is a container:** one shared network needs no helper, at a cost, see [All in containers](#all-in-containers).
 
 ## Parts
 
@@ -77,6 +78,16 @@ Docker socket (one compose project per machine, see [Limits](#limits)).
 - **`docker compose down` before each `up`, and `--pids-limit=-1` on the relay, are for Podman.** Podman cannot replace `net` while `app` uses its network, and its Docker API gives a
   `docker run` container a limit of no extra processes. Both are harmless on Docker.
 - **One image digest in two places:** `net` in `compose.yaml` and the `dev:relay` task. Change both together.
+
+## All in containers
+
+When every service of every repo runs in a container, the compose projects can share one network, with no `net`, no relay and no CA. Offer it; do not pick it for the user. Verified on Docker.
+
+- **One network for the machine**, from a task that is safe to run again (`docker network inspect dev >/dev/null 2>&1 || docker network create dev`). Each `compose.yaml` declares it
+  `external: true`.
+- **A service that another repo calls takes the alias `<service>.<namespace>` on that network**, and the caller's `[env]` holds `http://<service>.<namespace>:<container port>`.
+- **The cost:** a process on the host and the browser reach such a service by its published port or its `https://*.localhost` name, which is not the address that containers use. Two
+  checkouts of a repo answer one alias, and callers reach both, so one worktree of it runs at a time.
 
 ## Limits
 
