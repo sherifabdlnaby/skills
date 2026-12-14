@@ -125,7 +125,8 @@ mise x -- pitchfork list                                  # the services of ever
 9. **Tasks do the work; daemons run processes.** Setup the stack needs before it starts (migrations, queue declares, seed data, etc.) lives in tasks that one `dev:setup` task lists. The entry
    tasks (`dev`, etc.) depend on `dev:setup`, then run `mise daemons start`. (why: a task caches, and a test that needs the schema but not the app can depend on it; a daemon can do neither.)
    - **Start the stack through `dev`.** A bare `mise daemons start api` skips the setup.
-   - **Each step skips work already done**, since an uncached step runs on every `dev`. Cache a step on `sources` only when its result lives in the checkout: a database lives in a daemon's data
+   - **Each step skips work already done**, since an uncached step runs on every `dev`: by itself, or behind a `skip_if` probe (a seed that adds its rows on each run: a count query that finds
+     them). Cache a step on `sources` only when its result lives in the checkout: a database lives in a daemon's data
      dir, and `dev:reset` empties it without the cache knowing.
    - **Setup that a daemon cannot run without is also on the daemon.** More than `dev` can start it: a request to its name, a `depends` in another repo
      ([`dev/connect.md`](dev/connect.md)), `auto = ["start"]`, a start at boot. (why: those starts run no task.) The step stays a task:
