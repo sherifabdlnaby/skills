@@ -1,6 +1,6 @@
 # Drives the project's own `mise run check` (the same task local dev + the pre-commit
 # hook use) and reports lint/format failures. On a PR it leaves one sticky comment
-# pointing the author at `mise run check --fix`.
+# pointing the author at `mise run check --fix`. A second job runs `mise run test`.
 name: 🎨 Linters, Validators, and Formatters
 
 on:
@@ -90,6 +90,45 @@ jobs:
             echo "::error::Lint & format failed on $REF_NAME, fix locally with 'mise run check --fix --$scope', then push. ('mise run setup' installs the pre-commit hook so this happens on every commit.)"
             exit 1
           }
+
+  # The project's tests, through the same task as the pre-push hook. Delete this job in a project with no tests.
+  test:
+    name: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+
+    env:
+      MISE_LOCKED: "1"
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Cache mise downloads
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/mise/downloads-cas
+          key: mise-cas-${{ runner.os }}-${{ hashFiles('mise.lock') }}
+          restore-keys: mise-cas-${{ runner.os }}-
+
+      - name: Setup mise
+        uses: jdx/mise-action@6be3c7ed4c21d4f76b208d351d95aac273ebb76d # v5.2.4
+        with:
+          version: "2026.11.10"
+          install: true
+          cache: false
+          experimental: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Run tests
+        env:
+          GITHUB_TOKEN: ${{ github.token }} # lazy installs need one here
+        run: mise run test
 
   # One sticky PR comment pointing at `--fix`: post/update it when the check fails,
   # delete it once the check passes. No inline suggestions; the author runs the fixer.

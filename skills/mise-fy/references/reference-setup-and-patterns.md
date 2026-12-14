@@ -71,8 +71,8 @@ Below are guidance on each command.
 
 Setup is expected to include all the (one time) setups, including mise own `mise install`. Runtime/project dependencies are **not** inlined here; they live in their own [`deps`](#deps) task that setup
 runs after `mise install` (see below). Pre-commit (hk) hooks are **not** installed by an explicit step in setup; they self-install canonically via `[hooks] postinstall = "hk install --mise"`, which
-fires on the `mise install` that setup runs (and on any future `mise install`). See [`hk.md`](hk.md). It's okay for setup to consist of other mise tasks (rely on depends and depends_post to use
-parallelism). Setup should be:
+fires on the `mise install` that setup runs (and on any future `mise install`). See [`hk.md`](hk.md). Setup is a `run` list of commands and other mise tasks, in order: a failed step stops the rest.
+Setup should be:
 
 1. Idempotent.
 2. [Slow-path](#fast-path-vs-slow-path): the first run may be slow, online, or interactive; nothing waits on it.
@@ -102,6 +102,8 @@ break the check until wrapped in `{% raw %}…{% endraw %}`.
 
 Setup should include a hidden `setup:stamp` task that records the setup version, and an `enter` hook that compares it with the expected version.
 This allows us to version the setup, so we can notify (AND NAG!) users to re-run `mise run setup` again if expected version is not equal to saved version.
+The stamp is a step of setup's `run` list, after every step that can fail, so a failed step leaves no stamp and the nag stays. (why: `depends_post` tasks run also after a failed task, its
+own `run` included, so a setup built on them stamps a broken setup.)
 
 The stamp is a **human-bumped counter**. Bump it only for a change nothing reconciles on its own: a new manual step, a new or changed prerequisite check, a one-time migration. A missing tool installs
 itself on the next `mise run`, and `deps` self-heals from its cache, so adding or bumping a tool or a dependency leaves the stamp alone.
@@ -123,6 +125,10 @@ Make it a no-op when nothing changed with `sources` + `outputs` (explicit `outpu
 
 - `sources` = the manifest + lockfile(s), e.g. `package.json` + `package-lock.json`/`pnpm-lock.yaml`, `requirements.txt`/`uv.lock`, `go.mod` + `go.sum`.
 - `outputs` = the install dir, e.g. `node_modules`, `.venv`, `vendor`.
+  - An install dir outside the checkout (Go's module cache, `~/.cargo`, `~/.m2`), or a manifest with no dependency yet: `outputs = { auto = true }`. (why: with an `outputs` path that the
+    install never writes, the task runs every time.)
+  - A venv folder that exists before the install runs (e.g. made by `_.python.venv`): a stamp that `run` writes last, `outputs = [".venv/.deps"]` with `… && touch .venv/.deps`. (why:
+    with `outputs = [".venv"]` the task is fresh before it ran.)
 
 **Pre-deps steps** (e.g. npm auth against a private registry) get their own hidden idempotent task that
 `deps` `depends` on (`deps:auth`, not `setup:*`) so `mise run deps` works standalone. Add one only when the

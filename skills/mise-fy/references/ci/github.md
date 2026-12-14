@@ -34,6 +34,7 @@ The reference workflow reports failures and points the author at the fix; it nev
   the check passes. No inline suggestions, no comment spam.
 - **Write access stays out of the job that runs PR code.** `check` runs `mise run check` from the PR, so it gets
   `contents: read` only. The `comment` job gets `pull-requests: write` and runs nothing from the PR.
+- **Tests run in their own job.** `test` runs `mise run test` with the steps of `check` up to "Setup mise", `contents: read` and `MISE_LOCKED`. A project with no tests deletes the job.
 
 ## Findings on the PR
 
