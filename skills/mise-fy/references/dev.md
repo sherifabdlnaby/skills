@@ -169,8 +169,8 @@ Names need pitchfork's proxy on the machine, and each repo registered once. Both
 `setup`, `setup:proxy`, `setup:stamp`, `dev` and `dev:missing` from [`assets/mise.toml`](../assets/mise.toml), and keep the `run` of `setup:proxy` and `dev:missing` as it is. A repo that already has
 a setup stamp raises `setup_version`.
 
-- `mise daemons register`, at the end of `setup`'s `run`, tells the machine about this repo's services without starting them. A request to the name of a stopped service then starts it.
-- `setup:proxy` turns the proxy on once per machine and asks for a password. It is in `setup`'s `depends_post` and in `setup:stamp`'s `depends`. `pitchfork proxy doctor` fails while the supervisor
+- `mise daemons register`, a step of `setup`, tells the machine about this repo's services without starting them. A request to the name of a stopped service then starts it.
+- `setup:proxy` turns the proxy on once per machine and asks for a password. It is a step of `setup`, before the stamp. `pitchfork proxy doctor` fails while the supervisor
   is stopped, so the task starts it first. A supervisor that already runs is left alone.
 - The supervisor loads proxy settings when it starts, so the task stops it once, also when `proxy setup` fails, with the services of every project (see Safety). The next `mise run dev` starts it
   again.
@@ -190,7 +190,7 @@ Every project with daemons exposes the same set. Copy it from [`assets/mise.toml
 | `dev [names…]` (alias `dev:up`) | Start every daemon (or the named ones and their `depends`) in the background, then show `dev:status`. Safe to run again, so it is also the repair command. |
 | `dev:setup`                     | The setup the stack needs before it starts (migrations, etc.), as `depends` on its steps.                                                                  |
 | `dev:status`                    | The state of the dev environment, without starting anything.                                                                                               |
-| `dev:logs [names…]`             | Follow the logs (history first; `-n 50` skips old lines). Ctrl+C closes the view only.                                                                     |
+| `dev:logs [names…]`             | Follow the logs (history first; `-n 50` skips old lines). Ctrl+C closes the view only. Outside a terminal it prints them and ends.                         |
 | `dev:down [names…]`             | Stop; the data is kept.                                                                                                                                    |
 | `dev:reset <name>`              | Stop one daemon and delete its data, behind `confirm` (nobody to ask: `mise run --yes dev:reset <name>`).                                                  |
 | `dev:missing`                   | Name the repos that this one calls and that are not set up on the machine.                                                                                 |

@@ -74,10 +74,16 @@ run = "node --test 'test/integration/**/*.test.js'"
 
 [tasks.setup] # one-time, idempotent bootstrap; re-run when `enter` warns it's stale
 description = "One-time, idempotent project bootstrap: check prerequisites, install tools, then runtime deps"
-# deps after `mise install`; stamp last (see setup:stamp depends)
-depends_post = ["deps", "setup:proxy", "setup:stamp", "dev:missing"]
-# stop early on a missing prerequisite; register: a request to a name can start this repo's services
-run = "mise doctor project && mise install && mise daemons register"
+# in order; a failed step stops the rest, so a broken setup gets no stamp
+run = [
+  "mise doctor project",    # stop early on a missing prerequisite (see [doctor.checks])
+  "mise install",
+  "mise daemons register",  # a request to a name can start this repo's services
+  { task = "deps" },
+  { task = "setup:proxy" },
+  { task = "setup:stamp" },
+  { task = "dev:missing" },
+]
 
 [tasks.deps] # install runtime/project dependencies; runnable on its own after a lockfile change
 # alt engine: experimental [deps] providers can auto-install before every `mise run` instead
@@ -111,8 +117,6 @@ exit "$status"
 [tasks."setup:stamp"] # write the version of the last run setup to .config/mise/setup
 hide = true
 quiet = true
-# no stamp when one failed; wait_for only orders, so it would stamp a failed setup
-depends = ["deps", "setup:proxy"]
 run = 'printf %s "{{vars.setup_version}}" > .config/mise/setup && echo "✅ Setup v{{vars.setup_version}} stamped"'
 
 [tasks.dev]
@@ -133,7 +137,6 @@ run = [
 [tasks."dev:missing"]
 description = "Name the repos that this one calls by name and that are not set up on this machine"
 quiet = true
-wait_for = ["setup:proxy"]
 run = '''
 known=$(pitchfork config list | cut -f1)
 for ns in $(env | grep -oE '[a-z0-9-]+\.localhost:8443' | cut -d. -f1 | sort -u); do
@@ -164,12 +167,13 @@ description = "Show the state of the local dev environment"
 run = "mise daemons status"
 
 [tasks."dev:logs"]
-description = "Follow the local stack's logs, or only the named daemons' (add -n 50 to skip old lines)"
+description = "Follow the local stack's logs, or only the named daemons' (add -n 50 to skip old lines); outside a terminal, print them and end"
 usage = '''
     arg "[daemons]" var=#true double_dash="automatic" help="Daemon names (default: all), or flags for mise daemons logs"
     complete "daemons" run="mise daemons ls --json | jq -r '.[].name'"
 '''
-run = "mise daemons logs --tail {{usage.daemons | join(sep=' ')}}"
+# --tail never ends: only in a terminal, so a script or an agent gets the lines and the task ends
+run = "mise daemons logs $([ -t 1 ] && echo --tail) {{usage.daemons | join(sep=' ')}}"
 
 [tasks."dev:down"]
 description = "Stop the local stack, or only the named daemons (data is kept)"
