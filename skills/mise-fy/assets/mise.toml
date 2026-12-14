@@ -108,6 +108,7 @@ pitchfork proxy doctor >/dev/null 2>&1 && exit 0
 }
 pitchfork settings set --global proxy.enable true
 pitchfork settings set --global proxy.port 8443
+pitchfork settings set --global supervisor.watch_interval 1s
 status=0
 [ -n "${no_root:-}" ] || pitchfork proxy setup --yes || status=$?
 pitchfork supervisor stop

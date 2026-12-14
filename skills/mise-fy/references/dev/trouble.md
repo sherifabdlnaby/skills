@@ -33,9 +33,9 @@ curl gets `--cacert <CA file>`, and a task or a test its CA variable ([`dev/conn
   daemons take `ports.<name>` too (mise 2026.11.6+). Fix: give each one a slot like `port`, `ports.<name> = { auto = true, base = <B+k>, stride = 10 }`.
 - **The pitchfork CLI warns "CLI version … differs from supervisor version".** Another project started the shared supervisor with its own pin. Harmless: after a reboot the first project to start sets
   the version. Restarting the supervisor to match stops every project's daemons (see [Safety](../dev.md#safety)).
-- **A save right after a `watch` restart is missed.** pitchfork sees no change for about 10s after a restart it caused (`supervisor.watch_interval`). Save again, or
-  `mise daemons restart <name>`. `pitchfork settings set --global supervisor.watch_interval 1s`, then a supervisor restart, cuts the window to about a second, for every project on the machine
-  (verified on pitchfork 2.37).
+- **A save right after a `watch` restart is missed**, and the service keeps the old code. With pitchfork's default `supervisor.watch_interval` (10s) it sees no change for 10 s after a restart
+  it caused. `setup:proxy` sets 1s on a new machine. On a machine that was set up before: `pitchfork settings set --global supervisor.watch_interval 1s`, then a supervisor restart, which stops
+  the services of every project once (verified on pitchfork 2.37).
 - **Right after `dev`, the last daemon's port shows without `(active)`.** pitchfork marks ports a few seconds later; `Status: running` is the signal.
 - **`mise daemons prune` leaves an empty state dir and the project's namespace entry behind.** Harmless.
 - **Setup prints "systemd-resolved is not active" and a dnsmasq recipe** (Linux). Harmless while `pitchfork proxy doctor` shows `system resolution` ok: the system already resolves
