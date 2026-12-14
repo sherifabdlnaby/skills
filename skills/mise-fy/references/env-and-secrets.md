@@ -32,8 +32,8 @@ loader.)
 5. **A value for tools, tasks, or the mode** (`PATH`, a build flag, `APP_MODE`) -> `[env]` in `mise.toml`.
 6. **Else it is an app setting** -> `.env` for the default, `.env.<mode>` for what one mode changes.
 
-- **An app key that needs one of mise's values refers to it:** `VITE_API_URL=${API_URL}` in `.env.development`, when the app loads its files with a loader that expands (python-dotenv,
-  dotenv-expand). `node --env-file` keeps the text as it is, and with mise as the loader the reference comes out empty: there the key goes in `[env]`, below the address
+- **An app key that needs one of mise's values refers to it:** `VITE_API_URL=${API_URL}` in `.env.development`, when the app loads its files with a loader that expands (python-dotenv, dotenv-expand).
+  `node --env-file` keeps the text as it is, and with mise as the loader the reference comes out empty: there, and for an app that loads no file, the key goes in `[env]`, below the address
   (`VITE_API_URL = "{{ env.API_URL }}"`).
 - **A file line for a key that mise exports gives a stale value.** While the app loads the files it applies only outside mise (rule 4). With mise as the loader it replaces mise's value, e.g.
   the address of a worktree.

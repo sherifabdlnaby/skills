@@ -121,12 +121,13 @@ mise x -- pitchfork list                                  # the services of ever
    512 collide in some worktree, and presets on their default ports clash between projects.) A project that already has well-known ports may keep them as per-service bases (`base = 5432`, `6379`,
    etc.), so the main checkout keeps its ports. Give each base its own last digit, or keep two that share one more than 5110 apart. These ports can still clash with another project's. Never 5000
    or 7000 as a base: macOS AirPlay holds both (an `expect` port moves up by itself). A service that listens on nothing (a worker) takes no port and no `proxy = false`.
-5. **Apps read connection settings from env, never a port or an address in code.** mise exports `<NAME>_URL`, `<NAME>_PORT` (the name upper-cased, punctuation to `_`), and the presets'
-   `DATABASE_URL`, `PG*`, `REDIS_URL`, etc. They follow the worktree and reach the activated shell, tasks, `mise x`, and every daemon. No `.env` file sets them:
-   [`env-and-secrets.md`](env-and-secrets.md#where-a-key-goes) says which file holds a key. `[env]` holds what the shell, tasks and tests need; a daemon's `env` holds settings for that process
-   only, and cannot replace a key that mise exports: the exported value wins.
-6. **Run the plain server process, and let pitchfork reload it.** `exec` the server itself and list its sources in `watch = ["src/**", …]`, not a dev server that runs its own watcher (`node --watch`,
-   nodemon, etc.). The app must not exit 0 on SIGTERM. (why: pitchfork never retries a clean exit, and a watcher survives the crash and exits 0 when stopped, so the daemon never heals.)
+5. **Apps read connection settings from env, never a port or an address in code**, also not as a fallback for an address (it hides a missing variable, and reaches another checkout's service). mise
+   exports `<NAME>_URL`, `<NAME>_PORT` (the name upper-cased, punctuation to `_`), and the presets' `DATABASE_URL`, `PG*`, `REDIS_URL`, etc. They follow the worktree and reach the activated shell,
+   tasks, `mise x`, and every daemon. No `.env` file sets them: [`env-and-secrets.md`](env-and-secrets.md#where-a-key-goes) says which file holds a key. `[env]` holds what the shell, tasks and tests
+   need; a daemon's `env` holds settings for that process only, and cannot replace a key that mise exports: the exported value wins.
+6. **Run the plain server process, and let pitchfork reload it.** `exec` the server itself, not a dev server that runs its own watcher (`node --watch`, nodemon, etc.), and list its sources in
+   `watch = ["src/**", …]`, with the env files that the app loads. The app must not exit 0 on SIGTERM. (why: pitchfork never retries a clean exit, and a watcher survives the crash and exits 0 when
+   stopped, so the daemon never heals.)
    - **A browser dev server with hot reload (Vite, Next.js, etc.) is the server.** `exec` it on the daemon's port (`exec vite --port $PORT --strictPort`) and keep its hot reload; `watch`
      lists only what it does not reload by itself (the package manifest and lockfile).
    - **A dev server that checks the host of a request refuses the proxy's names** until its allow-list holds them, the worktree names too (Next.js:
@@ -148,11 +149,10 @@ mise x -- pitchfork list                                  # the services of ever
      dir, and `dev:reset` empties it without the cache knowing.
    - **Setup that a daemon cannot run without is also on the daemon.** More than `dev` can start it: a request to its name, a `depends` in another repo
      ([`dev/connect.md`](dev/connect.md)), `auto = ["start"]`, a start at boot. (why: those starts run no task.) The step stays a task:
-     - **One daemon needs it:** `init = "{{ mise_bin }} run dev:cert"`. `init` runs before every start, after the daemon's `depends` are ready, so a migration there finds its
-       datastore up.
-     - **More than one needs it:** a oneshot daemon (`task = "db:migrate"`, `oneshot = true`, `depends = ["postgres"]`) that each of them lists in `depends`. (why: an `init` on each
-       daemon runs the step once per daemon, at the same time.) A oneshot also fits setup that must run again on every restart of what it needs (e.g. a queue in a container that loses
-       its data).
+     - **A oneshot daemon runs it** (`task = "db:migrate"`, `oneshot = true`, `depends = ["postgres"]`), and each daemon that needs it lists it in `depends`. It runs on every start, also
+       after a restart of what it needs (e.g. a queue in a container that loses its data).
+     - **`init = "{{ mise_bin }} run <task>"` fits a task with no `daemons` key** (e.g. `dev:cert`), on one daemon. With that key, a start under `mise run dev` hangs until the ready
+       timeout: the task waits for the start, and the start waits for the task.
      - **`{{ mise_bin }}`, never a bare `mise`, in `init` and `run`:** they get the `PATH` of whoever started the supervisor (pitchfork's boot unit, an IDE), where `mise` can be
        missing (exit 127). A daemon's `task` needs none.
 
@@ -217,7 +217,7 @@ Every project with daemons exposes the same set. Copy it from [`assets/mise.toml
 
 ## Worktrees
 
-- **A worktree has its own names, ports and data**, in any folder: `mise trust && mise run dev` in it is enough. Its address holds the folder name,
+- **A worktree has its own names, ports and data**, in any folder: `mise run setup`, then `mise run dev` in it. Its address holds the folder name,
   `https://<service>.<worktree folder>.<namespace>.localhost:8443`, and mise exports that as the worktree's `<NAME>_URL`.
 - **Name a worktree folder after its branch**, never after a service: it would take that service's name ([`dev/trouble.md`](dev/trouble.md#limits)).
 - `mise.local.toml` holds what one worktree changes, and goes in `.gitignore`.

@@ -91,8 +91,9 @@ run changes nothing.
 
 - **A machine whose global mise config has tools fails the locked install** ("`<tool>` is not in the lockfile"). Run the test with
   `MISE_IGNORED_CONFIG_PATHS="$HOME/.config/mise/config.toml"`: a variable for this run, not a change to the user's config (rule 4).
-- **With services, the clone is a second clone, not a worktree.** It gets its own `namespace` before `mise run setup` ([`dev/trouble.md`](dev/trouble.md#limits)). Its
-  port-block daemons ask for the ports of the main checkout: stop the main checkout's stack for the test, or give each one another base in the clone's `mise.local.toml`.
+- **With services, the clone is a second clone, not a worktree.** After the locked install, its `mise.local.toml` gives it its own `namespace` ([`dev/trouble.md`](dev/trouble.md#limits)), and
+  nothing else. Its port-block daemons ask for the ports of the main checkout: stop the main checkout's stack for the test. (why: a daemon block in `mise.local.toml` replaces the whole
+  declaration and moves its tool to a `mise.local.lock`, so the locked install fails and the tree is not clean.)
 
 ### 5. Document it (README + AGENTS.md)
 
@@ -148,7 +149,7 @@ The mise-fy isn't done until every box is accounted for:
 - [ ] CI uses `jdx/mise-action` and runs the same tasks
 - [ ] CI auto-fix variant decided: report-only by default; opt-in write-access variant raised interactively or suggested without blocking when autonomous
       ([`ci/github.md`](ci/github.md#optional-auto-fix-prs))
-- [ ] `mise.local.toml` git-ignored; `mise run setup` works in a fresh clone with no `mise trust` step
+- [ ] `mise.local.toml` and `mise.local.lock` git-ignored; `mise run setup` works in a fresh clone with no `mise trust` step
 - [ ] `mise doctor` clean; fresh-clone smoke test passes
 - [ ] README + AGENTS.md/CLAUDE.md onboard a human and an agent per [`docs.md`](docs.md#audit-checklist) (install, setup, run-via-mise + discovery, hk if used, how to extend).
 - [ ] Old managers (asdf/direnv/pre-commit/etc.) removed once verified

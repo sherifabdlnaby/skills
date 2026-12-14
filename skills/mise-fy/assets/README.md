@@ -60,6 +60,8 @@ From the repo root:
 mise run setup  # install the pinned tools (git hooks self-install via mise)
 ```
 
+In a new clone `mise doctor` reports that `mise.toml` is not trusted yet: the first `mise run` trusts it.
+
 The first setup on a machine asks for your password once: it turns on the HTTPS names of the local services (`https://*.localhost`).
 
 That's everything. You're ready to work.
@@ -80,24 +82,25 @@ close the terminal.
 | `mise run dev:status`       | Show the state of the local services: each one's status and port    |
 | `mise run dev:logs [name…]` | Follow the logs (add `-n 50` to skip old lines); Ctrl+C closes them |
 | `mise run dev:down [name…]` | Stop everything, or one service; the data is kept                   |
-| `mise run dev:reset <name>` | Delete a service's data, e.g. a broken local database               |
+| `mise run dev:reset <name>` | Delete a service's data, e.g. a broken local database (asks first)  |
 
 Connection settings come from mise, not from a `.env` file: `DATABASE_URL`, `PGHOST`/`PGPORT`/…, `REDIS_URL`, and `API_URL`, the API's address. `mise daemons urls` prints the addresses. In your shell
 (with mise activated), `psql` connects with no flags and `redis-cli -u $REDIS_URL` reaches Redis.
 
-The API restarts when you save a file under `src/`. Each `mise run dev` applies new migrations first, and the API waits for them. If it crashes or stops answering its health check, it restarts a few
-times on its own; after that it shows as `errored` (`mise run dev:status`) until you fix it and run `mise run dev`. After a pull or an edit that changes `mise.toml`, run `mise daemons restart`:
-`mise run dev` leaves a running service as it is.
+The API restarts when you save a file under `src/`. A save in the first seconds after a restart can be missed: save again. Each `mise run dev` applies new migrations first, and the API waits for
+them. If it crashes or stops answering its health check, it restarts a few times on its own; after that it shows as `errored` (`mise run dev:status`) until the next save or `mise run dev`. After a
+pull or an edit that changes `mise.toml`, run `mise daemons restart`: `mise run dev` leaves a running service as it is. After a restart of the machine, run `mise run dev` again.
 
 ### Many checkouts at once
 
 Each git worktree runs its own stack, with its own data, ports and names: the API of a worktree in the folder `fix-login` answers at `https://api.fix-login.acme-app.localhost:8443`. In a new worktree:
 
 ```sh
+mise run setup
 mise run dev
 ```
 
-Before you delete a worktree, run `mise run dev:down` in it.
+Before you delete a worktree, run `mise run dev:down` in it. `mise daemons prune` then deletes the data of worktrees that are gone.
 
 ### Debug a service
 

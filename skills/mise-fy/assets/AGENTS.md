@@ -22,12 +22,13 @@ Prefer `mise run <task>` over calling the tool directly, so local, hooks, and CI
 ## Local services (mise daemons)
 
 - **`mise run dev`** starts the local stack in the background and prints its status and ports. It is safe to run again, and it is the repair command for a crashed or `errored` service. In a new
-  worktree, `mise run dev` brings up that checkout's own stack. It leaves a running service as it is: after a change in `mise.toml`, `mise daemons restart [name]` applies it.
+  worktree, `mise run setup`, then `mise run dev`, bring up that checkout's own stack. It leaves a running service as it is: after a change in `mise.toml`, `mise daemons restart [name]` applies it.
 - **Connect through env**, never a port or an address in code: `DATABASE_URL`, `PG*`, `REDIS_URL`, and each service's address, `<NAME>_URL`, come from mise (the shell, tasks, `mise x`). No
-  `.env` file sets them. Every checkout has its own names, ports and data.
+  `.env` file sets them. In a shell with no mise activation (an agent's shell), run a command as `mise x -- <command>` to give it these variables. Every checkout has its own names, ports and data.
 - **Each HTTP service has an address**, `https://<service>.[<worktree>.]<namespace>.localhost:8443`, with the `namespace` of `mise.toml`. `mise daemons urls` prints them, and a request to
   a stopped service starts it. `mise x -- pitchfork list` shows the services of every repo on this machine.
-- **The services outlive your shell.** See them with `mise run dev:status`, read `mise run dev:logs <name> -n 50`, and stop them with `mise run dev:down`.
+- **The services outlive your shell.** See them with `mise run dev:status`, read `mise run dev:logs <name> -n 50`, and stop them with `mise run dev:down`. `mise run --yes dev:reset <name>` deletes a
+  service's data with nobody to ask.
 - **Schema changes** are a new migration file. `mise run dev` applies it (through `dev:setup`) before the services start. Start the stack through `mise run dev`, not `mise daemons start`, which
   skips that setup.
 - **Adding a service** is one `[daemons.<name>]` block in `mise.toml`: a preset when mise has one, else the plain process (`exec`, `watch`). An HTTP

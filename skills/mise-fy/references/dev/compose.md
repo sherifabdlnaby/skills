@@ -68,7 +68,8 @@ services:
 - **One name per daemon, on its `port`.** Named ports get no `<NAME>_URL` of their own and no name, so the service the browser or other services call goes on `port`. A stack with one host
   port, an HTTP one, takes `expect` and `bump` as in `dev.md` rule 3, and publishes `"127.0.0.1:${PORT:?run through mise}:<container port>"`. A stack with no HTTP service sets
   `proxy = false`. A compose project with more than one service that needs a name gets one daemon per such service: each runs `docker compose up <its services>` in the same compose
-  project, with daemon `depends` between them in place of compose `depends_on`.
+  project, with daemon `depends` between them in place of compose `depends_on`. Each passes its `$PORT` under its own variable, `run = 'APP_PORT="$PORT" docker compose up app …'` for
+  `"127.0.0.1:${APP_PORT:?run through mise}:8080"`, and `[env]` holds a placeholder for each (`APP_PORT = "0"`), which the other compose commands read.
 - **It is a daemon like the others:** `depends`, `ready_cmd`, `retry`, `mise daemons logs` (every service's output, prefixed) and the `dev:*` tasks work with no compose-specific branch.
 - **Labelled ports in `dev:status`:** pitchfork's JSON has no names for named ports, so add compose's own view. `{% raw %}` keeps mise's templates off compose's `{{ }}`:
   `"docker compose ps --format 'table {% raw %}{{.Service}}\t{{.Status}}\t{{.Ports}}{% endraw %}'"`.
