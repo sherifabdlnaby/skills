@@ -108,6 +108,7 @@ pitchfork proxy doctor >/dev/null 2>&1 && exit 0
 }
 pitchfork settings set --global proxy.enable true
 pitchfork settings set --global proxy.port 8443
+# with the default of 10s, pitchfork misses each save in the 10 s after a watch restart
 pitchfork settings set --global supervisor.watch_interval 1s
 status=0
 [ -n "${no_root:-}" ] || pitchfork proxy setup --yes || status=$?
