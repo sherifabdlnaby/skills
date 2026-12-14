@@ -9,4 +9,5 @@ KAFKA_BROKERS = "127.0.0.1:9092"                      # a service with only a po
 api = "acme-api" # namespace of acme/api; to call a worktree of it, mise.local.toml sets "<its folder>.acme-api"
 
 [daemons.web]
-depends = ["acme-bus/kafka"] # only what web cannot start without; a request to its name starts the api
+# only what web cannot start without; a request to its name starts the api
+depends = ["acme-bus/kafka"]

@@ -18,11 +18,11 @@ jq = "1"        # task completions and dev:reset
 # linters & formatters
 jactionlint = "2"
 shellcheck = "0.11" # jactionlint lints workflow `run:` blocks with it
-pinact = "4"   # pin GitHub Actions to SHAs
+pinact = "4"        # pin GitHub Actions to SHAs
 # rumdl = "0.2"  # markdown lint/format (disabled by default; config in .config/rumdl.toml)
 
 # pre-commit
-hk = "2"        # hk.pkl imports this hk's own modules (hk:/), so a bump needs no hk.pkl edit
+hk = "2" # hk.pkl imports this hk's own modules (hk:/), so a bump needs no hk.pkl edit
 
 # ── 🌳 environment variables ──────────────────────────────────────────────────────────────────────────────────────────
 [env]
@@ -32,7 +32,8 @@ _.path = ["dist"]
 # ── 📏 vars ───────────────────────────────────────────────────────────────────────────────────────────────────────────
 [vars]
 test_args = "--reporter=dot"
-setup_version = "1" # Increment when you update setup steps, or require users to re-run their setup.
+# Increment when you update setup steps, or require users to re-run their setup.
+setup_version = "1"
 
 # ── ▶️ tasks ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 [tasks.check]
@@ -59,26 +60,34 @@ hk check $ff ${usage_fix:+--fix} ${usage_all:+--all} ${usage_pr:+--pr} \
 
 [tasks.test]
 description = "Run fast unit tests"
-wait_for = ["lint"]                                   # in `mise run lint test`, test after lint; alone, test runs only the tests
+# in `mise run lint test`, test after lint; alone, test runs only the tests
+wait_for = ["lint"]
 run = "node --test {{vars.test_args}}"
 
 [tasks."test:integration"]
 description = "Run integration tests against the local stack (starts it when needed)"
-depends = ["dev"]                                     # not `daemons = [...]`: that starts the daemons before `deps`, so a new worktree fails
-env.NODE_EXTRA_CA_CERTS = "{{ env.PITCHFORK_STATE_DIR | default(value=xdg_state_home ~ '/pitchfork') }}/proxy/ca.pem" # the tests call the api by API_URL
+# not `daemons = [...]`: that starts the daemons before `deps`, so a new worktree fails
+depends = ["dev"]
+# the tests call the api by API_URL, which is HTTPS: Node reads the proxy's CA from here
+env.NODE_EXTRA_CA_CERTS = "{{ env.PITCHFORK_STATE_DIR | default(value=xdg_state_home ~ '/pitchfork') }}/proxy/ca.pem"
 run = "node --test 'test/integration/**/*.test.js'"
 
 [tasks.setup] # one-time, idempotent bootstrap; re-run when `enter` warns it's stale
 description = "One-time, idempotent project bootstrap: check prerequisites, install tools, then runtime deps"
-depends_post = ["deps", "setup:proxy", "setup:stamp", "dev:missing"] # deps after `mise install`; stamp last (see setup:stamp depends)
-run = "mise doctor project && mise install && mise daemons register" # stop early on a missing prerequisite; register: a request to a name can start this repo's services
+# deps after `mise install`; stamp last (see setup:stamp depends)
+depends_post = ["deps", "setup:proxy", "setup:stamp", "dev:missing"]
+# stop early on a missing prerequisite; register: a request to a name can start this repo's services
+run = "mise doctor project && mise install && mise daemons register"
 
 [tasks.deps] # install runtime/project dependencies; runnable on its own after a lockfile change
 # alt engine: experimental [deps] providers can auto-install before every `mise run` instead
 description = "Install runtime dependencies (cached; skipped when the lockfile is unchanged)"
-sources = ["package.json", "package-lock.json"]      # manifest + lockfile(s) (e.g. pnpm-lock.yaml, uv.lock, go.sum)
-outputs = ["node_modules"]                           # install dir (e.g. .venv, vendor); explicit outputs so the cache tracks it
-run = "npm ci"                                        # per runtime: pnpm install --frozen-lockfile, uv sync, go mod download, …
+# manifest + lockfile(s) (e.g. pnpm-lock.yaml, uv.lock, go.sum)
+sources = ["package-lock.json", "package.json"]
+# install dir (e.g. .venv, vendor); explicit outputs so the cache tracks it
+outputs = ["node_modules"]
+# per runtime: pnpm install --frozen-lockfile, uv sync, go mod download, …
+run = "npm ci"
 
 [tasks."setup:proxy"]
 description = "Once per machine: turn on pitchfork's HTTPS proxy and trust its certificate, for https://*.localhost names (asks for a password)"
@@ -102,18 +111,24 @@ exit "$status"
 [tasks."setup:stamp"] # write the version of the last run setup to .config/mise/setup
 hide = true
 quiet = true
-depends = ["deps", "setup:proxy"]                    # no stamp when one failed; wait_for only orders, so it would stamp a failed setup
+# no stamp when one failed; wait_for only orders, so it would stamp a failed setup
+depends = ["deps", "setup:proxy"]
 run = 'printf %s "{{vars.setup_version}}" > .config/mise/setup && echo "✅ Setup v{{vars.setup_version}} stamped"'
 
 [tasks.dev]
 alias = "dev:up"
 description = "Start the local stack in the background (safe to run again), then show its status"
-depends = ["deps", "dev:setup"]                      # a new worktree has no node_modules yet; a no-op when they are fresh
+# a new worktree has no node_modules yet; a no-op when they are fresh
+depends = ["deps", "dev:setup"]
 usage = '''
     arg "[daemons]" var=#true double_dash="automatic" help="Daemon names (default: all), or flags for mise daemons start"
     complete "daemons" run="mise daemons ls --json | jq -r '.[].name'"
 '''
-run = [{ task = "dev:missing" }, "mise daemons start {{usage.daemons | join(sep=' ')}}", { task = "dev:status" }]
+run = [
+  { task = "dev:missing" },
+  "mise daemons start {{usage.daemons | join(sep=' ')}}",
+  { task = "dev:status" },
+]
 
 [tasks."dev:missing"]
 description = "Name the repos that this one calls by name and that are not set up on this machine"
@@ -132,17 +147,21 @@ done
 
 [tasks."dev:setup"]
 description = "Prepare the local stack's data before its services start (migrations, etc.)"
-depends = ["deps", "db:migrate"]                     # every important step, transitive ones too: this list is what runs
+# every important step, transitive ones too: this list is what runs
+depends = ["deps", "db:migrate"]
 
 [tasks."db:migrate"]
 description = "Apply new database migrations to the local database"
 depends = ["deps"]
-daemons = ["postgres"]                               # a preset needs nothing from deps, so it may start first
-run = "npm run db:migrate"                           # must skip applied migrations; no sources: dev:reset empties the database without the cache knowing
+# a preset needs nothing from deps, so it may start first
+daemons = ["postgres"]
+# must skip applied migrations; no sources: dev:reset empties the database without the cache knowing
+run = "npm run db:migrate"
 
 [tasks."dev:status"]
 description = "Show the state of the local dev environment"
-run = "mise daemons status"                          # the whole dev env: add anything else dev starts
+# the whole dev env: add anything else dev starts
+run = "mise daemons status"
 
 [tasks."dev:logs"]
 description = "Follow the local stack's logs, or only the named daemons' (add -n 50 to skip old lines)"
@@ -196,20 +215,23 @@ port = { auto = true, base = 14102, stride = 10 }
 retry = 3
 
 [daemons.api]
-run = "exec node src/server.js --port $PORT"      # the plain process: a watcher (node --watch, nodemon) exits 0 on stop, and a clean exit is never restarted
-watch = ["src/**"]                                # restart on a code change
-port = { expect = [3000], bump = true }           # 3000, or the next free port: every repo and worktree may ask for the same one
+# the plain process: a watcher (node --watch, nodemon) exits 0 on stop, and a clean exit is never restarted
+run = "exec node src/server.js --port $PORT"
+# run = 'HTTP_PORT="$PORT" exec node src/server.js'  # for an app that reads its port from its own variable
+watch = ["src/**"] # restart on a code change
+# 3000, or the next free port: every repo and worktree may ask for the same one
+port = { expect = [3000], bump = true }
 ready_cmd = "curl -sf -m 2 http://127.0.0.1:$PORT/health"
 health_cmd = "curl -sf -m 2 http://127.0.0.1:$PORT/health"
 depends = ["postgres", "redis"]
 retry = 3
-# run = 'HTTP_PORT="$PORT" exec node src/server.js'  # for an app that reads its port from its own variable
 
 # ── 🪝 hooks ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 [hooks]
 # plain shell: a `mise run` here installs missing tools on every `cd`
 enter = '[ "$(cat "{{config_root}}/.config/mise/setup" 2>/dev/null)" = "{{vars.setup_version}}" ] || echo "⚠️  Your setup is stale, run: mise run setup" >&2'
-postinstall = "hk install --mise" # canonical hook install: runs after every `mise install`, idempotent
+# canonical hook install: runs after every `mise install`, idempotent
+postinstall = "hk install --mise"
 
 # ── 🩺 doctor checks ──────────────────────────────────────────────────────────────────────────────────────────────────
 # Prerequisites mise can't install. `mise doctor project` runs them; setup runs it first.
@@ -226,11 +248,14 @@ postinstall = "hk install --mise" # canonical hook install: runs after every `mi
 
 # ── ⚙️ settings ───────────────────────────────────────────────────────────────────────────────────────────────────────
 [settings]
-experimental = true                  # [daemons]
-lockfile = true                      # keep mise.lock updated; create it once with `mise lock`, commit it
-lockfile_platforms = ["macos-arm64", "linux-x64", "linux-arm64"]  # add windows-x64 or linux-x64-musl only when the project runs there
-minimum_release_age = "7d"           # ignore releases <7d old (supply-chain cooldown)
-disable_backends = ["asdf", "vfox"]  # resolve only via verified backends; drop "vfox" if you need a vfox-only tool
+experimental = true # [daemons]
+lockfile = true     # keep mise.lock updated; create it once with `mise lock`, commit it
+# add windows-x64 or linux-x64-musl only when the project runs there
+lockfile_platforms = ["macos-arm64", "linux-x64", "linux-arm64"]
+# ignore releases <7d old (supply-chain cooldown)
+minimum_release_age = "7d"
+# resolve only via verified backends; drop "vfox" if you need a vfox-only tool
+disable_backends = ["asdf", "vfox"]
 
 # Use `gh` token to overcome github limits, fallback to gcm if gh is not working.
 github.gh_cli_tokens = true
