@@ -60,8 +60,6 @@ From the repo root:
 mise run setup  # install the pinned tools (git hooks self-install via mise)
 ```
 
-In a new clone `mise doctor` reports that `mise.toml` is not trusted yet: the first `mise run` trusts it.
-
 The first setup on a machine asks for your password once: it turns on the HTTPS names of the local services (`https://*.localhost`).
 
 That's everything. You're ready to work.
