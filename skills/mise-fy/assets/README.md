@@ -71,9 +71,9 @@ That's everything. You're ready to work.
 mise run dev    # alias: mise run dev:up
 ```
 
-This starts the local services (Postgres, Redis, and the API) in the background, then prints their status. The API answers at `https://api.acme-app.localhost:8443`. No Docker is needed: mise downloads
-the services like any other project tool. `mise run dev` is safe to run again: it starts what is down and leaves the rest alone, so it is also the repair command. The services keep running after you
-close the terminal.
+This starts the local services (Postgres, Redis, and the API) in the background, then prints their status. The API answers at `https://api.acme-app.localhost:8443`, and a request to that address
+starts the stack when it is down. No Docker is needed: mise downloads the services like any other project tool. `mise run dev` is safe to run again: it starts what is down and leaves the rest alone,
+so it is also the repair command. The services keep running after you close the terminal.
 
 | Command                     | What it does                                                        |
 | --------------------------- | ------------------------------------------------------------------- |

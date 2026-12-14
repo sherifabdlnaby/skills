@@ -38,6 +38,7 @@ curl gets `--cacert <CA file>`, and a task or a test its CA variable ([`dev/conn
   restart, which stops the services of every project once (verified on pitchfork 2.37).
 - **Right after `dev`, the last daemon's port shows without `(active)`.** pitchfork marks ports a few seconds later; `Status: running` is the signal.
 - **`mise daemons prune` leaves an empty state dir, the project's namespace entry, and a `stopped` line in `pitchfork list` behind.** Harmless.
+- **After a restart of the machine, `pitchfork proxy doctor` warns that port 443 is not redirected.** Harmless: every address holds `:8443`.
 - **Setup prints "systemd-resolved is not active" and a dnsmasq recipe** (Linux). Harmless while `pitchfork proxy doctor` shows `system resolution` ok: the system already resolves
   `*.localhost` to loopback.
 - **The Redis preset has no Windows build.**
