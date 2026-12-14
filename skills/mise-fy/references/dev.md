@@ -7,8 +7,8 @@ side.
 or pitchfork config to write. Pin `pitchfork` in `[tools]`, as [`assets/mise.toml`](../assets/mise.toml) does. (why: without a pin, mise takes any pitchfork 2.25.0+ on `PATH` (mise 2026.12.4+), and an
 older one lacks keys this page uses, such as `url` (pitchfork 2.36+).) Verified on mise 2026.10.18 and pitchfork 2.32.
 
-**A service that calls a service in another repo, or HTTPS names for the browser** -> [`dev-names.md`](dev-names.md), on top of this page. **A container that calls services on the host** ->
-[`dev-containers.md`](dev-containers.md). A project whose services only call each other and their own datastores stays on this page.
+**A service that calls a service in another repo, or HTTPS names for the browser** -> [`dev/connect.md`](dev/connect.md), on top of this page. **A container that calls services on the host** ->
+[`dev/connect-containers.md`](dev/connect-containers.md). A project whose services only call each other and their own datastores stays on this page.
 
 ## Safety
 
@@ -79,13 +79,13 @@ mise daemons register | prune [--dry-run] | tui
 
 ## Rules and best practices:
 
-1. **Pick the simplest kind of daemon.** A project that already runs its services with a compose file keeps it, as one compose daemon (see [Compose](#compose)). Otherwise a preset first
-   (`preset = "postgres"`, `"redis"`, etc.): mise installs the binary, keeps the data, and exports the connection env. Else a custom daemon (`run = …`) on a mise-managed tool. Else a container daemon
-   (see [Containers](#containers)). Else a compose daemon. (why: rewriting a working compose file into daemons is a migration the project did not ask for.)
-2. **One port block per project** (with [`dev-names.md`](dev-names.md), HTTP daemons take the next free port instead). Each daemon gets `port = { auto = true, base = <B+k>, stride = 10 }`, with `k`
-   from 0 to 9 and one `B` per project: a free multiple of 100 in 10000–27000, named in a comment. The main checkout uses `B+k`; a linked worktree adds 10 × its slot (1–511, derived from its path).
-   `stride` has no project-wide setting, so repeat it on every daemon. (why: the default stride of 1 makes two daemons whose bases differ by less than 512 collide in some worktree, and presets on
-   their default ports clash between projects.) A project that already has well-known ports may keep them as per-service bases (`base = 5432`, `6379`, `8081`, etc.), so the main checkout keeps its
+1. **Pick the simplest kind of daemon.** A project that already runs its services with a compose file keeps it, as one compose daemon (see [Compose](dev/compose.md#a-compose-stack)). Otherwise a
+   preset first (`preset = "postgres"`, `"redis"`, etc.): mise installs the binary, keeps the data, and exports the connection env. Else a custom daemon (`run = …`) on a mise-managed tool. Else a
+   container daemon (see [Containers](dev/compose.md#a-container-image)). Else a compose daemon. (why: rewriting a working compose file into daemons is a migration the project did not ask for.)
+2. **One port block per project** (with [`dev/connect.md`](dev/connect.md), HTTP daemons take the next free port instead). Each daemon gets `port = { auto = true, base = <B+k>, stride = 10 }`, with
+   `k` from 0 to 9 and one `B` per project: a free multiple of 100 in 10000–27000, named in a comment. The main checkout uses `B+k`; a linked worktree adds 10 × its slot (1–511, derived from its
+   path). `stride` has no project-wide setting, so repeat it on every daemon. (why: the default stride of 1 makes two daemons whose bases differ by less than 512 collide in some worktree, and presets
+   on their default ports clash between projects.) A project that already has well-known ports may keep them as per-service bases (`base = 5432`, `6379`, `8081`, etc.), so the main checkout keeps its
    ports. Give each base its own last digit, or keep two that share one more than 5110 apart, so no worktree shift lands one daemon on another's port. These ports can still clash with another
    project's. Never 5000 or 7000 as a base: macOS AirPlay holds both.
 3. **Apps read connection settings from env, never hard-coded ports.** Presets export `DATABASE_URL`, `PG*`, `REDIS_URL`, etc.; a daemon with a port exports `<NAME>_PORT` (its name upper-cased,
@@ -93,8 +93,8 @@ mise daemons register | prune [--dry-run] | tui
    [`env-and-secrets.md`](env-and-secrets.md#where-a-key-goes) says which file holds a key.
 4. **Pass a daemon its own port in the command:** `run = "exec node src/server.js --port $API_PORT"`. An app that reads its port from its own variable gets it there too:
    `run = 'HTTP_PORT="$API_PORT" exec node src/server.js'`. `[env]` holds what the shell, tasks and tests need; a daemon's `env` holds settings for that process only.
-5. **`proxy = false` on custom daemons** (with [`dev-names.md`](dev-names.md), non-HTTP daemons only). Otherwise mise exports `<NAME>_URL` with a `https://<name>.<project>.localhost` hostname that
-   only the machine-wide pitchfork proxy serves. (why: hostnames need global pitchfork config, a supervisor restart and certificate trust: the machine step that `dev-names.md` adds.) Such a daemon
+5. **`proxy = false` on custom daemons** (with [`dev/connect.md`](dev/connect.md), non-HTTP daemons only). Otherwise mise exports `<NAME>_URL` with a `https://<name>.<project>.localhost` hostname that
+   only the machine-wide pitchfork proxy serves. (why: hostnames need global pitchfork config, a supervisor restart and certificate trust: the machine step that `dev/connect.md` adds.) Such a daemon
    has no URL until you set `url = "http://127.0.0.1:{{ port }}"` on it (pitchfork 2.36+). mise then exports it as `<NAME>_URL` (mise 2026.11.13+), for `[env]` (`{{ env.API_URL }}`) and for `run`
    (`$API_URL`).
 6. **Run the plain server process, and let pitchfork reload it.** `exec` the server itself and list its sources in `watch = ["src/**", …]`, not a dev server that runs its own watcher (`node --watch`,
@@ -103,7 +103,7 @@ mise daemons register | prune [--dry-run] | tui
      lists only what it does not reload by itself (the package manifest and lockfile).
    - **A compiled service builds, then `exec`s the binary** (`run = "go build -o api . && exec ./api"`, not `go run` or `cargo run`), with a ready timeout that covers the first build:
      `ready_cmd = { run = "<probe>", timeout = "2m" }`.
-7. **Readiness, health, and a bounded retry** on every custom daemon (no health check on a compose daemon, see [Compose](#compose)):
+7. **Readiness, health, and a bounded retry** on every custom daemon (no health check on a compose daemon, see [Compose](dev/compose.md#a-compose-stack)):
    - `ready_cmd`: `start`, and every daemon or task that waits on this one, blocks until it passes. A `port` alone only waits a fixed 3s.
    - `health_cmd`: probes for the daemon's whole life (every 10s; 3 failures kill it).
    - `retry = 3`: restarts it after a crash or a health kill; each `mise run dev` resets the count. Presets ship their own ready check; give them `retry = 3` too.
@@ -117,7 +117,7 @@ mise daemons register | prune [--dry-run] | tui
    - **Each step skips work already done**, since an uncached step runs on every `dev`. Cache a step on `sources` only when its result lives in the checkout: a database lives in a daemon's data
      dir, and `dev:reset` empties it without the cache knowing.
    - **Setup that a daemon cannot run without is also on the daemon**, when more than `dev` can start it: a request to its name or a `depends` in another repo
-     ([`dev-names.md`](dev-names.md)), `auto = ["start"]`, `project = "../svc"`, a start at boot. (why: those starts run no task.) The step stays a task:
+     ([`dev/connect.md`](dev/connect.md)), `auto = ["start"]`, `project = "../svc"`, a start at boot. (why: those starts run no task.) The step stays a task:
      - **One daemon needs it:** `init = "{{ mise_bin }} run dev:cert"`. `init` runs before every start, after the daemon's `depends` are ready, so a migration there finds its
        datastore up.
      - **More than one needs it:** a oneshot daemon (`task = "db:migrate"`, `oneshot = true`, `depends = ["postgres"]`) that each of them lists in `depends`. (why: an `init` on each
@@ -138,14 +138,14 @@ mise daemons register | prune [--dry-run] | tui
 
 Every project with daemons exposes the same set. Copy it from [`assets/mise.toml`](../assets/mise.toml), and keep every task, also a `dev:setup` with no step.
 
-| Task                            | Does                                                                                                                                                                       |
-| ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `dev [names…]` (alias `dev:up`) | Start every daemon (or the named ones and their `depends`) in the background, then show `dev:status`. Safe to run again, so it is also the repair command.                 |
-| `dev:setup`                     | The setup the stack needs before it starts (migrations, etc.), as `depends` on its steps.                                                                                  |
-| `dev:status`                    | The state of the dev environment, without starting anything.                                                                                                               |
-| `dev:logs [names…]`             | Follow the logs (history first; `-n 50` skips old lines). Ctrl+C closes the view only.                                                                                     |
-| `dev:down [names…]`             | Stop; the data is kept.                                                                                                                                                    |
-| `dev:reset <name>`              | Stop one daemon and delete its data, behind `confirm` (nobody to ask: `mise run --yes dev:reset <name>`). A compose daemon needs its own branch (see [Compose](#compose)). |
+| Task                            | Does                                                                                                                                                                                             |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `dev [names…]` (alias `dev:up`) | Start every daemon (or the named ones and their `depends`) in the background, then show `dev:status`. Safe to run again, so it is also the repair command.                                       |
+| `dev:setup`                     | The setup the stack needs before it starts (migrations, etc.), as `depends` on its steps.                                                                                                        |
+| `dev:status`                    | The state of the dev environment, without starting anything.                                                                                                                                     |
+| `dev:logs [names…]`             | Follow the logs (history first; `-n 50` skips old lines). Ctrl+C closes the view only.                                                                                                           |
+| `dev:down [names…]`             | Stop; the data is kept.                                                                                                                                                                          |
+| `dev:reset <name>`              | Stop one daemon and delete its data, behind `confirm` (nobody to ask: `mise run --yes dev:reset <name>`). A compose daemon needs its own branch (see [Compose](dev/compose.md#a-compose-stack)). |
 
 - **Thin wrappers.** Each task `run`s `mise daemons <cmd>`. A `usage` arg (`var=#true double_dash="automatic"`) takes names and flags, `{{usage.daemons | join(sep=' ')}}` puts them in `run`
   (with a spec, args no longer append on their own), and `complete` lists the daemon names from `mise daemons ls --json` (`mise daemons` itself doesn't complete them). The `join` splits an arg that
@@ -158,80 +158,6 @@ Every project with daemons exposes the same set. Copy it from [`assets/mise.toml
 - **Tests:** bare `test` stays fast and starts nothing. A test task that needs services (`test:integration`, `test:e2e`, etc.) uses `depends = ["dev"]`, and takes a task `lock` only when it competes
   for a resource the worktrees share (see [`tasks.md`](tasks.md)).
 - **Foreground debugging:** `mise run dev:down api`, then `mise x -- node src/server.js --port $API_PORT` (same env), then `mise run dev` to put it back.
-
-## Containers
-
-For a service with no preset and no mise tool, `image = "<image>:<tag>"` runs it with `docker run` (or `podman run`) as a custom daemon. Experimental, from mise 2026.10.24.
-
-```toml
-[daemons.search]
-image = "opensearchproject/opensearch:2"
-port = { auto = true, base = 14102, stride = 10 }  # the host port, in the port block
-container_port = 9200                              # the port inside the image, when it differs
-ports.perf = { container = 9600, auto = true, base = 14103, stride = 10 }  # more ports: <NAME>_PERF_PORT
-data_mount = "/usr/share/opensearch/data"          # a per-checkout data dir, mounted here
-ready_cmd = "curl -sf http://127.0.0.1:$SEARCH_PORT/ >/dev/null"
-proxy = false
-```
-
-- **It is a daemon like the others:** the port block, `<NAME>_PORT`, `depends`, ready checks, `retry` and `mise daemons logs` work the same. Each checkout gets its own container and data dir.
-- **Docker or Podman is a prerequisite:** declare it as a `[doctor.checks]` probe (see [prerequisite checks](reference-setup-and-patterns.md#prerequisite-checks)). mise doesn't start the engine or
-  build an image.
-- **TCP ports only**, and it fails on Windows.
-
-## Compose
-
-For a project that already has a compose file, and for what a container daemon can't run (an image the project builds, UDP ports, containers that share a network, etc.). One compose project
-is one custom daemon running `docker compose up` in the foreground, with its host ports in the port block (named ports need mise 2026.11.6):
-
-```toml
-[daemons.stack]
-run = "docker compose up --abort-on-container-exit; exit 1" # runs until pitchfork stops it; any other end is a crash
-port = { auto = true, base = 14105, stride = 10 }         # the HTTP service: STACK_PORT, and the hostname
-ports.cache = { auto = true, base = 14106, stride = 10 }  # every other host port: STACK_CACHE_PORT
-ready_cmd = "curl -sf -m 2 http://127.0.0.1:$STACK_PORT/ >/dev/null"
-stop_signal = { signal = "SIGTERM", timeout = "30s" }     # longer than the slowest container's stop
-retry = 3
-proxy = false
-```
-
-```yaml
-# compose.yaml
-services:
-  web:
-    ports: ["127.0.0.1:${STACK_PORT:?run through mise}:80"]
-  cache:
-    ports: ["127.0.0.1:${STACK_CACHE_PORT:?run through mise}:6379"]
-```
-
-- **Every host port comes from the daemon's env.** mise exports `<NAME>_PORT` and `<NAME>_<PORT>_PORT` to the compose process, with the worktree offset. `:?` makes a bare `docker compose up` fail
-  instead of taking another checkout's port.
-- **Publish on `127.0.0.1`.** A port with no address is open on every interface of the machine.
-- **A service that advertises its own address listens inside on the published port** (e.g. a Kafka broker): `"127.0.0.1:${STACK_PORT:?run through mise}:${STACK_PORT}"`, with its listener
-  on `${STACK_PORT}` and `127.0.0.1:${STACK_PORT}` as the address it advertises.
-- **Name the compose project after the worktree.** Compose names a project after the compose file's folder, and that name can repeat across worktrees (a subfolder, or worktrees laid out as
-  `<branch>/<repo>`), so two checkouts would share containers and volumes. Set
-  `COMPOSE_PROJECT_NAME = "{{ config_root | basename | slugify }}-{{ config_root | hash(len=8) }}"` in `[env]`: the hash keeps two folders of one name apart.
-- **A crash must end the daemon.** Compose can exit 0 when one service stops, and pitchfork never retries a clean exit: hence `--abort-on-container-exit` and `; exit 1`. Give app containers
-  `init: true` and no reloader inside the container.
-- **No `health_cmd`.** pitchfork kills a failed check with SIGKILL; the containers keep their ports, and every retry fails on "port already allocated".
-- **`ready_cmd` probes the service, not the published port.** Docker opens the host port before the service listens, so a TCP probe on the host passes too early. An HTTP probe on the host
-  waits for the service; for another protocol, probe inside the container, over TCP: `ready_cmd = "docker compose exec -T db pg_isready -q -h 127.0.0.1 -U postgres"`. (why: a new
-  Postgres container first listens on its Unix socket only.)
-- **Raise the stop timeout.** On stop, compose asks the engine to stop the containers (10s grace each). pitchfork kills the compose client after 5s; the engine still finishes, but `stop` returns
-  before the containers are down, and an immediate `dev` races them. A `stop_signal` timeout above the slowest container's stop makes `stop` wait. (verified on mise 2026.11.6, Podman 5.8.2)
-- **One hostname per daemon, on its `port`.** Named ports get no `<NAME>_URL` of their own and no proxy hostname, so the service the browser or other services call goes on `port`. Rule 5
-  (`proxy = false`) holds here too. A compose project with more than one service that needs a hostname ([`dev-names.md`](dev-names.md)) gets one daemon per such service: each runs
-  `docker compose up <its services>` in the same compose project, with daemon `depends` between them in place of compose `depends_on`.
-- **It is a daemon like the others:** `depends`, `ready_cmd`, `retry`, `mise daemons logs` (every service's output, prefixed) and the `dev:*` tasks work with no compose-specific branch.
-- **Labelled ports in `dev:status`:** pitchfork's JSON has no names for named ports, so add compose's own view. `{% raw %}` keeps mise's templates off compose's `{{ }}`:
-  `"docker compose ps --format 'table {% raw %}{{.Service}}\t{{.Status}}\t{{.Ports}}{% endraw %}'"`.
-- **A task that calls `docker compose` gives it every variable the file requires** (compose reads the whole file for every command). The port block's variables reach tasks. One that
-  exists only inside the daemon does not (`$PORT` of a daemon with `expect` and `bump`, `PITCHFORK_CA_FILE`): put a placeholder in front, `PORT=0 docker compose ps`.
-- **`dev:reset <name>` gets a branch for the compose daemon's name**, ahead of the asset's `data_dir` lookup: `mise daemons stop <name>`, then `docker compose down --volumes`. (why: its
-  data is in compose volumes, not in a `data_dir`.) Where several daemons share the compose project, remove only that service and its volume (`docker compose rm -sf db`, then
-  `docker volume rm "${COMPOSE_PROJECT_NAME}_db-data"`).
-- **Docker is a prerequisite:** declare it as a `[doctor.checks]` probe (see [prerequisite checks](reference-setup-and-patterns.md#prerequisite-checks)).
 
 ## Notes & gotchas:
 
@@ -267,7 +193,7 @@ services:
       Docker doctor check
 - [ ] One port block: `base = B+k` and `stride = 10` on every daemon, the block named in a comment
 - [ ] Custom daemons: the plain process with `exec` and its port in the command, `watch`, `proxy = false`, `ready_cmd` and `health_cmd` (not on compose) with a timeout, `depends`
-- [ ] A service in another repo, or names for the browser: [`dev-names.md`](dev-names.md#add-it-to-a-repo); `depends` on another repo only for what a daemon cannot start without
+- [ ] A service in another repo, or names for the browser: [`dev/connect.md`](dev/connect.md#add-it-to-a-repo); `depends` on another repo only for what a daemon cannot start without
 - [ ] `retry = 3` on every daemon but oneshots, never `true`
 - [ ] Setup in tasks that `dev:setup` lists and the entry tasks depend on, safe to repeat; what a daemon cannot run without also on the daemon (rule 9)
 - [ ] The `dev:*` tasks from the asset; tests that need services use `depends = ["dev"]`

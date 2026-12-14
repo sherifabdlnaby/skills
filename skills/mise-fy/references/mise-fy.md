@@ -82,7 +82,7 @@ run changes nothing.
 
 - **A machine whose global mise config has tools fails the locked install** ("`<tool>` is not in the lockfile"). Run the test with
   `MISE_IGNORED_CONFIG_PATHS="$HOME/.config/mise/config.toml"`: a variable for this run, not a change to the user's config (rule 4).
-- **With services, the clone is a second clone, not a worktree.** A repo with names gives it its own `namespace` before `mise run setup` ([`dev-names.md`](dev-names.md#limits)). Its
+- **With services, the clone is a second clone, not a worktree.** A repo with names gives it its own `namespace` before `mise run setup` ([`dev/connect.md`](dev/connect.md#limits)). Its
   port-block daemons ask for the ports of the main checkout: stop the main checkout's stack for the test, or give each one another base in the clone's `mise.local.toml`.
 
 ### 5. Document it (README + AGENTS.md)

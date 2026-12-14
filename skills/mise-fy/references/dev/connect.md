@@ -1,10 +1,9 @@
 # Services across repos, by name
 
-Covers: terms, when, the parts, adding it to a repo, rules, worktrees and branches, monorepos, browser apps, the docs a repo needs, a machine with no root, upstream changes to watch, limits,
-on failure.
+Covers: terms, when, the parts, adding it to a repo, rules, worktrees and branches, monorepos, browser apps, the docs a repo needs, a machine with no root, limits, on failure.
 
 A service calls a service in another repo by its name, `https://<service>.<namespace>.localhost:8443`, written once in `[env]` as `<NAME>_URL`. No config holds another repo's path or port. It builds
-on [`dev.md`](dev.md): every rule there holds unless this page says otherwise. One file holds the parts: [`assets/names/mise.toml`](../assets/names/mise.toml). Verified on mise 2026.12.6 and
+on [`dev.md`](../dev.md): every rule there holds unless this page says otherwise. One file holds the parts: [`assets/names/mise.toml`](../../assets/names/mise.toml). Verified on mise 2026.12.6 and
 pitchfork 2.38.0, on macOS and Linux.
 
 ## Terms
@@ -23,9 +22,9 @@ pitchfork 2.38.0, on macOS and Linux.
 ## When
 
 - **Use it** when a service calls a service in another repo, or the user wants HTTPS addresses for the browser.
-- **Stay on [`dev.md`](dev.md)** when every service runs in one mise project and none needs a name: a caller reads the other's port from env. (why: names need a setup step on each machine that
+- **Stay on [`dev.md`](../dev.md)** when every service runs in one mise project and none needs a name: a caller reads the other's port from env. (why: names need a setup step on each machine that
   asks for a password.)
-- **Containers** that call these services: [`dev-containers.md`](dev-containers.md), on top of this page.
+- **Containers** that call these services: [`connect-containers.md`](connect-containers.md), on top of this page.
 
 ## Parts
 
@@ -79,8 +78,8 @@ All of it is built into mise and pitchfork ([URLs and worktrees](https://mise.jd
 
 4. **Put the setup that a service cannot run without on the service**, by `dev.md` rule 9: a certificate, a database schema, the relay of a container service. (why: a start
    from another repo or at boot runs no `dev:setup`.)
-5. **Add the machine steps to `setup` and `dev`** (slow path, see the [lane map](reference-setup-and-patterns.md#fast-path-vs-slow-path)): copy `setup`, `setup:proxy`, `setup:stamp`, `dev`
-   and `dev:missing` from [`assets/names/mise.toml`](../assets/names/mise.toml), and keep the `run` of `setup:proxy` and `dev:missing` as it is. A repo that already has a setup stamp
+5. **Add the machine steps to `setup` and `dev`** (slow path, see the [lane map](../reference-setup-and-patterns.md#fast-path-vs-slow-path)): copy `setup`, `setup:proxy`, `setup:stamp`, `dev`
+   and `dev:missing` from [`assets/names/mise.toml`](../../assets/names/mise.toml), and keep the `run` of `setup:proxy` and `dev:missing` as it is. A repo that already has a setup stamp
    raises `setup_version`.
    - `mise daemons register`, at the end of `setup`'s `run`, tells the machine about this repo's services without starting them, so another repo can call them and list their IDs.
    - `setup:proxy` is in `setup`'s `depends_post` and in `setup:stamp`'s `depends`. `pitchfork proxy doctor` fails while the supervisor is stopped, so the task starts it first. A supervisor
@@ -97,7 +96,7 @@ All of it is built into mise and pitchfork ([URLs and worktrees](https://mise.jd
 
 - **Code reads `<NAME>_URL`, never a name or a port.** `[env]` gives it to the shell, tasks, and every service. The same value works on the host and in a container.
 - **No path to another repo, in any committed file.** The machine finds a service by its name, wherever its repo is cloned. A git-ignored `.env` can hold such a path, which no diff
-  shows: read it in the [audit](env-and-secrets.md#audit).
+  shows: read it in the [audit](../env-and-secrets.md#audit).
 - **The other repo runs once on the machine before it has a name.** Its `mise run setup` or `mise run dev` registers it. Until then `depends` on its ID fails, and its address answers "Unknown
   project".
 - **`depends` by ID starts the main checkout's service and waits until it is ready.** One that fails to start stops the start of everything above it, across repos, so `depends`
@@ -201,18 +200,6 @@ With no terminal and a `sudo` that asks for a password, `setup:proxy` turns the 
 nothing. The names then work on `:8443` for services and containers, and `pitchfork proxy doctor` stays red on the certificate. Nothing there reads the CA from the system store:
 curl gets `--cacert <CA file>`, and a task or a test its CA variable (see Rules). A person with a terminal and no `sudo` rights runs `mise run setup </dev/null`.
 
-## Upstream changes to watch
-
-Read the release notes of a newer mise or pitchfork for these. Test one before this page takes it.
-
-- **HTTP and HTTPS on one proxy** (pitchfork). `proxy.https` picks one of the two for the machine, and the HTTPS port answers a plain request with a redirect. With
-  both, services call `http://` names and need no CA variable, and the browser keeps HTTPS.
-- **`proxy = "@"`** ([pitchfork#1222](https://github.com/jdx/pitchfork/pull/1222), merged after 2.38.0): a service answers at `<namespace>.localhost`, so a repo with one service gets
-  `https://acme-web.localhost:8443`, with no part that repeats the repo. mise must pass the key and export its `<NAME>_URL`.
-- **One namespace for more than one repo:** names like `web.acme.localhost`. Today the second repo fails to register, see [Limits](#limits).
-- **`:8443` addresses on macOS after a request with no port** ([pitchfork#1215](https://github.com/jdx/pitchfork/issues/1215), fixed after 2.38.0): on 2.38 the report says they stall. Use
-  the address with `:8443` only.
-
 ## Limits
 
 - **One namespace per repo.** The second repo that registers one fails ("external configuration conflicts with namespace").
@@ -223,7 +210,7 @@ Read the release notes of a newer mise or pitchfork for these. Test one before t
   (`ctx.verify_flags &= ~ssl.VERIFY_X509_STRICT`). Python 3.12 and Node accept them.
 - **One clone of a repo per machine.** A second clone cannot register the same namespace: before its first `mise run setup`, its `mise.local.toml` gives it its own `namespace`,
   and gives each port-block service a copy of its whole block with another base. Worktrees need neither. The clone of the fresh-clone smoke test is a second clone
-  ([`mise-fy.md`](mise-fy.md#4-verify)).
+  ([`mise-fy.md`](../mise-fy.md#4-verify)).
 - **A worktree folder named like a service takes that service's name from the main checkout**, for every caller on the machine, and pitchfork shows no conflict. Name a worktree folder after
   its branch.
 - **Worktrees whose folders share a name get no name** (e.g. an `<id>/<repo>` layout), and their address answers from main. Commit a `pitchfork.toml` with

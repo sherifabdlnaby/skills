@@ -3,14 +3,14 @@
 Covers: when, the parts and why each, adding it to a repo, rules, all services in containers, limits, on failure.
 
 A service that runs in a container calls the services on the host with the same `<NAME>_URL` as a host process, a `https://*.localhost` name or a `127.0.0.1` port, with no host network. Each compose
-project keeps its own network: a container reaches a container of another project through the host, by name. It builds on [`dev-names.md`](dev-names.md) and on
-[Compose in `dev.md`](dev.md#compose); read those first. Verified with Alpine and Debian images on OrbStack (macOS), and on Linux with rootful Docker, rootless Docker, and Podman 4.9 through its
+project keeps its own network: a container reaches a container of another project through the host, by name. It builds on [`connect.md`](connect.md) and on
+[`compose.md`](compose.md#a-compose-stack); read those first. Verified with Alpine and Debian images on OrbStack (macOS), and on Linux with rootful Docker, rootless Docker, and Podman 4.9 through its
 Docker socket (one compose project per machine, see [Limits](#limits)).
 
 ## When
 
 - **Use it** for a service that must run in a container (an image the project builds, a runtime with no mise tool) and calls services on the host.
-- **Not for datastores or a container that calls nothing on the host:** a container daemon or a compose daemon from [`dev.md`](dev.md) is enough.
+- **Not for datastores or a container that calls nothing on the host:** a container daemon or a compose daemon from [`dev.md`](../dev.md) is enough.
 - **Every service of every repo is a container:** one shared network needs no helper, at a cost, see [All in containers](#all-in-containers).
 
 ## Parts
@@ -23,11 +23,11 @@ Docker socket (one compose project per machine, see [Limits](#limits)).
 
 ## Add it to a repo
 
-1. **Copy [`assets/containers/compose.yaml`](../assets/containers/compose.yaml).** Change only `app` and the container port (`8000`). Keep `net` and the pinned image digest as they are.
+1. **Copy [`assets/containers/compose.yaml`](../../assets/containers/compose.yaml).** Change only `app` and the container port (`8000`). Keep `net` and the pinned image digest as they are.
    The compose names stay the same in every repo: the compose project name keeps them apart.
    - **A repo that already has a compose file keeps it** (`dev.md` rule 1), with its file name and its compose names. Add `net` from the asset, give the container that calls the host the
      lines of `app`, and set `net`'s alias to its name. An image whose `CMD` is a reloader gets `command:` with the plain process.
-2. **The service in `mise.toml`**, with the address of each service the container calls, and the ID of each one it cannot start without ([`dev-names.md`](dev-names.md#add-it-to-a-repo) step 3):
+2. **The service in `mise.toml`**, with the address of each service the container calls, and the ID of each one it cannot start without ([`connect.md`](connect.md#add-it-to-a-repo) step 3):
 
    ```toml
    [env]
@@ -70,11 +70,11 @@ Docker socket (one compose project per machine, see [Limits](#limits)).
   containers too.)
 - **Pass each `<NAME>_URL` with no value** (`API_URL:`). Compose copies it from the service's env, so the container gets this checkout's value.
 - **Mount the CA and point the runtime at it**, as in the asset. pitchfork sets `PITCHFORK_CA_FILE` for the service. `create_host_path: false` makes a missing CA an error, not an empty folder.
-  The asset's `SSL_CERT_FILE` is a placeholder: set the variable that each library in the app reads (the table in [`dev-names.md`](dev-names.md#rules)). `requests`, grpcio and
+  The asset's `SSL_CERT_FILE` is a placeholder: set the variable that each library in the app reads (the table in [`connect.md`](connect.md#rules)). `requests`, grpcio and
   PHP's curl do not read `SSL_CERT_FILE`.
 - **A broker or a datastore of another repo has the same address as on the host:** `127.0.0.1` and its fixed port (`KAFKA_BROKERS = "127.0.0.1:9092"`), passed with no value like a
   `<NAME>_URL`. A container that calls only such ports needs no CA mount and no CA variable.
-- **The [compose rules in `dev.md`](dev.md#compose) hold:** a crash must end the service (`init: true`, no reloader in the container, `; exit 1`), and no `health_cmd`.
+- **The [compose rules](compose.md#a-compose-stack) hold:** a crash must end the service (`init: true`, no reloader in the container, `; exit 1`), and no `health_cmd`.
 - **`docker compose down` before each `up`, and `--pids-limit=-1` on the relay, are for Podman.** Podman cannot replace `net` while `app` uses its network, and its Docker API gives a
   `docker run` container a limit of no extra processes. Both are harmless on Docker.
 - **One image digest in two places:** `net` in `compose.yaml` and the `dev:relay` task. Change both together.
