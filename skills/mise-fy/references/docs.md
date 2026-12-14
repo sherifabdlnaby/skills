@@ -34,7 +34,8 @@ Cover, in order (mirror [assets/README.md](../assets/README.md)):
    entirely when there are none.
 3. **Set up the project**; `mise run setup`, and whatever get the user running.
 4. **Run it locally** (only with `[daemons]`): `mise run dev` and what it starts; that it is safe to run again and outlives the terminal; the `dev:*` table; the address of each service and connection
-   through env; many checkouts at once (own names and data, `mise run dev` in a new worktree, `dev:down` before removing one); debugging the running service.
+   through env; many checkouts at once (own names and data, `mise run setup` then `mise run dev` in a new worktree, `dev:down` before removing one); debugging the running service, with the
+   debugger flag of the repo's runtime.
 5. **Everyday commands**; a tiny list with `check`/`lint` and `test`, and `mise tasks` to find the rest.
 6. **Git hooks** (hk if exists): Give a quick intro that the repo has it, where to find it, how to run locally (e.g mise run check) for example.
 
