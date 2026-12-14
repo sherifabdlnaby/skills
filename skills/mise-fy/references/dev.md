@@ -1,6 +1,6 @@
 # Dev stack (local services)
 
-Covers: the levels, terms, safety, cheat sheet, rules, the machine step, the `dev:*` tasks, worktrees, on failure, checklist.
+Covers: the levels, safety, cheat sheet, rules, the machine step, the `dev:*` tasks, worktrees, on failure, checklist.
 
 How to run a project's local services (a database, a cache, the project's own servers and workers) as mise `[daemons]`: one command starts a checkout's whole stack, each HTTP service has an HTTPS
 name, and many checkouts run side by side.
@@ -16,17 +16,6 @@ This page is the first level: one repo. A next level adds lines to this one and 
 - **A service runs in a container, or the project has a compose file** -> [`dev/compose.md`](dev/compose.md).
 - **A service calls another service**, in this repo or in another one -> [`dev/connect.md`](dev/connect.md).
 - **A container calls services on the host** -> [`dev/connect-containers.md`](dev/connect-containers.md), on top of the two above.
-
-## Terms
-
-| Term      | What it is                                                                                   | Example                               |
-| --------- | -------------------------------------------------------------------------------------------- | ------------------------------------- |
-| Machine   | one computer: one pitchfork supervisor, one proxy on port 8443                               |                                       |
-| Namespace | the repo's name on the machine, one per repo: `[daemons_settings] namespace`                 | `acme-api`                            |
-| Service   | one process that the project runs: a `[daemons.<service>]` block (the tool's word is daemon) | `api`, `postgres`                     |
-| ID        | a service as commands and `depends` name it: `<namespace>/<service>`                         | `acme-api/api`                        |
-| Name      | the host name of an HTTP service, made by the proxy                                          | `api.acme-api.localhost`              |
-| Address   | the name with scheme and port, what code reads from `<NAME>_URL`                             | `https://api.acme-api.localhost:8443` |
 
 ## Safety
 
@@ -96,8 +85,6 @@ mise x -- pitchfork list                                  # the services of ever
 - **Templates:** `run` renders mise's (`{{ env.X }}`, `{{ vars.X }}`). Fields that pitchfork renders (a daemon's `env`, `ready_http`, `ready_cmd`, `health_cmd`, etc.) know the daemon's own
   `{{ port }}` and `{{ url }}`, not `{{ env.* }}` or `{{ vars.* }}`. `{{ daemons.<name>.port }}` there holds only the daemons that already run: one in `depends` works, the daemon's own name fails on
   its first start. (verified on mise 2026.12.6)
-- **Elsewhere:** a task's `daemons = [...]` starts daemons before it runs (rule 10 says when to use it), and `[daemon_groups]` names sets of daemons (`default` is what `start` uses
-  with no names).
 
 ## Rules and best practices:
 
@@ -107,41 +94,33 @@ mise x -- pitchfork list                                  # the services of ever
    not ask for.)
 2. **Name the project and its services.** The namespace is unique on the machine: `<org>-<repo>`, never a generic word. A repo with one service names it after the repo (`acme/web`:
    `[daemons.web]`), a monorepo names each service after its app folder, and a datastore or broker takes the name of its kind (`postgres`, `kafka`). (why: another repo can then write the name
-   before it sees this repo.)
-3. **An HTTP service of the project takes a name and the next free port:** `port = { expect = [<n>], bump = true }`. pitchfork tries `<n>` and moves up while it is taken, so every repo and every
-   worktree can ask for the same port. pitchfork sets `$PORT`: the app listens on it (a flag in `run`, or the app's own variable: `run = 'HTTP_PORT="$PORT" exec node src/server.js'`), and `ready_cmd`
-   and `health_cmd` probe `$PORT`. The proxy serves the service at `https://<service>.<namespace>.localhost:8443`, and mise exports that address as `<NAME>_URL`. The port is in `$PORT` only, inside
-   the service: mise exports no `<NAME>_PORT` for it. Never set `url` on such a service (mise renders it from the port it asked for), and never set `PORT` in `[env]`: it replaces the one that
-   pitchfork gives each daemon.
+   before it sees this repo.) Commands and `depends` name a service by its ID, `<namespace>/<service>`.
+3. **An HTTP service of the project takes a name and the next free port:** `port = { expect = [<n>], bump = true }`. pitchfork sets `$PORT`: the app listens on it (a flag in `run`, or the app's own
+   variable: `run = 'HTTP_PORT="$PORT" exec node src/server.js'`), and `ready_cmd` and `health_cmd` probe `$PORT`. The proxy serves the service at `https://<service>.<namespace>.localhost:8443`, and
+   mise exports that address as `<NAME>_URL`. The port is in `$PORT` only, inside the service: mise exports no `<NAME>_PORT` for it. Never set `url` on such a service (mise renders it from the port it
+   asked for), and never set `PORT` in `[env]`: it replaces the one that pitchfork gives each daemon.
    - **A service with a second port keeps a port block on both** (`port` and `ports.<name>`, rule 4), with no `proxy = false`: mise refuses `expect` and `bump` next to `ports.<name>` ("ports
      cannot be combined with pitchfork's structured port"). `port` gets the name, and the probes read `$<NAME>_PORT`.
 4. **A service with no HTTP keeps a port, in one port block per project** (a preset, a datastore, a broker, a line protocol): `port = { auto = true, base = <B+k>, stride = 10 }`, and
-   `proxy = false` on a custom one. `k` goes from 0 to 9 with one `B` per project: a free multiple of 100 in 10000 to 27000, named in a comment. The main checkout uses `B+k`; a linked worktree adds
-   10 × its slot (1 to 511, derived from its path). `stride` has no project-wide setting, so repeat it on every daemon. (why: the default stride of 1 makes two daemons whose bases differ by less than
-   512 collide in some worktree, and presets on their default ports clash between projects.) A project that already has well-known ports may keep them as per-service bases (`base = 5432`, `6379`,
-   etc.), so the main checkout keeps its ports. Give each base its own last digit, or keep two that share one more than 5110 apart. These ports can still clash with another project's. Never 5000
-   or 7000 as a base: macOS AirPlay holds both (an `expect` port moves up by itself). A service that listens on nothing (a worker) takes no port and no `proxy = false`.
-5. **Apps read connection settings from env, never a port or an address in code**, also not as a fallback for an address (it hides a missing variable, and reaches another checkout's service). mise
-   exports `<NAME>_URL`, `<NAME>_PORT` (the name upper-cased, punctuation to `_`), and the presets' `DATABASE_URL`, `PG*`, `REDIS_URL`, etc. They follow the worktree and reach the activated shell,
-   tasks, `mise x`, and every daemon. No `.env` file sets them: [`env-and-secrets.md`](env-and-secrets.md#where-a-key-goes) says which file holds a key. `[env]` holds what the shell, tasks and tests
-   need; a daemon's `env` holds settings for that process only, and cannot replace a key that mise exports: the exported value wins.
+   `proxy = false` on a custom one. `B` is a free multiple of 100 in 10000 to 27000, named in a comment, and `k` goes from 0 to 9. A worktree adds 10 × its slot
+   (1 to 511). Repeat `stride` on every daemon. (why: with the default stride of 1, two daemons whose bases differ by less than 512 collide in some worktree, and presets on their default ports
+   clash between projects.) A project that has well-known ports may keep them as bases (`base = 5432`, `6379`, etc.): give each base its own last digit. Never 5000 or 7000 as a base: macOS
+   AirPlay holds both. A worker that listens on nothing takes no port.
+5. **Apps read connection settings from env, never a port or an address in code**, also not as a fallback for an address (it hides a missing variable, and reaches another checkout's
+   service): the variables that mise exports (cheat sheet), which follow the worktree. No `.env` file sets them: [`env-and-secrets.md`](env-and-secrets.md#where-a-key-goes) says which file
+   holds a key. A daemon's `env` holds settings for that process only, and cannot replace a key that mise exports.
 6. **Run the plain server process, and let pitchfork reload it.** `exec` the server itself, not a dev server that runs its own watcher (`node --watch`, nodemon, etc.), and list its sources in
    `watch = ["src/**", …]`, with the env files that the app loads. The app must not exit 0 on SIGTERM. (why: pitchfork never retries a clean exit, and a watcher survives the crash and exits 0 when
    stopped, so the daemon never heals.)
-   - **A browser dev server with hot reload (Vite, Next.js, etc.) is the server.** `exec` it on the daemon's port (`exec vite --port $PORT --strictPort`) and keep its hot reload; `watch`
-     lists only what it does not reload by itself (the package manifest and lockfile).
-   - **A dev server that checks the host of a request refuses the proxy's names** until its allow-list holds them, the worktree names too (Next.js:
-     `allowedDevOrigins: ["*.<namespace>.localhost", "*.*.<namespace>.localhost"]`).
-   - **A compiled service builds, then `exec`s the binary** (`run = "go build -o api . && exec ./api"`, not `go run` or `cargo run`), with a ready timeout that covers the first build:
+   - **A browser dev server with hot reload (Vite, Next.js, etc.) is the server:** `exec` it on `$PORT` (`exec vite --port $PORT --strictPort`), with `watch` only for the package manifest and
+     lockfile. Its host allow-list holds the proxy's names, the worktree names too (Next.js: `allowedDevOrigins: ["*.<namespace>.localhost", "*.*.<namespace>.localhost"]`).
+   - **A compiled service builds, then `exec`s the binary** (`run = "go build -o api . && exec ./api"`), with a ready timeout that covers the first build:
      `ready_cmd = { run = "<probe>", timeout = "2m" }`.
-7. **Readiness, health, and a bounded retry** on every custom daemon (no health check on a compose daemon, see [`dev/compose.md`](dev/compose.md#a-compose-stack)):
-   - `ready_cmd`: `start`, and every daemon or task that waits on this one, blocks until it passes. A `port` alone only waits a fixed 3s. A worker with no port takes `ready_output` (a line of
-     its log) and no health check.
-   - `health_cmd`: probes for the daemon's whole life (every 10s; 3 failures kill it).
-   - `retry = 3`: restarts it after a crash or a health kill; each `mise run dev` resets the count. Presets ship their own ready check; give them `retry = 3` too.
-   - A timeout in each probe (`curl -sf -m 2 http://127.0.0.1:$PORT/health`) makes a hung process fail fast. The probes run through `mise x`, so the exported variables work there too.
-8. **Never `retry = true`.** A daemon that fails before it is ready is then retried forever, with a doubling delay. `start` (and `mise run dev`) waits with only a spinner, and Ctrl+C leaves the
-   supervisor retrying until `mise daemons stop`.
+7. **Readiness, health, and a bounded retry on every custom daemon:** `ready_cmd` and `health_cmd` with a timeout in the probe (`curl -sf -m 2 http://127.0.0.1:$PORT/health`), and `retry = 3`,
+   on presets too. The probes run through `mise x`, so the exported variables work there. A worker with no port takes `ready_output` (a line of its log) and no health check; a compose daemon
+   takes no health check ([`dev/compose.md`](dev/compose.md#a-compose-stack)).
+8. **Never `retry = true`.** A daemon that fails before it is ready is then retried forever: `mise run dev` waits with only a spinner, and Ctrl+C leaves the supervisor retrying until
+   `mise daemons stop`.
 9. **Tasks do the work; daemons run processes.** Setup the stack needs before it starts (migrations, queue declares, seed data, etc.) lives in tasks that one `dev:setup` task lists. The entry
    tasks (`dev`, etc.) depend on `dev:setup`, then run `mise daemons start`. (why: a task caches, and a test that needs the schema but not the app can depend on it; a daemon can do neither.)
    - **Start the stack through `dev`.** A bare `mise daemons start api` skips the setup.
@@ -166,15 +145,13 @@ mise x -- pitchfork list                                  # the services of ever
 
 ## The machine step
 
-Names need pitchfork's proxy on the machine, and each repo registered once. Both are in `setup` (slow path, see the [lane map](reference-setup-and-patterns.md#fast-path-vs-slow-path)): copy
+Names need pitchfork's proxy on the machine, and each repo registered once. Both are steps of `setup` (slow path, see the [lane map](reference-setup-and-patterns.md#fast-path-vs-slow-path)): copy
 `setup`, `setup:proxy`, `setup:stamp`, `dev` and `dev:missing` from [`assets/mise.toml`](../assets/mise.toml), and keep the `run` of `setup:proxy` and `dev:missing` as it is. A repo that already has
 a setup stamp raises `setup_version`.
 
-- `mise daemons register`, a step of `setup`, tells the machine about this repo's services without starting them. A request to the name of a stopped service then starts it.
-- `setup:proxy` turns the proxy on once per machine and asks for a password. It is a step of `setup`, before the stamp. `pitchfork proxy doctor` fails while the supervisor
-  is stopped, so the task starts it first. A supervisor that already runs is left alone.
-- The supervisor loads proxy settings when it starts, so the task stops it once, also when `proxy setup` fails, with the services of every project (see Safety). The next `mise run dev` starts it
-  again.
+- `mise daemons register` tells the machine about this repo's services without starting them. A request to the name of a stopped service then starts it.
+- `setup:proxy` turns the proxy on once per machine and asks for a password. The supervisor loads proxy settings when it starts, so the task stops it once, with the services of every project
+  (see Safety); the next `mise run dev` starts it again. Where the proxy is on, the task changes nothing.
 - `dev:missing` runs at the end of `setup` and first in `dev`. It prints one line for each repo that an address in `[env]` names and that the machine does not know
   ([`dev/connect.md`](dev/connect.md)). With no such address it prints nothing.
 - A CI job that starts the stack runs `setup` first.
@@ -184,21 +161,11 @@ a setup stamp raises `setup_version`.
 
 ## The `dev:*` tasks
 
-Every project with daemons exposes the same set. Copy it from [`assets/mise.toml`](../assets/mise.toml), and keep every task, also a `dev:setup` with no step.
+Every project with daemons exposes the same set: `dev` (alias `dev:up`), `dev:setup`, `dev:status`, `dev:logs`, `dev:down`, `dev:reset` and `dev:missing`. Copy it from
+[`assets/mise.toml`](../assets/mise.toml), and keep every task, also a `dev:setup` with no step.
 
-| Task                            | Does                                                                                                                                                       |
-| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `dev [names…]` (alias `dev:up`) | Start every daemon (or the named ones and their `depends`) in the background, then show `dev:status`. Safe to run again, so it is also the repair command. |
-| `dev:setup`                     | The setup the stack needs before it starts (migrations, etc.), as `depends` on its steps.                                                                  |
-| `dev:status`                    | The state of the dev environment, without starting anything.                                                                                               |
-| `dev:logs [names…]`             | Follow the logs (history first; `-n 50` skips old lines). Ctrl+C closes the view only. Outside a terminal it prints them and ends.                         |
-| `dev:down [names…]`             | Stop; the data is kept.                                                                                                                                    |
-| `dev:reset <name>`              | Stop one daemon and delete its data, behind `confirm` (nobody to ask: `mise run --yes dev:reset <name>`).                                                  |
-| `dev:missing`                   | Name the repos that this one calls and that are not set up on the machine.                                                                                 |
-
-- **Thin wrappers.** Each task `run`s `mise daemons <cmd>`. A `usage` arg (`var=#true double_dash="automatic"`) takes names and flags, `{{usage.daemons | join(sep=' ')}}` puts them in `run`
-  (with a spec, args no longer append on their own), and `complete` lists the daemon names from `mise daemons ls --json` (`mise daemons` itself doesn't complete them). The `join` splits an arg that
-  holds spaces (`--grep "a b"`); call `mise daemons logs` directly for that.
+- **`dev` is safe to run again**, so it is also the repair command. `dev:reset <name>` asks first (nobody to ask: `mise run --yes dev:reset <name>`).
+- **Thin wrappers.** Each task `run`s `mise daemons <cmd>` and passes names and flags on. `dev:logs` follows the log in a terminal; outside one it prints the lines and ends.
 - **`dev:status` is the state of the dev environment**, not only of the daemons: whatever `dev` starts (compose services, etc.), and `dev` ends by showing it. Use each tool's own status view
   rather than parsing text.
 - **Adding a service** is one `[daemons.<name>]` block. The tasks and their completion need no change. The `dev:` verbs are reserved: no daemon takes one as its name.

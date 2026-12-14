@@ -1,6 +1,6 @@
 # Services that call each other
 
-Covers: when, the address of a service, rules, certificates, other protocols, a branch across repos, monorepos, browser apps, the docs a repo needs, limits, on failure, checklist.
+Covers: when, the address of a service, rules, certificates, other protocols, a branch across repos, browser apps, the docs a repo needs, on failure, checklist.
 
 A service calls another service by its address, `https://<service>.<namespace>.localhost:8443`, which it reads from `<NAME>_URL`. That holds in one repo and across repos, and no config holds
 another repo's path or port. It builds on [`dev.md`](../dev.md), which gives each HTTP service its name: this page adds lines to that setup and changes none. One file holds what a caller adds:
@@ -105,11 +105,6 @@ another repo's path or port. It builds on [`dev.md`](../dev.md), which gives eac
 - **A worktree of a service that reads a queue or a topic takes messages from the main checkout:** both read main's broker. For the time of the branch, in the main checkout:
   `mise x -- pitchfork disable <namespace>/<service>`, then `mise run dev:down`; `pitchfork enable` after.
 
-## Monorepo
-
-One `mise.toml` at the git root, as in `dev.md`, and step 1 for the calls between its services. Another repo writes `https://ledger.acme-platform.localhost:8443`, and the ID is
-`acme-platform/ledger`.
-
 ## Browser apps
 
 - **The browser treats each repo as its own site.** A call from a page of one repo to a service of another needs CORS headers from that service, and a `SameSite` cookie does not go with it; inside one
@@ -130,19 +125,14 @@ The repo must run without this skill. Add to the "Local services" part of `AGENT
   `<its worktree folder>.<namespace>`, then `mise daemons restart <service>`.
 ```
 
-## Limits
-
-- **Each repo runs `mise run setup` once per machine**, the repos it calls too.
-- **Python 3.13 and later need a change in app code** to call a name (see [Certificates](#certificates)).
-- **The limits of names** (one namespace per repo, one clone per machine, the 30 s wait of a first request) are in [`trouble.md`](trouble.md#limits).
-
 ## On failure
 
 - **`missing_dependency`** from `mise run dev`, or **"Unknown project"** from a name -> that repo never ran on this machine: `mise run setup` (or `mise run dev`) in it. A name that was called
   before that setup keeps the answer for about 3 s. To start without that repo, `mise.local.toml` holds a copy of the service's whole block without the ID.
 - **TLS errors from a service** -> its runtime does not read `NODE_EXTRA_CA_CERTS`; pass `PITCHFORK_CA_FILE` in its own variable (see [Certificates](#certificates)).
 - **TLS errors from a test, a task or the shell** -> it is not a service: set its CA variable (see [Certificates](#certificates)).
-- **A name does not answer, or answers 404 or 502** -> [`dev.md`](../dev.md#on-failure).
+- **A name does not answer, or answers 404 or 502** -> [`dev.md`](../dev.md#on-failure). The limits of names (one namespace per repo, one clone per machine, the 30 s wait of a first
+  request) are in [`trouble.md`](trouble.md#limits).
 
 ## Checklist
 
