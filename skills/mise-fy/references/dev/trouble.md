@@ -34,8 +34,8 @@ curl gets `--cacert <CA file>`, and a task or a test its CA variable ([`dev/conn
 - **The pitchfork CLI warns "CLI version … differs from supervisor version".** Another project started the shared supervisor with its own pin. Harmless: after a reboot the first project to start sets
   the version. Restarting the supervisor to match stops every project's daemons (see [Safety](../dev.md#safety)).
 - **A save right after a `watch` restart is missed**, and the service keeps the old code. With pitchfork's default `supervisor.watch_interval` (10s) it sees no change for 10 s after a restart it
-  caused. `setup:proxy` sets 1s on a new machine, which leaves the first second. On a machine that was set up before: `pitchfork settings set --global supervisor.watch_interval 1s`, then a supervisor
-  restart, which stops the services of every project once (verified on pitchfork 2.37).
+  caused. `setup:proxy` sets 250ms on a new machine, at no measurable CPU cost. On a machine that was set up before: `pitchfork settings set --global supervisor.watch_interval 250ms`, then a
+  supervisor restart, which stops the services of every project once (verified on pitchfork 2.37).
 - **Right after `dev`, the last daemon's port shows without `(active)`.** pitchfork marks ports a few seconds later; `Status: running` is the signal.
 - **`mise daemons prune` leaves an empty state dir, the project's namespace entry, and a `stopped` line in `pitchfork list` behind.** Harmless.
 - **After a restart of the machine, `pitchfork proxy doctor` warns that port 443 is not redirected.** Harmless: every address holds `:8443`.
