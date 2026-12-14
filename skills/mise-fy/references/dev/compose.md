@@ -50,7 +50,7 @@ services:
 ```
 
 - **Every host port comes from the daemon's env.** mise exports `<NAME>_PORT` and `<NAME>_<PORT>_PORT` to the compose process, with the worktree offset. `:?` makes a bare `docker compose up` fail
-  instead of taking another checkout's port.
+  instead of taking another checkout's port. `[env]` builds the apps' connection settings from them: `DATABASE_URL = "postgres://app@127.0.0.1:{{ env.STACK_PORT }}/app"`.
 - **Publish on `127.0.0.1`.** A port with no address is open on every interface of the machine.
 - **A service that advertises its own address listens inside on the published port** (e.g. a Kafka broker): `"127.0.0.1:${STACK_PORT:?run through mise}:${STACK_PORT}"`, with its listener
   on `${STACK_PORT}` and `127.0.0.1:${STACK_PORT}` as the address it advertises.

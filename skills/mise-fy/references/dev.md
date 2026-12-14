@@ -113,7 +113,8 @@ mise x -- pitchfork list                                  # the services of ever
    `watch = ["src/**", …]`, with the env files that the app loads. The app must not exit 0 on SIGTERM. (why: pitchfork never retries a clean exit, and a watcher survives the crash and exits 0 when
    stopped, so the daemon never heals.)
    - **A browser dev server with hot reload (Vite, Next.js, etc.) is the server:** `exec` it on `$PORT` (`exec vite --port $PORT --strictPort`), with `watch` only for the package manifest and
-     lockfile. Its host allow-list holds the proxy's names, the worktree names too (Next.js: `allowedDevOrigins: ["*.<namespace>.localhost", "*.*.<namespace>.localhost"]`).
+     lockfile. Hot reload goes through the proxy with no setting. A dev server that checks the host of a request has the proxy's names in its allow-list, the worktree names too (Next.js:
+     `allowedDevOrigins: ["*.<namespace>.localhost", "*.*.<namespace>.localhost"]`; Vite allows `*.localhost` by itself).
    - **A compiled service builds, then `exec`s the binary** (`run = "go build -o api . && exec ./api"`), with a ready timeout that covers the first build:
      `ready_cmd = { run = "<probe>", timeout = "2m" }`.
 7. **Readiness, health, and a bounded retry on every custom daemon:** `ready_cmd` and `health_cmd` with a timeout in the probe (`curl -sf -m 2 http://127.0.0.1:$PORT/health`), and `retry = 3`,
