@@ -183,7 +183,8 @@ Every project with daemons exposes the same set: `dev` (alias `dev:up`), `dev:se
   [`tasks.md`](tasks.md)).
 - **Debug the service that pitchfork runs.** The name follows it only: a copy started by hand gets no name, and a call to the name starts the service again. Put the debugger flag in `[env]` of
   `mise.local.toml` (e.g. `NODE_OPTIONS = "--inspect=127.0.0.1:9229"`), then `mise run dev:down <service>` and `mise run dev <service>`. (why: a `[daemons.<service>]` block in `mise.local.toml`
-  replaces the whole declaration.) When `run` first starts a build tool (e.g. Maven before `java`), `run` passes a variable of its own to the server only (`exec java ${API_JAVA_OPTS:-} …`).
+  replaces the whole declaration, and a variable on the command does not reach the service.) The flag reaches every process of the checkout, and the README says so. When `run` first starts a
+  build tool (e.g. Maven before `java`), `run` passes a variable of its own to the server only (`exec java ${API_JAVA_OPTS:-} …`).
 
 ## Worktrees
 

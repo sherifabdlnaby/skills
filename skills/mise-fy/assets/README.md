@@ -99,7 +99,7 @@ mise run setup
 mise run dev
 ```
 
-Before you delete a worktree, run `mise run dev:down` in it. `mise daemons prune` then deletes the data of worktrees that are gone.
+Before you delete a worktree, run `mise run dev:down` in it. `mise daemons prune` then removes what the machine keeps for worktrees that are gone: their registration and their data.
 
 ### Debug a service
 
@@ -114,6 +114,8 @@ NODE_OPTIONS = "--inspect=127.0.0.1:9229"
 mise run dev:down api
 mise run dev api
 ```
+
+The flag reaches every process that mise starts in this checkout, tasks and tests too: take the line out when you are done.
 
 ## Everyday commands
 
