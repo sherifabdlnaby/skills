@@ -60,7 +60,8 @@ From the repo root:
 mise run setup  # install the pinned tools (git hooks self-install via mise)
 ```
 
-The first setup on a machine asks for your password once: it turns on the HTTPS names of the local services (`https://*.localhost`).
+The first setup on a machine asks for your password once. It turns on the HTTPS names of the local services (`https://*.localhost`) for every repo on the machine: pitchfork's proxy on
+port 8443 (with port 443 sent to it), and its certificate authority in the system trust store.
 
 That's everything. You're ready to work.
 
