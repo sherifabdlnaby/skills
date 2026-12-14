@@ -110,8 +110,8 @@ mise x -- pitchfork list                                  # the services of ever
    service): the variables that mise exports (cheat sheet), which follow the worktree. No `.env` file sets them: [`env-and-secrets.md`](env-and-secrets.md#where-a-key-goes) says which file
    holds a key. A daemon's `env` holds settings for that process only, and cannot replace a key that mise exports.
 6. **Run the plain server process, and let pitchfork reload it.** `exec` the server itself, not a dev server that runs its own watcher (`node --watch`, nodemon, etc.), and list its sources in
-   `watch = ["src/**", …]`, with the env files that the app loads. The app must not exit 0 on SIGTERM. (why: pitchfork never retries a clean exit, and a watcher survives the crash and exits 0 when
-   stopped, so the daemon never heals.)
+   `watch = ["src/**", …]`, with the env files that the app loads and the lockfile (a new dependency restarts the service). The app must not exit 0 on SIGTERM. (why: pitchfork never retries
+   a clean exit, and a watcher survives the crash and exits 0 when stopped, so the daemon never heals.)
    - **A browser dev server with hot reload (Vite, Next.js, etc.) is the server:** `exec` it on `$PORT` (`exec vite --port $PORT --strictPort`), with `watch` only for the package manifest and
      lockfile. Hot reload goes through the proxy with no setting. A dev server that checks the host of a request has the proxy's names in its allow-list, the worktree names too (Next.js:
      `allowedDevOrigins: ["*.<namespace>.localhost", "*.*.<namespace>.localhost"]`; Vite allows `*.localhost` by itself).

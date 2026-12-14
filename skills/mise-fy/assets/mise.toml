@@ -171,6 +171,7 @@ run = "mise daemons status"
 
 [tasks."dev:logs"]
 description = "Follow the local stack's logs, or only the named daemons' (add -n 50 to skip old lines); outside a terminal, print them and end"
+quiet = true
 usage = '''
     arg "[daemons]" var=#true double_dash="automatic" help="Daemon names (default: all), or flags for mise daemons logs"
     complete "daemons" run="mise daemons ls --json | jq -r '.[].name'"
@@ -228,7 +229,8 @@ retry = 3
 # the plain process: a watcher (node --watch, nodemon) exits 0 on stop, and a clean exit is never restarted
 run = "exec node src/server.js --port $PORT"
 # run = 'HTTP_PORT="$PORT" exec node src/server.js'  # for an app that reads its port from its own variable
-watch = ["src/**"] # restart on a code change
+# restart on a code change or a new dependency
+watch = ["src/**", "package-lock.json"]
 # 3000, or the next free port: every repo and worktree may ask for the same one
 port = { expect = [3000], bump = true }
 ready_cmd = "curl -sf -m 2 http://127.0.0.1:$PORT/health"
