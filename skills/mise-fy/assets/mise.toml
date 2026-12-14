@@ -111,6 +111,7 @@ pitchfork settings set --global proxy.port 8443
 pitchfork settings set --global supervisor.watch_interval 1s
 status=0
 [ -n "${no_root:-}" ] || pitchfork proxy setup --yes || status=$?
+echo "setup:proxy: pitchfork restarts once to load these settings. The services of every project on this machine stop now; 'mise run dev' starts them again."
 pitchfork supervisor stop
 exit "$status"
 '''
