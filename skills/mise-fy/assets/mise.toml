@@ -173,7 +173,10 @@ usage = '''
     complete "daemons" run="mise daemons ls --json | jq -r '.[].name'"
 '''
 # --tail never ends: only in a terminal, so a script or an agent gets the lines and the task ends
-run = "mise daemons logs $([ -t 1 ] && echo --tail) {{usage.daemons | join(sep=' ')}}"
+run = '''
+[ -t 1 ] && follow=--tail
+mise daemons logs ${follow:-} {{usage.daemons | join(sep=' ')}}
+'''
 
 [tasks."dev:down"]
 description = "Stop the local stack, or only the named daemons (data is kept)"
@@ -199,7 +202,7 @@ rm -rf "$dir"
 
 # ── 🧩 daemons (local services) ───────────────────────────────────────────────────────────────────────────────────────
 # The api has a name, https://api.acme-app.localhost:8443 (API_URL), and takes the next free port.
-# Port block for the services with no HTTP: this project owns 14100-14109; each git worktree shifts the block by 10.
+# Port block for the services with no HTTP: this project owns 14100-14109; each git worktree moves the block up by a multiple of 10.
 # retry = 3 restarts a daemon per `mise run dev`, which resets the count. Not `true`: a daemon that fails before it is
 # ready is then retried forever, and `mise run dev` never returns.
 [daemons_settings]
