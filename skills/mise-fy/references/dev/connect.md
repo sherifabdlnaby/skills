@@ -92,7 +92,7 @@ another repo's path or port. It builds on [`dev.md`](../dev.md), which gives eac
 
 - **A worktree calls the main checkout of the other repos.**
 - **A branch across repos is one line per repo it calls.** The worktree that calls puts the other worktree's folder in front of that repo's namespace, in its `mise.local.toml`, then
-  `mise daemons restart <caller>`:
+  `mise run dev:down <caller>` and `mise run dev <caller>`:
 
   ```toml
   [vars]
@@ -122,7 +122,7 @@ The repo must run without this skill. Add to the "Local services" part of `AGENT
   to the other repo.
 - Each repo this one calls is set up once on this machine. `mise run setup` and `mise run dev` name one that is not.
 - A worktree calls the main checkout of other repos. To call another repo's worktree, set that repo's namespace in `[vars]` of this worktree's `mise.local.toml` to
-  `<its worktree folder>.<namespace>`, then `mise daemons restart <service>`.
+  `<its worktree folder>.<namespace>`, then `mise run dev:down <service>` and `mise run dev <service>`.
 ```
 
 ## On failure

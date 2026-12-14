@@ -85,9 +85,9 @@ close the terminal.
 Connection settings come from mise, not from a `.env` file: `DATABASE_URL`, `PGHOST`/`PGPORT`/…, `REDIS_URL`, and `API_URL`, the API's address. `mise daemons urls` prints the addresses. In your shell
 (with mise activated), `psql` connects with no flags and `redis-cli -u $REDIS_URL` reaches Redis.
 
-The API restarts when you save a file under `src/`. Each `mise run dev` applies new migrations first, and the API waits for
-them. If it crashes or stops answering its health check, it restarts a few times on its own; after that it shows as `errored` (`mise run dev:status`) until the next save or `mise run dev`. After a
-pull or an edit that changes `mise.toml`, run `mise daemons restart`: `mise run dev` leaves a running service as it is. After a restart of the machine, run `mise run dev` again.
+The API restarts when you save a file under `src/`. Each `mise run dev` applies new migrations first, and the API waits for them. If it crashes or stops answering its health check, it restarts a few
+times on its own; after that it shows as `errored` (`mise run dev:status`) until the next save or `mise run dev`. After a pull or an edit that changes `mise.toml`, run `mise run dev:down`, then
+`mise run dev`: `mise run dev` alone leaves a running service as it is. After a restart of the machine, run `mise run dev` again.
 
 ### Many checkouts at once
 
@@ -102,7 +102,7 @@ Before you delete a worktree, run `mise run dev:down` in it. `mise daemons prune
 
 ### Debug a service
 
-Debug the service that runs in the background: its address follows it. Put the debugger flag in `mise.local.toml`, which git ignores, then restart the service:
+Debug the service that runs in the background: its address follows it. Put the debugger flag in `mise.local.toml`, which git ignores, then stop and start the service:
 
 ```toml
 [env]
@@ -110,7 +110,8 @@ NODE_OPTIONS = "--inspect=127.0.0.1:9229"
 ```
 
 ```sh
-mise daemons restart api
+mise run dev:down api
+mise run dev api
 ```
 
 ## Everyday commands

@@ -69,7 +69,7 @@ Keys mise doesn't know go to pitchfork unchanged ([pitchfork daemon options](htt
 ```sh
 mise daemons start [NAME… | --group G | --all] [--force]  # with depends; waits until ready
 mise daemons stop  [NAME… | --group G | --all]            # the data is kept
-mise daemons restart [NAME…]                              # a changed declaration applies here
+mise daemons restart [NAME…]                              # a changed declaration applies here; restarts their depends too
 mise daemons ls [--json]                                  # status, port, data_dir, etc.; starts nothing
 mise daemons status [NAME…]                               # status, PID and port (active or not) per daemon
 mise daemons urls [--json]                                # this repo's addresses
@@ -174,15 +174,15 @@ Every project with daemons exposes the same set: `dev` (alias `dev:up`), `dev:se
 - **`dev` depends on `deps`**, the one allowed fast-path crossing (see the [lane map](reference-setup-and-patterns.md#fast-path-vs-slow-path)). Everything else it needs, pitchfork and the preset
   binaries, mise installs on the first run; `setup`'s `mise install` and `mise lock` cover them too.
 - **`dev` leaves a running service as it is.** A change in `mise.toml` reaches it at its next restart: `[env]` at any restart (a `watch` restart too), its own block only at
-  `mise daemons restart <service>`. (verified on mise 2026.12.6)
+  `mise run dev:down <service>`, then `mise run dev <service>`. (why: `mise daemons restart <service>` also restarts the services it depends on, a datastore too.) (verified on mise 2026.12.6)
 - **`dev:down` stops this repo's services, and does not keep them down:** a request to a name starts a stopped service again. `mise x -- pitchfork disable <namespace>/<service>` keeps one
   down until `pitchfork enable`.
 - **Tests:** bare `test` stays fast and starts nothing. A test task that needs services (`test:integration`, `test:e2e`, etc.) uses `depends = ["dev"]`, calls a service by its `<NAME>_URL`, and
   has the CA variable of its runtime in its own `env` ([`dev/connect.md`](dev/connect.md#certificates)). It takes a task `lock` only when it competes for a resource the worktrees share (see
   [`tasks.md`](tasks.md)).
 - **Debug the service that pitchfork runs.** The name follows it only: a copy started by hand gets no name, and a call to the name starts the service again. Put the debugger flag in `[env]` of
-  `mise.local.toml` (e.g. `NODE_OPTIONS = "--inspect=127.0.0.1:9229"`) and restart the service. (why: a `[daemons.<service>]` block in `mise.local.toml` replaces the whole declaration.) When
-  `run` first starts a build tool (e.g. Maven before `java`), `run` passes a variable of its own to the server only (`exec java ${API_JAVA_OPTS:-} …`).
+  `mise.local.toml` (e.g. `NODE_OPTIONS = "--inspect=127.0.0.1:9229"`), then `mise run dev:down <service>` and `mise run dev <service>`. (why: a `[daemons.<service>]` block in `mise.local.toml`
+  replaces the whole declaration.) When `run` first starts a build tool (e.g. Maven before `java`), `run` passes a variable of its own to the server only (`exec java ${API_JAVA_OPTS:-} …`).
 
 ## Worktrees
 
