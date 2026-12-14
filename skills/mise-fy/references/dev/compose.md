@@ -86,4 +86,5 @@ services:
 - [ ] A crash ends the daemon: `--abort-on-container-exit`, `; exit 1`, and `init: true` on app containers
 - [ ] `COMPOSE_PROJECT_NAME` comes from the worktree's path
 - [ ] Docker or Podman is behind a `[doctor.checks]` probe
+- [ ] The README says how a removed worktree's containers and volumes go: `mise x -- docker compose down --volumes` in it, after `mise run dev:down`
 - [ ] **Run:** a second `mise run dev` changes nothing, and after `mise run dev:down` no container of the stack runs
