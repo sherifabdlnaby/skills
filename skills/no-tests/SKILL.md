@@ -9,7 +9,7 @@ metadata:
 
 # no-tests
 
-The rules live in the **coding** skill, under Tests. Load it first. This skill cuts and repairs: it adds no test.
+The rules live in the **coding** skill, under Tests. Load it first, and read its `rulebook.md` page. This skill cuts and repairs: it adds no test.
 
 Scope: the tests you were given, else those in the current diff against the base branch, working tree included.
 

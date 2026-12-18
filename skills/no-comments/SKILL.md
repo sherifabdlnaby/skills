@@ -9,7 +9,7 @@ metadata:
 
 # no-comments
 
-The rules live in the **coding** skill, under Writing for the stranger and Code comments. Load it first. This skill only enforces them.
+The rules live in the **coding** skill, under Writing for the stranger and Code comments. Load it first, and read its `rulebook.md` page. This skill only enforces them.
 
 Scope: the files or diff you were given, else the current diff against the base branch, working tree included.
 
