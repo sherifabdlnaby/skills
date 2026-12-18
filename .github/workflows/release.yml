@@ -1,6 +1,6 @@
 # Auto-tag on version change: no label-driven bumping. Each plugin in .claude-plugin/marketplace.json
-# versions on its own: the repo-root plugin tags `v<version>`, any other `<name>-v<version>`. A human bumps BOTH of a plugin's manifest
-# versions (.claude-plugin/plugin.json, .cursor-plugin/plugin.json, kept equal) in the PR;
+# versions on its own: the repo-root plugin tags `v<version>`, any other `<name>-v<version>`. A human bumps ALL of a plugin's manifest
+# versions (.claude-plugin/plugin.json, .cursor-plugin/plugin.json, .antigravity-plugin/plugin.json, kept equal) in the PR;
 # version:check (mise.toml, wired as an hk pushGate) already blocks a merge that ships content
 # without the bump. This workflow reacts to the merge itself.
 #
@@ -109,10 +109,11 @@ jobs:
           set -euo pipefail
           CLAUDE_VERSION="$(jq -r .version "$ROOT/.claude-plugin/plugin.json")"
           CURSOR_VERSION="$(jq -r .version "$ROOT/.cursor-plugin/plugin.json")"
+          AGY_VERSION="$(jq -r .version "$ROOT/.antigravity-plugin/plugin.json")"
           MARKER="<!-- release-preview:$NAME -->"
 
-          if [ "$CLAUDE_VERSION" != "$CURSOR_VERSION" ]; then
-            BODY="$MARKER"$'\n'"⚠️ \`$NAME\` manifest versions disagree: \`.claude-plugin/plugin.json\` is \`$CLAUDE_VERSION\`, \`.cursor-plugin/plugin.json\` is \`$CURSOR_VERSION\`. Fix before merge — the release job fails loudly on this."
+          if [ "$CLAUDE_VERSION" != "$CURSOR_VERSION" ] || [ "$CLAUDE_VERSION" != "$AGY_VERSION" ]; then
+            BODY="$MARKER"$'\n'"⚠️ \`$NAME\` manifest versions disagree: \`.claude-plugin/plugin.json\` is \`$CLAUDE_VERSION\`, \`.cursor-plugin/plugin.json\` is \`$CURSOR_VERSION\`, \`.antigravity-plugin/plugin.json\` is \`$AGY_VERSION\`. Fix before merge — the release job fails loudly on this."
           else
             LATEST_TAG="$(git tag -l "${P}[0-9]*" --sort=-v:refname | head -1)"
             if [ -n "$LATEST_TAG" ] && [ "$P$CLAUDE_VERSION" = "$LATEST_TAG" ]; then
@@ -171,8 +172,9 @@ jobs:
           set -euo pipefail
           CLAUDE_VERSION="$(jq -r .version "$ROOT/.claude-plugin/plugin.json")"
           CURSOR_VERSION="$(jq -r .version "$ROOT/.cursor-plugin/plugin.json")"
-          if [ "$CLAUDE_VERSION" != "$CURSOR_VERSION" ]; then
-            echo "::error::$NAME manifest version mismatch: .claude-plugin/plugin.json=$CLAUDE_VERSION vs .cursor-plugin/plugin.json=$CURSOR_VERSION"
+          AGY_VERSION="$(jq -r .version "$ROOT/.antigravity-plugin/plugin.json")"
+          if [ "$CLAUDE_VERSION" != "$CURSOR_VERSION" ] || [ "$CLAUDE_VERSION" != "$AGY_VERSION" ]; then
+            echo "::error::$NAME manifest version mismatch: .claude-plugin/plugin.json=$CLAUDE_VERSION vs .cursor-plugin/plugin.json=$CURSOR_VERSION vs .antigravity-plugin/plugin.json=$AGY_VERSION"
             exit 1
           fi
 

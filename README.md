@@ -44,6 +44,15 @@ Then install `sheriff` from the plugin list in Codex.
 </details>
 
 <details>
+<summary><img src="https://unpkg.com/@lobehub/icons-static-svg@1.106.0/icons/antigravity-color.svg" alt="" width="16" height="16" /> Antigravity</summary>
+
+```bash
+agy plugin install https://github.com/sherifabdlnaby/skills
+```
+
+</details>
+
+<details>
 <summary>One skill at a time, in any agent</summary>
 
 ```bash

@@ -4,9 +4,9 @@
 Rewrites shell commands that omit conventions from skills/git:
 - git push --force / -f  ->  --force-with-lease
 
-Wired to PreToolUse:Shell / PreToolUse:Bash for rewrites. Cursor also uses
-postToolUse:Shell to inject additional_context (Claude gets additionalContext
-on the same PreToolUse response). stdlib only.
+Wired to the pre-shell hook across Claude Code, Cursor, and Antigravity. Cursor
+also uses postToolUse:Shell to inject additional_context (Claude returns
+additionalContext on PreToolUse; Antigravity adds its own rewrite notice). stdlib only.
 """
 
 from __future__ import annotations
@@ -102,18 +102,13 @@ def pre_main(data):
     if not changes or updated == original:
         return 0
 
-    tool_input = hooklib.tool_input(data)
-    if not tool_input or "command" not in tool_input:
-        return 0
-
-    tool_input["command"] = updated
     context = format_additional_context(original, updated, changes)
-    hooklib.allow_rewrite(data, tool_input, context)
+    hooklib.allow_command_rewrite(data, updated, context)
     return 0
 
 
 def post_main(data):
-    if hooklib.is_claude(data):
+    if hooklib.harness(data) != "cursor":
         return 0
 
     use_id = hooklib.tool_use_id(data)

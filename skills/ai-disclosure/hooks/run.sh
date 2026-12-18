@@ -25,6 +25,7 @@ DIR="$(cd "$(dirname "$0")" && pwd)"
 
 deny() { # deny <message>; it must not contain `"` or `\`
   case "$PROTOCOL" in
+    antigravity) printf '{"decision":"deny","reason":"%s"}\n' "$1" ;;
     cursor) printf '{"permission":"deny","agent_message":"%s","user_message":"%s"}\n' "$1" "$1" ;;
     *) printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"%s"}}\n' "$1" ;;
   esac

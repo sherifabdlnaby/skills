@@ -12,7 +12,10 @@
 /mise.lock              @sherifabdlnaby
 /hk.pkl                 @sherifabdlnaby
 /hooks/                 @sherifabdlnaby
+/hooks.json             @sherifabdlnaby
+/skills/hooks.json      @sherifabdlnaby
 
 # The release contract: these files decide what version ships.
 /.claude-plugin/        @sherifabdlnaby
 /.cursor-plugin/        @sherifabdlnaby
+/.antigravity-plugin/   @sherifabdlnaby

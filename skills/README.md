@@ -3,8 +3,8 @@
 What each skill costs an agent's context window. The [project README](../README.md) says what each one does.
 
 <p>
-  <img src="https://img.shields.io/badge/All%20SKILL.md-49%2C864%20tokens-2f80ed?style=flat-square" alt="All SKILL.md: 49,864 tokens" />
-  <img src="https://img.shields.io/badge/All%20Markdown-148%2C294%20tokens-2ea44f?style=flat-square" alt="All Markdown: 148,294 tokens" />
+  <img src="https://img.shields.io/badge/All%20SKILL.md-49%2C868%20tokens-2f80ed?style=flat-square" alt="All SKILL.md: 49,868 tokens" />
+  <img src="https://img.shields.io/badge/All%20Markdown-148%2C298%20tokens-2ea44f?style=flat-square" alt="All Markdown: 148,298 tokens" />
 </p>
 
 Token estimates use tiktoken's `o200k_base` encoding. `SKILL.md` is the entry prompt; the total adds every
@@ -14,7 +14,7 @@ than read, so they are left out.
 | Skill                                                       | SKILL.md |    Total |
 | ----------------------------------------------------------- | -------: | -------: |
 | [`afk`](afk/)                                               |    `313` |    `313` |
-| [`ai-disclosure`](ai-disclosure/)                           |  `1,152` |  `1,152` |
+| [`ai-disclosure`](ai-disclosure/)                           |  `1,156` |  `1,156` |
 | [`ask-me`](ask-me/)                                         |    `437` |    `437` |
 | [`cicd-fy`](cicd-fy/)                                       |  `1,800` | `16,157` |
 | [`coding`](coding/)                                         |  `5,044` |  `5,044` |
@@ -46,7 +46,7 @@ than read, so they are left out.
 | Skill                        | File                                                                                               |  Tokens |
 | ---------------------------- | -------------------------------------------------------------------------------------------------- | ------: |
 | `afk`                        | [`SKILL.md`](afk/SKILL.md)                                                                         |   `313` |
-| `ai-disclosure`              | [`SKILL.md`](ai-disclosure/SKILL.md)                                                               | `1,152` |
+| `ai-disclosure`              | [`SKILL.md`](ai-disclosure/SKILL.md)                                                               | `1,156` |
 | `ask-me`                     | [`SKILL.md`](ask-me/SKILL.md)                                                                      |   `437` |
 | `cicd-fy`                    | [`SKILL.md`](cicd-fy/SKILL.md)                                                                     | `1,800` |
 | `cicd-fy`                    | [`assets/CONTRIBUTING.md`](cicd-fy/assets/CONTRIBUTING.md)                                         |   `393` |

@@ -1,82 +1,87 @@
-"""Shared plumbing for Claude Code / Cursor hook workers.
-
-Both tools hand a hook a JSON payload on stdin and read a JSON verdict on stdout;
-only the *shapes* of those two payloads differ. This module owns those shapes so
-each worker implements only its decision, not the cross-tool glue. Workers live
-next to this file and `import hooklib` (the launcher runs them from this dir, so
-it is on sys.path). stdlib only.
-
-  Claude PreToolUse:   {"hook_event_name": "PreToolUse", "tool_name": "Bash",
-                        "tool_input": {"command": "..."}, ...}
-  Cursor preToolUse:   {"tool_name": "Shell", "tool_input": {"command": "..."},
-                        "tool_use_id": "...", ...}
-  Cursor postToolUse:  {..., "tool_output": "...", "tool_use_id": "..."}
-  Cursor beforeShell:  {"command": "...", "cwd": "...", ...}
-
-Verdict convention: emit nothing to ALLOW (both tools fall through to their normal
-permission flow); emit the tool-specific JSON to DENY or REWRITE.
-"""
+"""Wire-format adapters for Claude Code, Cursor, and Antigravity hook workers."""
 
 from __future__ import annotations
 
+import hashlib
 import json
+import os
 import sys
+import time
 from pathlib import Path
 
 STATE_DIR = Path(__file__).resolve().parent / ".state"
-PENDING_FILE = STATE_DIR / "pending_rewrites.json"
+
+
+def _pending_dir():
+    data_dir = os.environ.get("PLUGIN_DATA")
+    if data_dir:
+        return Path(data_dir) / "pending"
+    return STATE_DIR / "pending"
+
+
+def _bucket_dir(key):
+    digest = hashlib.sha256(key.encode("utf-8")).hexdigest()
+    return _pending_dir() / digest
 
 
 def load():
-    """Parse the stdin payload. Returns the dict, or None if unparsable (-> allow)."""
     try:
         return json.load(sys.stdin)
     except (json.JSONDecodeError, ValueError):
         return None
 
 
-def is_claude(data):
-    """True for Claude Code payloads, False for Cursor.
-
-    Do not key off tool_input alone; Cursor preToolUse/postToolUse also carry it.
-    """
+def harness(data):
+    if "toolCall" in data or "hookEventName" in data:
+        return "antigravity"
     tool = data.get("tool_name")
     if tool == "Bash":
-        return True
+        return "claude"
     if tool == "Shell":
-        return False
+        return "cursor"
 
     event = data.get("hook_event_name", "")
-    if event in ("preToolUse", "postToolUse", "postToolUseFailure"):
-        return False
-    if event in ("beforeShellExecution", "afterShellExecution"):
-        return False
     if event in ("PreToolUse", "PostToolUse"):
-        return True
-    return False
+        return "claude"
+    return "cursor"
+
+
+def _antigravity_args(data):
+    tool_call = data.get("toolCall")
+    if isinstance(tool_call, dict):
+        args = tool_call.get("args")
+        if isinstance(args, dict):
+            return args
+    return None
 
 
 def is_post_tool_use(data):
-    """True when the payload is from a post-tool hook (Cursor postToolUse)."""
-    return "tool_output" in data
+    return (
+        "tool_output" in data
+        or data.get("hookEventName") == "PostToolUse"
+        or data.get("hook_event_name") == "PostToolUse"
+    )
+
+
+def is_pre_invocation(data):
+    return data.get("hookEventName") == "PreInvocation"
 
 
 def cwd(data):
-    """Directory the shell command runs in.
-
-    Claude and Cursor beforeShell send `cwd`; None when the payload has none (the
-    launcher starts workers in `/`, so the process directory says nothing).
-    """
     value = data.get("cwd")
-    return value if isinstance(value, str) and value else None
+    if isinstance(value, str) and value:
+        return value
+    for key in ("workspacePaths", "workspace_roots"):
+        roots = data.get(key)
+        if isinstance(roots, list) and roots and isinstance(roots[0], str) and roots[0]:
+            return roots[0]
+    return None
 
 
 def command(data):
-    """Shell command string for a Bash/shell hook, or None.
-
-    Claude: tool_input.command   Cursor pre/post: tool_input.command
-    Cursor beforeShell: command
-    """
+    args = _antigravity_args(data)
+    if args is not None and isinstance(args.get("CommandLine"), str):
+        return args["CommandLine"]
     ti = data.get("tool_input")
     if isinstance(ti, dict) and isinstance(ti.get("command"), str):
         return ti["command"]
@@ -86,7 +91,9 @@ def command(data):
 
 
 def tool_input(data):
-    """Return a copy of the tool input dict, or None."""
+    args = _antigravity_args(data)
+    if args is not None:
+        return dict(args)
     ti = data.get("tool_input")
     if isinstance(ti, dict):
         return dict(ti)
@@ -97,16 +104,26 @@ def tool_input(data):
 
 
 def tool_use_id(data):
-    """Stable id for correlating pre/post hooks (Cursor)."""
     value = data.get("tool_use_id")
+    if isinstance(value, str) and value:
+        return value
+    tool_call = data.get("toolCall")
+    if isinstance(tool_call, dict):
+        call_id = tool_call.get("id")
+        if isinstance(call_id, str) and call_id:
+            return call_id
+    return None
+
+
+def conversation_id(data):
+    value = data.get("conversationId")
     return value if isinstance(value, str) and value else None
 
 
 def file_path(data):
-    """Edited file path for a Write/Edit hook, or None.
-
-    Claude: tool_input.file_path   Cursor: file_path
-    """
+    args = _antigravity_args(data)
+    if args is not None and isinstance(args.get("Path"), str):
+        return args["Path"]
     ti = data.get("tool_input")
     if isinstance(ti, dict) and isinstance(ti.get("file_path"), str):
         return ti["file_path"]
@@ -116,17 +133,15 @@ def file_path(data):
 
 
 def allow():
-    """Allow the action: emit nothing; both tools fall through to normal flow."""
+    """Allow the action: emit nothing; every harness falls through to normal flow."""
     return
 
 
 def deny(data, reason, user_message=None):
-    """Block the action, emitting the verdict shape the sending tool expects.
-
-    `reason` is shown to the agent (both tools); `user_message` is the human-facing
-    line on Cursor only (Claude surfaces `reason` to both).
-    """
-    if is_claude(data):
+    kind = harness(data)
+    if kind == "antigravity":
+        print(json.dumps({"decision": "deny", "reason": reason}))
+    elif kind == "claude":
         print(
             json.dumps(
                 {
@@ -138,7 +153,7 @@ def deny(data, reason, user_message=None):
                 }
             )
         )
-    else:  # Cursor
+    else:
         print(
             json.dumps(
                 {
@@ -150,49 +165,75 @@ def deny(data, reason, user_message=None):
         )
 
 
-def _read_pending():
+def save_pending_context(key, message, item_id=None):
+    bucket = _bucket_dir(key)
+    bucket.mkdir(parents=True, exist_ok=True)
+    stem = f"{time.time_ns():020d}-{os.getpid()}"
+    if item_id:
+        stem = f"{stem}-{hashlib.sha256(item_id.encode('utf-8')).hexdigest()[:12]}"
+    target = bucket / f"{stem}.txt"
+    tmp = bucket / f".{stem}.tmp"
+    tmp.write_text(message, encoding="utf-8")
+    os.replace(tmp, target)
+
+
+def pop_pending_contexts(key):
+    bucket = _bucket_dir(key)
     try:
-        with open(PENDING_FILE, encoding="utf-8") as fh:
-            data = json.load(fh)
-            return data if isinstance(data, dict) else {}
-    except (OSError, json.JSONDecodeError):
-        return {}
+        entries = sorted(
+            p
+            for p in bucket.iterdir()
+            if p.suffix == ".txt" and not p.name.startswith(".")
+        )
+    except FileNotFoundError:
+        return []
 
-
-def _write_pending(data):
-    STATE_DIR.mkdir(parents=True, exist_ok=True)
-    with open(PENDING_FILE, "w", encoding="utf-8") as fh:
-        json.dump(data, fh)
-
-
-def save_pending_context(tool_use_id, message):
-    """Store additional context for a Cursor postToolUse hook."""
-    pending = _read_pending()
-    pending[tool_use_id] = message
-    _write_pending(pending)
-
-
-def pop_pending_context(tool_use_id):
-    """Return and remove stored context for this tool_use_id, if any."""
-    pending = _read_pending()
-    message = pending.pop(tool_use_id, None)
-    if pending:
-        _write_pending(pending)
-    elif PENDING_FILE.exists():
+    messages = []
+    seen = set()
+    for entry in entries:
         try:
-            PENDING_FILE.unlink()
+            text = entry.read_text(encoding="utf-8")
+            entry.unlink()
         except OSError:
-            pass
-    return message
+            continue
+        if text and text not in seen:
+            seen.add(text)
+            messages.append(text)
+
+    try:
+        bucket.rmdir()
+    except OSError:
+        pass
+    return messages
 
 
-def allow_rewrite(data, updated_input, additional_context=None):
-    """Allow with a modified tool input; notify the agent via additional context.
+def pop_pending_context(key):
+    messages = pop_pending_contexts(key)
+    return "\n\n".join(messages) if messages else None
 
-    Claude: `additionalContext` on the same PreToolUse response.
-    Cursor: stash context for the paired postToolUse hook (tool_use_id required).
+
+def allow_command_rewrite(data, updated_command, additional_context=None):
+    """Allow with a rewritten shell command; notify the agent where needed.
+
+    Antigravity: `overwrite.CommandLine` (the harness adds its own rewrite notice).
+    Claude: `updatedInput` + `additionalContext` on the same PreToolUse response.
+    Cursor: `updated_input` + stash context for the paired postToolUse hook.
     """
-    if is_claude(data):
+    kind = harness(data)
+    if kind == "antigravity":
+        print(
+            json.dumps(
+                {"decision": "allow", "overwrite": {"CommandLine": updated_command}}
+            )
+        )
+        return
+
+    updated_input = tool_input(data)
+    if not updated_input or "command" not in updated_input:
+        return
+    updated_input["command"] = updated_command
+
+    if kind == "claude":
         output = {
             "hookSpecificOutput": {
                 "hookEventName": data.get("hook_event_name", "PreToolUse"),
@@ -205,26 +246,24 @@ def allow_rewrite(data, updated_input, additional_context=None):
         print(json.dumps(output))
         return
 
-    payload = {"permission": "allow", "updated_input": updated_input}
-    print(json.dumps(payload))
-
+    print(json.dumps({"permission": "allow", "updated_input": updated_input}))
     use_id = tool_use_id(data)
     if use_id and additional_context:
         save_pending_context(use_id, additional_context)
 
 
 def emit_additional_context(message):
-    """Emit postToolUse additional_context (Cursor)."""
     print(json.dumps({"additional_context": message}))
 
 
 def post_context(data, message):
-    """Emit post-tool additional context in the sending tool's shape.
-
-    Claude PostToolUse: hookSpecificOutput.additionalContext.
-    Cursor postToolUse: additional_context.
-    """
-    if is_claude(data):
+    kind = harness(data)
+    if kind == "antigravity":
+        # Antigravity PostToolUse cannot inject context; stash for the next PreInvocation.
+        conv_id = conversation_id(data)
+        if conv_id:
+            save_pending_context(conv_id, message, item_id=tool_use_id(data))
+    elif kind == "claude":
         print(
             json.dumps(
                 {
@@ -237,3 +276,20 @@ def post_context(data, message):
         )
     else:
         emit_additional_context(message)
+
+
+def inject_pending_context(data):
+    conv_id = conversation_id(data)
+    if not conv_id:
+        return
+    messages = pop_pending_contexts(conv_id)
+    if messages:
+        print(
+            json.dumps(
+                {
+                    "injectSteps": [
+                        {"systemMessage": {"systemMessage": msg}} for msg in messages
+                    ]
+                }
+            )
+        )

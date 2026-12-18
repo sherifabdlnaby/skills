@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""Post-shell hook (PostToolUse:Bash, Cursor postToolUse:Shell): after a PR command or a push, it reminds
-the agent of coding rule H1. It never blocks."""
+"""Post-shell reminder for PR and push commands (never blocks)."""
 
 from __future__ import annotations
 
@@ -44,7 +43,12 @@ def reminder(command: str | None) -> str | None:
 
 def main() -> int:
     data = hooklib.load()
-    message = reminder(hooklib.command(data)) if data is not None else None
+    if data is None:
+        return 0
+    if hooklib.is_pre_invocation(data):
+        hooklib.inject_pending_context(data)
+        return 0
+    message = reminder(hooklib.command(data))
     if message:
         hooklib.post_context(data, message)
     return 0

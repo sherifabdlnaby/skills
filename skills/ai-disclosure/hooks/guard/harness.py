@@ -70,7 +70,23 @@ def _cursor_deny(payload: dict[str, Any], message: str) -> str:
     )
 
 
+def _antigravity_read(payload: dict[str, Any]) -> Call | None:
+    tool_call = payload.get("toolCall")
+    args = tool_call.get("args") if isinstance(tool_call, dict) else None
+    command = args.get("CommandLine") if isinstance(args, dict) else None
+    if not isinstance(command, str):
+        return None
+    paths = payload.get("workspacePaths")
+    root = paths[0] if isinstance(paths, list) and paths else None
+    return Call(command, _str(payload.get("cwd")) or _str(root))
+
+
+def _antigravity_deny(payload: dict[str, Any], message: str) -> str:
+    return json.dumps({"decision": "deny", "reason": message})
+
+
 PROTOCOLS: dict[str, Protocol] = {
+    "antigravity": Protocol(_antigravity_read, _antigravity_deny),
     "claude": Protocol(_claude_read, _claude_deny),  # Claude Code, Codex
     "cursor": Protocol(_cursor_read, _cursor_deny),
 }

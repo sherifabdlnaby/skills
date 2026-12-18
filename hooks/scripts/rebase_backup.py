@@ -132,7 +132,12 @@ def main():
     if not command:
         return 0
 
-    cwd = data.get("cwd") if isinstance(data.get("cwd"), str) else None
+    # Require an explicit cwd instead of falling back to a workspace root that may hold another repo.
+    cwd = (
+        data.get("cwd")
+        if isinstance(data.get("cwd"), str) and data.get("cwd")
+        else None
+    )
     missing, branch = snapshot_missing(command, cwd)
     if not missing:
         return 0

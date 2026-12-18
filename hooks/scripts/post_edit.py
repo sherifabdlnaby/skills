@@ -1,11 +1,5 @@
 #!/usr/bin/env python3
-"""Post-edit worker. No-op placeholder.
-
-Wired to PostToolUse:Write|Edit (Claude) and afterFileEdit (Cursor). Consumes the
-payload and allows. Replace main()'s body with your logic, e.g. run a formatter on
-the changed file (`hooklib.file_path(data)`). Cross-tool plumbing lives in hooklib;
-this file owns only the post-edit decision. stdlib only.
-"""
+"""No-op post-edit hook worker."""
 
 import sys
 
