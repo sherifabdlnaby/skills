@@ -23,6 +23,7 @@ DISCLOSURE = "_<sub>🤖 Agent Decided: Codex · GPT 5.5 (high)</sub>_"
 
 # harness -> (protocol argument from its hook config, payload key path of the command)
 HARNESSES = {
+    "antigravity": ("antigravity", ("toolCall", "args", "CommandLine")),
     "claude": ("claude", ("tool_input", "command")),
     "codex": ("claude", ("tool_input", "command")),
     "cursor": ("cursor", ("command",)),
@@ -44,6 +45,8 @@ def payload(harness: str, command: str, cwd: str = None) -> str:
         data["workspace_roots"] = [cwd]
     elif cwd:
         data["cwd"] = cwd
+        if "workspacePaths" in data:
+            data["workspacePaths"] = [cwd]
     return json.dumps(data)
 
 
@@ -64,7 +67,14 @@ def denial(harness: str, output: str):
     if not output.strip():
         return None
     verdict = json.loads(output)
-    if HARNESSES[harness][0] == "cursor":
+    protocol = HARNESSES[harness][0]
+    if protocol == "antigravity":
+        if verdict.get("decision") != "deny" or not isinstance(
+            verdict.get("reason"), str
+        ):
+            raise AssertionError(output)
+        return verdict["reason"]
+    if protocol == "cursor":
         if (
             verdict["permission"] != "deny"
             or verdict["user_message"] != verdict["agent_message"]

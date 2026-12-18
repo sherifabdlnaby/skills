@@ -1,0 +1,18 @@
+{
+  "conversationId": "c0ffee00-0000-4000-8000-000000000001",
+  "workspacePaths": ["/Users/me/code/demo"],
+  "transcriptPath": "/Users/me/.gemini/antigravity/transcript.jsonl",
+  "artifactDirectoryPath": "/Users/me/.gemini/antigravity/artifacts",
+  "modelName": "auto",
+  "lastUserInput": "Comment on the PR",
+  "hookEventName": "PreToolUse",
+  "cwd": "/Users/me/code/demo",
+  "stepIdx": 1,
+  "toolCall": {
+    "id": "toolu_01AGY",
+    "name": "run_command",
+    "args": {
+      "CommandLine": ""
+    }
+  }
+}

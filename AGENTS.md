@@ -54,22 +54,23 @@ A skill is a folder with a `SKILL.md` that the `skills` list of a plugin manifes
   every fetch, and a commit gate checks them. A `null` value removes a key. Only frontmatter changes this way: the skill text stays upstream's.
 - **Every sync is an upgrade.** The lock names a source, not a version, so a sync fetches upstream's default branch: read `git diff skills/vendor` before you commit.
 - Linters skip `**/vendor/**`. Vendored skills get no README from us; `skills/vendor/README.md` is a generated index.
-- **Subagents** live in `agents/vendor/`, because the skills CLI fetches skills only. Add a source line to the `agents:sync` task, run `mise run agents:sync`, and list the file under
-  `agents` in `.claude-plugin/plugin.json` (Claude Code takes `.md` paths, not a folder). A sync fetches upstream's default branch too: read `git diff agents/vendor` before you commit.
+- **Subagents** live in `agents/vendor/`, because the skills CLI fetches skills only. Add a source line to the `agents:sync` task, run `mise run agents:sync` (which also symlinks each file into
+  `agents/` so Antigravity discovers it one level deep), and list the file under `agents` in `.claude-plugin/plugin.json` (Claude Code takes `.md` paths, not a folder). A sync fetches upstream's
+  default branch too: read `git diff agents/vendor` before you commit.
 
 ## Plugins and releases
 
-| Plugin          | Root      | Ships                                                          | Manifests                                                                |
-| --------------- | --------- | -------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| `sheriff`       | `./`      | every skill, vendored included, `agents/vendor/`, and `hooks/` | `.claude-plugin/plugin.json`, `.cursor-plugin/plugin.json`               |
-| `ai-disclosure` | `skills/` | `skills/ai-disclosure/` only                                   | `skills/.claude-plugin/plugin.json`, `skills/.cursor-plugin/plugin.json` |
+| Plugin          | Root      | Ships                                                          | Manifests                                                                                                          |
+| --------------- | --------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `sheriff`       | `./`      | every skill, vendored included, `agents/vendor/`, and `hooks/` | `.claude-plugin/plugin.json`, `.cursor-plugin/plugin.json`, `.antigravity-plugin/plugin.json`                      |
+| `ai-disclosure` | `skills/` | `skills/ai-disclosure/` only                                   | `skills/.claude-plugin/plugin.json`, `skills/.cursor-plugin/plugin.json`, `skills/.antigravity-plugin/plugin.json` |
 
-- **A change to what a plugin ships needs both of its manifests bumped to the same version.** `skills/ai-disclosure/` ships in both plugins, so a change there bumps all four files.
+- **A change to what a plugin ships needs all of its manifests bumped to the same version.** `skills/ai-disclosure/` ships in both plugins, so a change there bumps all six files.
   `mise run version:check --fix` writes the bumps (`--bump minor` or `major` for more than a patch); run it again after a rebase onto a `main` that took the same number. The push gate
   and CI fail without the bump.
 - **A release cuts itself.** Merging a version bump to `main` tags and publishes; there is no release step to run.
-- **Marketplaces** (`.claude-plugin/`, `.cursor-plugin/`, Codex's `.agents/plugins/`) list every plugin. A plugin carries only what sits inside its own folder, and Cursor needs a plugin's
-  `skills` as a list.
+- **Marketplaces** (`.claude-plugin/`, `.cursor-plugin/`, Codex's `.agents/plugins/`) list every plugin. A plugin carries only what sits inside its own folder, and Cursor and Antigravity need a
+  plugin's `skills` as a list. Antigravity loads native plugin hooks from `hooks.json` at the plugin root (`hooks.json`, `skills/hooks.json`).
 
 ## Tooling
 

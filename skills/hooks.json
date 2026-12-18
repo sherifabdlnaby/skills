@@ -1,0 +1,15 @@
+{
+  "ai-disclosure": {
+    "PreToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "./ai-disclosure/hooks/run.sh antigravity"
+          }
+        ]
+      }
+    ]
+  }
+}

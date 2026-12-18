@@ -90,11 +90,17 @@ run = "python .config/skill_structure.py"
 description = "Refetch vendored subagents from upstream"
 run = '''
 set -eu
+for link in agents/*.md; do
+  [ -L "$link" ] && case "$(readlink "$link")" in vendor/*) rm -f "$link" ;; esac
+done
 rm -rf agents/vendor && mkdir -p agents/vendor
 for src in \
   cursor/plugins/main/pstack/agents/comment-sicko.md \
 ; do
-  curl -fsSL "https://raw.githubusercontent.com/$src" -o "agents/vendor/${src##*/}"
+  name="${src##*/}"
+  curl -fsSL "https://raw.githubusercontent.com/$src" -o "agents/vendor/$name"
+  # Antigravity discovers plugin subagents one level deep in agents/*.md.
+  ln -sfn "vendor/$name" "agents/$name"
 done
 '''
 

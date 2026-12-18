@@ -52,7 +52,7 @@ class SkillStructureTest(unittest.TestCase):
         self.plugins[name] = source
         for path in (".claude-plugin", ".cursor-plugin", ".agents/plugins"):
             write(self.root / path / "marketplace.json", marketplace(self.plugins))
-        for path in (".claude-plugin", ".cursor-plugin"):
+        for path in (".claude-plugin", ".cursor-plugin", ".antigravity-plugin"):
             write(
                 self.root / source / path / "plugin.json",
                 json.dumps({"skills": skills}),
@@ -155,6 +155,20 @@ class SkillStructureTest(unittest.TestCase):
             self.root / ".cursor-plugin/plugin.json", json.dumps({"skills": "skills"})
         )
         self.assert_fails(".cursor-plugin/plugin.json", 'write `"skills": [')
+
+    def test_missing_antigravity_manifest_fails(self) -> None:
+        (self.root / ".antigravity-plugin/plugin.json").unlink()
+        self.assert_fails(
+            ".antigravity-plugin/plugin.json",
+            "add .antigravity-plugin/plugin.json for Antigravity",
+        )
+
+    def test_antigravity_skills_not_a_list_fails(self) -> None:
+        write(
+            self.root / ".antigravity-plugin/plugin.json",
+            json.dumps({"skills": "skills"}),
+        )
+        self.assert_fails(".antigravity-plugin/plugin.json", 'write `"skills": [')
 
 
 if __name__ == "__main__":

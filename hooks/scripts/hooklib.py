@@ -1,30 +1,40 @@
-"""Shared plumbing for Claude Code / Cursor hook workers.
+"""Shared plumbing for Claude Code, Cursor, and Antigravity hook workers.
 
-Both tools hand a hook a JSON payload on stdin and read a JSON verdict on stdout;
-only the *shapes* of those two payloads differ. This module owns those shapes so
-each worker implements only its decision, not the cross-tool glue. Workers live
-next to this file and `import hooklib` (the launcher runs them from this dir, so
-it is on sys.path). stdlib only.
+Every harness hands a hook a JSON payload on stdin and reads a JSON verdict on
+stdout; only the payload shapes differ. This module owns those shapes so each
+worker implements only its decision. Workers live next to this file and
+`import hooklib` (the launcher runs them from this dir). stdlib only.
 
-  Claude PreToolUse:   {"hook_event_name": "PreToolUse", "tool_name": "Bash",
-                        "tool_input": {"command": "..."}, ...}
-  Cursor preToolUse:   {"tool_name": "Shell", "tool_input": {"command": "..."},
-                        "tool_use_id": "...", ...}
-  Cursor postToolUse:  {..., "tool_output": "...", "tool_use_id": "..."}
-  Cursor beforeShell:  {"command": "...", "cwd": "...", ...}
+  Claude PreToolUse:       {"hook_event_name": "PreToolUse", "tool_name": "Bash",
+                            "tool_input": {"command": "..."}, ...}
+  Cursor preToolUse:       {"tool_name": "Shell", "tool_input": {"command": "..."},
+                            "tool_use_id": "...", ...}
+  Cursor postToolUse:      {..., "tool_output": "...", "tool_use_id": "..."}
+  Cursor beforeShell:      {"command": "...", "cwd": "...", ...}
+  Antigravity PreToolUse:  {"hookEventName": "PreToolUse", "conversationId": "...",
+                            "toolCall": {"id": "...", "name": "run_command",
+                                         "args": {"CommandLine": "..."}}, ...}
 
-Verdict convention: emit nothing to ALLOW (both tools fall through to their normal
-permission flow); emit the tool-specific JSON to DENY or REWRITE.
+Verdict convention: emit nothing to ALLOW; emit the harness-specific JSON to
+DENY, REWRITE, or inject context.
 """
 
 from __future__ import annotations
 
 import json
+import os
 import sys
 from pathlib import Path
 
 STATE_DIR = Path(__file__).resolve().parent / ".state"
 PENDING_FILE = STATE_DIR / "pending_rewrites.json"
+
+
+def _pending_file():
+    data_dir = os.environ.get("PLUGIN_DATA")
+    if data_dir:
+        return Path(data_dir) / "pending_context.json"
+    return PENDING_FILE
 
 
 def load():
@@ -35,48 +45,62 @@ def load():
         return None
 
 
-def is_claude(data):
-    """True for Claude Code payloads, False for Cursor.
-
-    Do not key off tool_input alone; Cursor preToolUse/postToolUse also carry it.
-    """
+def harness(data):
+    """Identify the sending harness: 'antigravity', 'claude', or 'cursor'."""
+    if "toolCall" in data or "hookEventName" in data:
+        return "antigravity"
     tool = data.get("tool_name")
     if tool == "Bash":
-        return True
+        return "claude"
     if tool == "Shell":
-        return False
+        return "cursor"
 
     event = data.get("hook_event_name", "")
-    if event in ("preToolUse", "postToolUse", "postToolUseFailure"):
-        return False
-    if event in ("beforeShellExecution", "afterShellExecution"):
-        return False
     if event in ("PreToolUse", "PostToolUse"):
-        return True
-    return False
+        return "claude"
+    return "cursor"
+
+
+def _antigravity_args(data):
+    tool_call = data.get("toolCall")
+    if isinstance(tool_call, dict):
+        args = tool_call.get("args")
+        if isinstance(args, dict):
+            return args
+    return None
 
 
 def is_post_tool_use(data):
-    """True when the payload is from a post-tool hook (Cursor postToolUse)."""
-    return "tool_output" in data
+    """True when the payload is from a post-tool hook."""
+    return (
+        "tool_output" in data
+        or data.get("hookEventName") == "PostToolUse"
+        or data.get("hook_event_name") == "PostToolUse"
+    )
+
+
+def is_pre_invocation(data):
+    """True when the payload is from an Antigravity PreInvocation hook."""
+    return data.get("hookEventName") == "PreInvocation"
 
 
 def cwd(data):
-    """Directory the shell command runs in.
-
-    Claude and Cursor beforeShell send `cwd`; None when the payload has none (the
-    launcher starts workers in `/`, so the process directory says nothing).
-    """
+    """Directory the shell command runs in, or None."""
     value = data.get("cwd")
-    return value if isinstance(value, str) and value else None
+    if isinstance(value, str) and value:
+        return value
+    for key in ("workspacePaths", "workspace_roots"):
+        roots = data.get(key)
+        if isinstance(roots, list) and roots and isinstance(roots[0], str) and roots[0]:
+            return roots[0]
+    return None
 
 
 def command(data):
-    """Shell command string for a Bash/shell hook, or None.
-
-    Claude: tool_input.command   Cursor pre/post: tool_input.command
-    Cursor beforeShell: command
-    """
+    """Shell command string for a Bash, Shell, or run_command hook, or None."""
+    args = _antigravity_args(data)
+    if args is not None and isinstance(args.get("CommandLine"), str):
+        return args["CommandLine"]
     ti = data.get("tool_input")
     if isinstance(ti, dict) and isinstance(ti.get("command"), str):
         return ti["command"]
@@ -87,6 +111,9 @@ def command(data):
 
 def tool_input(data):
     """Return a copy of the tool input dict, or None."""
+    args = _antigravity_args(data)
+    if args is not None:
+        return dict(args)
     ti = data.get("tool_input")
     if isinstance(ti, dict):
         return dict(ti)
@@ -102,11 +129,17 @@ def tool_use_id(data):
     return value if isinstance(value, str) and value else None
 
 
-def file_path(data):
-    """Edited file path for a Write/Edit hook, or None.
+def conversation_id(data):
+    """Conversation id for correlating Antigravity hooks."""
+    value = data.get("conversationId")
+    return value if isinstance(value, str) and value else None
 
-    Claude: tool_input.file_path   Cursor: file_path
-    """
+
+def file_path(data):
+    """Edited file path for a write/edit hook, or None."""
+    args = _antigravity_args(data)
+    if args is not None and isinstance(args.get("Path"), str):
+        return args["Path"]
     ti = data.get("tool_input")
     if isinstance(ti, dict) and isinstance(ti.get("file_path"), str):
         return ti["file_path"]
@@ -116,17 +149,16 @@ def file_path(data):
 
 
 def allow():
-    """Allow the action: emit nothing; both tools fall through to normal flow."""
+    """Allow the action: emit nothing; every harness falls through to normal flow."""
     return
 
 
 def deny(data, reason, user_message=None):
-    """Block the action, emitting the verdict shape the sending tool expects.
-
-    `reason` is shown to the agent (both tools); `user_message` is the human-facing
-    line on Cursor only (Claude surfaces `reason` to both).
-    """
-    if is_claude(data):
+    """Block the action, emitting the verdict shape the sending harness expects."""
+    kind = harness(data)
+    if kind == "antigravity":
+        print(json.dumps({"decision": "deny", "reason": reason}))
+    elif kind == "claude":
         print(
             json.dumps(
                 {
@@ -138,7 +170,7 @@ def deny(data, reason, user_message=None):
                 }
             )
         )
-    else:  # Cursor
+    else:
         print(
             json.dumps(
                 {
@@ -152,7 +184,7 @@ def deny(data, reason, user_message=None):
 
 def _read_pending():
     try:
-        with open(PENDING_FILE, encoding="utf-8") as fh:
+        with open(_pending_file(), encoding="utf-8") as fh:
             data = json.load(fh)
             return data if isinstance(data, dict) else {}
     except (OSError, json.JSONDecodeError):
@@ -160,39 +192,58 @@ def _read_pending():
 
 
 def _write_pending(data):
-    STATE_DIR.mkdir(parents=True, exist_ok=True)
-    with open(PENDING_FILE, "w", encoding="utf-8") as fh:
+    path = _pending_file()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(f"{path.name}.{os.getpid()}.tmp")
+    with open(tmp, "w", encoding="utf-8") as fh:
         json.dump(data, fh)
+    os.replace(tmp, path)
 
 
-def save_pending_context(tool_use_id, message):
-    """Store additional context for a Cursor postToolUse hook."""
+def save_pending_context(key, message):
+    """Store additional context for a follow-up hook invocation."""
     pending = _read_pending()
-    pending[tool_use_id] = message
+    pending[key] = message
     _write_pending(pending)
 
 
-def pop_pending_context(tool_use_id):
-    """Return and remove stored context for this tool_use_id, if any."""
+def pop_pending_context(key):
+    """Return and remove stored context for `key`, if any."""
     pending = _read_pending()
-    message = pending.pop(tool_use_id, None)
+    message = pending.pop(key, None)
+    path = _pending_file()
     if pending:
         _write_pending(pending)
-    elif PENDING_FILE.exists():
+    elif path.exists():
         try:
-            PENDING_FILE.unlink()
+            path.unlink()
         except OSError:
             pass
     return message
 
 
-def allow_rewrite(data, updated_input, additional_context=None):
-    """Allow with a modified tool input; notify the agent via additional context.
+def allow_command_rewrite(data, updated_command, additional_context=None):
+    """Allow with a rewritten shell command; notify the agent where needed.
 
-    Claude: `additionalContext` on the same PreToolUse response.
-    Cursor: stash context for the paired postToolUse hook (tool_use_id required).
+    Antigravity: `overwrite.CommandLine` (the harness adds its own rewrite notice).
+    Claude: `updatedInput` + `additionalContext` on the same PreToolUse response.
+    Cursor: `updated_input` + stash context for the paired postToolUse hook.
     """
-    if is_claude(data):
+    kind = harness(data)
+    if kind == "antigravity":
+        print(
+            json.dumps(
+                {"decision": "allow", "overwrite": {"CommandLine": updated_command}}
+            )
+        )
+        return
+
+    updated_input = tool_input(data)
+    if not updated_input or "command" not in updated_input:
+        return
+    updated_input["command"] = updated_command
+
+    if kind == "claude":
         output = {
             "hookSpecificOutput": {
                 "hookEventName": data.get("hook_event_name", "PreToolUse"),
@@ -205,9 +256,7 @@ def allow_rewrite(data, updated_input, additional_context=None):
         print(json.dumps(output))
         return
 
-    payload = {"permission": "allow", "updated_input": updated_input}
-    print(json.dumps(payload))
-
+    print(json.dumps({"permission": "allow", "updated_input": updated_input}))
     use_id = tool_use_id(data)
     if use_id and additional_context:
         save_pending_context(use_id, additional_context)
@@ -219,12 +268,13 @@ def emit_additional_context(message):
 
 
 def post_context(data, message):
-    """Emit post-tool additional context in the sending tool's shape.
-
-    Claude PostToolUse: hookSpecificOutput.additionalContext.
-    Cursor postToolUse: additional_context.
-    """
-    if is_claude(data):
+    """Emit post-tool additional context, or stash it for Antigravity PreInvocation."""
+    kind = harness(data)
+    if kind == "antigravity":
+        conv_id = conversation_id(data)
+        if conv_id:
+            save_pending_context(conv_id, message)
+    elif kind == "claude":
         print(
             json.dumps(
                 {
@@ -237,3 +287,15 @@ def post_context(data, message):
         )
     else:
         emit_additional_context(message)
+
+
+def inject_pending_context(data):
+    """Pop and inject any stashed context on an Antigravity PreInvocation hook."""
+    conv_id = conversation_id(data)
+    if not conv_id:
+        return
+    message = pop_pending_context(conv_id)
+    if message:
+        print(
+            json.dumps({"injectSteps": [{"systemMessage": {"systemMessage": message}}]})
+        )

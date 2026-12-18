@@ -9,10 +9,15 @@ from pathlib import Path
 
 TASK = Path(__file__).resolve().parents[1] / "mise" / "tasks" / "version" / "check"
 
-ROOT_MANIFESTS = (".claude-plugin/plugin.json", ".cursor-plugin/plugin.json")
+ROOT_MANIFESTS = (
+    ".claude-plugin/plugin.json",
+    ".cursor-plugin/plugin.json",
+    ".antigravity-plugin/plugin.json",
+)
 NESTED_MANIFESTS = (
     "skills/.claude-plugin/plugin.json",
     "skills/.cursor-plugin/plugin.json",
+    "skills/.antigravity-plugin/plugin.json",
 )
 
 # A git hook exports GIT_DIR, which would point every git call below at the real repo.
@@ -98,13 +103,13 @@ class VersionCheckTest(unittest.TestCase):
         self.commit("docs")
         self.assertEqual(self.run_task().returncode, 0)
 
-    def test_changed_content_without_bump_fails_naming_both_manifests(self):
+    def test_changed_content_without_bump_fails_naming_all_manifests(self):
         self.write("skills/top/SKILL.md", "changed\n")
         self.commit("change")
         result = self.run_task()
         self.assertEqual(result.returncode, 1)
         self.assertIn(
-            "root (.claude-plugin/plugin.json, .cursor-plugin/plugin.json)",
+            "root (.claude-plugin/plugin.json, .cursor-plugin/plugin.json, .antigravity-plugin/plugin.json)",
             result.stderr,
         )
         self.assertIn("mise run version:check --fix", result.stderr)
@@ -113,10 +118,18 @@ class VersionCheckTest(unittest.TestCase):
         self.write("hooks/hooks.json", '{"changed": true}\n')
         self.commit("change")
         self.assertEqual(self.run_task(fix=True).returncode, 0)
-        self.assertEqual(self.versions(ROOT_MANIFESTS), ["1.2.4", "1.2.4"])
-        self.assertEqual(self.versions(NESTED_MANIFESTS), ["0.1.0", "0.1.0"])
+        self.assertEqual(self.versions(ROOT_MANIFESTS), ["1.2.4", "1.2.4", "1.2.4"])
+        self.assertEqual(self.versions(NESTED_MANIFESTS), ["0.1.0", "0.1.0", "0.1.0"])
         self.commit("bump")
         self.assertEqual(self.run_task().returncode, 0)
+
+    def test_root_hooks_json_change_requires_bump(self):
+        self.write("hooks.json", '{"root": {}}\n')
+        self.commit("add antigravity hooks")
+        self.assertEqual(self.run_task().returncode, 1)
+        self.assertEqual(self.run_task(fix=True).returncode, 0)
+        self.assertEqual(self.versions(ROOT_MANIFESTS), ["1.2.4", "1.2.4", "1.2.4"])
+        self.assertEqual(self.versions(NESTED_MANIFESTS), ["0.1.0", "0.1.0", "0.1.0"])
 
     def test_second_fix_is_a_no_op(self):
         self.write("skills/top/SKILL.md", "changed\n")
@@ -141,7 +154,7 @@ class VersionCheckTest(unittest.TestCase):
         self.write("skills/top/SKILL.md", "changed\n")
         self.run_task(fix=True)
         self.run_task(fix=True, bump="minor")
-        self.assertEqual(self.versions(ROOT_MANIFESTS), ["1.3.0", "1.3.0"])
+        self.assertEqual(self.versions(ROOT_MANIFESTS), ["1.3.0", "1.3.0", "1.3.0"])
 
     def test_fix_aligns_split_manifests(self):
         self.write("skills/top/SKILL.md", "changed\n")
@@ -150,24 +163,24 @@ class VersionCheckTest(unittest.TestCase):
             manifest("root", "1.2.9", skills=["./skills/"], hooks="./hooks/hooks.json"),
         )
         self.run_task(fix=True)
-        self.assertEqual(self.versions(ROOT_MANIFESTS), ["1.2.9", "1.2.9"])
+        self.assertEqual(self.versions(ROOT_MANIFESTS), ["1.2.9", "1.2.9", "1.2.9"])
 
     def test_nested_plugin_change_bumps_both_plugins(self):
         self.write("skills/nested/SKILL.md", "changed\n")
         self.commit("change")
         self.run_task(fix=True)
-        self.assertEqual(self.versions(ROOT_MANIFESTS), ["1.2.4", "1.2.4"])
-        self.assertEqual(self.versions(NESTED_MANIFESTS), ["0.1.1", "0.1.1"])
+        self.assertEqual(self.versions(ROOT_MANIFESTS), ["1.2.4", "1.2.4", "1.2.4"])
+        self.assertEqual(self.versions(NESTED_MANIFESTS), ["0.1.1", "0.1.1", "0.1.1"])
 
     def test_fix_counts_uncommitted_changes(self):
         self.write("skills/top/SKILL.md", "changed, not committed\n")
         self.run_task(fix=True)
-        self.assertEqual(self.versions(ROOT_MANIFESTS), ["1.2.4", "1.2.4"])
+        self.assertEqual(self.versions(ROOT_MANIFESTS), ["1.2.4", "1.2.4", "1.2.4"])
 
     def test_fix_counts_untracked_files(self):
         self.write("skills/nested/new.md", "untracked\n")
         self.run_task(fix=True)
-        self.assertEqual(self.versions(NESTED_MANIFESTS), ["0.1.1", "0.1.1"])
+        self.assertEqual(self.versions(NESTED_MANIFESTS), ["0.1.1", "0.1.1", "0.1.1"])
 
 
 def manifest(name, version, skills, hooks):

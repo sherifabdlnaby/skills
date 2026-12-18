@@ -4,6 +4,7 @@ import io
 import json
 import os
 import sys
+import tempfile
 import unittest
 from contextlib import redirect_stdout
 from unittest import mock
@@ -89,6 +90,52 @@ class Output(unittest.TestCase):
             }
         )
         self.assertIn('"additional_context"', out)
+
+    def test_antigravity_stashes_on_post_tool_and_injects_on_pre_invocation(self):
+        with tempfile.TemporaryDirectory() as data_dir:
+            with mock.patch.dict(os.environ, {"PLUGIN_DATA": data_dir}):
+                post = run_hook(
+                    {
+                        "hookEventName": "PostToolUse",
+                        "conversationId": "conv-1",
+                        "toolCall": {
+                            "id": "tool-1",
+                            "name": "run_command",
+                            "args": {"CommandLine": "git push"},
+                        },
+                    }
+                )
+                self.assertEqual(post, "")
+
+                pre = run_hook(
+                    {
+                        "hookEventName": "PreInvocation",
+                        "conversationId": "conv-1",
+                        "invocationNum": 1,
+                    }
+                )
+                payload = json.loads(pre)
+                self.assertEqual(
+                    payload,
+                    {
+                        "injectSteps": [
+                            {
+                                "systemMessage": {
+                                    "systemMessage": skill_reminder.PUSH_MESSAGE
+                                }
+                            }
+                        ]
+                    },
+                )
+
+                again = run_hook(
+                    {
+                        "hookEventName": "PreInvocation",
+                        "conversationId": "conv-1",
+                        "invocationNum": 2,
+                    }
+                )
+                self.assertEqual(again, "")
 
     def test_quiet_on_other_commands(self):
         self.assertEqual(

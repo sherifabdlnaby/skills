@@ -30,28 +30,48 @@ set_version() {
 }
 
 # Every plugin the marketplace lists, by root. Its content is what its manifest ships: the skill
-# and agent paths, and the hook config's folder. Manifest folders are left out; changing one is the bump.
+# and agent paths, the hook config's folder, and any root hooks.json (Antigravity). Manifest folders
+# are left out; changing one is the bump.
+MANIFEST_DIRS=(".claude-plugin" ".cursor-plugin" ".antigravity-plugin")
 roots="$(jq -r '.plugins[].source | ltrimstr("./") | rtrimstr("/") | if . == "" then "." else . end' .claude-plugin/marketplace.json)"
 excludes=""
-for r in $roots; do excludes="$excludes :(exclude)$r/.claude-plugin :(exclude)$r/.cursor-plugin"; done
+for r in $roots; do
+  for md in "${MANIFEST_DIRS[@]}"; do
+    excludes="$excludes :(exclude)$r/$md"
+  done
+done
 [ -z "$base" ] || since="$(git merge-base "$base" HEAD)"
 
 fail=0
 for r in $roots; do
   dir=""
   [ "$r" = . ] || dir="$r/"
-  m="${dir}.claude-plugin/plugin.json"
-  c="${dir}.cursor-plugin/plugin.json"
-  label="$(jq -r .name "$m") ($m, $c)"
-  v="$(jq -r .version "$m")"
-  vc="$(jq -r .version "$c")"
+  manifests=()
+  versions=()
+  for md in "${MANIFEST_DIRS[@]}"; do
+    p="${dir}${md}/plugin.json"
+    manifests+=("$p")
+    versions+=("$(jq -r .version "$p")")
+  done
+  m="${manifests[0]}"
+  v="${versions[0]}"
+  joined="$(printf ', %s' "${manifests[@]}")"
+  label="$(jq -r .name "$m") (${joined#, })"
+
+  split=""
+  highest="$v"
+  for ver in "${versions[@]}"; do
+    [ "$ver" = "$v" ] || split=1
+    highest="$(max "$highest" "$ver")"
+  done
+
   [ -n "$base" ] || {
-    [ "$v" = "$vc" ] || { echo "❌ $label: versions differ ($v vs $vc), every manifest must match" >&2; fail=1; }
+    [ -z "$split" ] || { echo "❌ $label: versions differ (${versions[*]}), every manifest must match" >&2; fail=1; }
     continue
   }
 
   content="$(jq -r --arg r "$r" '([.skills, .agents | select(. != null)] | flatten) + [.hooks | select(type == "string") | sub("/[^/]*$"; "")]
-    | .[] | $r + "/" + ltrimstr("./") | sub("^\\./"; "")' "$m")"
+    | .[] | $r + "/" + ltrimstr("./") | sub("^\\./"; "")' "$m")"$'\n'"${dir}hooks.json"
   if [ -n "$fix" ]; then
     # shellcheck disable=SC2086 # word-split pathspecs on purpose
     git diff --quiet "$since" -- $content $excludes && [ -z "$(git ls-files --others --exclude-standard -- $content $excludes)" ]
@@ -62,10 +82,15 @@ for r in $roots; do
   was="$(git show "$base:$m" 2>/dev/null | jq -r .version 2>/dev/null || echo "")" # empty ⇒ new manifest, counts as bumped
 
   if [ -n "$fix" ] && [ -n "$changed" ] && [ -n "$was" ]; then
-    new="$(max "$(max "$v" "$vc")" "$(bump "$was" "$part")")"
-    if [ "$new" != "$v" ] || [ "$new" != "$vc" ]; then
-      set_version "$m" "$new"
-      set_version "$c" "$new"
+    new="$(max "$highest" "$(bump "$was" "$part")")"
+    updated=""
+    for i in "${!manifests[@]}"; do
+      if [ "${versions[$i]}" != "$new" ]; then
+        set_version "${manifests[$i]}" "$new"
+        updated=1
+      fi
+    done
+    if [ -n "$updated" ]; then
       echo "⬆️  $label: $v → $new"
     else
       echo "✅ $label: already at $new"
@@ -73,8 +98,8 @@ for r in $roots; do
     continue
   fi
 
-  if [ "$v" != "$vc" ]; then
-    echo "❌ $label: versions differ ($v vs $vc), every manifest must match. Fix: mise run version:check --fix" >&2
+  if [ -n "$split" ]; then
+    echo "❌ $label: versions differ (${versions[*]}), every manifest must match. Fix: mise run version:check --fix" >&2
     fail=1
   elif [ -z "$changed" ]; then
     echo "✅ $label: no shipped content changed vs $base"

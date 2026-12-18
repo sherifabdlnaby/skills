@@ -142,15 +142,25 @@ def marketplaces_agree(root: Path) -> Iterator[Violation]:
         (root / ".cursor-plugin/marketplace.json").read_text(encoding="utf-8")
     )
     for plugin in cursor["plugins"]:
-        manifest = root / plugin["source"] / ".cursor-plugin/plugin.json"
-        if not isinstance(
-            json.loads(manifest.read_text(encoding="utf-8")).get("skills"), list
+        for manifest_dir, harness in (
+            (".cursor-plugin", "Cursor"),
+            (".antigravity-plugin", "Antigravity"),
         ):
-            yield (
-                manifest,
-                "`skills` is not a list",
-                'write `"skills": ["<path>", ...]` (Cursor needs a list)',
-            )
+            manifest = root / plugin["source"] / manifest_dir / "plugin.json"
+            if not manifest.is_file():
+                yield (
+                    manifest,
+                    "missing",
+                    f"add {manifest_dir}/plugin.json for {harness}",
+                )
+            elif not isinstance(
+                json.loads(manifest.read_text(encoding="utf-8")).get("skills"), list
+            ):
+                yield (
+                    manifest,
+                    "`skills` is not a list",
+                    f'write `"skills": ["<path>", ...]` ({harness} needs a list)',
+                )
 
 
 RULES: tuple[Callable[[Path], Iterator[Violation]], ...] = (

@@ -106,7 +106,9 @@ def main():
         return 0
 
     command = hooklib.command(data)
-    if "gh" not in command:  # runs on every shell command; skip the parse for most
+    if (
+        not command or "gh" not in command
+    ):  # runs on every shell command; skip the parse for most
         return 0
 
     missing = missing_parts(command, hooklib.cwd(data))

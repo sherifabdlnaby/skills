@@ -132,7 +132,7 @@ def main():
     if not command:
         return 0
 
-    cwd = data.get("cwd") if isinstance(data.get("cwd"), str) else None
+    cwd = hooklib.cwd(data)
     missing, branch = snapshot_missing(command, cwd)
     if not missing:
         return 0
