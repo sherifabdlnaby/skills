@@ -18,14 +18,12 @@ On someone else's PR, a `C0` breach is raised at every level and never blocks.
 ## More rules for code
 
 - `M2` **Fix the type, don't silence it** with a cast or an ignore.
-- `M5` **Separate before you serialize**: concurrent writers get their own file, key or branch; a lock only when one shared target is a real invariant.
 - `M6` **Simple and idiomatic**: fit the existing system, and use the helper that exists.
 - `M8` **Do not overfit** a new system to the cases in this chat.
 - `M11` **Separation of concerns**: split where parts change for different reasons.
 - `M14` **Don't name a general structure after its first occupant.**
 - `M15` **Minimize reader load**: inline a wrapper with one caller and a layer that only forwards; early returns over nesting.
 - `V2` **Attack the premise**: when two fixes that share an assumption fail the same check, test the assumption before a third.
-- `V5` **Suggest a check for a repeated correction**: a type, a lint or a check whose error names the fix. Build it on the user's go.
 - `V6` **Explain the number**: name what limits a measured number and rule out errors, cached work and noise. Report run count and spread.
 - `T4` **Lowest layer that shows it, few mocks**: mock only what is slow or not yours, shaped like the real thing.
 - `T5` **No change detectors**: a constant asserted to its value, exact copy, a grep of source, a check that deleted code stays deleted. Exact output is tested when it is the contract.
@@ -36,19 +34,8 @@ nothing throws. Pair a "never happens" test with a case where it does.
 
 ## Comments
 
-**Keep list:**
-
-- **External cause**: a vendor, platform or protocol behavior, or the spec a formula comes from, with a link: `// workaround: SDK drops keepalive on h2, see github.com/x/y#456`.
-- **Published API contract**, for a package others import, and a **doc comment the language or a linter requires** (Go's exported names). An exported function inside an app gets none.
-- **Coupling nothing else connects**: `# change TIMEOUT in worker.py if you change this`.
-- **Concurrency or ownership rule the types cannot express**: `// guarded by mu`.
-- **Warning against a "fix"** that names what breaks: `// not HTTP/2: the proxy drops long-lived streams`. When the cause is our own code, write a test instead.
-- **Regression link** on a test for a past bug: `// regression: github.com/x/y#456`.
-- **TODO with what ends it**, a ticket, date, event or limit: `// TODO(PROJ-123): drop fallback after v2 ships`.
-- **Config hint**: in a config file or template, a short hint beside a line, or a commented-out option a user will turn on.
-- A **section banner** in a long file, a one-line **file header** when the name does not say it, license headers, tool directives, generated-code markers.
-
-A surprise in our own code is not on the list: rename, extract or type it.
+Keep list is in [SKILL.md](../SKILL.md) under `C0` (plus section banners, one-line file headers when the name does not say it, license headers, tool directives, generated-code markers). A surprise in
+our own code is not on the list: rename, extract or type it.
 
 - `C15` **Verify "do not remove"**: such a comment is a claim. True: on the user's go, encode it as a type, test or lint. False: delete it.
 - `C16` **Explain a detail where it lives**, not at its call sites.

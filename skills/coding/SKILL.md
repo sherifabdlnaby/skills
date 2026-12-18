@@ -12,8 +12,7 @@ metadata:
 
 # coding
 
-The rules below are the ones you would not follow by default. When you review or clean a diff (the **review**, **no-comments**, **no-docs**, **no-tests** skills), also read
-[`rulebook.md`](references/rulebook.md): it has the rest, and what a breach of each rule means.
+The rules below are all you need when writing or changing code. Do not open any other file in this skill during normal coding.
 
 **Rule IDs stay inside the skills**: never in a commit, a PR, a comment, code or another doc. In chat, say what the rule asks, never the bare ID.
 
@@ -25,6 +24,7 @@ The rules below are the ones you would not follow by default. When you review or
   does not ask for is new behavior, not a guard.
 - `M3` **Migrate callers, then delete the old API** (firm): in the same change, its settings, docs and helpers too, when no external user depends on it. No shim kept "just in case".
 - `M4` **Converge, don't replay** (firm): an operation is safe to run twice, or after a crash at any point. Write a file to a temp path, then rename it into place.
+- `M5` **Separate before you serialize** (firm): concurrent writers get their own file, key or branch; add a lock only when one shared target is a real invariant.
 - `M17` **Derive state, don't sync it** (firm): compute a value from its source, no second copy kept up to date by hand.
 - `M7` **Subtract before you add**: the smallest diff that solves it, and remove what the change makes dead, a layer that now only forwards too.
 - `M9` **Speculative edge cases need buy-in** (firm): for an unlikely race, collision or security case, write no code. Tell the user the concrete failure, how likely it is, and what the code costs.
@@ -39,6 +39,7 @@ The rules below are the ones you would not follow by default. When you review or
 - `V1` **Fix the root cause**, in the layer that owns the behavior, not in the caller that noticed it. **Look for other instances of the pattern**, list them in the reply, and ask before you fix them.
 - `V3` **Prove it on the real artifact** (firm): run the feature or the command and read the value. When a check passes too easily, suspect the check. Report a measured number with its run count and
   spread, after you ruled out errors and skipped work.
+- `V5` **Suggest an automated check on a repeated correction**: a type, lint or check whose error names the fix; build it on the user's go.
 
 ## Tests
 
@@ -74,7 +75,8 @@ Docs, `README.md`, CLI help, errors, UI text:
 
 Work is **human-review-ready** when its owner gets it to review: a PR opens (a draft too), or you say the work is finished.
 
-- `H2` **Between edits**, run the tests of the code you changed and of its callers. Leave linters to the commit hook and the rest of the suite to the push hook, and read their output. When no hook
-  ran, run them yourself once at the end.
+- `H2` **Between edits**, run the tests of the code you changed and of its callers. Leave linters to the commit hook and the rest of the suite to the push hook, and read their output. When a repo has
+  no hooks, run them yourself once at the end and suggest wiring them with the **mise-fy** skill.
 - `H1` **Right before**, clean the whole diff once (firm): the **no-comments** skill, then **no-docs**, then **review** on your own work. Do them yourself, with no subagent unless the user asked for a
-  review. Say that you did. A later diff that adds a function, a file or a command runs them again; a one-line nit or a rebase does not.
+  review. Say that you did. A later diff that adds a function, a file or a command runs them again; a one-line nit or a rebase does not. Those skills (and **no-tests**) also read
+  [`rulebook.md`](references/rulebook.md) for levels and extended checks.
