@@ -6,8 +6,8 @@ skill's own `SKILL.md` is its documentation. A skill marked *(overrides)* has fr
 [`skills-overrides.json`](../../skills-overrides.json); its text is upstream's.
 
 <p>
-  <img src="https://img.shields.io/badge/All%20SKILL.md-22%2C643%20tokens-2f80ed?style=flat-square" alt="All SKILL.md: 22,643 tokens" />
-  <img src="https://img.shields.io/badge/All%20Markdown-41%2C632%20tokens-2ea44f?style=flat-square" alt="All Markdown: 41,632 tokens" />
+  <img src="https://img.shields.io/badge/All%20SKILL.md-20%2C294%20tokens-2f80ed?style=flat-square" alt="All SKILL.md: 20,294 tokens" />
+  <img src="https://img.shields.io/badge/All%20Markdown-38%2C716%20tokens-2ea44f?style=flat-square" alt="All Markdown: 38,716 tokens" />
 </p>
 
 Token estimates use tiktoken's `o200k_base` encoding. `SKILL.md` is the entry prompt; the total adds every
@@ -29,7 +29,6 @@ than read, so they are left out.
 | [`prototype`](prototype/)                                         | [mattpocock/skills](https://github.com/mattpocock/skills)       |    `577` |  `3,481` |
 | [`show-me`](show-me/) *(overrides)*                               | [humanlayer/skills](https://github.com/humanlayer/skills)       |    `764` |    `764` |
 | [`why`](why/) *(overrides)*                                       | [cursor/plugins](https://github.com/cursor/plugins)             |     `89` |     `89` |
-| [`writing-for-agents`](writing-for-agents/)                       | [mattpocock/skills](https://github.com/mattpocock/skills)       |  `2,349` |  `2,916` |
 
 ### Files
 
@@ -61,5 +60,3 @@ than read, so they are left out.
 | `prototype`                     | [`UI.md`](prototype/UI.md)                                                | `1,575` |
 | `show-me`                       | [`SKILL.md`](show-me/SKILL.md)                                            |   `764` |
 | `why`                           | [`SKILL.md`](why/SKILL.md)                                                |    `89` |
-| `writing-for-agents`            | [`SKILL-MECHANICS.md`](writing-for-agents/SKILL-MECHANICS.md)             |   `567` |
-| `writing-for-agents`            | [`SKILL.md`](writing-for-agents/SKILL.md)                                 | `2,349` |

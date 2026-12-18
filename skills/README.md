@@ -3,8 +3,8 @@
 What each skill costs an agent's context window. The [project README](../README.md) says what each one does.
 
 <p>
-  <img src="https://img.shields.io/badge/All%20SKILL.md-49%2C868%20tokens-2f80ed?style=flat-square" alt="All SKILL.md: 49,868 tokens" />
-  <img src="https://img.shields.io/badge/All%20Markdown-148%2C298%20tokens-2ea44f?style=flat-square" alt="All Markdown: 148,298 tokens" />
+  <img src="https://img.shields.io/badge/All%20SKILL.md-47%2C458%20tokens-2f80ed?style=flat-square" alt="All SKILL.md: 47,458 tokens" />
+  <img src="https://img.shields.io/badge/All%20Markdown-145%2C321%20tokens-2ea44f?style=flat-square" alt="All Markdown: 145,321 tokens" />
 </p>
 
 Token estimates use tiktoken's `o200k_base` encoding. `SKILL.md` is the entry prompt; the total adds every
@@ -29,7 +29,7 @@ than read, so they are left out.
 | [`no-ui-slop`](no-ui-slop/)                                 |    `355` |    `355` |
 | [`recap`](recap/)                                           |  `1,093` |  `1,093` |
 | [`review`](review/)                                         |  `2,177` |  `3,872` |
-| [`skill-fy`](skill-fy/)                                     |  `3,403` |  `8,404` |
+| [`skill-fy`](skill-fy/)                                     |  `3,342` |  `8,343` |
 | [`stop-asking`](stop-asking/)                               |    `228` |    `228` |
 | [`ui`](ui/)                                                 |  `1,178` |  `7,453` |
 | [`variants/afk-careful`](variants/afk-careful/)             |     `97` |     `97` |
@@ -39,7 +39,7 @@ than read, so they are left out.
 | [`variants/watch-pr-ci`](variants/watch-pr-ci/)             |    `256` |    `256` |
 | [`variants/watch-pr-comments`](variants/watch-pr-comments/) |    `251` |    `251` |
 | [`wait-what`](wait-what/)                                   |    `185` |    `185` |
-| [`vendor/`](vendor/README.md) (14 skills)                   | `22,643` | `41,632` |
+| [`vendor/`](vendor/README.md) (13 skills)                   | `20,294` | `38,716` |
 
 ### Files
 
@@ -101,7 +101,7 @@ than read, so they are left out.
 | `review`                     | [`SKILL.md`](review/SKILL.md)                                                                      | `2,177` |
 | `review`                     | [`references/others-pr.md`](review/references/others-pr.md)                                        |   `434` |
 | `review`                     | [`references/report.md`](review/references/report.md)                                              | `1,261` |
-| `skill-fy`                   | [`SKILL.md`](skill-fy/SKILL.md)                                                                    | `3,403` |
+| `skill-fy`                   | [`SKILL.md`](skill-fy/SKILL.md)                                                                    | `3,342` |
 | `skill-fy`                   | [`assets/SKILL-skeleton.md`](skill-fy/assets/SKILL-skeleton.md)                                    |   `427` |
 | `skill-fy`                   | [`assets/reference-skeleton.md`](skill-fy/assets/reference-skeleton.md)                            |   `433` |
 | `skill-fy`                   | [`references/evals.md`](skill-fy/references/evals.md)                                              | `1,077` |
