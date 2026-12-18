@@ -8,6 +8,7 @@ Platform-agnostic rules. GitHub Actions: [`ci/github.md`](ci/github.md).
 4. **`mise audit`** (2026.11.12+) looks up each tool version in OSV.dev and exits 1 on a match. It needs network: CI only, never the commit gate.
 5. **`mise run --report-file <path>`** (2026.11.2+) writes a JSON summary per task (status, exit code, duration), also on failure; one path per step. Useful for many small tasks, not for one that
    wraps a tool (`check` running hk).
+6. **Color is off in CI by default:** set `CLICOLOR_FORCE: "1"` / `FORCE_COLOR: "1"` so linter logs stay readable.
 
 ## Installing mise in CI
 
