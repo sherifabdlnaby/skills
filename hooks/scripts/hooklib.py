@@ -1,44 +1,30 @@
-"""Shared plumbing for Claude Code, Cursor, and Antigravity hook workers.
-
-Every harness hands a hook a JSON payload on stdin and reads a JSON verdict on
-stdout; only the payload shapes differ. This module owns those shapes so each
-worker implements only its decision. Workers live next to this file and
-`import hooklib` (the launcher runs them from this dir). stdlib only.
-
-  Claude PreToolUse:       {"hook_event_name": "PreToolUse", "tool_name": "Bash",
-                            "tool_input": {"command": "..."}, ...}
-  Cursor preToolUse:       {"tool_name": "Shell", "tool_input": {"command": "..."},
-                            "tool_use_id": "...", ...}
-  Cursor postToolUse:      {..., "tool_output": "...", "tool_use_id": "..."}
-  Cursor beforeShell:      {"command": "...", "cwd": "...", ...}
-  Antigravity PreToolUse:  {"hookEventName": "PreToolUse", "conversationId": "...",
-                            "toolCall": {"id": "...", "name": "run_command",
-                                         "args": {"CommandLine": "..."}}, ...}
-
-Verdict convention: emit nothing to ALLOW; emit the harness-specific JSON to
-DENY, REWRITE, or inject context.
-"""
+"""Wire-format adapters for Claude Code, Cursor, and Antigravity hook workers."""
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import sys
+import time
 from pathlib import Path
 
 STATE_DIR = Path(__file__).resolve().parent / ".state"
-PENDING_FILE = STATE_DIR / "pending_rewrites.json"
 
 
-def _pending_file():
+def _pending_dir():
     data_dir = os.environ.get("PLUGIN_DATA")
     if data_dir:
-        return Path(data_dir) / "pending_context.json"
-    return PENDING_FILE
+        return Path(data_dir) / "pending"
+    return STATE_DIR / "pending"
+
+
+def _bucket_dir(key):
+    digest = hashlib.sha256(key.encode("utf-8")).hexdigest()
+    return _pending_dir() / digest
 
 
 def load():
-    """Parse the stdin payload. Returns the dict, or None if unparsable (-> allow)."""
     try:
         return json.load(sys.stdin)
     except (json.JSONDecodeError, ValueError):
@@ -46,7 +32,6 @@ def load():
 
 
 def harness(data):
-    """Identify the sending harness: 'antigravity', 'claude', or 'cursor'."""
     if "toolCall" in data or "hookEventName" in data:
         return "antigravity"
     tool = data.get("tool_name")
@@ -71,7 +56,6 @@ def _antigravity_args(data):
 
 
 def is_post_tool_use(data):
-    """True when the payload is from a post-tool hook."""
     return (
         "tool_output" in data
         or data.get("hookEventName") == "PostToolUse"
@@ -80,12 +64,10 @@ def is_post_tool_use(data):
 
 
 def is_pre_invocation(data):
-    """True when the payload is from an Antigravity PreInvocation hook."""
     return data.get("hookEventName") == "PreInvocation"
 
 
 def cwd(data):
-    """Directory the shell command runs in, or None."""
     value = data.get("cwd")
     if isinstance(value, str) and value:
         return value
@@ -97,7 +79,6 @@ def cwd(data):
 
 
 def command(data):
-    """Shell command string for a Bash, Shell, or run_command hook, or None."""
     args = _antigravity_args(data)
     if args is not None and isinstance(args.get("CommandLine"), str):
         return args["CommandLine"]
@@ -110,7 +91,6 @@ def command(data):
 
 
 def tool_input(data):
-    """Return a copy of the tool input dict, or None."""
     args = _antigravity_args(data)
     if args is not None:
         return dict(args)
@@ -124,19 +104,23 @@ def tool_input(data):
 
 
 def tool_use_id(data):
-    """Stable id for correlating pre/post hooks (Cursor)."""
     value = data.get("tool_use_id")
-    return value if isinstance(value, str) and value else None
+    if isinstance(value, str) and value:
+        return value
+    tool_call = data.get("toolCall")
+    if isinstance(tool_call, dict):
+        call_id = tool_call.get("id")
+        if isinstance(call_id, str) and call_id:
+            return call_id
+    return None
 
 
 def conversation_id(data):
-    """Conversation id for correlating Antigravity hooks."""
     value = data.get("conversationId")
     return value if isinstance(value, str) and value else None
 
 
 def file_path(data):
-    """Edited file path for a write/edit hook, or None."""
     args = _antigravity_args(data)
     if args is not None and isinstance(args.get("Path"), str):
         return args["Path"]
@@ -154,7 +138,6 @@ def allow():
 
 
 def deny(data, reason, user_message=None):
-    """Block the action, emitting the verdict shape the sending harness expects."""
     kind = harness(data)
     if kind == "antigravity":
         print(json.dumps({"decision": "deny", "reason": reason}))
@@ -182,44 +165,51 @@ def deny(data, reason, user_message=None):
         )
 
 
-def _read_pending():
+def save_pending_context(key, message, item_id=None):
+    bucket = _bucket_dir(key)
+    bucket.mkdir(parents=True, exist_ok=True)
+    stem = f"{time.time_ns():020d}-{os.getpid()}"
+    if item_id:
+        stem = f"{stem}-{hashlib.sha256(item_id.encode('utf-8')).hexdigest()[:12]}"
+    target = bucket / f"{stem}.txt"
+    tmp = bucket / f".{stem}.tmp"
+    tmp.write_text(message, encoding="utf-8")
+    os.replace(tmp, target)
+
+
+def pop_pending_contexts(key):
+    bucket = _bucket_dir(key)
     try:
-        with open(_pending_file(), encoding="utf-8") as fh:
-            data = json.load(fh)
-            return data if isinstance(data, dict) else {}
-    except (OSError, json.JSONDecodeError):
-        return {}
+        entries = sorted(
+            p
+            for p in bucket.iterdir()
+            if p.suffix == ".txt" and not p.name.startswith(".")
+        )
+    except FileNotFoundError:
+        return []
 
+    messages = []
+    seen = set()
+    for entry in entries:
+        try:
+            text = entry.read_text(encoding="utf-8")
+            entry.unlink()
+        except OSError:
+            continue
+        if text and text not in seen:
+            seen.add(text)
+            messages.append(text)
 
-def _write_pending(data):
-    path = _pending_file()
-    path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_name(f"{path.name}.{os.getpid()}.tmp")
-    with open(tmp, "w", encoding="utf-8") as fh:
-        json.dump(data, fh)
-    os.replace(tmp, path)
-
-
-def save_pending_context(key, message):
-    """Store additional context for a follow-up hook invocation."""
-    pending = _read_pending()
-    pending[key] = message
-    _write_pending(pending)
+    try:
+        bucket.rmdir()
+    except OSError:
+        pass
+    return messages
 
 
 def pop_pending_context(key):
-    """Return and remove stored context for `key`, if any."""
-    pending = _read_pending()
-    message = pending.pop(key, None)
-    path = _pending_file()
-    if pending:
-        _write_pending(pending)
-    elif path.exists():
-        try:
-            path.unlink()
-        except OSError:
-            pass
-    return message
+    messages = pop_pending_contexts(key)
+    return "\n\n".join(messages) if messages else None
 
 
 def allow_command_rewrite(data, updated_command, additional_context=None):
@@ -263,17 +253,16 @@ def allow_command_rewrite(data, updated_command, additional_context=None):
 
 
 def emit_additional_context(message):
-    """Emit postToolUse additional_context (Cursor)."""
     print(json.dumps({"additional_context": message}))
 
 
 def post_context(data, message):
-    """Emit post-tool additional context, or stash it for Antigravity PreInvocation."""
     kind = harness(data)
     if kind == "antigravity":
+        # Antigravity PostToolUse cannot inject context; stash for the next PreInvocation.
         conv_id = conversation_id(data)
         if conv_id:
-            save_pending_context(conv_id, message)
+            save_pending_context(conv_id, message, item_id=tool_use_id(data))
     elif kind == "claude":
         print(
             json.dumps(
@@ -290,12 +279,17 @@ def post_context(data, message):
 
 
 def inject_pending_context(data):
-    """Pop and inject any stashed context on an Antigravity PreInvocation hook."""
     conv_id = conversation_id(data)
     if not conv_id:
         return
-    message = pop_pending_context(conv_id)
-    if message:
+    messages = pop_pending_contexts(conv_id)
+    if messages:
         print(
-            json.dumps({"injectSteps": [{"systemMessage": {"systemMessage": message}}]})
+            json.dumps(
+                {
+                    "injectSteps": [
+                        {"systemMessage": {"systemMessage": msg}} for msg in messages
+                    ]
+                }
+            )
         )

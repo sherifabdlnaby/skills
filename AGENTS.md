@@ -65,7 +65,7 @@ A skill is a folder with a `SKILL.md` that the `skills` list of a plugin manifes
 | `sheriff`       | `./`      | every skill, vendored included, `agents/vendor/`, and `hooks/` | `.claude-plugin/plugin.json`, `.cursor-plugin/plugin.json`, `.antigravity-plugin/plugin.json`                      |
 | `ai-disclosure` | `skills/` | `skills/ai-disclosure/` only                                   | `skills/.claude-plugin/plugin.json`, `skills/.cursor-plugin/plugin.json`, `skills/.antigravity-plugin/plugin.json` |
 
-- **A change to what a plugin ships needs all of its manifests bumped to the same version.** `skills/ai-disclosure/` ships in both plugins, so a change there bumps all six files.
+- **A change to what a plugin ships needs all of its manifests bumped to the same version.** `skills/ai-disclosure/` ships in both plugins, so a change there bumps every manifest.
   `mise run version:check --fix` writes the bumps (`--bump minor` or `major` for more than a patch); run it again after a rebase onto a `main` that took the same number. The push gate
   and CI fail without the bump.
 - **A release cuts itself.** Merging a version bump to `main` tags and publishes; there is no release step to run.

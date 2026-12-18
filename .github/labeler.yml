@@ -7,7 +7,10 @@ skill:
 
 hooks:
   - changed-files:
-      - any-glob-to-any-file: "hooks/**"
+      - any-glob-to-any-file:
+          - "hooks/**"
+          - "hooks.json"
+          - "skills/hooks.json"
 
 docs:
   - changed-files:

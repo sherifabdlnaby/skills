@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""Post-shell hook (Claude, Cursor, and Antigravity PostToolUse + PreInvocation): after a PR
-command or a push, it reminds the agent of coding rule H1. It never blocks."""
+"""Post-shell reminder for PR and push commands (never blocks)."""
 
 from __future__ import annotations
 

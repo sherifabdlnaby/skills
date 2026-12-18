@@ -1,7 +1,5 @@
 #!/usr/bin/env bash
-# Generic hook launcher. Every hook config invokes `run.sh <worker.py>`, so interpreter
-# selection lives here once instead of in a launcher per event. The worker is resolved next to
-# this script and fed the stdin payload; it does the actual decision via hooklib (see hooklib.py).
+# Generic hook launcher: feeds stdin to <worker.py> next to this script.
 #
 # stdlib-only Python, so python3 is the path; uv is the fallback when it is absent or fails.
 # Version manager shims resolve python3 from the working directory; `/` keeps a local

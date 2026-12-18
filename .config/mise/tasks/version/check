@@ -29,9 +29,7 @@ set_version() {
   mv "$1.tmp" "$1"
 }
 
-# Every plugin the marketplace lists, by root. Its content is what its manifest ships: the skill
-# and agent paths, the hook config's folder, and any root hooks.json (Antigravity). Manifest folders
-# are left out; changing one is the bump.
+# Manifest folders are left out; changing one is the bump.
 MANIFEST_DIRS=(".claude-plugin" ".cursor-plugin" ".antigravity-plugin")
 roots="$(jq -r '.plugins[].source | ltrimstr("./") | rtrimstr("/") | if . == "" then "." else . end' .claude-plugin/marketplace.json)"
 excludes=""
@@ -71,7 +69,7 @@ for r in $roots; do
   }
 
   content="$(jq -r --arg r "$r" '([.skills, .agents | select(. != null)] | flatten) + [.hooks | select(type == "string") | sub("/[^/]*$"; "")]
-    | .[] | $r + "/" + ltrimstr("./") | sub("^\\./"; "")' "$m")"$'\n'"${dir}hooks.json"
+    | .[] | $r + "/" + ltrimstr("./") | sub("^\\./"; "")' "$m")"$'\n'"${dir}hooks.json"$'\n'"${dir}agents"
   if [ -n "$fix" ]; then
     # shellcheck disable=SC2086 # word-split pathspecs on purpose
     git diff --quiet "$since" -- $content $excludes && [ -z "$(git ls-files --others --exclude-standard -- $content $excludes)" ]

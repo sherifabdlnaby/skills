@@ -131,6 +131,14 @@ class VersionCheckTest(unittest.TestCase):
         self.assertEqual(self.versions(ROOT_MANIFESTS), ["1.2.4", "1.2.4", "1.2.4"])
         self.assertEqual(self.versions(NESTED_MANIFESTS), ["0.1.0", "0.1.0", "0.1.0"])
 
+    def test_agents_dir_change_requires_bump(self):
+        self.write("agents/helper.md", "---\nname: helper\n---\n")
+        self.commit("add top-level agent")
+        self.assertEqual(self.run_task().returncode, 1)
+        self.assertEqual(self.run_task(fix=True).returncode, 0)
+        self.assertEqual(self.versions(ROOT_MANIFESTS), ["1.2.4", "1.2.4", "1.2.4"])
+        self.assertEqual(self.versions(NESTED_MANIFESTS), ["0.1.0", "0.1.0", "0.1.0"])
+
     def test_second_fix_is_a_no_op(self):
         self.write("skills/top/SKILL.md", "changed\n")
         self.run_task(fix=True)

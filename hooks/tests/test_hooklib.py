@@ -1,5 +1,3 @@
-"""Antigravity hook protocol contract across hooklib and shell hook workers."""
-
 import io
 import json
 import os

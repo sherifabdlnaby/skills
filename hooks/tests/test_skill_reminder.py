@@ -137,6 +137,53 @@ class Output(unittest.TestCase):
                 )
                 self.assertEqual(again, "")
 
+    def test_antigravity_isolates_conversations_and_preserves_multiple_reminders(self):
+        with tempfile.TemporaryDirectory() as data_dir:
+            with mock.patch.dict(os.environ, {"PLUGIN_DATA": data_dir}):
+                for tool_id, cmd in (
+                    ("tool-1", "gh pr create --draft"),
+                    ("tool-2", "git push"),
+                    ("tool-3", "git push"),
+                ):
+                    run_hook(
+                        {
+                            "hookEventName": "PostToolUse",
+                            "conversationId": "conv-b",
+                            "toolCall": {
+                                "id": tool_id,
+                                "name": "run_command",
+                                "args": {"CommandLine": cmd},
+                            },
+                        }
+                    )
+
+                other = run_hook(
+                    {
+                        "hookEventName": "PreInvocation",
+                        "conversationId": "conv-a",
+                        "invocationNum": 0,
+                    }
+                )
+                self.assertEqual(other, "")
+
+                injected = json.loads(
+                    run_hook(
+                        {
+                            "hookEventName": "PreInvocation",
+                            "conversationId": "conv-b",
+                            "invocationNum": 1,
+                        }
+                    )
+                )
+                messages = [
+                    step["systemMessage"]["systemMessage"]
+                    for step in injected["injectSteps"]
+                ]
+                self.assertEqual(
+                    messages,
+                    [skill_reminder.PR_MESSAGE, skill_reminder.PUSH_MESSAGE],
+                )
+
     def test_quiet_on_other_commands(self):
         self.assertEqual(
             run_hook({"tool_name": "Bash", "tool_input": {"command": "git status"}}), ""

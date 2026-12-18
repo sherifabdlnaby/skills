@@ -71,7 +71,6 @@ def _cursor_deny(payload: dict[str, Any], message: str) -> str:
 
 
 def _antigravity_read(payload: dict[str, Any]) -> Call | None:
-    """PreToolUse on `run_command`: `toolCall.args.CommandLine`, `cwd` or first workspace."""
     tool_call = payload.get("toolCall")
     args = tool_call.get("args") if isinstance(tool_call, dict) else None
     command = args.get("CommandLine") if isinstance(args, dict) else None
