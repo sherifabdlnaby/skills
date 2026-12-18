@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """PR-structure guard.
 
-Companion to the PR-body skeleton in skills/git/references/pr-body.md: every body
+Companion to the PR-body skeleton in skills/git/references/pr.md: every body
 carries the same required parts, and each one keeps its hidden `<!-- pr:x -->`
 marker. A body with no visual says so, with a reason, in
 `<!-- pr:no-visuals: <reason> -->`. Wired to the pre-shell hook (PreToolUse:Bash /
@@ -94,7 +94,7 @@ def format_reason(missing):
         f"{', '.join(missing)}. Each one keeps its hidden `<!-- pr:<part> -->` marker "
         "from the skeleton. A body with no visual carries "
         "`<!-- pr:no-visuals: <reason> -->` in place of the visuals marker. Rules and "
-        "skeleton: the git skill, skills/git/references/pr-body.md. A body shaped by a "
+        "skeleton: the git skill, skills/git/references/pr.md. A body shaped by a "
         "repo PR template, or one you did not write, carries "
         "`<!-- pr:skeleton-off: <reason> -->` instead. Write the part, then retry."
     )

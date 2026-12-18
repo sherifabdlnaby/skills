@@ -3,8 +3,8 @@
 What each skill costs an agent's context window. The [project README](../README.md) says what each one does.
 
 <p>
-  <img src="https://img.shields.io/badge/All%20SKILL.md-46%2C307%20tokens-2f80ed?style=flat-square" alt="All SKILL.md: 46,307 tokens" />
-  <img src="https://img.shields.io/badge/All%20Markdown-142%2C001%20tokens-2ea44f?style=flat-square" alt="All Markdown: 142,001 tokens" />
+  <img src="https://img.shields.io/badge/All%20SKILL.md-45%2C665%20tokens-2f80ed?style=flat-square" alt="All SKILL.md: 45,665 tokens" />
+  <img src="https://img.shields.io/badge/All%20Markdown-133%2C645%20tokens-2ea44f?style=flat-square" alt="All Markdown: 133,645 tokens" />
 </p>
 
 Token estimates use tiktoken's `o200k_base` encoding. `SKILL.md` is the entry prompt; the total adds every
@@ -19,7 +19,7 @@ than read, so they are left out.
 | [`cicd-fy`](cicd-fy/)                                       |  `1,800` | `16,157` |
 | [`coding`](coding/)                                         |  `5,044` |  `5,044` |
 | [`fast-feedback-mode`](fast-feedback-mode/)                 |    `433` |    `433` |
-| [`git`](git/)                                               |  `2,037` | `12,805` |
+| [`git`](git/)                                               |  `1,395` |  `4,449` |
 | [`grill-me`](grill-me/)                                     |     `61` |     `61` |
 | [`grilling`](grilling/)                                     |    `677` |    `677` |
 | [`mise-fy`](mise-fy/)                                       |  `2,474` | `43,819` |
@@ -64,16 +64,11 @@ than read, so they are left out.
 | `cicd-fy`                    | [`references/security.md`](cicd-fy/references/security.md)                                         |   `811` |
 | `coding`                     | [`SKILL.md`](coding/SKILL.md)                                                                      | `5,044` |
 | `fast-feedback-mode`         | [`SKILL.md`](fast-feedback-mode/SKILL.md)                                                          |   `433` |
-| `git`                        | [`SKILL.md`](git/SKILL.md)                                                                         | `2,037` |
-| `git`                        | [`references/attach.md`](git/references/attach.md)                                                 |   `528` |
-| `git`                        | [`references/branches.md`](git/references/branches.md)                                             | `1,774` |
-| `git`                        | [`references/commits.md`](git/references/commits.md)                                               |   `892` |
-| `git`                        | [`references/pr-body.md`](git/references/pr-body.md)                                               | `2,071` |
-| `git`                        | [`references/pull-requests.md`](git/references/pull-requests.md)                                   | `1,522` |
-| `git`                        | [`references/rebase.md`](git/references/rebase.md)                                                 |   `771` |
-| `git`                        | [`references/review-responses.md`](git/references/review-responses.md)                             |   `664` |
-| `git`                        | [`references/watch-flags.md`](git/references/watch-flags.md)                                       |   `657` |
-| `git`                        | [`references/watch.md`](git/references/watch.md)                                                   | `1,889` |
+| `git`                        | [`SKILL.md`](git/SKILL.md)                                                                         | `1,395` |
+| `git`                        | [`references/pr.md`](git/references/pr.md)                                                         | `1,697` |
+| `git`                        | [`references/review-responses.md`](git/references/review-responses.md)                             |   `260` |
+| `git`                        | [`references/stacks.md`](git/references/stacks.md)                                                 |   `366` |
+| `git`                        | [`references/watch.md`](git/references/watch.md)                                                   |   `731` |
 | `grill-me`                   | [`SKILL.md`](grill-me/SKILL.md)                                                                    |    `61` |
 | `grilling`                   | [`SKILL.md`](grilling/SKILL.md)                                                                    |   `677` |
 | `mise-fy`                    | [`SKILL.md`](mise-fy/SKILL.md)                                                                     | `2,474` |
