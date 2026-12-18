@@ -1,141 +1,59 @@
 # Mise-fy an existing project
 
-Guidance on converting an existing project to be Mise-managed, or auditing one that already is.
+Convert toward the target in [`reference-setup-and-patterns.md`](reference-setup-and-patterns.md) and [`assets/mise.toml`](../assets/mise.toml). Lay down every top-level section even where a
+project has little for it yet, so extending the pattern is the easy path. Make the project portable: never work around a problem in the user's global config. Copied assets must not mention this
+skill.
 
-## Rules and best practices:
+## 1. Inventory
 
-1. **Know the target.** The ideal end-state layout (file tree + every supporting file) is in [`reference-setup-and-patterns.md`](reference-setup-and-patterns.md); the canonical config is
-   [`assets/mise.toml`](../assets/mise.toml). Convert _toward_ that picture.
-2. **Inventory first**, with the list below.
-3. **Lay down the structure**: Some project might have no need for specific sections but we include them so the path of least resistance is extending the patterns we embedded.
-4. **No Global Config Workarounds**: Your goal is to make a project portable, working around problems by modifying user global settings is not a good strategy.
+- **How the project runs:** the development/contributing parts of README, AGENTS.md, CLAUDE.md, and what they reference.
+- **Tools:** install docs, `.tool-versions`, `.nvmrc`/`.node-version`, `.python-version`, `.ruby-version`, `Brewfile`; the versions in use; whether it needs Docker or Podman, and whether that
+  is installed. Flag tools not everyone needs and place them by [the lazy order](tools.md#lazy-install-for-uncommon-tools).
+- **Lockfile platforms:** default macOS arm64 + Linux. Interactive: ask about Windows (`windows-x64`) or Alpine (`linux-x64-musl`) contributors, runners or images. Autonomous: keep the default and
+  say so.
+- **Tasks:** Makefile, package.json scripts, CI steps, README commands. A watch loop (`nodemon`, `--watch`, `cargo watch`) becomes `mise watch` + accurate `sources` ([`tasks.md`](tasks.md#watch)),
+  or a daemon for a background server.
+- **Services:** compose files, Procfiles, `docker run` lines, `DATABASE_URL`/`REDIS_URL` in `.env.example`, "start Postgres" steps: each service's version and how the app finds it.
+- **Env and secrets:** per the [env audit](env-and-secrets.md#audit).
+- **CI and hooks:** what runs today, and what to add ([`ci.md`](ci.md)).
 
-## Notes & gotchas:
+## 2. Plan
 
-- **`~/.tool-versions` is not global** in mise (unlike asdf); global config is `~/.config/mise/config.toml`.
-- **The first `mise run` (or `install`/`exec`) trusts a fresh clone** outside CI, so setup needs no `mise trust` step. Linked worktrees share the main checkout's trust. A bare repo
-  has no main checkout: there `mise trust --worktrees` (mise 2026.11.15+) trusts the config's path in every worktree, later ones included. Trust is a record in the user's trust store, not in
-  the repo.
-- **Remove old managers only after** the mise path is verified, parallel mechanisms drift.
-- **Copied assets don't reference the skill.** The skill won't always be available to future readers.
+Ask the user how open they are to a big-bang change versus a gradual one (mise beside the old managers for a while), and settle per area what converts and how. With no one to ask: gradual,
+old managers kept, open decisions listed at the end. Suggest additions (hk, linters) where they fit. Services map per [`dev.md`](dev.md): an existing compose file stays as one compose daemon.
 
-## Procedure
+## 3. Convert
 
-### 1. Discover existing projects
+Per area, by the matching reference. Remove old managers only after the mise path is verified.
 
-#### Development
-Explore Development and or Contribution section in README.md, AGENTS.md, or CLAUDE.md and trace references to understand how running the project locally, in the CI, in testing, or in Production.
+## 4. Verify
 
-#### Tools & runtimes
-1. Explore how the repo local dependencies are installed. Read its README.md or AGENTS/CLAUDE.md look for installation instructions, and or (`.tool-versions` (asdf), `.nvmrc`/`.node-version`,
-   `.python-version`, `.ruby-version`, `Brewfile`).
-2. Explore existing tools versions (node version, npm version, mise version)
-3. Explore if Repository relies on Docker (or Podman), check if it's installed.
-4. Flag lazy / uncommon tools. For each tool, ask "does *everyone* need this on `mise install`, or only some workflows?" then place it by the decision order (and lockfile gotchas) in
-   [`tools.md`](tools.md#lazy-install-for-uncommon-tools).
-5. Pick the lockfile platforms. The default is macOS arm64 and Linux glibc. Interactive: ask whether the project also runs on Windows (`windows-x64`) or Alpine/musl (`linux-x64-musl`), e.g. a
-   Windows contributor or CI runner, an Alpine image. Autonomous: keep the default and name it in the summary.
+`mise lock`, `mise install`; `mise doctor` clean; `mise config explain` shows no unknown or deprecated key; every standard task green. **Fresh-clone smoke test:** clone into a temp dir and run
+`MISE_LOCKED=1 mise install --include-lazy && mise run setup && mise run check`: green with no manual step, `git status` clean (every tool locked, setup didn't rewrite the lock). With services,
+`mise run dev` there, and a second run changes nothing.
 
-#### Tasks
-Explore how the repo manage repetitive tasks. Look for Makefile, package.json (or similar) scripts. Check tasks run by the CI or references in README.md or AGENTS.md. **Flag watch candidates** while
-you're here: any existing watch/rerun loop (`nodemon`, `webpack --watch`, `cargo watch`, etc) maps to `mise watch <task>` + accurate `sources` drop the bespoke watcher and pin `watchexec` in
-`[tools]`. (See [`tasks.md`](tasks.md#watch).) A watched server that should keep running in the background is a daemon instead (see [`dev.md`](dev.md)).
+Trust: the first `mise run`/`install`/`exec` trusts a fresh clone, and linked worktrees share it. A bare repo has no main checkout: `mise trust --worktrees` (2026.11.15+) covers every worktree.
 
-#### Services
-Find what the project runs next to its code: a compose file, a Procfile, `docker run` lines in docs or scripts, `DATABASE_URL`/`REDIS_URL` in `.env.example`, "start Postgres" steps in the README, etc.
-Note each service's version and how the app finds it (an env var, or a hard-coded port).
+## 5. Document
 
-#### Env files and secrets
+README and AGENTS.md per [`docs.md`](docs.md).
 
-Find how settings reach the app: the `.env*` files and which of them are committed, what loads them (a framework, a dotenv library, an `.envrc`, nothing), the selector (`NODE_ENV`, `APP_ENV`, etc.),
-and where secrets come from. Sort what you find per [`env-and-secrets.md`](env-and-secrets.md#audit): a rework of the loading is a discussion with the user, and its Safety rules
-come before any `.env` is committed.
+## 6. Retrospective lint
 
-#### CI & hooks
+Hooks gate only future commits, so the old tree ambushes the next person to touch it. Show the scope with `mise run check --all` (report only), then let the user choose: a subagent that triages,
+commits the safe `--all --fix` output separately, fills the typos/betterleaks ignore configs with confirmed false positives and lists what needs a human; or a prompt the user runs themselves.
+Never `--fix` blindly. PR checks (`--pr`) stay green meanwhile; the `--all` sweeps stay red until the debt is gone, as expected.
 
-Explore the CI, and Local Validations / Tests / Setup / Linters and identify what's already being done, and what can we add. Read [`ci.md`](ci.md) (and Github's if using github actions).
+## Audit checklist
 
-### 2. Plan: map each to its mise target
-
-For each, we need to identify the path to convert to mise. You need to ask the user how open are we to big-bang changes, vs gradual iterative changes.
-Iterative changes mean we can have interim phase where mise live side by side with other system (e.g asdf, .tool-versions, .ruby-version, whatever) with a plan to migrate.
-You need to converse with the user, and grill them until you reach common understanding of the pros, cons, and what and how you're going to convert each area.
-When there is no user to ask, pick the gradual path, keep the old managers, and list the open decisions at the end.
-
-Depending on user request, you might suggest new additions (like introduction of hk for pre-commit, as well as other linters)
-
-A project that already has a compose file keeps it, as one compose daemon with its host ports in the port block. Map every other service to a preset, a custom daemon, a container daemon, or a
-compose daemon, per [`dev.md`](dev.md).
-
-### 3. Convert
-
-Per area, follow the matching reference, converse with user when required.
-
-### 4. Verify
-
-`mise lock`, then `mise install`; `mise doctor` reports no issues, and `mise config explain` marks no unknown or deprecated key. Every standard task runs green via `mise run`. Fresh-clone smoke test:
-clone into a temp dir, `MISE_LOCKED=1 mise install --include-lazy && mise run setup && mise run check`, all green with no manual step in between, and `git status` clean at the end. The
-locked install proves every tool, lazy ones too, has a lock entry; the clean tree proves setup did not rewrite the lock. With services, `mise run dev` brings the stack up in that clone, and a second
-run changes nothing.
-
-### 5. Document it (README + AGENTS.md)
-
-The migration isn't done until the docs onboard a **human** and an **agent**: how to install mise, set up, run tasks, and (for agents) extend the setup, including hk if added. Follow
-[`docs.md`](docs.md); copy from [assets/README.md](../assets/README.md) and [assets/AGENTS.md](../assets/AGENTS.md).
-
-### 6. Retrospective lint (existing repos only)
-
-Hooks only gate _future_ commits; the existing tree was never linted, so the first
-contributor to touch an old file gets ambushed by unrelated failures. Do a one-time
-whole-tree pass now with `--all`. **This can be large and noisy** (especially
-`typos`/`betterleaks` false positives, and big auto-format diffs), so don't just run
-`--fix` blindly. Surface it to the user and let them choose:
-
-- **Let the user know** the scope first: `mise run check --all` (report-only) shows how much is outstanding before anything changes.
-- **Offer a subagent** to do it properly: triage the report, apply safe auto-fixes
-  (`mise run check --all --fix`) as a separate "retrospective lint" commit kept off the
-  feature work, populate ignore scaffolds (`.config/typos.toml`, `.config/betterleaks.toml`) for confirmed
-  false positives, and flag anything needing a human call.
-- **Or hand the user a prompt** to run themselves / paste to a fresh agent, e.g.:
-  > "Run `mise run check --all` on this repo. Triage the failures: apply mechanical auto-fixes
-  > via `mise run check --all --fix` in a standalone commit, add confirmed false positives to
-  > the typos / betterleaks ignore configs rather than disabling steps, and list anything that
-  > needs my decision. Don't mix these fixes into unrelated changes."
-
-PR checks run `--pr`, so they stay green meanwhile. The push-to-trunk and scheduled sweeps run `--all` and stay red until the debt is cleared; expected, not a reason to hold the workflow back.
-
-## Checklist
-
-The mise-fy isn't done until every box is accounted for:
-
-- [ ] Inventoried existing tool/env/task/hook/CI mechanisms
-- [ ] `mise.toml` `[tools]` covers all runtimes; old version files removed
-- [ ] Lazy/uncommon tools placed by the decision order in [`tools.md`](tools.md#lazy-install-for-uncommon-tools)
-- [ ] Lockfile decision made (`mise.lock`, plus anything `mise lock` writes beside it, committed if enabled); an older lockfile revision upgraded (`mise lock --upgrade`) with `min_version` raised to
-      match; `lockfile_platforms` set and `mise lock --check` passing as the `mise-lock` commit gate
-- [ ] Prerequisites mise can't install declared as `[doctor.checks]`, run first by setup
-      ([`reference-setup-and-patterns.md`](reference-setup-and-patterns.md#prerequisite-checks))
-- [ ] `[env]` replaces `.envrc`/manual exports; secrets policy applied; shell `${VAR:-default}` fallbacks converted to `{ default = ... }`.
-- [ ] `.env` files have one loader, no committed file holds a secret, and the user chose any rework of the loading ([`env-and-secrets.md`](env-and-secrets.md#audit))
-- [ ] Secret redaction applied
-- [ ] Tasks migrated; lint/test/build runnable via `mise run`
-- [ ] Lanes respected: no fast-path task depends on `setup`; only a cached `deps` crosses
-      ([`reference-setup-and-patterns.md`](reference-setup-and-patterns.md#fast-path-vs-slow-path))
-- [ ] Bespoke file-watchers (nodemon/`--watch`/cargo-watch) replaced by `mise watch` + `sources` (`watchexec` pinned if used), or by a daemon's `watch` for a background server
-- [ ] Local services run as `[daemons]` behind the `dev:*` tasks, and the app reads their connection env ([`dev.md`](dev.md#checklist))
-- [ ] Pre-commit hooks configured, and have a CI counterpart.
-- [ ] `.config/` layout applied: `hk.pkl`, linter configs, and the setup stamp live under `.config/`, not the repo root
-      ([`hk.md`](hk.md#linter-config-lives-in-config-default)). Auditing an existing repo: 3+ relocatable configs at root → suggest migrating (non-blocking).
-- [ ] Retrospective lint run (`mise run check --all`) and existing debt triaged or cleared
-- [ ] CI uses `jdx/mise-action` and runs the same tasks
-- [ ] CI auto-fix variant decided: report-only by default; opt-in write-access variant raised interactively or suggested without blocking when autonomous
-      ([`ci/github.md`](ci/github.md#optional-auto-fix-prs))
-- [ ] `mise.local.toml` git-ignored; `mise run setup` works in a fresh clone with no `mise trust` step
-- [ ] `mise doctor` clean; fresh-clone smoke test passes
-- [ ] README + AGENTS.md/CLAUDE.md onboard a human and an agent per [`docs.md`](docs.md) (install, setup, run-via-mise + discovery, hk if used, how to extend).
-- [ ] Old managers (asdf/direnv/pre-commit/etc.) removed once verified
-
-## Docs:
-
-- [configuration](https://mise.jdx.dev/configuration.html)
-- [faq](https://mise.jdx.dev/faq.html)
+- [ ] Every runtime in `[tools]`, pinned by policy; old version files gone (once verified); lazy tools placed
+- [ ] `mise.lock` and its sidecars committed, current revision, `lockfile_platforms` set, `mise-lock` gate in hk
+- [ ] Prerequisites as `[doctor.checks]`, run first by setup
+- [ ] `[env]` replaces `.envrc` and exports; shell `${VAR:-default}` fallbacks become `{ default = … }`; secrets redacted; `.env` files pass the [env audit](env-and-secrets.md#audit)
+- [ ] Tasks migrated; lanes respected (only a cached `deps` crosses); watchers replaced
+- [ ] Services as `[daemons]` behind the `dev:*` tasks ([`dev.md`](dev.md))
+- [ ] hk with a CI counterpart; `hk.pkl`, linter configs and the setup stamp under `.config/`
+- [ ] Retrospective lint run or handed over
+- [ ] CI on `jdx/mise-action`, same tasks; auto-fix variant decided ([`ci/github.md`](ci/github.md#optional-auto-fix-prs))
+- [ ] `mise.local.toml` git-ignored; fresh-clone smoke test passes with no `mise trust` step
+- [ ] README and AGENTS.md per [`docs.md`](docs.md)
