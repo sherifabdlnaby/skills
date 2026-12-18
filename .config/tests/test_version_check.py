@@ -173,6 +173,18 @@ class VersionCheckTest(unittest.TestCase):
         self.run_task(fix=True)
         self.assertEqual(self.versions(ROOT_MANIFESTS), ["1.2.9", "1.2.9", "1.2.9"])
 
+    def test_fix_aligns_manifest_only_mismatch_without_content_change(self):
+        self.write(
+            ROOT_MANIFESTS[2],
+            manifest("root", "1.2.9", skills=["./skills/"], hooks="./hooks/hooks.json"),
+        )
+        self.commit("bump antigravity only")
+        self.assertEqual(self.run_task().returncode, 1)
+        self.assertEqual(self.run_task(fix=True).returncode, 0)
+        self.assertEqual(self.versions(ROOT_MANIFESTS), ["1.2.9", "1.2.9", "1.2.9"])
+        self.commit("align")
+        self.assertEqual(self.run_task().returncode, 0)
+
     def test_nested_plugin_change_bumps_both_plugins(self):
         self.write("skills/nested/SKILL.md", "changed\n")
         self.commit("change")

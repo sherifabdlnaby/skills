@@ -44,7 +44,7 @@ Then install `sheriff` from the plugin list in Codex.
 </details>
 
 <details>
-<summary>Antigravity</summary>
+<summary><img src="https://unpkg.com/@lobehub/icons-static-svg@1.106.0/icons/antigravity-color.svg" alt="" width="16" height="16" /> Antigravity</summary>
 
 ```bash
 agy plugin install https://github.com/sherifabdlnaby/skills

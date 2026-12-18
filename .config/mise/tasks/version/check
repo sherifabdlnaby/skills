@@ -64,7 +64,15 @@ for r in $roots; do
   done
 
   [ -n "$base" ] || {
-    [ -z "$split" ] || { echo "❌ $label: versions differ (${versions[*]}), every manifest must match" >&2; fail=1; }
+    if [ -n "$fix" ] && [ -n "$split" ]; then
+      for i in "${!manifests[@]}"; do
+        [ "${versions[$i]}" = "$highest" ] || set_version "${manifests[$i]}" "$highest"
+      done
+      echo "⬆️  $label: aligned → $highest"
+    elif [ -n "$split" ]; then
+      echo "❌ $label: versions differ (${versions[*]}), every manifest must match. Fix: mise run version:check --fix" >&2
+      fail=1
+    fi
     continue
   }
 
@@ -79,8 +87,12 @@ for r in $roots; do
   fi && changed="" || changed=1
   was="$(git show "$base:$m" 2>/dev/null | jq -r .version 2>/dev/null || echo "")" # empty ⇒ new manifest, counts as bumped
 
-  if [ -n "$fix" ] && [ -n "$changed" ] && [ -n "$was" ]; then
-    new="$(max "$highest" "$(bump "$was" "$part")")"
+  if [ -n "$fix" ] && { { [ -n "$changed" ] && [ -n "$was" ]; } || [ -n "$split" ]; }; then
+    if [ -n "$changed" ] && [ -n "$was" ]; then
+      new="$(max "$highest" "$(bump "$was" "$part")")"
+    else
+      new="$highest"
+    fi
     updated=""
     for i in "${!manifests[@]}"; do
       if [ "${versions[$i]}" != "$new" ]; then
