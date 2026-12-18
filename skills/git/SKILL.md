@@ -48,6 +48,7 @@ Commands here are the usual call, not the tool's surface: `--help` and the curre
 - **Run `git range-diff ORIG_HEAD...HEAD` after every rebase and before every force-push**, also after a clean one. A commit that vanished or a diff you cannot explain is an error in the rebase: fix
   it or stop. (why: a resolution drops lines easily, and `rerere` replays an old one without stopping.) When `ORIG_HEAD` has moved, the old tip is `<branch>@{1}` in the reflog.
 - **After a merge**, `git diff HEAD^1 HEAD` is what came in. Every line should trace to the other side, and a new caller of code you changed still works.
+- **Finish a conflict non-interactively:** `GIT_EDITOR=true git rebase --continue` or `GIT_EDITOR=true git merge --continue`.
 - **Force-push only with `--force-with-lease`.**
 
 ## A check that is stuck
@@ -57,7 +58,8 @@ resort, costing a full CI run and putting a new SHA on the branch.
 
 - **Approvals are at stake.** Read the ruleset first: `gh api repos/<OWNER/REPO>/rules/branches/<base> --jq '.[]|select(.type=="pull_request").parameters.dismiss_stale_reviews_on_push'`. On `true` the
   push may drop the approvals: say so and let the user decide before you push.
-- `git commit --allow-empty -m "Retrigger CI"`, then check that `git show --stat HEAD` names no file (a hook can add one). Tell the user in chat.
+- `git commit --allow-empty -m "Retrigger CI"` (never `--no-verify`), then check that `git show --stat HEAD` names no file. If a hook staged a rewrite, run `git reset --soft HEAD~1` and handle the
+  rewrite as its own commit. Tell the user in chat.
 
 ## Always
 

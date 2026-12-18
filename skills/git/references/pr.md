@@ -21,8 +21,9 @@ count you worked out yourself is not stated. A stated count goes into every titl
 
 ## Attach a picture or a video
 
-`--attach <file>` on `gh pr create`, `gh pr edit` and `gh pr comment` uploads a local file. Do not commit the file. Write `![alt text](./shot.png)` in the body file where you want it, attach the same
-path, and `gh` swaps in the URL. A failed upload still creates the PR: read the URL before you run create again. Leave a margin of the page around the subject of a screenshot.
+`--attach <file>` on `gh pr create`, `gh pr edit` and `gh pr comment` uploads a local file
+(`gh pr create --draft --assignee @me --body-file /tmp/pr-body.md --attach ./before.png --attach ./after.png`). Do not commit the file. Write `![alt text](./shot.png)` in the body file where you want
+it, attach the same path, and `gh` swaps in the URL. A failed upload still creates the PR: read the URL before you run create again. Leave a margin of the page around the subject of a screenshot.
 
 ## Description
 

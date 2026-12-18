@@ -12,7 +12,7 @@ it.
 - A conflict (exit 3) stops part-way up, and the branches below are already rewritten: their old tips are `<b>@{1}`.
 
 **By hand**, bottom-up in one turn: rebase each branch onto its new parent (`--onto` when the PR below was merged), verify, force-push and retarget its base. The skill's rebase rules apply to each
-one.
+one (snapshot `<branch>-bk ORIG_HEAD` on conflicts, `range-diff`, `--force-with-lease`).
 
 ## After `gh stack submit`
 

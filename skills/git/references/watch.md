@@ -4,8 +4,8 @@ Wait for a PR's CI, reviews and comments, and react when something changes. Neve
 
 **Your harness has a PR-watch tool** (e.g. T3 Code's `watch_pull_request`)? Use it: it wakes you on events and costs no turns. Only [Draft PRs](#draft-prs) still applies.
 
-Else use `scripts/pr-watch.py` in this skill's folder. It polls, and prints only what changed since its last run. One of these three commands fits almost always; for anything else, `--help` lists the
-flags.
+Else use `scripts/pr-watch.py` in this skill's folder. Never read its source; `--help` lists every flag. It polls and prints only what changed since its last run. One of these three commands fits
+almost always:
 
 ```
 python3 <git-skill-dir>/scripts/pr-watch.py watch --pr <N> --repo <OWNER/REPO> --watcher <id> [--max-total <s>] \
