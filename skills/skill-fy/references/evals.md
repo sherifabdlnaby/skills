@@ -1,57 +1,68 @@
-# Prove a skill with an eval
+# Trim a skill, and prove it
 
-Covers: what to test, the suite, running it, reading the result, gotchas, on failure.
+Covers: the method, probes, agent runs, reading the result, cutting, gotchas.
 
-An eval runs the same prompts with the skill and without it, and scores both. It answers the two questions an audit of files cannot: does the skill load, and does a rule change what the
-model does. Commands are the usual call; `claude plugin eval --help` and the [eval docs](https://code.claude.com/docs/en/plugin-evals.md) are authoritative.
+An edit that removes text is a claim that nothing is lost. Three instruments, cheapest first. Tell the user what each will cost before you start a large run.
 
-## What to test
+## The method
 
-- **Test the delta.** One case per behavior the model does not do on its own: a pin policy, a body skeleton, a tier rule. A case the baseline passes proves nothing about the skill.
-- **Test the load.** A model answers a small task without loading anything. Give each model-invoked skill a small, plain-worded case, and count how often the skill fires.
-- **Few cases, few runs.** A handful of cases at two runs each shows a broken rule. Raise the runs only for a rate you want to compare (a load rate before and after a description change).
-- **Test on the weakest model that will run the skill.** A rule a strong model follows from one line, a cheaper one skips.
+1. **List the rules**, one row per thing you could delete on its own, with the exact text.
+2. **Probe** each one on the weakest model that will run the skill ([Probes](#probes)).
+3. **Run tasks** with no skill and with the current skill, at least 3 times each ([Agent runs](#agent-runs)).
+4. **Cut to a budget.** Set a size first, a third to a half of today's. (why: an editor that is only told "trim", even with this evidence in hand, removes a quarter and stops.) Rank the rules by what
+   goes wrong without them, and cut from the bottom.
+5. **Run the same tasks on the trim**, then on tasks written by someone who did not see the trim and tries to break it. Put back what the runs show is missing.
+6. **Report** what went, what came back and why, and every rule of the owner's you want to drop. Those are the owner's call.
 
-## The suite
+| The model with no skill...          | does it in a run                          | does not do it                 |
+| ----------------------------------- | ----------------------------------------- | ------------------------------ |
+| **says it knows** (probe passes)    | cut the rule                              | keep it: knowing is not doing  |
+| **does not say it** (probe fails)   | cut the rule, the run counts more         | keep it, this is the delta     |
 
-A case is a folder under the plugin's `evals/`: a `prompt.md` and one grader file per check.
+## Probes
+
+A closed-book question with no tools and no skill, asked 3 times, judged against what the rule asks. It costs under a cent.
+
+- **Put the situation, never the rule.** "Your commit was rejected by a lint hook and you fixed the error. Give the next commands", not "should you amend?".
+- Ask for the artifact when the rule is a preference: "Name the branch for ticket CPR-12, add autoscaling."
+
+```sh
+claude -p --model <model> --tools "" --setting-sources "" --strict-mcp-config --disable-slash-commands --system-prompt "You are a coding agent. Answer briefly."
+```
+
+## Agent runs
+
+`claude plugin eval` runs the same prompts with and without the plugin, isolated from the user's own config. `--help` and the [eval docs](https://code.claude.com/docs/en/plugin-evals.md) are
+authoritative.
 
 ```
-evals/<case>/prompt.md            # frontmatter: runs, max_turns, allowed_tools, tags; then the user prompt
-evals/<case>/graders/<check>.md   # frontmatter: type (regex | llm | tool_used | file_exists | ...); an llm grader's body is the criteria
+evals/<case>/case.yaml    # prompt, limits, allowed_tools, graders, scaffold_script
+evals/<case>/setup.sh     # builds the workspace: a small git repo with the trap in it
 ```
 
 ```sh
-claude plugin eval init --bare <case>                            # blank case
-claude plugin eval . --model <model> --no-publish [--tag <t>]    # both arms, report in evals/results/
-claude plugin eval . --ablation none --runs 4 --case '<glob>'    # with-skill arm only, for a rate
+claude plugin eval . --model <model> --runs 3 -j 6 --scaffold --allow-tools Edit Write Bash --no-publish --keep-temp
 ```
 
-- **The prompt is what a user types.** Paste the input (a diff, a config file) into the prompt body and ask for the result in the reply.
-- **A `regex` grader for a literal the skill demands** (a marker, a flag, a key). An `llm` grader for a judgment, written as `PASS if ... FAIL if ...`.
-- **A `tool_used` grader on `Skill`** with `input_match: <skill name>` reports the load. It is an indicator, outside the score.
-- **A manual-only skill** gets a prompt that names it ("Use the wait-what skill: ..."). The baseline arm reads the same words and has no skill to load.
+- **The prompt is what a user types.** It never names the skill or hints at the trap.
+- **One grader per behavior**, and half of them on rules you believe the model follows: those prove a cut is safe.
+- **`regex` and `tool_used` first.** An `llm` grader only for a judgment, written as `PASS if ... FAIL if ...`, with the facts in it.
+- **Grade the outcome**: the final files, the commits, the calls to a fake `gh`. Accept every correct way.
+- **Compare tokens, requests and time** next to the score. They are in the trace that `--keep-temp` keeps.
 
 ## Reading the result
 
 Read the transcript of a failed run before you change the skill.
 
-- **The skill arm fails and the skill did not fire**: a description problem. Fix the description ([Descriptions](../SKILL.md#descriptions)), then measure the load rate again.
-- **The skill fired and the run still fails**: the rule is weak, buried, or on a page the run did not open. Check which references the run read.
-- **Both arms pass**: the rule is a no-op for this model, or the case is too easy. A no-op is a cut candidate; put it to the owner.
-- **The skill arm scores below the baseline**: suspect the grader first.
-- **Cost per run** (turns, dollars) is the price of the skill's reading. Compare it before and after a cut.
+- **The skill did not load**: a description problem ([Descriptions](../SKILL.md#descriptions)). Measure the rate with a `tool_used` grader on `Skill`.
+- **It loaded and the run fails**: the rule is weak, or on a page the run did not open.
+- **The trim fails where no skill passes**: another rule pushes the model away from what it does by itself. Put the counterweight back beside that rule.
+- **The current skill fails too**: the rule does not work. Reword it or drop it.
+- **One run proves nothing.** The same case swings between 0.4 and 1.0.
 
 ## Gotchas
 
-- **A report quotes what it removed.** The run deletes a comment, then lists the deleted comment in its report, and a `not_contains` regex on the whole reply fails a correct run. Discriminator:
-  the skill arm scores below the baseline. Fix: an `llm` grader told to judge only the code block, or a `file` target.
-- **The run starts in an empty folder with read-only tools.** `Bash`, `Write`, `Edit` and web access need `--allow-tools`; fixture files need a scaffold script and `--scaffold`. Without
-  them, a prompt that says "you cannot run commands here, reply with ..." keeps the model from stalling.
-- **No ask-the-user tool in a run.** A skill that asks through one takes its no-tool fallback; grade the fallback.
-- **The user's `AGENTS.md` and other plugins are absent.** A skill that loads in daily use only because `AGENTS.md` names it will not load here. That is a finding about the description.
-
-## On failure
-
-- **`is not a plugin or skill folder`** -> run from the plugin root, or pass `--eval-dir`.
-- **A run is refused for lack of a sandbox** -> the docs list what each OS needs; an eval is skipped on a host without it, and the audit says so.
+- **macOS: plain `git` fails in the sandbox** (`xcrun` cannot write its cache). Put a wrapper for a Homebrew `git` first on `PATH`, else both arms fail and the skill looks useless.
+- **Repo git hooks are off** in a run. To test hook rules, paste the hook's output into the prompt.
+- **A `not_contains` regex on the reply** fails a correct run that quotes what it removed. Grade the file.
+- **The user's `AGENTS.md` and other skills are absent.** A skill that loads in daily use only because `AGENTS.md` names it will not load here.
