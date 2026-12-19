@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Rebase snapshot guard.
 
-Enforces the git skill's conflict rule (references/rebase.md): once a rebase has
+Enforces the git skill's conflict rule (SKILL.md): once a rebase has
 stopped on a conflict, snapshot the pre-rebase tip (`git branch <branch>-bk
 ORIG_HEAD`) before the first move of the resolution. Wired to the pre-shell hook
 (PreToolUse:Bash / beforeShellExecution). While a rebase is in progress and no
@@ -146,7 +146,7 @@ def main():
         data,
         (
             f"Rebase snapshot guard: a rebase is stopped on `{branch}` and no snapshot "
-            "exists. Per the git skill (references/rebase.md), snapshot the pre-rebase "
+            "exists. Per the git skill (SKILL.md), snapshot the pre-rebase "
             "tip first, then rerun:\n\n"
             f"  git branch {branch}-bk ORIG_HEAD && {command}\n\n"
             "ORIG_HEAD is overwritten by the next reset, merge or pull; the snapshot "
