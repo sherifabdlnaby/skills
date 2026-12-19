@@ -12,185 +12,114 @@ metadata:
 
 # skill-fy
 
-A skill encodes ideas and patterns, sometimes prescriptions if the user explicitly asked for this.
+A skill carries what the model would not reliably do on its own: the owner's preferences, house conventions, gotchas, and tool knowledge that is niche, internal, or newer than its training.
+Everything else costs tokens on every load.
 
-Everything below is a default with an intent behind; You're allowed to deviate only after stating why it would be better than the default.
-Don't copy an example's shape verbatim into a skill it doesn't fit just to follow.
+The rules below are defaults with an intent. Deviate when you can say why it is better. The owner decides: give them a draft, put every shaping call to them, and expect them to cut it down to what
+they mean.
 
-**Two modes:**
-
-1. **Scaffold** and write the first version of a new skill.
-2. **Skill-fy** an existing skill: audit it against the doctrine below, trace how an agent reads it, transform it on approval.
-
-Both give the user a draft unless asked otherwise. Build it talking with the user, expect the user to hand edit parts, A skill gets good when its owner cuts it down to what they actually mean.
-
-## How to use this skill
-
-The skill uses progressive disclosure: each mode routes to a `references/` file holding the procedure.
-Read the matching one **before** planning or acting, not after. SKILL.md alone is not enough.
+Read the matching reference below before you plan or act (local references are eager; online links are lazy and `--help` or current docs win when reality disagrees).
 
 **Versions.** Checked against Claude Code 2.1.332 on 2026-11-28.
 
 ## Router
 
-**Scaffold a new skill, or add a reference page to one** -> [`references/scaffold.md`](references/scaffold.md)
-Intake, invocation decision, layout, the skeletons, frontmatter, build order (description last), reference-page shapes (commands, inventory, on-failure), the trace before review.
-
-**Skill-fy an existing skill** (audit + transform) -> [`references/skill-fy.md`](references/skill-fy.md)
-Inventory, the trace (one walk per task, a verdict per hop), findings with disagreements, convert on approval, the checklist. References every doctrine section below.
-
-**Prove a skill, or settle whether a rule earns its place** (eval) -> [`references/evals.md`](references/evals.md)
-What to test (the delta, the load), the case and grader files, the with/without run, reading a failed run, grader traps.
-
-**Tune a description** -> [Descriptions](#descriptions) below, then measure its load rate per [`references/evals.md`](references/evals.md).
+- **Write a new skill, or add a page to one** -> [`scaffold.md`](references/scaffold.md)
+- **Audit a skill, and transform it on approval** -> [`skill-fy.md`](references/skill-fy.md)
+- **Trim a skill empirically, or prove a rule or description** (probes, agent runs, load rate) -> [`evals.md`](references/evals.md)
 
 ## Doctrine
 
-### Encode the delta, not the whole manual
+### Define your concepts
 
-Rely on the model's world knowledge. A skill carries the practices, gotchas, and conventions the model wouldn't apply on its own, usually from user's experience and observed gotchas.
-Enumerating a tool's features duplicates pretraining and rots as the tool moves.
+A skill is read by agents mid-task and edited by humans. Never weave important concepts, patterns, or meta-rules into scattered prose without defining them first.
 
-### Examples, and overfitting
+- **Name and define the model upfront.** Give the skill's core concepts (e.g. rule levels, "skip", "fast path", "Human Note") their own named section or an explicit definition line before rules cite
+  them.
+- **Make meta-rules explicit.** If a skill uses internal rule IDs, markers, or conventions that must never leak into chat, commits, or PRs, define what they are and state the boundary in one visible
+  place, not buried in an unrelated bullet.
+- **No human intro in `SKILL.md`.** Background and onboarding for humans belong in `README.md`; `SKILL.md` stays operational while remaining scannable for a human reviewing it.
 
-Model world knowledge is usually underestimated:
-an example of something in pretraining (how to commit, how to open a PR) teaches the model nothing,
-and overfit the agent to one style; the skill overfits to today's case and rots. An example is good when:
+### Encode the delta
 
-- **Output must be consistent across runs.** The skill exists to make every run produce the same
-  shape: a PR-body skeleton, a scaffolded CI workflow, a config template. Show the exact template
-  (or ship it as an asset) and instruct to use it as verbatim as possible.
+- **Write what the model would miss.** Owner conventions, project choices, gotchas, and concrete clauses ("write to a temp path, then rename" changes code; "be crash-safe" alone does not).
+- **Do not assume every tool is known or current.** Ubiquitous, stable tools (`git`, `gh`, standard POSIX) are well represented in training weights and need little syntax caching. Fast-moving,
+  experimental, internal, or niche tools (`mise`, `hk`, `pitchfork`, custom CLIs) are thin or stale in training and need compact command caches, config shapes, and version-pinned gotchas.
+- **Keep counterweights together.** When one rule pushes the model away from a good default (e.g. "no speculative edge cases" suppressing crash safety), state the counterweight beside it.
+- **Examples earn their place** when output must match one exact shape across runs (a PR skeleton, a CI workflow, a config template: ship it in `assets/` and copy it verbatim) or when the model
+  reliably gets a syntax wrong. One verified example is enough.
+- **Evals are for proving and trimming, not every edit.** Use closed-book probes and behavioral runs when auditing or trimming a skill empirically ([`evals.md`](references/evals.md)), not as a
+  prerequisite for ordinary skill edits.
 
-- **The model demonstrably errors.** A syntax it reliably misses, a flag it invents or misuses, a check it runs unasked. Show the wrong and the right form; one verified case is usually enough.
+### Fast path vs slow path
 
-Otherwise state the rule and skip the example; the model knows the how.
+**Fast path** is work the skill runs many times a day. **Slow path** is one-time setup, installation, login, and error diagnosis.
 
-### Fast path
-
-A skill runs many times a day; its setup runs once. Setup and prerequisite checks stay outside the fast path.
-
-- **Assume, then act.** The tool is installed, the login is valid, the service is up. The first real command *is* the check; its failure routes to the slow path.
-- **Pre-checks the fast path never carries.** Each is a habit the model has, so the skill names it:
-  - tool present or version. Wrong: `which gh`, `gh --version`, then `gh pr create`. Right: `gh pr create`.
-  - login state. Wrong: `gh auth status`, then the call. Right: the call; its auth error names the fix.
-  - `--help` or the docs before a command the skill already shows. Wrong: read, then run. Right: run the cached call; read on a cache miss.
-- **The slow path lives behind a failure.** A reference page ends with an `On failure` block: symptom, quick fix, then a link into `setup.md` (one-time: install, auth, config) or `troubleshooting.md`
-  (diagnose), by scenario. Shape in [`scaffold.md`](references/scaffold.md#reference-pages).
-- **Cadence rules dependencies.** A fast-path step never waits on a slow-path one; it nags instead. (why: a skill that re-verifies its setup on every run pays the setup cost daily.)
+- **Assume, then act.** Never put prerequisite checks on the fast path (`which <tool>`, `<tool> --version`, `auth status`, or `--help` before a cached call). The first real command *is* the check.
+  State this in one line ("assume `<tool>` is installed and logged in; do not probe for it"), because agents probe by default.
+- **Slow path lives behind a failure.** Setup (`setup.md`) and diagnosis (`troubleshooting.md`) sit on their own pages, reached only from an `## On failure` section at the bottom of `SKILL.md`
+  or a reference page (never duplicated in the top `## Router`, where agents eagerly open them on fast-path runs).
+- **Cadence rules dependencies.** A fast-path step never depends on or waits for a slow-path step; nag instead.
 
 ### Commands as a cache
 
-A command in a skill is a cached lookup, not documentation. It saves the agent a `--help` on the usual call; it does not replace one.
+Command blocks in a skill are cached fast-path calls, not a manual.
 
-- **Show the fast path only.** A synopsis with the flags that matter, then examples of the usual calls, in one fenced block. Do not do a walkthrough of the tool. (why: an enumerated surface duplicates
-  pretraining and rots as the tool moves.)
-- **Declare the cache once.** SKILL.md carries one line: commands shown are the usual call, not the full surface; `--help` and current docs are authoritative. Not per block.
-  (why: doc voice reads as "the only way that exists"; the agent then tries variants of the cached call instead of reading `--help`.)
-- **A cache miss goes to the source.** A flag the block lacks, an error it did not predict, a version that behaves differently: read `--help` or the docs, then act. One read beats three guessed
-  variants.
-- **Synopsis over prose.** `gh pr create [--fill] [--base <branch>] [--draft]` teaches the shape in one line. The same in prose costs more and anchors to one call.
-- **One wide read beats many narrow ones.** When the task consumes a lot of state anyway (a PR's reviews, checks, and files; a project's tool versions), cache one piped command that gathers all of it
-  in a single call. Multi-line is fine; it must paste and run as one unit.
-- **Save the wide read, query it locally.** Write the output to a temp file once and `jq` it as questions come up. (why: each re-run is a round trip and a chance to drift; a file answers every
-  follow-up for free.)
-- **A wide read is not a pre-check.** It runs because the task needs the data, not to confirm the tool exists. The fast-path rule still holds.
+- **Declare the cache once in `SKILL.md`.** State that commands shown are the usual call, not the tool's full surface, and that `--help` and current docs win.
+- **Cache selectively.** Keep a command block for niche/fast-moving tools, the skill's own scripts, or a wide one-shot query saved to a temp file and queried with `jq`. Skip caching routine calls
+  for ubiquitous tools (`git`, `gh`) unless a specific flag or GraphQL batch saves multiple round trips.
+- **Synopsis over prose.** One compact synopsis teaches the shape faster than a paragraph and anchors less to a single call.
 
-### Environment
+### Progressive disclosure, linking, and versions
 
-A skill runs on more than one host/environment. Think along the following axes, declare the result, and do not probe for it.
+- **Everyday rules live in `SKILL.md`.** Each extra file read costs a round trip, so common tasks must not need a reference hop. Put larger, task-specific workflows in `references/`, and place each
+  rule on the page its task actually reads.
+- **Router entries** name fast-path tasks the agent is about to do: `**<Task>** -> [page.md](references/page.md)`. Add a short cue only when the filename alone is ambiguous. Keep slow-path or
+  secondary/audit-only pages (`setup.md`, `troubleshooting.md`, `rulebook.md`) out of top-of-file links; link them at the bottom under `## On failure` or the specific trigger that needs them so
+  everyday runs do not eagerly open them.
+- **Sideways links** connect reference pages wherever their rules touch. Link to the exact `#section` and say what lives there (e.g.
+  `[lane map](reference-setup-and-patterns.md#fast-path-vs-slow-path)`) so an agent landing on any page knows whether to hop.
+- **Online docs are lazy.** Local references are eager (read before planning); upstream doc links are lazy escape hatches for keys, flags, or fast-moving surfaces the page does not enumerate. Link
+  authoritative docs directly where a surface goes deeper (see `mise-fy` for the pattern).
+- **Cross-skill links use bold names**, never file paths into another skill's folder (`the **git** skill`, not `../git/SKILL.md`), because paths break when a skill is installed alone.
+- **Versions line.** Every skill that teaches an external or fast-moving tool carries a top-level `**Versions.** Checked against <tool> <version>[, ...] on <YYYY-MM-DD>.` line in `SKILL.md`
+  (updated only when actually verified against newer releases).
 
-- **Axes.**
-  - Network and sandbox (no network, no installs, read-only tree).
-  - System tools and services (a CLI, Docker, VPN, a running local service).
-- **Declare only when there is something to declare.** A skill that needs anything beyond the model and the filesystem ends SKILL.md with a `## Compatibility` section: a `Needs:` line, and a `Hosts:`
-  line with a verdict and reason per host. A skill with no needs has no section. Shape in the [skeleton](assets/SKILL-skeleton.md).
-- **Assume present** bail early on failure on a listed unsupported host. The goal is for the skill to fail gracefully and not get the agents into loops until they figure out they're in a sandbox.
+### Interactive vs unattended
 
-### Interactive vs autonomous
+A skill runs **interactive** (a human can answer in chat) or **unattended** (a cron, a trigger, an `/afk` run, or the user handed over the whole task).
 
-A skill runs with a human in the chat (interactive) or with nobody there (a cron, a trigger, an afk run). A step that asks or confirms blocks the second kind forever.
+- **Every ask needs an unattended answer.** Any skill with a step that asks or confirms includes a dedicated `## Unattended` section right before `## Compatibility`: what an unattended run does in
+  place of the ask (take the reversible option, or skip), and that open calls go in the final report.
+- **Omit `## Unattended`** if the skill never asks.
 
-- **Every ask has an unattended answer.** A skill with a "confirm with the user" step has an `## Unattended` section, before Compatibility: what the run does in place of the ask (the reversible
-  option, or nothing), and that the open call goes in the final report. Shape in the [skeleton](assets/SKILL-skeleton.md).
-- **A skill that never asks has no section.**
+### Compatibility
 
-### Progressive disclosure
+A skill runs across hosts and environments (network/sandbox boundaries, system CLIs, Docker, VPN, local services, host quirks).
 
-A small skill is one SKILL.md. When distinct tasks need distinct rules, SKILL.md becomes a router:
-cross-cutting, easily-missed doctrine stays in SKILL.md; each clear task's rules move to a `references/` page.
-
-Inline what every path needs; push down what only one path reads.
-Don't scaffold `references/` speculatively. Too many references means relying on the agent to pick the perfect one every time.
-
-**No intro for humans in SKILL.md.** The agent pays for it on every load; it goes in `README.md`.
-
-A router entry names the task the agent is about to do (not the topic), then gives a keyword-dense line of the page's contents so the agent picks without opening, e.g.:
-
-```markdown
-**Committing** -> [`references/commits.md`](references/commits.md)
-Pre-staging walk, message style, hook-failure handling, scoping, empty commits.
-```
-
-The router isn't the only path between pages: references link sideways to each other wherever their rules touch, so an agent landing on one page still finds the rest. Mechanics in
-[`scaffold.md`](references/scaffold.md#reference-pages).
-
-The split is right when the trace says so: each task loads its own few pages, no page is loaded by every task, none is loaded by no task. The trace lives in
-[`skill-fy.md`](references/skill-fy.md#2-trace).
-
-### Teach the reader how to read
-
-A routed skill tells its agent, in SKILL.md, how to consume it:
-
-- **Read the matching reference before planning or acting, not after.** Rules shape the plan; reading them late means redoing it. SKILL.md alone is not enough.
-- **At least one reference per task**; several tasks, several references, this forces the model to think what to pick.
-- **Local references eager, online links lazy.** Default to trusting model knowledge; go online only to learn more, or double check.
-- **Link the authoritative docs as the escape hatch**: when the tool moves fast or reality disagrees with the skill, check the current docs and changelog instead.
+- **Declare external needs in `## Compatibility`** at the end of `SKILL.md` using a `Needs:` line and a `Hosts:` line (verdict and reason per host).
+- **Assume declared tools are present**, and bail early on a listed unsupported host so agents do not loop trying to work around a sandbox.
+- **Omit `## Compatibility`** if the skill needs only the model and local filesystem.
 
 ### Voice
 
-Skill prose is direct doctrine written for a stranger agent mid-task, with no access to the conversation that authored it.
+Direct instructions for an agent mid-task, with no access to the conversation that wrote them.
 
-- **No bullshit**, no performative wording. Just concise/dense and direct instructions.
-- **Concise against your instincts.** A generated draft runs verbose and over-enumerated by default;
-  a skill is the opposite artifact: a distillate of few rules, each earning its context cost.
-  When coverage and concision fight, concision wins; world knowledge fills the gaps.
-- **Strip pass** after every draft: remove audience narration ("engineers often..."), authoring-session residue ("as discussed"), and rhetorical flourish. State the model and the instruction; keep a
-  why only as mechanism, not story.
-- **Bold lead-ins.** `**Rule.** mechanics.` One rule per bullet; pages stay scannable.
-- **Why as protection.** Attach `(why: ...)` where the reason stops a wrong move: "fixing" a deliberate choice, removing a needed workaround. Obvious whys are noise.
-- **Leading words.** Prefer one strong pretrained concept over a restated triad ("a *tight* loop" over "fast, deterministic, low-overhead").
-- **Rot-resistant.** Name the set, not its members (mark examples `e.g.`). Skip counts, versions, and file lists that rot; version-stamp only claims actually verified ("verified on X 1.2").
+- One rule per bullet with a **bold lead-in**. Add `(why: ...)` only where the reason prevents a wrong move.
+- Concise against your instincts: strip narration ("engineers often..."), session residue ("as discussed"), and filler.
+- Nothing that rots: name the set instead of enumerating members, and version-stamp only claims actually checked.
 
 ### Descriptions
 
-Written last, once the tasks are real. A model-invoked skill pays for its description in context every turn.
-A manual-only skill (`disable-model-invocation: true`) costs nothing, the user is its index; keep its description one neutral line without trigger phrasing.
-(why: some harnesses ignore the invocation-off flag, and a trigger-rich description auto-fires the skill anyway.)
-A skill that another skill loads stays model-invocable, with the same short neutral description: Claude Code's Skill tool refuses a manual-only skill even when another skill names it.
-Skills reach each other by name, never by a file path into another skill's folder; that path breaks when the skill is installed alone.
+Written last, once the tasks are real. Every turn pays for a model-invoked description.
 
-For model-invoked:
+- **The action leads, the identity follows.** "Load when asked to review a diff..." loads; "Review code against..." reads as a label and is skipped.
+- **A small task skips skills.** A skill that must load on small edits names the small case and what goes wrong without it ("also for a one-line fix"; "work done without it is sent back").
+- **Say when not to load** only for a common misfire.
+- **Manual-only** (`disable-model-invocation: true`): one neutral line, no trigger words (some harnesses ignore the flag). A skill loaded by another skill stays model-invocable, with the same short
+  neutral line.
 
-- **The action leads, the identity follows.** "Load when asked to review a diff..." loads; "Review code against the coding skill..." reads as a label and is skipped. (verified on Sonnet 5.5)
-- **A small task skips skills.** The model answers a one-line fix from its own defaults. A skill that must load there names the small case and what goes wrong without it ("also for a
-  one-line fix or a rename"; "work done without them is sent back").
-- **Measure the load rate**; two people arguing over a description are arguing over the model's default. [`references/evals.md`](references/evals.md).
-- **File globs can trigger in place of words.** Per the Claude Code docs, a `paths` key loads the skill when the model touches a matching file. Other hosts may not read the
-  key ([Frontmatter](references/scaffold.md#frontmatter)), so the description still carries the trigger.
-- **The listing is cut.** The harness truncates a long description and drops whole entries when the listing budget is spent, so the key use comes first.
+## Unattended
 
-- **Short, made of words attention snags on.** Concrete action verbs first: "Load when about to commit, branch, push..."
-- **Focus on triggering.** Only what makes an agent or user know to use the skill; don't enumerate what the skill does inside. Someone who merely knows some keywords should land on it.
-- **Say when not to load, only for common misfires.** A tool touched constantly earns its anti-trigger
-  ("don't load for routine use that isn't changing config"); a rare misfire doesn't earn the words.
-
-## Always applies
-
-Process floor for both modes; hold to it even when fixated on one task.
-
-1. **The owner decides.** Put every shaping call to the user; the audit argues, it does not overrule.
-2. **Trace before review.** Every draft and every audit walks the graph once ([`skill-fy.md`](references/skill-fy.md#2-trace)); an orphan page or a performative split never ships.
-3. **A disputed rule is settled by a run**, not by debate ([`evals.md`](references/evals.md)).
-4. **Strip pass, then description.** Voice strip over everything, then the description, last.
-5. **Copy shapes from the skeletons**, never retype them from prose. A copied file doesn't drift.
-6. **Give the user a draft** with a note on what you'd cut first.
+When nobody can answer or the user said "just do it": apply structural and factual fixes directly, preserve the owner's explicit rules, and list every shaping call or disagreement in the final
+report.
