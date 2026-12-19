@@ -14,9 +14,13 @@ metadata:
 
 The rules below are all you need when writing or changing code. Do not open any other file in this skill during normal coding.
 
-**Rule IDs stay inside the skills**: never in a commit, a PR, a comment, code or another doc. In chat, say what the rule asks, never the bare ID.
+## How rules work
 
-**To break a rule on purpose**, a firm one needs the owner's OK; any other needs it too, unless the user started the **afk-yolo** skill or left every decision to you. You never approve your own.
+- **Rule IDs (`M1`, `V3`, `C0`, …):** Stable codes shared by this skill and its companions (**no-comments**, **no-docs**, **no-tests**, **review**) so findings stay unambiguous. **IDs stay inside
+  the skills:** never write a rule ID in commits, PRs, code, comments, or docs; in chat, state what the rule asks instead of citing a bare ID.
+- **Levels and skips:** Breaking a rule on purpose is a **skip**, and an agent never approves its own. Rules marked `(firm)` protect against costly post-merge bugs and need the owner's (or a human
+  reviewer's) explicit OK to skip. Unmarked rules also need the owner's OK unless the user started the **afk-yolo** skill or left every decision to you.
+- **Human-review-ready:** The moment the owner gets work to review: opening a PR (a draft too), marking a draft ready, or saying the work is finished ([Human-review-ready](#human-review-ready)).
 
 ## Making changes
 

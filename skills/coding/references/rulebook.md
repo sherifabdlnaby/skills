@@ -1,11 +1,13 @@
 # Rulebook
 
-For a review or a cleanup of a diff. It adds to the rules in [SKILL.md](../SKILL.md): the levels, the rest of the rules, and the checks for comments and docs. A finding cites the rule's ID; a retired
-ID is never reused.
+Extended reference for review and cleanup skills (**no-comments**, **no-docs**, **no-tests**, **review**); normal coding uses [`SKILL.md`](../SKILL.md) alone. It adds the full levels table,
+extended code rules, and checkable comment and doc rules to [`SKILL.md#how-rules-work`](../SKILL.md#how-rules-work). Within a skill review, a finding cites its rule ID (never in chat, commits,
+code, or docs); a retired ID is never reused.
 
 ## Levels
 
-**How firm a rule is** follows what a breach costs after merge. A breach you keep on purpose is a **skip**, and an agent never approves its own.
+**How firm a rule is** follows what a breach costs after merge. A breach kept on purpose is a **skip**, and an agent never approves its own. **Slop** is comments, docs, tests, or code that break
+these rules.
 
 | Level       | Rules                                                                                                                        | A skip needs                                                               | **review** `loose`       | `balanced`                        | `strict`                   |
 | ----------- | ---------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- | ------------------------ | --------------------------------- | -------------------------- |

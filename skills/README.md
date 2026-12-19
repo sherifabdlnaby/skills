@@ -3,8 +3,8 @@
 What each skill costs an agent's context window. The [project README](../README.md) says what each one does.
 
 <p>
-  <img src="https://img.shields.io/badge/All%20SKILL.md-42%2C874%20tokens-2f80ed?style=flat-square" alt="All SKILL.md: 42,874 tokens" />
-  <img src="https://img.shields.io/badge/All%20Markdown-132%2C951%20tokens-2ea44f?style=flat-square" alt="All Markdown: 132,951 tokens" />
+  <img src="https://img.shields.io/badge/All%20SKILL.md-43%2C012%20tokens-2f80ed?style=flat-square" alt="All SKILL.md: 43,012 tokens" />
+  <img src="https://img.shields.io/badge/All%20Markdown-133%2C156%20tokens-2ea44f?style=flat-square" alt="All Markdown: 133,156 tokens" />
 </p>
 
 Token estimates use tiktoken's `o200k_base` encoding. `SKILL.md` is the entry prompt; the total adds every
@@ -17,7 +17,7 @@ than read, so they are left out.
 | [`ai-disclosure`](ai-disclosure/)                           |  `1,156` |  `1,156` |
 | [`ask-me`](ask-me/)                                         |    `437` |    `437` |
 | [`cicd-fy`](cicd-fy/)                                       |  `1,800` | `16,157` |
-| [`coding`](coding/)                                         |  `1,609` |  `3,319` |
+| [`coding`](coding/)                                         |  `1,747` |  `3,524` |
 | [`fast-feedback-mode`](fast-feedback-mode/)                 |    `433` |    `433` |
 | [`git`](git/)                                               |  `1,992` |  `5,433` |
 | [`grill-me`](grill-me/)                                     |     `61` |     `61` |
@@ -62,8 +62,8 @@ than read, so they are left out.
 | `cicd-fy`                    | [`references/publish.md`](cicd-fy/references/publish.md)                                           |   `630` |
 | `cicd-fy`                    | [`references/releases.md`](cicd-fy/references/releases.md)                                         | `1,299` |
 | `cicd-fy`                    | [`references/security.md`](cicd-fy/references/security.md)                                         |   `811` |
-| `coding`                     | [`SKILL.md`](coding/SKILL.md)                                                                      | `1,609` |
-| `coding`                     | [`references/rulebook.md`](coding/references/rulebook.md)                                          | `1,710` |
+| `coding`                     | [`SKILL.md`](coding/SKILL.md)                                                                      | `1,747` |
+| `coding`                     | [`references/rulebook.md`](coding/references/rulebook.md)                                          | `1,777` |
 | `fast-feedback-mode`         | [`SKILL.md`](fast-feedback-mode/SKILL.md)                                                          |   `433` |
 | `git`                        | [`SKILL.md`](git/SKILL.md)                                                                         | `1,992` |
 | `git`                        | [`references/pr.md`](git/references/pr.md)                                                         | `1,861` |
