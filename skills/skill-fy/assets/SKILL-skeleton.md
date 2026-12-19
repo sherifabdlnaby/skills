@@ -21,11 +21,17 @@ for it.>
 
 ## Router
 
+<!-- Fast-path task pages only; keep slow-path setup/troubleshooting or audit-only links at the bottom under ## On failure or their specific trigger. -->
+
 - **<A task the agent is about to do>** -> `references/<page>.md`
 
 ## Always applies
 
 <The everyday rules every task needs.>
+
+## On failure
+
+- **<Symptom or first-time setup>** -> `references/setup.md` or `references/troubleshooting.md`
 
 ## Unattended
 

@@ -57,7 +57,8 @@ A skill is read by agents mid-task and edited by humans. Never weave important c
 
 - **Assume, then act.** Never put prerequisite checks on the fast path (`which <tool>`, `<tool> --version`, `auth status`, or `--help` before a cached call). The first real command *is* the check.
   State this in one line ("assume `<tool>` is installed and logged in; do not probe for it"), because agents probe by default.
-- **Slow path lives behind a failure.** Setup (`setup.md`) and diagnosis (`troubleshooting.md`) sit on their own pages, reached from an `On failure` section at the bottom of a reference page.
+- **Slow path lives behind a failure.** Setup (`setup.md`) and diagnosis (`troubleshooting.md`) sit on their own pages, reached only from an `## On failure` section at the bottom of `SKILL.md`
+  or a reference page (never duplicated in the top `## Router`, where agents eagerly open them on fast-path runs).
 - **Cadence rules dependencies.** A fast-path step never depends on or waits for a slow-path step; nag instead.
 
 ### Commands as a cache
@@ -73,7 +74,9 @@ Command blocks in a skill are cached fast-path calls, not a manual.
 
 - **Everyday rules live in `SKILL.md`.** Each extra file read costs a round trip, so common tasks must not need a reference hop. Put larger, task-specific workflows in `references/`, and place each
   rule on the page its task actually reads.
-- **Router entries** name the task the agent is about to do: `**<Task>** -> [page.md](references/page.md)`. Add a short cue only when the filename alone is ambiguous.
+- **Router entries** name fast-path tasks the agent is about to do: `**<Task>** -> [page.md](references/page.md)`. Add a short cue only when the filename alone is ambiguous. Keep slow-path or
+  secondary/audit-only pages (`setup.md`, `troubleshooting.md`, `rulebook.md`) out of top-of-file links; link them at the bottom under `## On failure` or the specific trigger that needs them so
+  everyday runs do not eagerly open them.
 - **Sideways links** connect reference pages wherever their rules touch. Link to the exact `#section` and say what lives there (e.g.
   `[lane map](reference-setup-and-patterns.md#fast-path-vs-slow-path)`) so an agent landing on any page knows whether to hop.
 - **Online docs are lazy.** Local references are eager (read before planning); upstream doc links are lazy escape hatches for keys, flags, or fast-moving surfaces the page does not enumerate. Link

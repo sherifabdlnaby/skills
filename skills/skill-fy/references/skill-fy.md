@@ -19,8 +19,9 @@ Findings first, edits after the user picks. (why: the owner is the judge of thei
    - **Wrong**: a claim that is false or out of date today. Check it on the real tool, and check whether the `**Versions.**` line is missing or stale for fast-moving tools.
    - **Out of reach**: a rule on a page that the task which needs it never opens, a missing sideways `#section` link, a dead link, an orphan.
    - **Undefined concepts**: important patterns, terms, or meta-rules woven into prose without a clear upfront definition or named section ([Define your concepts](../SKILL.md#define-your-concepts)).
-   - **Waste**: rules obvious for ubiquitous tools, pre-checks on the fast path, lookups one `--help` gives on well-known CLIs, the same rule twice, two pages always loaded together, or a tiny task
-     split off `SKILL.md`. Do not flag cached syntax for niche, internal, or fast-moving tools as waste.
+   - **Waste**: rules obvious for ubiquitous tools, pre-checks on the fast path, lookups one `--help` gives on well-known CLIs, the same rule twice, two pages always loaded together, top-linking
+     a slow-path or audit-only page in `SKILL.md` so everyday runs eagerly load it, or a tiny task split off `SKILL.md`. Do not flag cached syntax for niche, internal, or fast-moving tools as
+     waste.
    - **Missing**: an ask with no `## Unattended` answer, an undeclared external need (`## Compatibility`), a missing slow-path split behind `On failure`, or missing lazy doc links for fast-moving
      surfaces.
    - **Voice**, last.
