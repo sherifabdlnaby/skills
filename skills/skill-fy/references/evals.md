@@ -21,7 +21,8 @@ An edit that removes text is a claim that nothing is lost. Three instruments, ch
 
 ## Probes
 
-A closed-book question with no tools and no skill, asked 3 times, judged against what the rule asks. It costs under a cent.
+A closed-book question with no tools and no skill, asked 3 times, judged against what the rule asks. It costs under a cent. Do not guess which rules are in training weights during an eval pass:
+probe them (about 4 in 10 rules a careful reader calls skill-only are already known).
 
 - **Put the situation, never the rule.** "Your commit was rejected by a lint hook and you fixed the error. Give the next commands", not "should you amend?".
 - Ask for the artifact when the rule is a preference: "Name the branch for ticket CPR-12, add autoscaling."

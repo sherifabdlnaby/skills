@@ -16,16 +16,18 @@ Findings first, edits after the user picks. (why: the owner is the judge of thei
    ```
 
 3. **List the findings**, worst first. Each one names the file, the line, and the change.
-   - **Wrong**: a claim that is false or out of date today. Check it on the real tool.
-   - **Out of reach**: a rule on a page that the task which needs it never opens, a dead link, an orphan.
-   - **Waste**: what the model does anyway, a check before the work, a lookup one `--help` gives, the same rule twice, two pages every task loads together, a page for a task so small that its rules
-     belong in SKILL.md.
-   - **Missing**: an ask with no unattended answer, an undeclared need.
+   - **Wrong**: a claim that is false or out of date today. Check it on the real tool, and check whether the `**Versions.**` line is missing or stale for fast-moving tools.
+   - **Out of reach**: a rule on a page that the task which needs it never opens, a missing sideways `#section` link, a dead link, an orphan.
+   - **Undefined concepts**: important patterns, terms, or meta-rules woven into prose without a clear upfront definition or named section ([Define your concepts](../SKILL.md#define-your-concepts)).
+   - **Waste**: rules obvious for ubiquitous tools, pre-checks on the fast path, lookups one `--help` gives on well-known CLIs, the same rule twice, two pages always loaded together, or a tiny task
+     split off `SKILL.md`. Do not flag cached syntax for niche, internal, or fast-moving tools as waste.
+   - **Missing**: an ask with no `## Unattended` answer, an undeclared external need (`## Compatibility`), a missing slow-path split behind `On failure`, or missing lazy doc links for fast-moving
+     surfaces.
    - **Voice**, last.
 
    Say which rules are the valuable ones and must stay. Where the owner's choice goes against this skill on purpose, mark it as a disagreement and not a defect. What the files cannot settle (does it
-   load, does this rule change anything) goes to a run, per [`evals.md`](evals.md).
+   load, does this rule change anything) goes to an empirical run, per [`evals.md`](evals.md).
 4. **Apply what the user picked**, structure before wording, and trace again after a structural move.
 5. **Verify**: every link and anchor resolves, and where there is an eval suite, both scores.
 
-Unattended, or when the user said "just do it": apply the findings, and list the owner's rules you would have asked about.
+Unattended handling follows [`SKILL.md`](../SKILL.md#unattended).

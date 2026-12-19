@@ -8,17 +8,24 @@ description: >
 
 # my-skill
 
-<The rules every task needs.>
+<One line on how to read this skill: read the matching reference before planning (local eager, online docs lazy); `--help` and current docs win. Assume <tool> is installed and logged in; do not probe
+for it.>
 
 <!-- Keep each part below only when this skill has the problem it solves. -->
 
-Commands here are the usual call, not the full surface: `--help` and the current docs win. Assume <tool> is installed and logged in, and do not probe for it.
+**Versions.** Checked against `<tool>` `<version>` on `<YYYY-MM-DD>`.
+
+## Concepts
+
+- **<Term or meta-rule>:** <One-sentence definition before any rule cites it.>
 
 ## Router
 
-Read the page for your task before you plan or act.
-
 - **<A task the agent is about to do>** -> `references/<page>.md`
+
+## Always applies
+
+<The everyday rules every task needs.>
 
 ## Unattended
 
