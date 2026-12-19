@@ -20,8 +20,9 @@ Load the **gh-stack** skill for the mechanics. These rules win over it:
 
 ## By hand
 
-Restack bottom-up in one turn: rebase each branch onto its new parent (`--onto` when the PR below was merged), verify, force-push, and retarget its base (`gh pr edit <num> --base <parent>`). The
-rebase rules in [`SKILL.md#rebase-merge-conflicts`](../SKILL.md#rebase-merge-conflicts) apply to each layer (snapshot `<branch>-bk ORIG_HEAD` on conflicts, `range-diff`, `--force-with-lease`).
+Restack bottom-up in one turn: rebase each branch onto its new parent (`--onto` when the PR below was merged), verify each branch with `git range-diff ORIG_HEAD...HEAD` before pushing (even after
+a clean rebase), force-push with `--force-with-lease`, and retarget its base (`gh pr edit <num> --base <parent>`). All rebase rules in
+[`SKILL.md#rebase-merge-conflicts`](../SKILL.md#rebase-merge-conflicts) apply to each layer, including snapshotting `<branch>-bk ORIG_HEAD` on conflicts.
 
 ## After `gh stack submit`
 

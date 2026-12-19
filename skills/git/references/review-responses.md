@@ -9,4 +9,4 @@
 5. Ask each person for a new review, also the one you pushed back on: `gh pr edit <num> --add-reviewer <login>`. Bots come back on their own.
 
 Replies and resolves go in one aliased mutation, passed as a file (`gh api graphql -F query=@round.graphql`). It is not atomic: read `errors[].path` to see what landed.
-A thread reply takes no picture: put it in a PR comment with `--attach`, and link to that.
+A thread reply takes no picture: put it in a PR comment with `--attach` ([`pr.md#attach-a-picture-or-a-video`](./pr.md#attach-a-picture-or-a-video)), and link to that.

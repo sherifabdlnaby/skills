@@ -4,7 +4,7 @@ What each skill costs an agent's context window. The [project README](../README.
 
 <p>
   <img src="https://img.shields.io/badge/All%20SKILL.md-46%2C262%20tokens-2f80ed?style=flat-square" alt="All SKILL.md: 46,262 tokens" />
-  <img src="https://img.shields.io/badge/All%20Markdown-134%2C586%20tokens-2ea44f?style=flat-square" alt="All Markdown: 134,586 tokens" />
+  <img src="https://img.shields.io/badge/All%20Markdown-134%2C629%20tokens-2ea44f?style=flat-square" alt="All Markdown: 134,629 tokens" />
 </p>
 
 Token estimates use tiktoken's `o200k_base` encoding. `SKILL.md` is the entry prompt; the total adds every
@@ -19,7 +19,7 @@ than read, so they are left out.
 | [`cicd-fy`](cicd-fy/)                                       |  `1,800` | `16,157` |
 | [`coding`](coding/)                                         |  `5,044` |  `5,044` |
 | [`fast-feedback-mode`](fast-feedback-mode/)                 |    `433` |    `433` |
-| [`git`](git/)                                               |  `1,992` |  `5,390` |
+| [`git`](git/)                                               |  `1,992` |  `5,433` |
 | [`grill-me`](grill-me/)                                     |     `61` |     `61` |
 | [`grilling`](grilling/)                                     |    `677` |    `677` |
 | [`mise-fy`](mise-fy/)                                       |  `2,474` | `43,819` |
@@ -66,8 +66,8 @@ than read, so they are left out.
 | `fast-feedback-mode`         | [`SKILL.md`](fast-feedback-mode/SKILL.md)                                                          |   `433` |
 | `git`                        | [`SKILL.md`](git/SKILL.md)                                                                         | `1,992` |
 | `git`                        | [`references/pr.md`](git/references/pr.md)                                                         | `1,861` |
-| `git`                        | [`references/review-responses.md`](git/references/review-responses.md)                             |   `260` |
-| `git`                        | [`references/stacks.md`](git/references/stacks.md)                                                 |   `546` |
+| `git`                        | [`references/review-responses.md`](git/references/review-responses.md)                             |   `283` |
+| `git`                        | [`references/stacks.md`](git/references/stacks.md)                                                 |   `566` |
 | `git`                        | [`references/watch.md`](git/references/watch.md)                                                   |   `731` |
 | `grill-me`                   | [`SKILL.md`](grill-me/SKILL.md)                                                                    |    `61` |
 | `grilling`                   | [`SKILL.md`](grilling/SKILL.md)                                                                    |   `677` |
