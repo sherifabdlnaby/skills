@@ -3,8 +3,8 @@
 What each skill costs an agent's context window. The [project README](../README.md) says what each one does.
 
 <p>
-  <img src="https://img.shields.io/badge/All%20SKILL.md-42%2C198%20tokens-2f80ed?style=flat-square" alt="All SKILL.md: 42,198 tokens" />
-  <img src="https://img.shields.io/badge/All%20Markdown-110%2C205%20tokens-2ea44f?style=flat-square" alt="All Markdown: 110,205 tokens" />
+  <img src="https://img.shields.io/badge/All%20SKILL.md-42%2C223%20tokens-2f80ed?style=flat-square" alt="All SKILL.md: 42,223 tokens" />
+  <img src="https://img.shields.io/badge/All%20Markdown-110%2C853%20tokens-2ea44f?style=flat-square" alt="All Markdown: 110,853 tokens" />
 </p>
 
 Token estimates use tiktoken's `o200k_base` encoding. `SKILL.md` is the entry prompt; the total adds every
@@ -19,7 +19,7 @@ than read, so they are left out.
 | [`cicd-fy`](cicd-fy/)                                       |  `1,800` | `16,157` |
 | [`coding`](coding/)                                         |  `2,067` |  `3,604` |
 | [`fast-feedback-mode`](fast-feedback-mode/)                 |    `433` |    `433` |
-| [`git`](git/)                                               |  `1,992` |  `5,433` |
+| [`git`](git/)                                               |  `2,017` |  `6,081` |
 | [`grill-me`](grill-me/)                                     |     `61` |     `61` |
 | [`grilling`](grilling/)                                     |    `677` |    `677` |
 | [`mise-fy`](mise-fy/)                                       |  `1,340` | `20,788` |
@@ -65,11 +65,12 @@ than read, so they are left out.
 | `coding`                     | [`SKILL.md`](coding/SKILL.md)                                                                      | `2,067` |
 | `coding`                     | [`references/rulebook.md`](coding/references/rulebook.md)                                          | `1,537` |
 | `fast-feedback-mode`         | [`SKILL.md`](fast-feedback-mode/SKILL.md)                                                          |   `433` |
-| `git`                        | [`SKILL.md`](git/SKILL.md)                                                                         | `1,992` |
+| `git`                        | [`SKILL.md`](git/SKILL.md)                                                                         | `2,017` |
 | `git`                        | [`references/pr.md`](git/references/pr.md)                                                         | `1,861` |
 | `git`                        | [`references/review-responses.md`](git/references/review-responses.md)                             |   `283` |
 | `git`                        | [`references/stacks.md`](git/references/stacks.md)                                                 |   `566` |
-| `git`                        | [`references/watch.md`](git/references/watch.md)                                                   |   `731` |
+| `git`                        | [`references/watch-flags.md`](git/references/watch-flags.md)                                       |   `576` |
+| `git`                        | [`references/watch.md`](git/references/watch.md)                                                   |   `778` |
 | `grill-me`                   | [`SKILL.md`](grill-me/SKILL.md)                                                                    |    `61` |
 | `grilling`                   | [`SKILL.md`](grilling/SKILL.md)                                                                    |   `677` |
 | `mise-fy`                    | [`SKILL.md`](mise-fy/SKILL.md)                                                                     | `1,340` |

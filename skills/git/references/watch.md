@@ -4,7 +4,8 @@ Wait for a PR's CI, reviews and comments, and react when something changes. Neve
 
 **Your harness has a PR-watch tool** (e.g. T3 Code's `watch_pull_request`)? Use it: it wakes you on events and costs no turns. Only [Draft PRs](#draft-prs) still applies.
 
-Else use `scripts/pr-watch.py` in this skill's folder. Never read its source; `--help` lists every flag. It polls and prints only what changed since its last run. One of these three commands fits
+Else use `scripts/pr-watch.py` in this skill's folder. **Never open or read `scripts/pr-watch.py`** (it is ~900 lines; this page and [`watch-flags.md`](watch-flags.md) are the complete contract).
+Open [`watch-flags.md`](watch-flags.md) only when the three commands below do not fit. It polls and prints only what changed since its last run. One of these three commands fits
 almost always:
 
 ```
