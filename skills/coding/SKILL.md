@@ -6,7 +6,7 @@ description: >
 license: MIT
 metadata:
   author: sherifabdlnaby
-  version: "0.11.0"
+  version: "0.11.1"
 ---
 
 
@@ -17,8 +17,8 @@ The rules below are all you need when writing or changing code. Do not open any 
 ## How rules work
 
 - **Rule IDs (`M1`, `V3`, `C0`, …):** Stable codes shared by this skill and its companions (**no-comments**, **no-docs**, **no-tests**, **review**) so findings stay unambiguous. **IDs stay inside
-  the skills:** never write a rule ID in commits, PR bodies or comments, code, code comments, or docs. In chat, always state what the rule asks in plain words instead of citing a bare ID (only a
-  structured **review** report rendered in chat may append `(<ID>)` after the plain-word explanation).
+  the skills:** never write a rule ID in commits, PR bodies or comments, code, code comments, docs, or ordinary chat replies (not even in parentheses like `(M2)` or `(C0)`). Always state what the
+  rule asks in plain words; only a structured **review** skill report rendered in chat may append `(<ID>)` after the plain-word explanation.
 - **Levels and skips:** Breaking a rule on purpose is a **skip**, and an agent never approves its own. Rules marked `(firm)` protect against costly post-merge bugs and need the owner's (or a human
   reviewer's) explicit OK to skip. Unmarked rules also need the owner's OK unless the user started the **afk-yolo** skill or left every decision to you.
 - **Human-review-ready:** The moment the owner gets work to review: opening a PR (a draft too), marking a draft ready, or saying the work is finished ([Human-review-ready](#human-review-ready)).
@@ -27,23 +27,30 @@ The rules below are all you need when writing or changing code. Do not open any 
 
 - `M1` **Guard at the boundary, trust inside** (firm): parse raw data into domain types where it enters; inside, no second validation and no nil check. Trimming, defaults or coercion that the spec
   does not ask for is new behavior, not a guard.
+- `M2` **Fix the type, don't silence it** (firm): no cast, `any`, or type-ignore suppression to hide a type error.
 - `M3` **Migrate callers, then delete the old API** (firm): in the same change, its settings, docs and helpers too, when no external user depends on it. No shim kept "just in case".
 - `M4` **Converge, don't replay** (firm): an operation is safe to run twice, or after a crash at any point. Write a file to a temp path, then rename it into place.
 - `M5` **Separate before you serialize** (firm): concurrent writers get their own file, key or branch; add a lock only when one shared target is a real invariant.
 - `M17` **Derive state, don't sync it** (firm): compute a value from its source, no second copy kept up to date by hand.
+- `M6` **Simple and idiomatic**: fit the existing system, and use the helper that exists.
 - `M7` **Subtract before you add**: the smallest diff that solves it, and remove what the change makes dead, a layer that now only forwards too.
+- `M8` **Do not overfit** a new system to the cases in this chat.
 - `M9` **Speculative edge cases need buy-in** (firm): for an unlikely race, collision or security case, write no code. Tell the user the concrete failure, how likely it is, and what the code costs.
 - `M10` **One home per fact**: a string, a threshold or a list of supported values is written once, and help texts, error messages and other callers derive from it.
+- `M11` **Separation of concerns**: split where parts change for different reasons.
 - `M12` **Duplication over the wrong abstraction**: one home is for facts, not for code that only looks alike. Two similar blocks may stay two, and a helper that needs a `mode` flag for its callers is
   the wrong one.
 - `M13` **Extend along the promised axis**: at the third case of a variant the code switches on (a format, a provider), shape the code so the fourth is one more row.
+- `M14` **Don't name a general structure after its first occupant.**
+- `M15` **Minimize reader load**: inline a wrapper with one caller and a layer that only forwards; early returns over nesting.
 - `M16` **A refactor is its own commit**, apart from the feature.
 
 ## Debugging and verifying
 
 - `V1` **Fix the root cause**, in the layer that owns the behavior, not in the caller that noticed it. **Look for other instances of the pattern**, list them in the reply, and ask before you fix them.
-- `V3` **Prove it on the real artifact** (firm): run the feature or the command and read the value. When a check passes too easily, suspect the check. Report a measured number with its run count and
-  spread, after you ruled out errors and skipped work.
+- `V2` **Attack the premise**: when two fixes that share an assumption fail the same check, test the assumption before a third.
+- `V3` **Prove it on the real artifact** (firm): run the feature or the command and read the value. When a check passes too easily, suspect the check.
+- `V6` **Explain the number**: name what limits a measured number and rule out errors, skipped or cached work, and noise. Report run count and spread.
 - `V5` **Suggest an automated check on a repeated correction**: a type, lint or check whose error names the fix; build it on the user's go.
 
 ## Tests
@@ -53,7 +60,10 @@ The rules below are all you need when writing or changing code. Do not open any 
 - `T2` **Cover the behavior change, and only that**: no test for a copy or config tweak, or for an input variant with no path of its own.
   **A bug fix gets a regression test you saw fail without the fix.**
 - `T3` **Deterministic** (firm): the test sets every input, the clock too.
+- `T4` **Lowest layer that shows it, few mocks**: mock only what is slow or not yours, shaped like the real thing.
+- `T5` **No change detectors**: no constant asserted to its value, exact copy, source grep, or check that deleted code stays deleted. Exact output is tested when it is the contract.
 - `T6` **One owner per contract**: add a row to the existing table in place of a near duplicate.
+- `T7` **No test-only seams** in production code.
 
 ## Comments
 

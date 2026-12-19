@@ -1,8 +1,9 @@
 # Rulebook
 
 Extended reference for review and cleanup skills (**no-comments**, **no-docs**, **no-tests**, **review**); normal coding uses [`SKILL.md`](../SKILL.md) alone. It adds the full levels table,
-extended code rules, and checkable comment and doc rules to [`SKILL.md#how-rules-work`](../SKILL.md#how-rules-work). Never write a rule ID in code, comments, commits, docs, or anything posted to
-GitHub; in chat, state what the rule asks in plain words (only a structured **review** report in chat may append `(<ID>)` after the plain-word explanation). A retired ID is never reused.
+test-checksum criteria, and checkable comment and doc rules to [`SKILL.md#how-rules-work`](../SKILL.md#how-rules-work). Never write a rule ID in code, comments, commits, docs, anything posted to
+GitHub, or ordinary chat replies (not even in parentheses like `(M2)`): state what the rule asks in plain words; only a structured **review** skill report rendered in chat may append `(<ID>)`
+after the plain-word explanation. A retired ID is never reused.
 
 ## Levels
 
@@ -17,19 +18,7 @@ these rules.
 
 On someone else's PR, a `C0` breach is raised at every level and never blocks.
 
-## More rules for code
-
-- `M2` **Fix the type, don't silence it** with a cast or an ignore.
-- `M6` **Simple and idiomatic**: fit the existing system, and use the helper that exists.
-- `M8` **Do not overfit** a new system to the cases in this chat.
-- `M11` **Separation of concerns**: split where parts change for different reasons.
-- `M14` **Don't name a general structure after its first occupant.**
-- `M15` **Minimize reader load**: inline a wrapper with one caller and a layer that only forwards; early returns over nesting.
-- `V2` **Attack the premise**: when two fixes that share an assumption fail the same check, test the assumption before a third.
-- `V6` **Explain the number**: name what limits a measured number and rule out errors, cached work and noise. Report run count and spread.
-- `T4` **Lowest layer that shows it, few mocks**: mock only what is slow or not yours, shaped like the real thing.
-- `T5` **No change detectors**: a constant asserted to its value, exact copy, a grep of source, a check that deleted code stays deleted. Exact output is tested when it is the contract.
-- `T7` **No test-only seams** in production code.
+## Test review detail
 
 `T1` in detail: a test is a checksum when it asserts what a mock was told to return, computes the expected value with the code under test, snapshots what the code just wrote, or only checks that
 nothing throws. Pair a "never happens" test with a case where it does.
