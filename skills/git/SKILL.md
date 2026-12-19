@@ -7,7 +7,7 @@ license: MIT
 argument-hint: "[commit|branch|pr|attach|rebase|review|watch]"
 metadata:
   author: sherifabdlnaby
-  version: "0.6.3"
+  version: "0.6.4"
 ---
 
 # Git
@@ -22,7 +22,7 @@ tool's surface: `--help` and the current docs win. Assume `gh` is installed and 
 - **Open or update a PR**, its description, a picture on it -> [`pr.md`](references/pr.md)
 - **Stacked PRs** (mechanics: `gh stack`, restacking, `[n/N]` titles) -> [`stacks.md`](references/stacks.md)
 - **Answer review comments** on your PR -> [`review-responses.md`](references/review-responses.md). What each reply says is the **review** skill's call; load it too.
-- **Watch a PR's CI and reviews** -> [`watch.md`](references/watch.md)
+- **Watch a PR's CI and reviews** -> [`watch.md`](references/watch.md) (flags: [`watch-flags.md`](references/watch-flags.md); never read `scripts/pr-watch.py` source)
 - **Review a PR, or your own work** -> the **review** skill.
 
 ## Commit
