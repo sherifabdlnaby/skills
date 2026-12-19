@@ -7,7 +7,7 @@ license: MIT
 argument-hint: "Skill-fy this skill | Audit this skill | Scaffold a skill <name>"
 metadata:
   author: sherifabdlnaby
-  version: "0.2.2"
+  version: "0.2.3"
 ---
 
 # skill-fy
@@ -56,7 +56,7 @@ A skill is read by agents mid-task and edited by humans. Never weave important c
 **Fast path** is work the skill runs many times a day. **Slow path** is one-time setup, installation, login, and error diagnosis.
 
 - **Assume, then act.** Never put prerequisite checks on the fast path (`which <tool>`, `<tool> --version`, `auth status`, or `--help` before a cached call). The first real command *is* the check.
-  State this in one line ("assume `<tool>` is installed and logged in; do not probe for it"), because agents probe by default.
+  State this near the top of `SKILL.md` ("assume `<tool>` is installed and logged in; do not probe for it"), not buried in `## Compatibility` at the bottom, because agents probe by default.
 - **Slow path lives behind a failure.** Setup (`setup.md`) and diagnosis (`troubleshooting.md`) sit on their own pages, reached only from an `## On failure` section at the bottom of `SKILL.md`
   or a reference page (never duplicated in the top `## Router`, where agents eagerly open them on fast-path runs).
 - **Cadence rules dependencies.** A fast-path step never depends on or waits for a slow-path step; nag instead.
@@ -66,14 +66,16 @@ A skill is read by agents mid-task and edited by humans. Never weave important c
 Command blocks in a skill are cached fast-path calls, not a manual.
 
 - **Declare the cache once in `SKILL.md`.** State that commands shown are the usual call, not the tool's full surface, and that `--help` and current docs win.
-- **Cache selectively.** Keep a command block for niche/fast-moving tools, the skill's own scripts, or a wide one-shot query saved to a temp file and queried with `jq`. Skip caching routine calls
-  for ubiquitous tools (`git`, `gh`) unless a specific flag or GraphQL batch saves multiple round trips.
+- **Cache selectively.** Keep a command block for niche/fast-moving tools, the skill's own scripts (link a compact flags reference and forbid reading the script source right in the `SKILL.md` router
+  line so agents do not open the script in parallel with the workflow page), or a wide one-shot query saved to a temp file and queried with `jq`. Skip caching routine calls for ubiquitous tools
+  (`git`, `gh`) unless a specific flag or GraphQL batch saves multiple round trips.
 - **Synopsis over prose.** One compact synopsis teaches the shape faster than a paragraph and anchors less to a single call.
 
 ### Progressive disclosure, linking, and versions
 
-- **Everyday rules live in `SKILL.md`.** Each extra file read costs a round trip, so common tasks must not need a reference hop. Put larger, task-specific workflows in `references/`, and place each
-  rule on the page its task actually reads.
+- **Everyday and task-time rules live in `SKILL.md`.** Each extra file read costs a round trip, and hiding coding- or task-time rules inside a bottom-linked reference drops adherence when agents
+  keep that file closed. Reserve bottom-linked rulebooks for audit-, review-, or cleanup-only checks, put larger task-specific workflows in `references/`, and place every rule on the page its task
+  actually reads.
 - **Router entries** name fast-path tasks the agent is about to do: `**<Task>** -> [page.md](references/page.md)`. Add a short cue only when the filename alone is ambiguous. Keep slow-path or
   secondary/audit-only pages (`setup.md`, `troubleshooting.md`, `rulebook.md`) out of top-of-file links; link them at the bottom under `## On failure` or the specific trigger that needs them so
   everyday runs do not eagerly open them.
