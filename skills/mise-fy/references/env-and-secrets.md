@@ -1,46 +1,35 @@
 # Env files and secrets
 
-Covers: safety, rules, the layout, the app as the loader, mise as the loader, where secrets live, fnox run by mise, audit, gotchas, on failure.
-
-For a project with more than one `.env` file, or with a secret to place: which files exist, the order they load in, what loads them, and where a secret lives. A **mode** is the name that picks the
-files and how the app behaves: `development`, `test` or `production`. Frameworks call it `NODE_ENV`, `RAILS_ENV` or `APP_ENV`; an app with no such variable gets `APP_MODE`. The `[env]` keys used here
-(`_.file`, `default`, `redact`) are in [`env.md`](env.md). Verified on mise 2026.12.6 and fnox 1.52.0; a line marked (docs) comes from the docs and did not run here.
+Which `.env` files exist, their order, what loads them, and where a secret lives. A **mode** picks the files and how the app behaves: `development`, `test`, `production`. Frameworks call it
+`NODE_ENV`, `RAILS_ENV`, `APP_ENV`; an app with none gets `APP_MODE`. Checked on mise 2026.12.6 and fnox 1.52.0; "(docs)" marks what comes from the docs only.
 
 ## Safety
 
-- **Treat an existing `.env` as full of secrets.** Before a project commits `.env` for the first time, rename the current file to `.env.local`, then write the committed `.env` from the key names,
-  with values that are safe to publish.
-- **Read an env file through a parser, and print key names only.** A value can span lines (a PEM key, a JSON blob), so `cut`, `grep` or `head` on the file prints part of a secret.
-  `MISE_ENV_FILE=<file> mise env --json | jq -r 'keys[]'` lists the keys of one file and prints no value.
-- **Each contributor renames their own `.env` to `.env.local` before they pull that change.** `git pull` replaces an ignored `.env` without a warning, and their values are gone. Say it in the PR
-  and the README.
-- **Ignore the local files in the same commit:** `.env.local` and `.env.*.local`. Remove a blanket `.env` or `.env*` ignore line, or the committed files never reach the repo.
-- **Keep secrets out of committed files**, also as a default or in a comment.
-- **The user enters a secret's value, and you never ask for one.** They fill in `.env.local`, or run `mise x -- fnox set <KEY>`, which prompts without echo (docs). A value in chat or on a
-  command line stays in your context and in the shell history.
-- **Look at fnox secrets with `mise secrets ls`.** It prints names and grants. `fnox get`, `fnox export`, `fnox env` and `mise x --secrets … -- printenv` print values.
+- **Never print an env file**, not with `cat`, `grep`, `head`, `sed` or a line of it: values span lines (a PEM key, JSON). List key names only, e.g. diff the keys of `mise env --json` with and
+  without `MISE_ENV_FILE=<file>` (`| jq -r 'keys[]'`); the output alone also holds the project's own `[env]` keys and PATH. `mise env --json-extended | jq 'map_values(.source)'` names each key's file.
+- **Treat an existing `.env` as full of secrets.** Before `.env` is committed the first time, rename it to `.env.local`, then write the committed `.env` from the key names with publishable values.
+  Tell contributors (PR and README) to rename their own `.env` to `.env.local` **before** pulling: `git pull` silently replaces an ignored `.env`.
+- **Ignore `.env.local` and `.env.*.local` in the same commit**, and remove a blanket `.env`/`.env*` ignore line.
+- **No secret in a committed file**, not as a default, not in a comment.
+- **The user types secret values; never ask for one.** They fill in `.env.local`, or run `mise x -- fnox set <KEY>` (no echo). A value in chat or on a command line stays in context and history.
+- **Inspect fnox with `mise secrets ls`** (names and grants). `fnox get/export/env` and `mise x --secrets … -- printenv` print values.
 
-## Rules and best practices:
+## Rules
 
-1. **One loader per project.** Either the app loads the files or mise does. With both, mise exports the development values, the app's loader lets the OS environment win, and a switch to `test`
-   still runs on development values.
-2. **An app that already loads its files keeps doing so**, with its file names, its order and its mode variable. mise then only sets the mode. `APP_MODE` is for an app that has no mode variable
-   of its own.
-3. **An app that loads nothing: ask who should.** Offer the app first ([The app loads the files](#the-app-loads-the-files)); that changes app code, so it needs a yes. mise is the second choice
-   ([mise loads the files](#mise-loads-the-files)), and the user hears its costs first: a file then beats the OS environment, and production reads no file.
-4. **The OS environment beats every file.** mise breaks this for `_.file` ([mise loads the files](#mise-loads-the-files)), and for a secret that fnox resolves ([Grants](#grants)).
-5. **A mode says how the app behaves. Where it runs is a deployment.** Staging and every production deployment run `production`, and what differs between them comes from the platform's
-   environment and secret store. (why: a mode per deployment needs a file per deployment, and the files drift.) A team that needs another mode adds its name and its file.
-6. **Commit `.env`, with a line for every key the files set.** Mode files and local files only override it, so `.env` lists the app's settings and a mode switch resets every key. Values may use
-   `${VAR}` and `${VAR:-default}`. Leave `$(command)` out: mise keeps it literal, and other loaders run it.
-7. **Group the keys, and sort them by name inside each group.** A one-line comment above each group says what it is for, as in [The layout](#the-layout). Mode files and local files follow the
-   groups of `.env`.
-8. **The user picks where secrets live** ([Secrets](#secrets)). Keep what the project has.
-9. **A project's own file names and order stay.** Where they differ from this page, suggest a change ([Audit](#audit)).
+1. **One loader:** the app or mise, never both (with both, a switch to `test` still runs on development values).
+2. **An app that loads its files keeps doing so**, names, order and mode variable included; mise only sets the mode.
+3. **An app that loads nothing: ask who should.** The app first ([The app loads the files](#the-app-loads-the-files)), which changes app code and needs a yes; mise second
+   ([mise loads the files](#mise-loads-the-files)), after the user hears the costs: a file beats the OS environment, and production reads no file.
+4. **A mode is behavior, not a deployment.** Staging and production both run `production`; the platform's env and secret store carry the differences. A team that needs another mode adds its name and
+   file.
+5. **Commit `.env` itself as the template, with a line for every key any file sets**, so a mode switch resets every key (an `.env.example` folds into it). `${VAR}` and `${VAR:-default}` work;
+   `$(command)` doesn't (mise keeps it literal, others run it).
+6. **Group the keys under one-line comments, sorted by name inside each group**; mode and local files follow `.env`'s groups.
+7. **Keep the project's own file names, order and secret handling;** where they differ from this page, suggest, don't impose.
 
 ## The layout
 
-Offer this one where the project has none. A later file wins.
+Offer it where the project has none. A later file wins.
 
 ```text
 .env                  committed   a default for every key, no secrets
@@ -49,42 +38,25 @@ Offer this one where the project has none. A later file wins.
 .env.<mode>.local     ignored     this machine, one mode
 ```
 
-- **It is the Next.js order, test rule included:** the loader skips `.env.local` when the mode is `test`. (why: a local file beats a mode file, so a personal dev database would reach the tests.)
-  A test override for one machine goes in `.env.test.local`.
-- **Who sets the mode:** mise sets `development` on a laptop, a task or CI sets `test`, the platform sets `production`.
-
-Inside a file:
-
-```sh
-# Database
-DATABASE_POOL_SIZE=5
-DATABASE_URL=postgres://localhost/app_dev
-
-# HTTP server
-HOST=localhost
-PORT=3000
-```
+It is the Next.js order: `.env.local` is skipped in `test`, so a personal dev database can't reach the tests (use `.env.test.local`). mise sets `development` on a laptop, a task or CI sets `test`,
+the platform `production`.
 
 ## The app loads the files
 
-A framework loads its own layers, so leave them to it. An app with no framework gets a loader that works as Next.js does (`@next/env`; Symfony's `Dotenv` and dotenv-flow do the same job), with
-these changes: `APP_MODE` is the mode variable, and a missing `APP_MODE` means `production`, so a server that forgets the variable does not start in development mode. Use a library when the
-language has one that loads layers; otherwise write the few lines at the start of the program.
-
-mise sets the mode:
+Leave a framework's layers to it. An app with no framework gets a loader that works like Next.js (`@next/env`; Symfony Dotenv, dotenv-flow), except that the variable is `APP_MODE` and a missing
+one means `production`. A library where the language has one, else a few lines at startup. mise sets the mode:
 
 ```toml
 [env]
 APP_MODE = { default = "development" }   # keeps a value set in the shell or CI
 
 [tasks.test]
-env.APP_MODE = "test"                    # enough here: the app selects the files
-run = "go test ./..."
+env.APP_MODE = "test"
 ```
 
 ## mise loads the files
 
-For an app that reads only its process environment, after the user said no to a loader in the app.
+Only after the user said no to a loader in the app.
 
 ```toml
 [env]
@@ -92,7 +64,7 @@ APP_MODE = { default = "development" }
 _.file = [
   ".env",
   ".env.{{ env.APP_MODE }}",
-  { path = ".env.local{% if env.APP_MODE == 'test' %}.skip{% endif %}", redact = true },   # no such file: not loaded in test
+  { path = ".env.local{% if env.APP_MODE == 'test' %}.skip{% endif %}", redact = true },   # not loaded in test
   { path = ".env.{{ env.APP_MODE }}.local", redact = true },
 ]
 
@@ -100,46 +72,33 @@ _.file = [
 run = "APP_MODE=test mise x -- go test ./..."
 ```
 
-- **A file beats the OS environment.** Dotenv libraries do the reverse. `FOO=x mise run dev` and a CI variable both lose to `.env`, and mise has no option to change that
-  ([discussion](https://github.com/jdx/mise/discussions/9278)).
-- **Write a key that CI or a person must override as `FOO=${FOO:-value}`.** Use the form only for a key with the same value in every mode: in an activated shell and inside a task, the value mise
-  exported counts as set, so the key keeps the old mode's value.
-- **The local files load with `redact = true`**, so task output shows their values as `[redacted]`. mise cannot redact a value that the app loads itself.
-- **`APP_MODE` sits above `_.file`, and in no dotenv file.** `[env]` resolves in written order, and a value from a file would beat the one typed on the command line.
-- **Keys that mise already exports stay out of the files:** the dev stack's connection env (`DATABASE_URL`, `<NAME>_PORT`, see [`dev.md`](dev.md)) and any fnox secret. A file value replaces the
-  worktree's own port, and mise refuses to grant a secret that a file also sets.
-- **A task changes the mode with a nested `mise x`**, as above. A task's `env.APP_MODE` applies after `[env]` picked the files, so the task would get the name `test` with development values.
-- **From the shell, prefix the command:** `APP_MODE=test mise run build`. `export APP_MODE=test` in an activated shell loads nothing new until you `cd` out and back in.
-- **mise skips a missing file without a message.** The array needs no existence check, and a misspelled name loads nothing. `mise env --json-extended | jq 'map_values(.source)'` names the file each
-  variable came from and prints no value; `mise set` prints the values too.
-- **`${VAR}` reads the same file and the shell.** For a value from an earlier file, use `_.file = { path = [...], expand = true }`.
-- **Production reads no file**, because mise is not in the image. The platform sets every value, and `.env.production` only serves a production build on a laptop or in CI. Advise against mise in
-  the image, since every start then depends on it. If production must read the files anyway, the image sets `APP_MODE=production` itself.
+- **A file beats the OS environment** (dotenv libraries do the reverse), and there is no option to change it. A key that CI or a person must override is `FOO=${FOO:-value}` in the file, only if its
+  value is the same in every mode: inside mise the exported value counts as set, so it would keep the old mode's value.
+- **`APP_MODE` sits above `_.file` and in no dotenv file.** A task switches mode with a nested `mise x`, as above: its `env.APP_MODE` applies after the files were picked. From the shell, prefix
+  (`APP_MODE=test mise run build`) or export it.
+- **Keys mise exports stay out of the files:** the dev stack's connection env ([`dev.md`](dev.md)) and fnox secrets (a file value replaces the worktree's port; mise refuses a secret a file sets).
+- **A missing file is skipped silently**, so a misspelled name loads nothing.
+- **Production reads no file:** mise isn't in the image (advise against putting it there); `.env.production` serves only a production build on a laptop or in CI.
 
 ## Secrets
 
-- **Keep how the project handles its secrets**, as long as none sits in a committed file: the local files, a store's own CLI (e.g. `op run`), sops, fnox.
-- **When a secret needs a home and the project has none, or the user wants a change, ask what the team uses:** the ignored local files, or a secret store (e.g. 1Password, Vault, a cloud secret
-  manager). Unattended ([`SKILL.md`](../SKILL.md#unattended)): the local files, and a store stays an open call.
-- **The local files alone are a complete answer.** `.env.local` (or `.env.<mode>.local`) needs no tool: git ignores it, the loader reads it, and mise redacts it when mise is the loader. A new
-  secret gets a line with an empty value in `.env`, so the next person sees what to set, and the user puts the value in their `.env.local`. With mise as the loader, write the line as
-  `KEY=${KEY:-}`: a plain `KEY=` replaces the variable that CI passes with an empty one.
-- **Where the local files already hold the secrets, the user brings up a store, never you.** The reply says where the value goes and stops there: no store, no fnox, no "if this becomes a problem". The
-  user brings it up when they ask for a store, name the one they have, or name a problem with the local files (plaintext on disk, values shared by hand, every task sees every secret).
-- **Then a store goes through fnox, run by mise** ([Secrets with fnox](#secrets-with-fnox)). The same route serves a team with no store that wants its secrets in the repo as ciphertext. Offer
-  it, and add it only after a yes.
-- **Production gets its secrets from the platform**, as OS variables. mise and fnox serve the laptop and CI.
+- **Keep how the project handles secrets** if none sits in a committed file: local files, a store's CLI (`op run`), sops (JSON/YAML/TOML `_.file`), fnox.
+- **No home yet, or the user wants a change: ask what the team uses**, the ignored local files or a store (1Password, Vault, a cloud manager). Unattended ([`SKILL.md`](../SKILL.md#unattended)): local
+  files, the store an open call.
+- **The local files are a complete answer.** A new secret gets an empty line in `.env` (with mise as loader `KEY=${KEY:-}`, so CI's value survives) and its value in `.env.local`.
+- **Where local files already hold the secrets, never bring up a store or fnox yourself;** say where the value goes and stop. The user raises it (asks for a store, names theirs, or names a problem:
+  plaintext on disk, sharing by hand, every task seeing every secret). Then it is fnox run by mise, added after a yes; the same for ciphertext in the repo.
+- **Production gets secrets from the platform** as OS variables.
 
 ## Secrets with fnox
 
-mise runs [fnox](https://fnox.jdx.dev) itself: fnox is a project tool, a task names the secrets it needs, and nobody installs fnox by hand or wraps a command in `fnox exec`. The feature is
-experimental.
+mise runs [fnox](https://fnox.jdx.dev) (experimental): nobody installs it by hand or wraps commands in `fnox exec`.
 
 ```toml
 min_version = "2026.10.4"        # older mise rejects `secrets` on a task
 
 [tools]
-fnox = "1"                       # mise runs it
+fnox = "1"
 
 [secrets.fnox]                   # after [env]
 
@@ -147,109 +106,35 @@ fnox = "1"                       # mise runs it
 secrets = ["STRIPE_KEY"]         # only this task gets it
 run = "node src/server.js"
 
+[tasks.migrate]
+env.DATABASE_URL = "postgres://app:{{ secrets.DB_PASSWORD }}@localhost/app"   # gets the URL, not DB_PASSWORD
+
 [settings]
 experimental = true
 ```
 
-- **fnox comes from `[tools]`** (`mise use fnox`). mise looks in the project's tools first, then on `PATH`, so a pin gives every contributor and CI the same fnox.
-- **A task lists the secrets it needs.** Nothing else gets them: a dependency, a hook, a daemon, `mise env`, the activated shell and a plain `mise x` get none (dependency and `mise x` tested,
-  the others docs).
-- **A key is a secret or a mise env var.** One that `[env]` or a loaded `.env` file also sets fails the task.
-
-`fnox.toml` is committed, and what it holds follows the user's answer:
-
-- **A store the team has:** a provider for it and a reference per secret. Read the page of that store in the [providers](https://fnox.jdx.dev/providers/overview.html) docs first.
-- **No store:** age, which keeps each secret in the repo as ciphertext, with no service to sign in to. Each person makes a key once and adds its public half to `recipients`
-  ([key setup](https://fnox.jdx.dev/guide/quick-start.html)):
-
-  ```toml
-  default_provider = "age"
-
-  [providers.age]
-  type = "age"
-  recipients = ["age1..."]         # public keys; each private key stays on its owner's machine
-
-  [secrets]
-  STRIPE_KEY = { provider = "age", value = "YWdl..." }   # ciphertext, written by `fnox set`
-  ```
-
-- **A `default = "..."` in `fnox.toml` is plaintext.** Use one to try the flow, and for nothing secret.
-
-```sh
-mise x -- fnox set STRIPE_KEY    # the user runs it and types the value
-mise secrets ls                  # which task gets which key
-mise run dev
-```
-
-### Grants
-
-```toml
-[tasks.dev]
-secrets = ["STRIPE_KEY", "DATABASE_URL"]
-
-[tasks.migrate]
-env.DATABASE_URL = "postgres://app:{{ secrets.DB_PASSWORD }}@localhost/app"   # the task gets the URL and no DB_PASSWORD
-run = "migrate up"
-```
-
-```sh
-mise run --secrets STRIPE_KEY smoke             # one run of a task that does not list the key
-mise x --secrets GH_TOKEN -- gh release list    # one command
-```
-
-- **Task output shows a granted value as `[redacted]`**, a value built from one too. `mise x` output prints it as it is, and so does a `raw` task (docs).
-- **A secret that fnox resolves beats an OS variable of the same name.** One that fnox cannot resolve falls back to the OS variable, with a warning: `if_missing = "warn"` is the default, `ignore`
-  drops the warning, `error` fails the task.
-
-### One machine, one deployment
-
-- **A personal override goes in `fnox.local.toml`.** Add that file to `.gitignore`.
-- **A profile holds one deployment's secrets:** `[profiles.staging.secrets]` in `fnox.toml`, selected by `FNOX_PROFILE=staging`, or by `profile = "staging"` under `[secrets.fnox]` (a fixed name,
-  mise refuses a template there). Keep it separate from the mode. (why: two production deployments share a mode but not a Stripe key, and a production build on a laptop must not pull production
-  secrets.)
-
-### CI
-
-- **CI keeps the secrets it already passes as variables.** fnox cannot reach the store there, so the variable goes through; `FNOX_IF_MISSING=ignore` in the job drops the warning.
-- **A CI that passes nothing gets one bootstrap credential** (an age key in `FNOX_AGE_KEY`, a service account token, or cloud OIDC) with `FNOX_IF_MISSING=error`
-  ([fnox in CI](https://fnox.jdx.dev/guide/ci)).
-
-### Without the experimental flag
-
-A project that takes no experimental feature runs `fnox exec -- <cmd>` in the task. The command then gets every secret fnox resolves, the user's global fnox config included, and mise redacts none
-of them.
+- **Only tasks that list a secret get it:** not dependencies, hooks, daemons, `mise env`, the shell or a plain `mise x`. One-offs: `mise run --secrets KEY task`, `mise x --secrets KEY -- cmd`.
+- **A key is a secret or an env var:** one that `[env]` or a loaded `.env` also sets fails the task (`X is both a secret and a mise env var`).
+- **`fnox.toml` is committed:** with a store, a provider and a reference per secret (read its [provider page](https://fnox.jdx.dev/providers/overview.html) first); with none, `age`
+  (`default_provider = "age"`, `[providers.age] type = "age"`, `recipients = ["age1…"]` public keys, each person's private key stays local; values are ciphertext written by `fnox set`). A
+  `default = "…"` there is plaintext.
+- **Task output redacts granted values**, derived ones too; `mise x` and `raw` tasks don't (docs).
+- **A resolved secret beats an OS variable**; an unresolved one falls back to it with a warning (`if_missing`: `warn` default, `ignore`, `error`).
+- **`fnox.local.toml`** (git-ignored) holds personal overrides. A deployment's secrets are a profile (`[profiles.staging.secrets]`, `FNOX_PROFILE=staging` or a fixed `profile = "staging"` under
+  `[secrets.fnox]`), never tied to the mode.
+- **CI** keeps passing its secrets as variables, with `FNOX_IF_MISSING=ignore`; a CI that passes none gets one bootstrap credential (`FNOX_AGE_KEY`, a service account token, OIDC) with
+  `FNOX_IF_MISSING=error` ([fnox in CI](https://fnox.jdx.dev/guide/ci)).
+- **No experimental features:** the task runs `fnox exec -- <cmd>`, which gets every secret (global config too) and no redaction.
+- **Failures:** `mise secrets is experimental` → `experimental = true`; `fnox not found` → `mise use fnox`; an unknown key in `mise secrets ls` comes from the user's global fnox config; `_.fnox-env`
+  is deprecated (docs) → `[secrets.fnox]` + per-task `secrets`.
 
 ## Audit
 
-Every mise-fy audit ([`mise-fy.md`](mise-fy.md)) includes this one. Find how settings reach the app, then sort what you find:
+Part of every mise-fy audit. **Defects:** a secret in a committed file, an unignored local file, two loaders, a key set by a file (mise loading) and by CI or the platform. **Suggestions:** a layout
+that differs, a mode per deployment, mise loading where the app could.
 
-- **Defects:** a secret in a committed file, a local file that git does not ignore, two loaders, and (with mise as the loader) a key that a file sets and CI or the platform sets too.
-- **Suggestions:** a layout or order that differs from this page, a mode per deployment, mise as the loader where the app could load.
+Talk to the user before reworking how files load (layout, loader, the first commit of `.env`, a store), and apply what they approve; app code always needs a yes. A rework the user asked for is
+approved: do it, commit and push as asked. Fix small, undoable things (a missing ignore line) without asking. Unattended: apply the small fixes, report the rest as open calls.
 
-Then act:
-
-- **Talk to the user before you rework how `.env` files load:** the layout, the loader, the first commit of `.env`, a secret store. Bring the findings and what each change does, and apply what
-  they approve. A change to app code always needs a yes.
-- **Fix a small thing that is easy to undo** without a question, e.g. a missing ignore line.
-- **Unattended** ([`SKILL.md`](../SKILL.md#unattended)): leave the env setup as it is, apply the small fixes, and report the rework as an open call.
-
-## Notes & gotchas:
-
-- **A mode switch keeps values of the old mode.** With two loaders, mise exported them and the app's loader let the OS environment win; `mise env --json | jq 'keys'` lists the key. Fix: one loader.
-  With mise as the only loader, the key is either missing from `.env`, so nothing resets it, or written as `${KEY:-value}` although its value differs by mode.
-- **`MISE_ENV` selects mise config files** (`mise.<env>.toml`), and only mise reads it. A task cannot switch it for itself, and `mise.toml` cannot set it, so the mode stays `APP_MODE` or the
-  framework's variable.
-
-## On failure
-
-- **`mise secrets is experimental`** -> `experimental = true` under `[settings]`.
-- **`cannot grant secrets … fnox not found`** -> `mise use fnox`.
-- **`X is both a secret and a mise env var`** -> remove the key from `[env]` and from the `.env` files that mise loads.
-- **`mise secrets ls` lists a key the project does not define** -> it comes from the user's global fnox config.
-- **A project that still loads secrets with `_.fnox-env`** -> that plugin is deprecated (docs): replace it with `[secrets.fnox]` and a `secrets` list on each task.
-
-## Docs:
-
-- [`_.file`](https://mise.jdx.dev/environments/#env-file)
-- [mise secrets with fnox](https://mise.jdx.dev/environments/secrets/fnox.html)
-- [fnox](https://fnox.jdx.dev), [fnox with mise](https://fnox.jdx.dev/guide/mise-integration.html)
+- **A mode switch keeps old values:** two loaders (fix: one), or a key missing from `.env` or written `${KEY:-value}` though it differs by mode.
+- **`MISE_ENV` selects `mise.<env>.toml` files**, only mise reads it, and neither a task nor `mise.toml` can set it, so the mode stays `APP_MODE` or the framework's variable.

@@ -1,168 +1,65 @@
-# Dev tools / runtimes
+# Tools and runtimes
 
-Guidance on Installing Tools and Runtimes via Mise.
+## Adding, changing or removing a tool
 
-## Rules and best practices:
+1. Use `mise use` / `mise unuse` rather than a hand edit (`mise use` writes to the closest config, which in a nested tree may not be the one you mean). Then re-read `mise.toml` and move the new
+   entry into its group. A lazy tool: `mise use 'foo[lazy=true]@1'`, then add `lazy_bins` by hand where needed.
+2. **Pin by policy, never floating:** a `>=1.0` tool at the **major** (`node = "24"`); a `0.x` tool at the **minor** (`ruff = "0.15"`); a runtime whose minors break (python) at the minor; a
+   Node package manager exactly, matching `packageManager` ([`runtimes/node.md`](runtimes/node.md)). Get it with `mise use <tool>@$(mise latest <tool> | cut -d. -f1)` (`-f1,2` for 0.x).
+   **Never `latest`** unless the user asks for it, lockfile or not.
+3. Run `mise lock`, and commit `mise.lock` with everything `mise lock --sidecars` lists (e.g. `.mise/locks/`).
+4. Check the floor in [SKILL.md](../SKILL.md#always-applies): `min_version` still covers what the config uses, `github.use_git_credentials = true` is set. If `minimum_release_age` is missing,
+   suggest it (`"7d"`, above mise's 24h default; months are `6mo`), with `minimum_release_age_excludes` for fast movers.
 
-1. **Default to pure mise**: add tools to `mise.toml` `[tools]` via `mise use`
-   (core/aqua). Don't author `.tool-versions`, idiomatic files
-   (`.nvmrc`/`.python-version`), or asdf/vfox plugins; those are last-resort and
-   should only be used if pre-existing and you're not already moving away from
-   them.
-2. **Pin by version policy**, never floating:
-   - Tool is **`>=1.0`** → pin at **major** (e.g. `node = "24"`); tracks patches/minors within that major.
-   - Tool is **`<1.0`** (0.x) → pin at **minor** (e.g. `ruff = "0.15"`); 0.x ships breaking changes on minor bumps, so a bare major (`"0"`) is meaningless.
-   - Exceptions the mechanism forces: a runtime whose minor releases break (e.g. python) pins at **minor**; a Node package manager follows `packageManager` (see
-     [`runtimes/node.md`](runtimes/node.md)).
-3. **Never use `latest`** until the user explicitly asks for it (even with a lockfile present). The lockfile is a safety net, not a license to float.
-4. When adding/updating/removing tools, use `mise use` and `mise unuse`, then re-read the mise.toml to confirm it looks as expected, and re-order the added part by the command to match file structure
-   (e.g group relevant tools on top of each other). A lazy tool takes the option in brackets: `mise use 'foo[lazy=true]@1'`; add `lazy_bins` to the written entry by hand.
-5. To pin per the version policy: `mise use <tool>@$(mise latest <tool> | cut -d. -f1) --fuzzy` for a `>=1.0` tool (writes the bare major); for a `0.x` tool use `cut -d. -f1,2` to write `0.<minor>`.
-6. Use mise's core backends. If you're choosing backends, pick the one with checksums + timestamp support as much as possible.
-7. Group relevant tools categories close to each other in the toml when you have >6 tools. Use a code comment as a title for group.
-8. If a tool existence in a list is not obvious, add a 3~4 words sentence to give a hint in a code comment on the same line.
-9. If the repo doesn't contain `minimum_release_age` always suggest to add it (e.g. `"7d"`, above mise's `24h` default; months are `6mo`, not `6m` (`6m` is minutes and filters nothing); exempt
-   fast-moving tools via `minimum_release_age_excludes` if needed). An exact pin already in `mise.lock` installs regardless of the cutoff.
-10. If a tool/runtime needed **just for a single task** define it just for the task.
-11. Use and enable Lockfile whenever possible, unless the user told you not to. Commit everything `mise lock` writes beside `mise.lock` (e.g. a `locks/` dir of per-tool dependency lockfiles), not
-    just the file itself; `mise lock --sidecars` lists those paths. Set `lockfile_platforms` to where the project runs (default: macOS arm64 and Linux glibc, see
-  [assets/mise.toml](../assets/mise.toml)).
+**Layout in `[tools]`:** runtimes, then anything else, then linters and formatters, then hk. With more than 6 tools, group them under a one-line comment title. A tool whose purpose isn't obvious
+gets a 3–4 word comment on its line. Don't author `.tool-versions`, idiomatic files (`.nvmrc`) or asdf/vfox plugins; keep existing ones only while a migration is underway.
 
-## Notes & gotchas:
+## Lockfile
 
-- **An existing `mise.lock` is not read-only.** Plain installs, `mise use`, and first-run auto-installs from `mise run`/`mise x` rebuild it from the current requests (adding missing entries, dropping
-  stale ones); only locked mode (`--locked`, `MISE_LOCKED=1`, or `[tool_config] locked = true` from mise 2026.11.10) leaves it alone. `lockfile = true` also creates the file, unset only updates an
-  existing one, `false` stops writes. Run `mise lock` after every `[tools]` change; a `mise.lock` diff after `mise install` means the commit missed entries (e.g. the `npm:` provenance pin, which
-  only install writes), so commit it.
-- **The `mise-lock` commit gate runs `mise lock --check`** (mise 2026.11.10+, in [assets/.config/hk.pkl](../assets/.config/hk.pkl)). Offline and in milliseconds, it fails a commit whose lockfile a
-  `--locked` install would reject (e.g. a `[tools]` change without `mise lock`). It checks every platform the lockfile targets. From mise 2026.11.12, `mise lock` records a platform a tool has no
-  build for (e.g. hk 2.8.1 on `macos-x64`) under `unsupported_platforms` and `--check` passes; an older mise fails it for good and drops that list when it rewrites the file, so keep `min_version` at
-  2026.11.12 or above when the list is present.
-- **`[tool_config] locked = true` makes `mise use` fail** for a tool not yet in `mise.lock`, and `MISE_LOCKED=0` does not override it. Add a tool by editing `[tools]`, then `mise lock`, then
-  `mise install`. Suggest it only for a repo that wants that friction.
-- **Lockfile format is versioned** (`lockfile_version` at the top). An older mise fails `install --locked` on a newer revision, so keep `min_version` and CI's pinned mise at or above the version that
-  wrote it (revision 4 needs mise 2026.11.1, revision 5 mise 2026.11.15). mise keeps an existing revision when it rewrites the file and warns when a newer one would store
-  more; `mise lock --upgrade` moves it to the current one. From revision 2, `npm:` and `pypi:` tools also get a dependency graph in `.mise/locks/` (commit it), and a `pypi:` tool then installs only
-  from wheels for the resolved Python, so a package without one fails until `python` is pinned to a version it ships wheels for.
-- **Unknown tool options fail the install.** A misspelled key in a tool's table form (`asset_glob`) stops `mise install` with `option … is not used by the <backend> backend`.
-- **Locked tools keep their locked backend.** When the registry moves a short name to a new backend, a tool already in `mise.lock` stays on the old one and mise warns. An install can also fail with
-  `would change the recorded signer`. `mise backends switch` moves it.
-- **`mise use` edits the closest config**. It may not be the one you expect in a nested/monorepo tree.
-- **A backend spec goes in the KEY, never the value.** `ripgrep = "aqua:BurntSushi/ripgrep"` is a parse error (`invalid tool: invalid prefix: aqua`) that breaks the whole config; write
-  `"aqua:BurntSushi/ripgrep" = "15"`.
-- **`prefix:`/fuzzy/`latest` need version listing**. They work on backends that enumerate versions (core, aqua, github/gitlab, cargo, go, npm, pypi) but not on fixed-artifact specifiers (direct URLs,
-  git `ref:`).
-- **Per-tool options exist** (`os`, `depends`, `install_env`, `postinstall` via the `name = { ... }` table form) reach for them only when you actually need them; plain `name = "version"` is the norm.
-- **`.tool-versions` is read hierarchically** like any config (a `~/.tool-versions` applies to everything under `$HOME`); mise's canonical global config is `~/.config/mise/config.toml`.
-- **Idiomatic version files are OFF by default.** `.nvmrc`/`.python-version`/`.ruby-version` are ignored until enabled per-tool (`idiomatic_version_file_enable_tools`). If a version "isn't being
-  picked up," this is usually why.
-- **`mise install` is the eager step.** To keep a *specific* tool out of everyone's install, see [Lazy-install for uncommon tools](#lazy-install-for-uncommon-tools).
+- Enable it (`lockfile = true`) unless the user said no. Set `lockfile_platforms` to where the project runs (the asset's macOS arm64 + Linux; add `windows-x64` or `linux-x64-musl` only when used).
+- **An existing `mise.lock` is rewritten** by plain installs, `mise use` and the first-run installs of `mise run`/`mise x`; only locked mode (`--locked`, `MISE_LOCKED=1`) leaves it alone. A
+  diff after `mise install` (e.g. the `npm:` provenance pin, which only install writes) belongs in the commit.
+- **The `mise-lock` commit gate** ([assets/.config/hk.pkl](../assets/.config/hk.pkl)) runs `mise lock --check` (2026.11.10+): offline, it fails a `[tools]` change without `mise lock`, for every
+  target platform. From 2026.11.12 a platform a tool has no build for goes under `unsupported_platforms`; an older mise fails `--check` on it and drops the list, so keep `min_version` ≥ 2026.11.12
+  when it is present.
+- **`[tool_config] locked = true`** makes `mise use` fail for a tool not yet locked (`MISE_LOCKED=0` doesn't help): edit `[tools]`, `mise lock`, `mise install`. Suggest it only to a repo that
+  wants the friction.
+- **`lockfile_version` is versioned.** An older mise fails `install --locked` on a newer revision (4 needs 2026.11.1, 5 needs 2026.11.15), so keep `min_version` and CI's mise at or above the
+  writer. mise keeps an existing revision and warns; `mise lock --upgrade` moves it. From revision 2, `npm:`/`pypi:` tools get a dependency lock in `.mise/locks/` (commit it), and a `pypi:` tool
+  installs only from wheels for the pinned Python.
+- **A misspelled tool option fails the install** (`option … is not used by the <backend> backend`).
+- **A locked tool keeps its locked backend** when the registry moves the short name (a warning, or `would change the recorded signer`); `mise backends switch` moves it.
 
 ## Backends
 
-Backends differ in how much they verify a download. **Not all are safe**; prefer the most-verified one that has the tool.
-Verifications are: checksums, attestation, and release timestamp (to support min-release-age)
+Prefer the most verified backend that has the tool:
 
-Safety, high -> low:
+1. **`packslip`**: the vendor signs a manifest of every artifact; mise pins the signer. Write the registry short name, which picks it when available.
+2. **`core`** for runtimes, then **`aqua`** for everything else, then **`github`/`gitlab`**. `ubi:` is gone (2026.11.15): move it to `github:` and `mise lock`.
+3. **`http`**: only as safe as the checksum you record (tool stubs).
+4. **`cargo`/`npm`/`pypi`/`go`/`gem`**: need the runtime; `pypi:` (not `pipx:`, a separate identity). Only `npm:` verifies provenance (Sigstore; a network that blocks it fails, opt out with
+   `npm.provenance = false`) and `pypi:` gets hashes through its lock; the rest have none. Only when the tool ships nowhere else.
+5. **`vfox`**: plugin code, attestation only when a tool plugin opts in. Then **`asdf`**, last resort.
 
-- **`packslip`**; the vendor's own release workflow signs a manifest of every artifact (Sigstore, transparency log), and mise pins that signer on first install. Few tools publish one; the registry
-  short name picks it when they do, so write the short name, not `packslip:`.
-- **`core`**; runtimes built into mise (node/python/go/ruby/...). Use for these. `node = "22"`.
-- **`aqua`**; preferred for everything else: checksums + cosign + SLSA + attestations, no plugin code. `aqua:BurntSushi/ripgrep`.
-- **`github`/`gitlab`**; release binaries with provenance when not in aqua. (`ubi` is gone from mise 2026.11.15: a `ubi:` tool fails to install. Move it to `github:`, then run `mise lock`.)
-- **`http`**; a direct URL plus a checksum you record yourself (what tool stubs use). Only as safe as the checksum you pin.
-- **`cargo`/`npm`/`pypi`/`go`/`gem`**; language ecosystems (`pypi:` is the current name; `pipx:` still works but is a separate tool identity). They need the runtime installed.
-  ⚠️ **No checksums/provenance**, except `npm:`: it locks the package's integrity and, by default, verifies its Sigstore provenance and pins the source repository in `mise.lock`; its dependencies
-  get no provenance check. A network that blocks Sigstore fails those installs (opt out: `npm.provenance = false`). Use only when the tool ships nowhere else.
-- **`vfox`**; plugin system (Lua, cross-platform via mise's built-in interpreter).
-  ⚠️ Still runs plugin code, and gives **no automatic checksums** like aqua. mise
-  *can* verify attestations (GitHub/cosign/SLSA) **only when a tool plugin opts
-  in** (verified at install, recorded to the lockfile); backend plugins get none.
-  Above asdf (maintained, optional attestation), below aqua. Use when a tool ships
-  only as a plugin.
-- **`asdf`**; ⚠️ legacy plugins: arbitrary code, no checksums, often broken on Windows. Last resort.
+Set `disable_backends = ["asdf", "vfox"]` (as the asset does). Suggest, never default, the allowlist `enable_backends = ["core", "packslip", "aqua", "github", …]` (2026.11.10+); it must name
+every backend in use, and always `packslip`, or hk and pitchfork fall back to `aqua`.
 
-## Blocked backends
+Runtimes: mise doesn't install project deps; that is the cached `deps` task or the experimental `[deps]` providers ([`reference-setup-and-patterns.md`](reference-setup-and-patterns.md#deps)).
 
-It's recommended Block unsafe/legacy backends globally with `disable_backends` so a tool is never _silently_ installed through one.
-A blocked backend errors instead of falling back, forcing an explicit, verified choice.
+## External services
 
-```toml
-[settings]
-disable_backends = ["asdf", "vfox"]   # resolve only via verified backends; drop "vfox" if you need a vfox-only tool
-```
-
-Suggest, never default, the stricter allowlist `enable_backends = ["core", "packslip", "aqua", "github", …]` (mise 2026.11.10+): a registry shorthand falls back to its next allowed backend,
-and a tool on any other backend fails. It must name every backend the project's tools use. Always keep `packslip`: without it, the tools the registry serves from it (e.g. hk, pitchfork)
-fall back to `aqua`.
-
-## Runtime integration
-
-Runtimes have extra integration features (package managers, virtualenvs, idiomatic files, dep install). When adding/configuring one of these, **read its file first**; the general rules above still
-apply:
-
-- **Node** (corepack vs pinned PM, deps task) -> [`runtimes/node.md`](runtimes/node.md)
-
-Key shared fact: **mise installs the runtime and can create/activate a venv, but it does not install project deps out of the box** (`npm ci`/`uv sync`). That's the cached `deps` task or the
-experimental `[deps]` providers, which can auto-install before every `mise run`. Both engines: [`reference-setup-and-patterns.md`](reference-setup-and-patterns.md#deps).
-
-## External services & daemons (Docker, DBs, clusters)
-
-mise owns **user-space client binaries**, not **system daemons/services**. The line:
-
-- **Client binaries → mise.** Static CLIs install + pin cleanly via a verified
-  backend: `docker compose` (`aqua:docker/compose`), `buildx`, `kubectl`,
-  `helm`, `psql`, plus Docker-adjacent lint/inspect tools (`hadolint`, `dive`,
-  `lazydocker`). These go in `[tools]` per the version policy.
-- **Daemons/services/engines → NOT mise.** The Docker **engine** (`dockerd`, needs
-  root + a VM on macOS), a running Postgres server, a k8s cluster: these need
-  privilege, a system service, or kernel features. mise can't pin or verify them,
-  and they're machine/infra-level, not per-project. Leave them out of `[tools]`.
-- **The bundled CLI is a gray zone.** The bare `docker` CLI ships with whatever
-  engine you installed (Desktop/Colima/OrbStack); a mise-installed one can shadow
-  it and drift from the daemon's API. Let the engine provide `docker`; let mise
-  own only the *plugins* (`compose`, `buildx`).
-
-**If the project depends on an out-of-scope service, the docs must declare it as
-a prerequisite** (see [`docs.md`](docs.md)) in README/AGENTS, not `[tools]`.
-Declare it as a `[doctor.checks.<name>]` probe too, so setup fails fast with the fix when the service is
-unreachable (see [`reference-setup-and-patterns.md`](reference-setup-and-patterns.md#prerequisite-checks)).
+mise owns user-space client binaries: `docker compose` (`aqua:docker/compose`), `buildx`, `kubectl`, `helm`, `psql`, `hadolint`, `dive`. Let the engine (Desktop, Colima, OrbStack) provide the bare
+`docker` CLI, so it can't drift from the daemon. The Docker engine and a cluster are not mise's: declare them as prerequisites in the docs ([`docs.md`](docs.md)) and as `[doctor.checks.<name>]`
+([prerequisite checks](reference-setup-and-patterns.md#prerequisite-checks)). Databases and caches the project runs locally are `[daemons]` ([`dev.md`](dev.md)).
 
 ## Lazy-install for uncommon tools
 
-Not every tool belongs in everyone's `mise install` (e.g. devs on a weak connection). A tool only _some_ workflows touch should install **lazily**, on first use. All three mechanisms below stay
-pinned and land in `mise.lock`; pick in this order:
+A tool only some workflows touch stays out of everyone's `mise install`. All options stay pinned and locked; pick in this order:
 
-1. **Lazy tool: _prefer this_.** `foo = { version = "1", lazy = true }` in `[tools]`. A bare `mise install` skips it; the first call to its command (shell, `mise x`, a task) installs it from
-   the lockfile, then runs it. It is on `PATH` like any other tool. Non-registry backends name their commands with `lazy_bins = ["foo"]`.
-2. **Task-scoped tool: when exactly one task needs it** and it shouldn't be on anyone's `PATH`. `[tasks.x] tools.foo = "…"`: installed when that task runs, not seen by `depends`.
-   - **Don't use it when several tasks need the same tool**; the pin repeats per task and drifts. That's option 1.
-3. **Tool stub: an off-registry binary, or a tool run by path outside mise.** A committed `./bin/x` that installs-and-runs **one** pinned tool on first run.
-   - Prepend ./bin/ to PATH using [env] _.path = ["./bin"] (ref: [env.md](env.md))
+1. **Lazy tool (prefer):** `foo = { version = "1", lazy = true }`. A bare `mise install` skips it; the first call installs it. Non-registry backends name commands in `lazy_bins = ["foo"]`.
+2. **Task-scoped tool**, when exactly one task needs it: `[tasks.x] tools.foo = "1"`. Several tasks: option 1, or the pins drift.
+3. **Tool stub**, for an off-registry binary or one run by path: `mise generate tool-stub ./bin/x --lock` (needs a project config above it; records it in `mise.lock`), committed and executable,
+   with `_.path = ["./bin"]`.
 
-A tool everyone is expected to use (e.g. every pre-commit linter) is none of these; it's a plain `[tools]` entry.
-
-**Stubs work with any backend, not just http.** The format takes a `tool` field: `tool = "github:cli/cli"`, `"aqua:…"`, `"cargo:…"`, or a core tool like `"python"`, same notation as `[tools]`.
-
-### Notes & gotchas
-
-- **First use needs the network.** The deferred download lands in a fast-path moment (the first commit, the first task run); keep anything a hook or a routine task calls out of the lazy set.
-- **Install everything now** (a laptop before going offline, a CI image, a devcontainer): `mise install --include-lazy --include-task-tools`. Naming a tool (`mise install foo`) also installs it.
-- **Stubs lock into the project's `mise.lock`.** `mise generate tool-stub <path> --lock` needs a project config above the stub, records it under `tool-stubs`, and leaves the stub file unpinned
-  beyond its `version`; `--locked` installs then verify it like any other tool.
-
-**Stub mechanics:**
-
-- **Generate, don't hand-author http stubs.** Without `--skip-download` mise fetches once to record checksum/size/bin.
-- **A bare-`url` stub's only guarantee is the checksum it pins**.
-- **Re-running appends platforms**, never overwrites; an existing platform's URL is replaced only if you re-specify that platform.
-- **The stub is just a file you run by path** (`./bin/x`), `chmod +x` and committed. It is not on `PATH` by default; add `./bin` via `_.path` (above) or run it by path. ~4ms overhead once cached
-  (cache busts when the file changes).
-
-## Docs:
-
-- [dev-tools](https://mise.jdx.dev/dev-tools/)
-- [tool-stubs](https://mise.jdx.dev/dev-tools/tool-stubs.html)
-- [lockfile](https://mise.jdx.dev/dev-tools/mise-lock.html)
-- [tool options](https://mise.jdx.dev/dev-tools/#tool-options)
-- [settings](https://mise.jdx.dev/configuration/settings.html)
+A tool everyone uses (every pre-commit linter) is a plain entry. Keep lazy tools out of hooks and routine tasks: first use needs the network. Install everything at once (laptop before going
+offline, CI image, devcontainer): `mise install --include-lazy --include-task-tools`.
