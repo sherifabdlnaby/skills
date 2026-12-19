@@ -27,8 +27,15 @@ it, attach the same path, and `gh` swaps in the URL. A failed upload still creat
 
 ## Description
 
-A handoff for two readers who were not in the session: one decides the merge, the other picks the work up later. Both arrive cold, and neither is an expert on the project. Load the **ai-disclosure**
-skill first; its line opens the body.
+Key terms used below:
+
+- **Cold reader:** a reviewer deciding the merge or an engineer picking up the work later, with no access to this chat and no deep familiarity with the area.
+- **Skeleton markers (`<!-- pr:summary -->`, `<!-- pr:visuals -->`, `<!-- pr:changes -->`, `<!-- pr:decisions -->`):** HTML comments checked deterministically by the companion PR-structure hook.
+  Replace `<!-- pr:visuals -->` with `<!-- pr:no-visuals: <reason> -->` on a small text-only change, or replace all four with `<!-- pr:skeleton-off: <reason> -->` when a repo template or another
+  author owns the body.
+- **Human Note:** a short block containing the user's own words verbatim, included only when the user hands you one.
+
+Load the **ai-disclosure** skill first; its line opens the body.
 
 - **Open what needs the reader, fold what informs the reader.** The open part fits one screen, about 300 words. A gap, an extra or a thing left out is a *Decide* line when it waits on the reader's
   answer; else it stays in its fold.
