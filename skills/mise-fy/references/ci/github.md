@@ -1,7 +1,8 @@
 # CI: GitHub Actions
 
-Copy and adapt [check.yml](../../assets/.github/workflows/check.yml) (report-only); replace its mise `version:` with the version current at setup time. It uses `jdx/mise-action@v5`, which
-installs mise and runs `mise install`.
+Two workflow assets exist: **report-only** ([check.yml](../../assets/.github/workflows/check.yml), the default: fails with annotations and a sticky PR comment telling the author to run
+`mise run check --fix`) and **auto-fix PR** ([check.autofix.yml](../../assets/.github/workflows/check.autofix.yml), opt-in: opens/updates a `bot/ci/<target>` PR with fixes). Copy and adapt the
+chosen workflow and replace its mise `version:` with the version current at setup time. Both use `jdx/mise-action@v5`, which installs mise and runs `mise install`.
 
 ## Rules
 

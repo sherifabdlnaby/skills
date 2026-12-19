@@ -46,8 +46,9 @@ The floor for every change, a one-tool edit included:
    on every change.
 4. **`[settings] github.use_git_credentials = true`** in every project config you touch, against GitHub rate limits on installs (`github.gh_cli_tokens` is already on by default). In CI a
    `GITHUB_TOKEN` works too.
-5. **Fast path vs slow path.** What runs many times a day (`check`, `test`, `build`, `dev`, hooks) stays cheap, offline-safe and non-interactive and never depends on slow-path work (`setup`):
-   nag instead. Never make tasks of different cadences depend on each other. The [lane map](references/reference-setup-and-patterns.md#fast-path-vs-slow-path) lists the members.
+5. **Fast path vs slow path.** **Fast path** is work that runs many times a day (`check`, `test`, `build`, `dev`, hooks): cheap, offline-safe, non-interactive. **Slow path** is one-time or
+   on-demand setup (`setup`). Never make fast-path tasks depend on slow-path work: nag instead. The [lane map](references/reference-setup-and-patterns.md#fast-path-vs-slow-path) lists every
+   member.
 6. **Top-level order in `mise.toml`**, also when adding a section: `min_version` → `[tools]` → `[env]` → `[vars]` → `[tasks]` → `[daemons]` → `[hooks]` → `[doctor]` → `[settings]`. An unlisted
    section goes before `[settings]`, next to the one it works with. Root keys such as `redactions` sit above the first table.
 
@@ -58,5 +59,7 @@ off, install the report-only workflow), leave the open call unapplied and list i
 
 ## Compatibility
 
-Assume `mise`, git and network are present; don't probe. Docker or Podman only for container and compose daemons. No network sandbox (`mise install`/`mise lock` download). Windows: the Redis
-preset has no build.
+Assume declared tools are present; do not probe for them.
+
+Needs: `mise`, git, network (`mise install`/`mise lock` download). Docker or Podman only for container and compose daemons.
+Hosts: macOS and Linux yes. Windows: the Redis preset has no build. A sandbox without network no.

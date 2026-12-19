@@ -2,15 +2,18 @@
 
 Start from [assets/.config/hk.pkl](../assets/.config/hk.pkl) and the hk parts of [assets/mise.toml](../assets/mise.toml) (`hk` in `[tools]`, `[hooks] postinstall = "hk install --mise"`).
 
+**Tier model:** steps belong to one of three named tier mappings by when they run: `commitGates` (fast linters at commit), `pushGates` (slower checks at push, stubbed empty by default), and
+`testGates` (only `mise run test`, at push). Hooks only compose tiers (`check` = `commitGates` + `pushGates`; `pre-commit` = `commitGates`; `pre-push` = `pushGates` + `testGates`). A step placed
+outside those tiers is invisible to CI.
+
 ## Rules
 
 1. **Every linter comes from mise `[tools]`.** Don't install `pkl`: hk bundles an evaluator (only the `pkl`/`pkl_format` builtins need the `pkl` CLI).
 2. **Builtins first** (`hk builtins`), with their default settings. Custom linters and tests are mise tasks that a step calls; keep logic out of `hk.pkl`.
 3. **`hk.pkl` amends `hk:/Config.pkl` and imports `hk:/Builtins.pkl`** (hk 2.15.0+), served by the hk binary: offline, matching the installed hk, no edit on a bump. A
    `package://…/hk@<version>#/…` URL only for pkl-lsp 0.9.0 and older.
-4. **Steps live in tier mappings named by moment:** `commitGates` (linters, at commit), `pushGates` (stubbed empty), `testGates` (only `mise run test`, at push; a second test step goes into the
-   task). Hooks only compose tiers: `check` = commitGates + pushGates, the one lint command CI runs, tests excluded; `pre-commit` = commitGates; `pre-push` = pushGates + testGates. A step outside
-   them is invisible to CI.
+4. **Put every step in its tier mapping** (`commitGates`, `pushGates`, or `testGates`; a second test step goes inside the `test` mise task, not a second `testGates` entry). Hooks compose those
+   tiers only.
 5. **`hk check` needs its own `check` hook** (no fallback to `pre-commit`). Define **no** `fix` hook (`hk fix` then fails, on purpose) and no top-level `steps` block, which hk 2 turns into implicit
    `check`/`fix`/`pre-commit` hooks. One `check` task forwards to `hk check` with an opt-in `--fix` ([`reference-setup-and-patterns.md`](reference-setup-and-patterns.md#check-lint)).
 6. **Linter configs live in `.config/`** (see below), and every one is proven to be read.
