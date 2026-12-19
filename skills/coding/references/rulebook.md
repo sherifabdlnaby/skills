@@ -1,8 +1,8 @@
 # Rulebook
 
 Extended reference for review and cleanup skills (**no-comments**, **no-docs**, **no-tests**, **review**); normal coding uses [`SKILL.md`](../SKILL.md) alone. It adds the full levels table,
-extended code rules, and checkable comment and doc rules to [`SKILL.md#how-rules-work`](../SKILL.md#how-rules-work). Within a skill review, a finding cites its rule ID (never in chat, commits,
-code, or docs); a retired ID is never reused.
+extended code rules, and checkable comment and doc rules to [`SKILL.md#how-rules-work`](../SKILL.md#how-rules-work). Never write a rule ID in code, comments, commits, docs, or anything posted to
+GitHub; in chat, state what the rule asks in plain words (only a structured **review** report in chat may append `(<ID>)` after the plain-word explanation). A retired ID is never reused.
 
 ## Levels
 
