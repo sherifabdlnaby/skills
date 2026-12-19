@@ -7,13 +7,14 @@ license: MIT
 argument-hint: "Mise-fy this project | Audit this project | Add x tool via Mise"
 metadata:
   author: sherifabdlnaby
-  version: "0.9.3"
+  version: "0.9.4"
 ---
 
 # mise-fy
 
-Before you plan, read every reference below that matches the goal (at least one). SKILL.md alone is not enough. Trust your own knowledge for the rest, and open online docs only when a page
-links them for a key or flag it doesn't show; experimental features (`[daemons]`, secrets) are thin in your training. `--help` and the current docs win over a page.
+Before you plan, read every reference below that matches the goal (at least one). SKILL.md alone is not enough. Assume `mise` and declared tools are installed; do not probe with `--version` or
+`which`. Trust your own knowledge for the rest, and open online docs only when a page links them for a key or flag it doesn't show; experimental features (`[daemons]`, secrets) are thin in your
+training. `--help` and the current docs win over a page.
 
 **Versions.** Checked against mise 2026.12.6, hk 2.17.0, pitchfork 2.38.0 and fnox 1.52.0 on 2026-12-16.
 

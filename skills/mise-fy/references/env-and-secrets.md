@@ -95,7 +95,7 @@ run = "APP_MODE=test mise x -- go test ./..."
 mise runs [fnox](https://fnox.jdx.dev) (experimental): nobody installs it by hand or wraps commands in `fnox exec`.
 
 ```toml
-min_version = "2026.10.4"        # older mise rejects `secrets` on a task
+min_version = "2026.10.13"       # 2026.10.4+ for task secrets; floor is 2026.10.13
 
 [tools]
 fnox = "1"
