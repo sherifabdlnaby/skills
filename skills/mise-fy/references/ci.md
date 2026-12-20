@@ -5,7 +5,8 @@ Platform-agnostic rules. GitHub Actions: [`ci/github.md`](ci/github.md).
 1. **Run the same tasks as locally** (`mise run check`, `mise run test`) through `mise run`/`mise x`; never re-encode commands in YAML.
 2. **`MISE_LOCKED=1` for the whole job**, with `mise.lock` committed: `--locked` on the install step alone misses lazy and task tools that `mise run` installs later.
 3. **A `GITHUB_TOKEN`** (or the provider's) against API rate limits on installs.
-4. **`mise audit`** (2026.11.12+) looks up each tool version in OSV.dev and exits 1 on a match. It needs network: CI only, never the commit gate.
+4. **`mise audit`** (2026.11.12+) looks up each tool version in OSV.dev and exits 1 on a match. **`mise sbom`** (2026.12.9+, e.g. `mise sbom --no-global > mise.cdx.json`) emits a CycloneDX 1.6
+   JSON SBOM of the project's tools with `mise.lock` checksums (for compliance artifacts or downstream scanners). Both are CI-only, never the commit gate.
 5. **`mise run --report-file <path>`** (2026.11.2+) writes a JSON summary per task (status, exit code, duration), also on failure; one path per step. Useful for many small tasks, not for one that
    wraps a tool (`check` running hk).
 6. **Color is off in CI by default:** set `CLICOLOR_FORCE: "1"` / `FORCE_COLOR: "1"` so linter logs stay readable.
