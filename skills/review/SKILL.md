@@ -12,8 +12,8 @@ metadata:
 
 # review
 
-**Load the coding skill now** if it is not loaded: it holds every rule, and this skill holds none. In the report, a finding cites the ID of the coding rule it breaks (e.g. `M7`), explained as the
-coding skill's rule on IDs says; a posted comment names the rule in plain words ([Comment shape](#comment-shape)).
+**Load the coding skill now** if it is not loaded, and read its `rulebook.md` page: they hold every rule, and this skill holds none. In the report, a finding cites the ID of the coding rule it breaks
+(e.g. `M7`), explained as the coding skill's rule on IDs says; a posted comment names the rule in plain words ([Comment shape](#comment-shape)).
 
 Commands in this skill are the usual call, not the tool's surface; on a miss, read `--help` or the current docs.
 
@@ -47,7 +47,8 @@ prompt they wrote counts). When a rule or another skill loads this one (e.g. cod
 
 ## Levels
 
-Every coding rule applies at every level. The **coding** skill marks each rule firm, default, or loose, and its level table sets which breaches each level raises and which block. The levels add up:
+Every coding rule applies at every level. The **coding** skill marks each rule firm, default, or loose, and the level table in its `rulebook.md` sets which breaches each level raises and which block.
+The levels add up:
 
 - **`loose`**: broken behavior and what the table raises at `loose`, when you are sure.
 - **`balanced`**: also likely findings. One finding per pattern, its sites named in the summary ([Comment shape](#comment-shape)).
