@@ -2,7 +2,7 @@
 
 [All skills](../) | [SKILL.md](SKILL.md)
 
-**Use:** `/recap` when you come back to a chat that kept working: agents ran, CI finished, PRs moved.
+**Use:** `/recap` when you come back to a chat where agents ran, CI finished, or PRs moved.
 
 - Your goal in one line, then a short catch-up of what changed since your last message.
 - Then each decision that waits on you, with the agent's pick, the evidence, and the risk.
@@ -10,6 +10,7 @@
 
 `/recap goals` only restates your goals and problem in the agent's words, so you can check it understood.
 
-It needs the vendored [`show-me`](../vendor/show-me/) skill for visuals.
+**Install:** `npx skills add sherifabdlnaby/skills --skill recap`. For visuals it uses [`show-me`](https://github.com/humanlayer/skills/tree/HEAD/plugins/show-me/skills/show-me), which the
+[`sheriff` plugin](../../README.md#install) includes.
 
-Forked from `ketchup` and `in-your-own-words` in [cursor/plugins](https://github.com/cursor/plugins).
+**Modified** from `ketchup` and `in-your-own-words` in [cursor/plugins](https://github.com/cursor/plugins), cut down and without their dependencies on other skills.

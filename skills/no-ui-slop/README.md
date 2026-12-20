@@ -9,4 +9,4 @@
 - When the caller asks for a report only (`review` on someone else's PR), it edits nothing and returns each fix as a finding.
 - A diff with no UI changes ends at once.
 
-Needs: [`ui`](../ui/README.md).
+**Install:** `npx skills add sherifabdlnaby/skills --skill no-ui-slop --skill ui`

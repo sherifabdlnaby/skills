@@ -1,10 +1,30 @@
 # afk
 
+*Leave, and the agent keeps working. Come back to what it did and what waits on you.*
+
 [All skills](../) | [SKILL.md](SKILL.md)
 
-**Use:** `/afk` before you leave. The agent keeps working on the task.
+## What you get
 
-- It takes the reversible default where it can, and parks a hard-to-undo or blocked choice for you.
-- When you come back: what it did, the calls it made, what waits on you (with its pick), and how to try the result.
+- **Work that goes on without you.** A question it would have asked gets the most reversible sensible answer, written down.
+- **A ceiling it does not cross.** It edits, commits, and pushes its branch. It does not delete data, deploy or publish, force-push a shared branch, or reply to people.
+- **Hard calls parked for you**, each with its pick, while it moves on to the next piece of work.
+- **A summary when you return**: what it did and the calls it made, what waits on you, what to look at first, and how to try the result.
 
-Variants: [`afk-careful`](../variants/afk-careful/README.md) parks more, [`afk-yolo`](../variants/afk-yolo/README.md) decides more, [`afk-soon`](../variants/afk-soon/README.md) asks first.
+## Use it
+
+`/afk` before you leave. Pick a variant to move the ceiling:
+
+| Command                                             | Use it when                                                                 |
+| --------------------------------------------------- | --------------------------------------------------------------------------- |
+| [`/afk-careful`](../variants/afk-careful/README.md) | A wrong call costs more than unfinished work.                               |
+| [`/afk-yolo`](../variants/afk-yolo/README.md)       | You want the most progress: it also answers review comments and watches CI. |
+| [`/afk-soon`](../variants/afk-soon/README.md)       | You leave soon and can answer a few questions first.                        |
+
+## Install
+
+```bash
+npx skills add sherifabdlnaby/skills --skill afk
+```
+
+Add `--skill afk-careful`, `--skill afk-yolo`, or `--skill afk-soon` for a variant.

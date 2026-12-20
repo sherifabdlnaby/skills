@@ -8,4 +8,7 @@
 - The rules live in [`coding`](../coding/README.md): no dashes, sentence-case headings, plain words.
 - When the caller asks for a report only (`review` on someone else's PR), it edits nothing and returns each change as a finding.
 
-Needs: `coding`. The prose rules come from [pstack](https://github.com/cursor/plugins/tree/main/pstack)'s `unslop` skill, with parentheses and colons allowed.
+**Install:** `npx skills add sherifabdlnaby/skills --skill no-docs --skill coding`
+
+**Distilled** from the prose rules in [pstack](https://github.com/cursor/plugins/tree/main/pstack)'s `unslop` skill by [poteto](https://github.com/poteto) (Lauren Tan): our own text, with
+parentheses and colons allowed.

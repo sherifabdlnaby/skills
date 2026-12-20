@@ -1,11 +1,19 @@
 # watch-pr
 
+*Hand off a PR and come back to it green: red checks fixed, routine review comments answered.*
+
 [All skills](../../) | [SKILL.md](SKILL.md)
 
-**Use:** `/watch-pr [PR] [duration]`, or say "watch pr", e.g. `/watch-pr 123 1h` or `/watch-pr forever`. No PR means the current branch's; the default is 30 minutes.
+## What you get
 
-- It watches CI, reviews, and comments in the background. It fixes a red check, answers routine review comments, and asks you only when a call needs you.
-- It ends when CI is green and the reviews are quiet, the PR merges or closes, or the time runs out. A pushed fix restarts the clock.
+- **A watch in the background** on CI, reviews, and comments, while you work on something else.
+- **Red checks fixed and pushed.** A pushed fix restarts the clock.
+- **Routine review comments answered** through [`review`](../../review/README.md). It asks you only when a call needs you.
+- **A clear end**: CI green and reviews quiet, the PR merged or closed, or the time used up. Then a short digest.
+
+## Use it
+
+`/watch-pr [PR] [duration]`, or say "watch pr". For example `/watch-pr 123 1h` or `/watch-pr forever`. With no PR it watches the current branch's; the default time is 30 minutes.
 
 Variants: [`watch-pr-ci`](../watch-pr-ci/README.md) watches only CI, [`watch-pr-comments`](../watch-pr-comments/README.md) only reviews.
 
@@ -44,4 +52,6 @@ stateDiagram-v2
 
 </details>
 
-Needs: [`git`](../../git/README.md) and [`review`](../../review/README.md).
+## Install
+
+It needs [`git`](../../git/README.md) and [`review`](../../review/README.md), and they need more, so install the [`sheriff` plugin](../../../README.md#install).

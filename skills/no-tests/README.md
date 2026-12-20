@@ -9,11 +9,11 @@
 - It repairs a test that proves less than it claims, keeps the only proof of a contract, and reports a flaky test in place of deleting it.
 - It does not add tests. When the caller asks for a report only, it edits nothing and returns each cut as a finding.
 
-Needs: `coding`.
+**Install:** `npx skills add sherifabdlnaby/skills --skill no-tests --skill coding`
 
 ## Credits
 
-The checklist distills ideas from these, in our own words. We copied no text.
+**Distilled**: the checklist takes ideas from these projects, in our own words. We copied no text.
 
 - OpenClaw's [`test-audit`](https://github.com/openclaw/openclaw/tree/main/.agents/skills/test-audit) (MIT) gave the junk patterns, the keep list, and the evidence before a cut.
 - gstack's [`test-audit`](https://github.com/garrytan/gstack/tree/main/test-audit) (MIT), by Garry Tan, gave the break check as a filter.

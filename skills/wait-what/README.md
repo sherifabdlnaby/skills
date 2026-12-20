@@ -7,4 +7,6 @@
 It says that message again, point first, shorter, in plain words and the project's own terms. It does no new work. To catch up on more than one message, use
 [`/recap`](../recap/README.md).
 
-Started from `wait-what` in [mattpocock/skills](https://github.com/mattpocock/skills) and `bro` in [cursor/plugins](https://github.com/cursor/plugins).
+**Install:** `npx skills add sherifabdlnaby/skills --skill wait-what`
+
+**Modified** from `wait-what` in [mattpocock/skills](https://github.com/mattpocock/skills), with ideas from `bro` in [cursor/plugins](https://github.com/cursor/plugins).

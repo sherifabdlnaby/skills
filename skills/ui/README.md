@@ -1,19 +1,46 @@
 # ui
 
+*Interfaces that work from the keyboard, hold up with real data, and say only what the person needs.*
+
 [All skills](../) | [SKILL.md](SKILL.md)
 
-**Use:** it loads itself before and after UI work. `/ui finish` runs the finishing pass on your UI changes. `/ui <mode> <target>` runs one focused pass, e.g. `/ui copy
-src/settings`, `/ui keyboard src/editor`.
+Agents over-build UI: a subtitle under every heading, a toast after every click, a hand-built menu that traps focus. This skill sets the rules before UI work starts and checks the result after.
 
-- Before work: the project's design system first, native elements, then the project's accessible primitive library before a hand-built widget.
-- Focused passes: UI text, keyboard support and shortcuts, accessibility, states and real data, visual design, frontend implementation.
-- The finishing pass: code, keyboard, states, text, and a look at the running UI, then a `file:line` report.
+## What you get
 
-Needs a dev server and the agent's browser or device tools for the render check; without them it reviews the code only. UI text also follows the [`coding`](../coding/README.md) skill.
+- **Your design system first.** The project's tokens and components, then native elements, then its accessible primitive library, before a hand-built widget.
+- **Every state designed**: loading, empty, error, partial, and long content, not only the happy path.
+- **Full keyboard support**: tab order, focus, Escape, shortcuts, and widgets that move focus as people expect.
+- **Accessibility built in**: names, contrast, reduced motion, and touch targets.
+- **Less text.** Each word and element must earn its place; labels name the action and the object.
+- **A look at the running UI.** The finishing pass opens the UI at the sizes it ships, then reports by `file:line`.
+
+## Use it
+
+It loads itself before and after UI work. To run one pass:
+
+| Command                 | Pass                                                                                 |
+| ----------------------- | ------------------------------------------------------------------------------------ |
+| `/ui finish`            | The finishing pass on your UI changes: code, keyboard, states, text, and the render. |
+| `/ui copy <target>`     | UI text.                                                                             |
+| `/ui keyboard <target>` | Keyboard support and shortcuts.                                                      |
+| `/ui a11y <target>`     | Accessibility.                                                                       |
+| `/ui states <target>`   | Real data, errors, and edge cases.                                                   |
+| `/ui visual <target>`   | Layout, type, color, and responsive design.                                          |
+| `/ui frontend <target>` | Implementation in code.                                                              |
+
+## Install
+
+```bash
+npx skills add sherifabdlnaby/skills --skill ui
+```
+
+The render check needs a dev server and the agent's browser or device tools; without them it reviews the code only. UI text also follows the [`coding`](../coding/README.md) skill, when it is
+installed.
 
 ## Credits
 
-We wrote the pages as our own condensed rules, with ideas from these projects. We copied no text:
+**Distilled**: our own condensed rules, with ideas from these projects. We copied no text.
 
 - [Impeccable](https://github.com/pbakaus/impeccable) by Paul Bakaus (Apache-2.0): UI text, states, visual design, and the defaults to refuse.
 - [ui-craft](https://github.com/educlopez/ui-craft) by Eduardo Calvo (MIT): accessibility.
