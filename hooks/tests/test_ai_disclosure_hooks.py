@@ -185,13 +185,15 @@ class WithoutTheGuard(unittest.TestCase):
 
     def test_opt_out_without_the_guard(self):
         """The opt-out the denial offers works even when the guard cannot run."""
-        env = {
-            "PATH": sandbox_path(self.BASE_TOOLS, {"python3": "#!/bin/sh\nexit 1\n"})
-        }
-        for harness in HARNESSES:
-            with self.subTest(harness=harness):
-                command = "AI_DISCLOSURE=off gh pr comment 7 --body x"
-                self.assertIsNone(denial(harness, run(harness, command, env)))
+        command = "AI_DISCLOSURE=off gh pr comment 7 --body x"
+        for runtime, extra in [
+            ("crashes", {"python3": "#!/bin/sh\nexit 1\n"}),
+            ("missing", None),
+        ]:
+            env = {"PATH": sandbox_path(self.BASE_TOOLS, extra)}
+            for harness in HARNESSES:
+                with self.subTest(runtime=runtime, harness=harness):
+                    self.assertIsNone(denial(harness, run(harness, command, env)))
 
     def test_guard_starts_outside_the_hook_directory(self):
         """A shim that reads config from its working directory (mise, pyenv) works from `/`."""
