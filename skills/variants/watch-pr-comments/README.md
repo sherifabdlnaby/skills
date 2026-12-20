@@ -6,4 +6,4 @@
 
 Like [`/watch-pr`](../watch-pr/README.md), but a red check does not wake it. Only a merge, a close, or the time limit ends the watch.
 
-Needs: [`watch-pr`](../watch-pr/README.md).
+**Install:** it builds on [`watch-pr`](../watch-pr/README.md), so install the [`sheriff` plugin](../../../README.md#install).
