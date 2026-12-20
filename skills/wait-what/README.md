@@ -2,7 +2,7 @@
 
 [All skills](../) | [SKILL.md](SKILL.md)
 
-**Use:** `/wait-what` when you did not follow the agent's last message.
+**Use:** `/wait-what`, or say "wait what", when you did not follow the agent's last message.
 
 It says that message again, point first, shorter, in plain words and the project's own terms. It does no new work. To catch up on more than one message, use
 [`/recap`](../recap/README.md).

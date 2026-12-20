@@ -1,11 +1,11 @@
 ---
 name: watch-pr
-description: Watch a PR until CI is green and its reviews are answered.
+description: Babysit a PR to green. Load when the user says "watch pr".
 license: MIT
 argument-hint: "[PR number or URL] [duration|forever] [humans] (defaults to current branch's PR, 30m)"
 metadata:
   author: sherifabdlnaby
-  version: "0.3.1"
+  version: "0.3.2"
 ---
 
 # watch-pr

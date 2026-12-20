@@ -1,11 +1,10 @@
 ---
 name: wait-what
-description: Say that again, plainer.
+description: Say that again, plainer. Load when the user says "wait what".
 license: MIT
-disable-model-invocation: true
 metadata:
   author: sherifabdlnaby
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 # wait-what

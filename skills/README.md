@@ -3,8 +3,8 @@
 What each skill costs an agent's context window. The [project README](../README.md) says what each one does.
 
 <p>
-  <img src="https://img.shields.io/badge/All%20SKILL.md-36%2C317%20tokens-2f80ed?style=flat-square" alt="All SKILL.md: 36,317 tokens" />
-  <img src="https://img.shields.io/badge/All%20Markdown-122%2C090%20tokens-2ea44f?style=flat-square" alt="All Markdown: 122,090 tokens" />
+  <img src="https://img.shields.io/badge/All%20SKILL.md-36%2C309%20tokens-2f80ed?style=flat-square" alt="All SKILL.md: 36,309 tokens" />
+  <img src="https://img.shields.io/badge/All%20Markdown-122%2C082%20tokens-2ea44f?style=flat-square" alt="All Markdown: 122,082 tokens" />
 </p>
 
 Token estimates use tiktoken's `o200k_base` encoding. `SKILL.md` is the entry prompt; the total adds every
@@ -32,12 +32,12 @@ than read, so they are left out.
 | [`stop-asking`](stop-asking/)                               |    `229` |    `229` |
 | [`ui`](ui/)                                                 |  `1,178` |  `7,453` |
 | [`variants/afk-careful`](variants/afk-careful/)             |     `97` |     `97` |
-| [`variants/afk-soon`](variants/afk-soon/)                   |    `223` |    `223` |
+| [`variants/afk-soon`](variants/afk-soon/)                   |    `222` |    `222` |
 | [`variants/afk-yolo`](variants/afk-yolo/)                   |    `110` |    `110` |
-| [`variants/watch-pr`](variants/watch-pr/)                   |    `610` |    `610` |
-| [`variants/watch-pr-ci`](variants/watch-pr-ci/)             |    `256` |    `256` |
-| [`variants/watch-pr-comments`](variants/watch-pr-comments/) |    `251` |    `251` |
-| [`wait-what`](wait-what/)                                   |    `185` |    `185` |
+| [`variants/watch-pr`](variants/watch-pr/)                   |    `613` |    `613` |
+| [`variants/watch-pr-ci`](variants/watch-pr-ci/)             |    `250` |    `250` |
+| [`variants/watch-pr-comments`](variants/watch-pr-comments/) |    `246` |    `246` |
+| [`wait-what`](wait-what/)                                   |    `186` |    `186` |
 | [`vendor/`](vendor/README.md) (9 skills)                    | `14,712` | `36,804` |
 
 ### Files
@@ -116,9 +116,9 @@ than read, so they are left out.
 | `ui`                         | [`references/states.md`](ui/references/states.md)                                                  |   `723` |
 | `ui`                         | [`references/visual.md`](ui/references/visual.md)                                                  | `1,058` |
 | `variants/afk-careful`       | [`SKILL.md`](variants/afk-careful/SKILL.md)                                                        |    `97` |
-| `variants/afk-soon`          | [`SKILL.md`](variants/afk-soon/SKILL.md)                                                           |   `223` |
+| `variants/afk-soon`          | [`SKILL.md`](variants/afk-soon/SKILL.md)                                                           |   `222` |
 | `variants/afk-yolo`          | [`SKILL.md`](variants/afk-yolo/SKILL.md)                                                           |   `110` |
-| `variants/watch-pr`          | [`SKILL.md`](variants/watch-pr/SKILL.md)                                                           |   `610` |
-| `variants/watch-pr-ci`       | [`SKILL.md`](variants/watch-pr-ci/SKILL.md)                                                        |   `256` |
-| `variants/watch-pr-comments` | [`SKILL.md`](variants/watch-pr-comments/SKILL.md)                                                  |   `251` |
-| `wait-what`                  | [`SKILL.md`](wait-what/SKILL.md)                                                                   |   `185` |
+| `variants/watch-pr`          | [`SKILL.md`](variants/watch-pr/SKILL.md)                                                           |   `613` |
+| `variants/watch-pr-ci`       | [`SKILL.md`](variants/watch-pr-ci/SKILL.md)                                                        |   `250` |
+| `variants/watch-pr-comments` | [`SKILL.md`](variants/watch-pr-comments/SKILL.md)                                                  |   `246` |
+| `wait-what`                  | [`SKILL.md`](wait-what/SKILL.md)                                                                   |   `186` |

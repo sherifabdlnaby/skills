@@ -1,12 +1,11 @@
 ---
 name: watch-pr-ci
-description: Watch a PR's CI until it is green, fixing what goes red.
+description: Fix a PR's red CI. Load when the user says "watch pr ci".
 license: MIT
 argument-hint: "[PR number or URL] [duration|forever] (defaults to current branch's PR, 30m)"
-disable-model-invocation: true
 metadata:
   author: sherifabdlnaby
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # watch-pr-ci

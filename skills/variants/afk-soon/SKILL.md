@@ -1,12 +1,11 @@
 ---
 name: afk-soon
-description: Ask your questions now, then go /afk.
+description: Ask questions first, then afk. Load when the user says "afk soon".
 license: MIT
 argument-hint: "[max questions] (default 5)"
-disable-model-invocation: true
 metadata:
   author: sherifabdlnaby
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 # afk-soon
