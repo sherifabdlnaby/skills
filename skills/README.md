@@ -3,8 +3,8 @@
 What each skill costs an agent's context window. The [project README](../README.md) says what each one does.
 
 <p>
-  <img src="https://img.shields.io/badge/All%20SKILL.md-36%2C309%20tokens-2f80ed?style=flat-square" alt="All SKILL.md: 36,309 tokens" />
-  <img src="https://img.shields.io/badge/All%20Markdown-122%2C082%20tokens-2ea44f?style=flat-square" alt="All Markdown: 122,082 tokens" />
+  <img src="https://img.shields.io/badge/All%20SKILL.md-36%2C533%20tokens-2f80ed?style=flat-square" alt="All SKILL.md: 36,533 tokens" />
+  <img src="https://img.shields.io/badge/All%20Markdown-122%2C310%20tokens-2ea44f?style=flat-square" alt="All Markdown: 122,310 tokens" />
 </p>
 
 Token estimates use tiktoken's `o200k_base` encoding. `SKILL.md` is the entry prompt; the total adds every
@@ -17,9 +17,9 @@ than read, so they are left out.
 | [`ai-disclosure`](ai-disclosure/)                           |  `1,156` |  `1,156` |
 | [`ask-me`](ask-me/)                                         |    `437` |    `437` |
 | [`cicd-fy`](cicd-fy/)                                       |  `1,824` | `17,113` |
-| [`coding`](coding/)                                         |  `2,067` |  `3,694` |
+| [`coding`](coding/)                                         |  `2,202` |  `3,833` |
 | [`fast-feedback-mode`](fast-feedback-mode/)                 |    `433` |    `433` |
-| [`git`](git/)                                               |  `2,017` |  `6,081` |
+| [`git`](git/)                                               |  `2,090` |  `6,154` |
 | [`grill-me`](grill-me/)                                     |    `678` |    `678` |
 | [`mise-fy`](mise-fy/)                                       |  `1,572` | `33,471` |
 | [`no-comments`](no-comments/)                               |    `530` |    `530` |
@@ -27,7 +27,7 @@ than read, so they are left out.
 | [`no-tests`](no-tests/)                                     |  `1,289` |  `1,289` |
 | [`no-ui-slop`](no-ui-slop/)                                 |    `355` |    `355` |
 | [`recap`](recap/)                                           |    `490` |    `490` |
-| [`review`](review/)                                         |  `2,193` |  `3,888` |
+| [`review`](review/)                                         |  `2,209` |  `3,904` |
 | [`skill-fy`](skill-fy/)                                     |  `2,276` |  `5,108` |
 | [`stop-asking`](stop-asking/)                               |    `229` |    `229` |
 | [`ui`](ui/)                                                 |  `1,178` |  `7,453` |
@@ -61,10 +61,10 @@ than read, so they are left out.
 | `cicd-fy`                    | [`references/publish.md`](cicd-fy/references/publish.md)                                           |   `660` |
 | `cicd-fy`                    | [`references/releases.md`](cicd-fy/references/releases.md)                                         | `1,299` |
 | `cicd-fy`                    | [`references/security.md`](cicd-fy/references/security.md)                                         | `1,384` |
-| `coding`                     | [`SKILL.md`](coding/SKILL.md)                                                                      | `2,067` |
-| `coding`                     | [`references/rulebook.md`](coding/references/rulebook.md)                                          | `1,627` |
+| `coding`                     | [`SKILL.md`](coding/SKILL.md)                                                                      | `2,202` |
+| `coding`                     | [`references/rulebook.md`](coding/references/rulebook.md)                                          | `1,631` |
 | `fast-feedback-mode`         | [`SKILL.md`](fast-feedback-mode/SKILL.md)                                                          |   `433` |
-| `git`                        | [`SKILL.md`](git/SKILL.md)                                                                         | `2,017` |
+| `git`                        | [`SKILL.md`](git/SKILL.md)                                                                         | `2,090` |
 | `git`                        | [`references/pr.md`](git/references/pr.md)                                                         | `1,861` |
 | `git`                        | [`references/review-responses.md`](git/references/review-responses.md)                             |   `283` |
 | `git`                        | [`references/stacks.md`](git/references/stacks.md)                                                 |   `566` |
@@ -98,7 +98,7 @@ than read, so they are left out.
 | `no-tests`                   | [`SKILL.md`](no-tests/SKILL.md)                                                                    | `1,289` |
 | `no-ui-slop`                 | [`SKILL.md`](no-ui-slop/SKILL.md)                                                                  |   `355` |
 | `recap`                      | [`SKILL.md`](recap/SKILL.md)                                                                       |   `490` |
-| `review`                     | [`SKILL.md`](review/SKILL.md)                                                                      | `2,193` |
+| `review`                     | [`SKILL.md`](review/SKILL.md)                                                                      | `2,209` |
 | `review`                     | [`references/others-pr.md`](review/references/others-pr.md)                                        |   `434` |
 | `review`                     | [`references/report.md`](review/references/report.md)                                              | `1,261` |
 | `skill-fy`                   | [`SKILL.md`](skill-fy/SKILL.md)                                                                    | `2,276` |
