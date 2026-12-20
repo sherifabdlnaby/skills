@@ -61,26 +61,32 @@ their plan, is 🤖. One tier per post.
 
 ## GitHub
 
-- **PR body, issue, top-level comment, review summary:** a chip in the top-right corner, first.
-  Keep the blank lines inside the cell, or GitHub prints the `_`.
+- **PR body, issue:** put the line first, on the right. Keep the blank lines inside the `div`, or
+  GitHub prints the `_`.
 
   ```markdown
-  <table align="right"><tr><td>
+  <div align="right">
 
-  _<sub>🤖 Agent Decided: <TOOL> · <MODEL> (<EFFORT>)</sub>_
+  <sub> ╰</sub> _<sub>🤖 Agent Decided: <TOOL> · <MODEL> (<EFFORT>)</sub>_
 
-  </td></tr></table>
+  </div>
 
   The post starts here.
   ```
 
-- **Review comment, thread reply:** a footer right under the last line. After a list or a code
-  block, leave one blank line first.
+- **Comment, review summary, review comment, thread reply:** put the line on the left, one size
+  smaller. When the whole post fits on one laptop screen, put it last, right under the last line;
+  after a list or a code block, leave one blank line first. When the post has more than about 25
+  lines of Markdown, counting a line over 100 characters as two, put it first, with a blank line
+  after it (why: the reader sees the line before they scroll).
 
   ```markdown
   Fixed in a1b2c3d.
-  <sub>&emsp;╰</sub> _<sub>🤖 Agent Decided: <TOOL> · <MODEL> (<EFFORT>)</sub>_
+  <sub><sub> ╰</sub> _<sub>🤖 Agent Decided: <TOOL> · <MODEL> (<EFFORT>)</sub>_</sub>
   ```
+
+- **The space before `╰` is an em space character (U+2003):** copy it from the examples. Do not
+  write `&emsp;`, which is untested in Slack previews.
 
 ### The hook
 
