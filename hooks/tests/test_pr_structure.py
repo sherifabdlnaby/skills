@@ -84,12 +84,12 @@ class SkeletonMatchesHook(unittest.TestCase):
     def test_skeleton_markers_are_the_required_parts_in_order(self):
         page = os.path.join(
             os.path.dirname(__file__),
-            *("..", "..", "skills", "git", "references", "pr-body.md"),
+            *("..", "..", "skills", "git", "references", "pr.md"),
         )
         with open(page, encoding="utf-8") as fh:
             text = fh.read()
         skeleton = (
-            text.split("## Skeleton", 1)[1]
+            text.split("### Skeleton", 1)[1]
             .split("```markdown", 1)[1]
             .split("```\n", 1)[0]
         )
