@@ -5,7 +5,7 @@ import argparse
 import json
 import sys
 from dataclasses import dataclass
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from urllib.parse import quote
 
 import tiktoken
@@ -23,9 +23,13 @@ What each skill costs an agent's context window. The [project README](../README.
 VENDOR_HEADER = """# Vendored skills
 
 Skills other people wrote, copied in by `mise run skills:sync` from the sources pinned in
-[`skills-lock.json`](../../skills-lock.json). Nothing here is edited or written up by us — each
-skill's own `SKILL.md` is its documentation. A skill marked *(overrides)* has frontmatter changed by
-[`skills-overrides.json`](../../skills-overrides.json); its text is upstream's."""
+[`skills-lock.json`](../../skills-lock.json). Credit goes to their authors, linked under Upstream. We do not
+edit their text or write them up: each skill's own `SKILL.md` is its documentation. The Changes column
+names the frontmatter keys that [`skills-overrides.json`](../../skills-overrides.json) changes, so the
+agent loads the skill when we want it to.
+
+The [`comment-sicko`](../../agents/vendor/comment-sicko.md) subagent comes unchanged from
+[pstack](https://github.com/cursor/plugins/tree/main/pstack) by [poteto](https://github.com/poteto) (Lauren Tan)."""
 
 
 @dataclass(frozen=True)
@@ -112,9 +116,12 @@ def collect_estimates(root: Path) -> tuple[SkillEstimate, ...]:
     return tuple(estimates)
 
 
-def upstream_sources(root: Path) -> dict[str, str]:
+def upstream_sources(root: Path) -> dict[str, tuple[str, str]]:
     lock = json.loads((root / "skills-lock.json").read_text(encoding="utf-8"))
-    return {name: entry["source"] for name, entry in lock["skills"].items()}
+    return {
+        name: (entry["source"], PurePosixPath(entry["skillPath"]).parent.as_posix())
+        for name, entry in lock["skills"].items()
+    }
 
 
 def badge(label: str, tokens: int, color: str) -> str:
@@ -183,11 +190,9 @@ def display_name(estimate: SkillEstimate, base: Path) -> str:
     )
 
 
-def overridden(base: Path) -> set[str]:
+def overrides(base: Path) -> dict[str, dict[str, object]]:
     path = base.parents[1] / "skills-overrides.json"
-    return (
-        set(json.loads(path.read_text(encoding="utf-8"))) if path.is_file() else set()
-    )
+    return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
 
 
 def summary_rows(
@@ -198,10 +203,13 @@ def summary_rows(
         link = quote(estimate.directory.relative_to(base).as_posix())
         cells = [f"[`{display_name(estimate, base)}`]({link}/)"]
         if sources is not None:
-            source = sources[estimate.directory.name]
-            if estimate.directory.name in overridden(base):
-                cells[0] += " *(overrides)*"
-            cells.append(f"[{source}](https://github.com/{source})")
+            repo, folder = sources[estimate.directory.name]
+            url = f"https://github.com/{repo}"
+            if folder != ".":
+                url += f"/tree/HEAD/{folder}"
+            cells.append(f"[{repo}]({url})")
+            keys = overrides(base).get(estimate.directory.name, {})
+            cells.append(", ".join(f"`{key}`" for key in keys) or "none")
         cells.extend((count(estimate.skill_tokens), count(estimate.total_tokens)))
         rows.append(tuple(cells))
     return rows
@@ -235,11 +243,11 @@ def vendor_readme(estimates: tuple[SkillEstimate, ...], vendor_dir: Path) -> str
     body = (
         report_intro(skill_tokens, total_tokens),
         markdown_table(
-            ("Skill", "Upstream", "SKILL.md", "Total"),
+            ("Skill", "Upstream", "Changes", "SKILL.md", "Total"),
             summary_rows(
                 estimates, vendor_dir, sources=upstream_sources(vendor_dir.parents[1])
             ),
-            {2, 3},
+            {3, 4},
         ),
         "### Files",
         files_table(estimates, vendor_dir),

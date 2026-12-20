@@ -1,9 +1,13 @@
 # Vendored skills
 
 Skills other people wrote, copied in by `mise run skills:sync` from the sources pinned in
-[`skills-lock.json`](../../skills-lock.json). Nothing here is edited or written up by us — each
-skill's own `SKILL.md` is its documentation. A skill marked *(overrides)* has frontmatter changed by
-[`skills-overrides.json`](../../skills-overrides.json); its text is upstream's.
+[`skills-lock.json`](../../skills-lock.json). Credit goes to their authors, linked under Upstream. We do not
+edit their text or write them up: each skill's own `SKILL.md` is its documentation. The Changes column
+names the frontmatter keys that [`skills-overrides.json`](../../skills-overrides.json) changes, so the
+agent loads the skill when we want it to.
+
+The [`comment-sicko`](../../agents/vendor/comment-sicko.md) subagent comes unchanged from
+[pstack](https://github.com/cursor/plugins/tree/main/pstack) by [poteto](https://github.com/poteto) (Lauren Tan).
 
 <p>
   <img src="https://img.shields.io/badge/All%20SKILL.md-14%2C712%20tokens-2f80ed?style=flat-square" alt="All SKILL.md: 14,712 tokens" />
@@ -14,17 +18,17 @@ Token estimates use tiktoken's `o200k_base` encoding. `SKILL.md` is the entry pr
 other Markdown file an agent can go on to read. Scripts, assets and config ship with a skill but are run rather
 than read, so they are left out.
 
-| Skill                                   | Upstream                                                        | SKILL.md |    Total |
-| --------------------------------------- | --------------------------------------------------------------- | -------: | -------: |
-| [`ast-grep`](ast-grep/)                 | [ast-grep/agent-skill](https://github.com/ast-grep/agent-skill) |  `3,994` |  `6,748` |
-| [`ast-grep-outline`](ast-grep-outline/) | [ast-grep/agent-skill](https://github.com/ast-grep/agent-skill) |    `968` |    `968` |
-| [`correct`](correct/) *(overrides)*     | [cursor/plugins](https://github.com/cursor/plugins)             |    `499` |    `499` |
-| [`domain-modeling`](domain-modeling/)   | [mattpocock/skills](https://github.com/mattpocock/skills)       |    `803` |  `2,069` |
-| [`gh-stack`](gh-stack/)                 | [github/gh-stack](https://github.com/github/gh-stack)           |  `2,282` |  `8,014` |
-| [`humanizer`](humanizer/) *(overrides)* | [blader/humanizer](https://github.com/blader/humanizer)         |  `4,736` | `14,172` |
-| [`prototype`](prototype/)               | [mattpocock/skills](https://github.com/mattpocock/skills)       |    `577` |  `3,481` |
-| [`show-me`](show-me/) *(overrides)*     | [humanlayer/skills](https://github.com/humanlayer/skills)       |    `764` |    `764` |
-| [`why`](why/) *(overrides)*             | [cursor/plugins](https://github.com/cursor/plugins)             |     `89` |     `89` |
+| Skill                                   | Upstream                                                                                                   | Changes                                   | SKILL.md |    Total |
+| --------------------------------------- | ---------------------------------------------------------------------------------------------------------- | ----------------------------------------- | -------: | -------: |
+| [`ast-grep`](ast-grep/)                 | [ast-grep/agent-skill](https://github.com/ast-grep/agent-skill/tree/HEAD/ast-grep/skills/ast-grep)         | none                                      |  `3,994` |  `6,748` |
+| [`ast-grep-outline`](ast-grep-outline/) | [ast-grep/agent-skill](https://github.com/ast-grep/agent-skill/tree/HEAD/ast-grep/skills/ast-grep-outline) | none                                      |    `968` |    `968` |
+| [`correct`](correct/)                   | [cursor/plugins](https://github.com/cursor/plugins/tree/HEAD/harness/pstack/claude-code/skills/correct)    | `description`                             |    `499` |    `499` |
+| [`domain-modeling`](domain-modeling/)   | [mattpocock/skills](https://github.com/mattpocock/skills/tree/HEAD/skills/engineering/domain-modeling)     | none                                      |    `803` |  `2,069` |
+| [`gh-stack`](gh-stack/)                 | [github/gh-stack](https://github.com/github/gh-stack/tree/HEAD/skills/gh-stack)                            | none                                      |  `2,282` |  `8,014` |
+| [`humanizer`](humanizer/)               | [blader/humanizer](https://github.com/blader/humanizer)                                                    | `disable-model-invocation`, `description` |  `4,736` | `14,172` |
+| [`prototype`](prototype/)               | [mattpocock/skills](https://github.com/mattpocock/skills/tree/HEAD/skills/engineering/prototype)           | none                                      |    `577` |  `3,481` |
+| [`show-me`](show-me/)                   | [humanlayer/skills](https://github.com/humanlayer/skills/tree/HEAD/plugins/show-me/skills/show-me)         | `disable-model-invocation`, `description` |    `764` |    `764` |
+| [`why`](why/)                           | [cursor/plugins](https://github.com/cursor/plugins/tree/HEAD/harness/pstack/claude-code/skills/why)        | `disable-model-invocation`, `description` |     `89` |     `89` |
 
 ### Files
 
