@@ -16,9 +16,8 @@ pitchfork = "2" # runs [daemons]
 jq = "1"        # task completions and dev:reset
 
 # linters & formatters
-jactionlint = "2" # deprecated; switch to arbitre = "3" on hk 2.18.0+
+jactionlint = "2" # deprecated; switch to arbitre = "3" on hk 2.18.0+ (covers actionlint, zizmor, and SHA-pinning)
 shellcheck = "0.11" # arbitre/jactionlint lints workflow `run:` blocks with it
-pinact = "4"   # pin GitHub Actions to SHAs
 # rumdl = "0.2"  # markdown lint/format (disabled by default; config in .config/rumdl.toml)
 
 # pre-commit

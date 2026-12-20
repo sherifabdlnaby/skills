@@ -34,13 +34,15 @@ outside those tiers is invisible to CI.
   `diagnostic_format` steps in `hk-baseline.json` (movable via root `baseline`) so only new findings fail.
 - **`cache = true`** (hk 2.13.0+) skips a check that passed on the same file contents. The key covers only the step's files: a step that reads more lists it in `cache_inputs`, plus `mise.toml`.
 - **`Builtins.hk_validate`** (hk 2.14.0+) lints `hk.pkl` itself; the asset mounts it. A misspelled property or a glob that never matches otherwise checks nothing, green.
-- **`arbitre`** (hk 2.18.0+, replaces deprecated `jactionlint`) checks workflow `run:` blocks only with `shellcheck` pinned too; without it, it skips them with a note.
+- **`arbitre`** (hk 2.18.0+) covers workflow correctness (with `shellcheck` pinned for `run:` blocks), security audits, and SHA-pinning policy offline (`--online` for GitHub API checks;
+  `arbitre update` refreshes pins). Replaces `jactionlint`, `zizmor`, and `pinact`.
 - **Never prefix a string to a builtin command** (`"X=1 " + Builtins.pinact.fix`): `hk validate` hangs.
 
 ## Recommended linters
 
 Suggest the project's runtime linters, plus: `mise`; file hygiene (newlines, trailing_whitespace, mixed_line_ending, byte_order_marker, check_added_large_files, check_case_conflict,
-check_merge_conflict, check_symlinks, destroyed_symlinks, check_executables_have_shebangs, detect_private_key); GitHub Actions: `arbitre`, `zizmor`, `pinact`; structure: `ryl`, `taplo` (alt:
+check_merge_conflict, check_symlinks, destroyed_symlinks, check_executables_have_shebangs, detect_private_key); GitHub Actions: `arbitre` (replaces `jactionlint`, `zizmor`, and `pinact`; offer
+those only as a fallback, e.g. on hk < 2.18.0); structure: `ryl`, `taplo` (alt:
 `tombi`); `lychee`. Confirm with the user first, each noisy and given a scaffolded config: `betterleaks`, `typos`, `rumdl`, `ryl_format`.
 
 - **lychee:** local links only (`offline = true` in `.config/lychee.toml`); online links after the user agrees. Set `include_fragments = "anchor-only"` (an enum: `true` fails to parse), or a link to
@@ -56,9 +58,9 @@ check_merge_conflict, check_symlinks, destroyed_symlinks, check_executables_have
   entry). It never loads a config or ignore file by default: set `config = ".config/betterleaks.toml"` (hk 2.18.0+; pass an ignore file via `extra_args = List("--ignore-file=…")`), and prove it
   with a malformed file that fails the step. The builtin targets betterleaks 2 by default (hk 2.18.0+; v1 needs `version = "1"`). In `pre-push`, mount
   `(Builtins.betterleaks) { scan = "commits"; config = ".config/betterleaks.toml" }` to catch a secret a later commit removed; it needs a ref range, so `check` keeps the file scan.
-- **pinact:** `--verify-comment` makes one GitHub API call per pin, and the anonymous limit (60/hour) blocks commits. Use the asset's `sh -c` prefix: with no `GITHUB_TOKEN` it runs
-  `--no-api --fix=false` (checks for SHAs only); CI sets the token. To pin a new action locally, `GITHUB_TOKEN=<token> mise run check --fix`. Never pass `gh auth token` (full account access), and
-  never commit or share a token in `[env]`.
+- **pinact (fallback only, when not using `arbitre`):** `--verify-comment` makes one GitHub API call per pin, and the anonymous limit (60/hour) blocks commits. Wrap it with a `sh -c` prefix so
+  local runs without `GITHUB_TOKEN` pass `--no-api --fix=false` (checks for SHAs only); CI sets the token. To pin a new action locally, `GITHUB_TOKEN=<token> mise run check --fix`. Never pass
+  `gh auth token` (full account access), and never commit or share a token in `[env]`.
 
 ## Linter config lives in `.config/` (default)
 
