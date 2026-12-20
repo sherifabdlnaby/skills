@@ -1,7 +1,7 @@
 # Env files and secrets
 
 Which `.env` files exist, their order, what loads them, and where a secret lives. A **mode** picks the files and how the app behaves: `development`, `test`, `production`. Frameworks call it
-`NODE_ENV`, `RAILS_ENV`, `APP_ENV`; an app with none gets `APP_MODE`. Checked on mise 2026.12.6 and fnox 1.52.0; "(docs)" marks what comes from the docs only.
+`NODE_ENV`, `RAILS_ENV`, `APP_ENV`; an app with none gets `APP_MODE`. Checked on mise 2026.12.14 and fnox 1.54.0; "(docs)" marks what comes from the docs only.
 
 ## Safety
 
@@ -117,7 +117,8 @@ experimental = true
 - **A key is a secret or an env var:** one that `[env]` or a loaded `.env` also sets fails the task (`X is both a secret and a mise env var`).
 - **`fnox.toml` is committed:** with a store, a provider and a reference per secret (read its [provider page](https://fnox.jdx.dev/providers/overview.html) first); with none, `age`
   (`default_provider = "age"`, `[providers.age] type = "age"`, `recipients = ["age1…"]` public keys, each person's private key stays local; values are ciphertext written by `fnox set`). A
-  `default = "…"` there is plaintext.
+  `default = "…"` there is plaintext. Default `[daemon]` to `enabled = true` and `share_across_worktrees = true` (fnox 1.54.0+) so linked worktrees with an identical `fnox.toml`/`fnox.local.toml`
+  reuse cached secrets instead of re-prompting Touch ID or 1Password (sharing turns off automatically for local-file providers such as `age` with `key_file`).
 - **Task output redacts granted values**, derived ones too; `mise x` and `raw` tasks don't (docs).
 - **A resolved secret beats an OS variable**; an unresolved one falls back to it with a warning (`if_missing`: `warn` default, `ignore`, `error`).
 - **`fnox.local.toml`** (git-ignored) holds personal overrides. A deployment's secrets are a profile (`[profiles.staging.secrets]`, `FNOX_PROFILE=staging` or a fixed `profile = "staging"` under

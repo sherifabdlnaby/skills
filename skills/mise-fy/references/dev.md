@@ -27,6 +27,7 @@ version = "18"
 # run = "exec <cmd>"               #   a custom daemon
 # task = "dev:core"                #   a mise task, with args
 # project = "../svc"               #   another repo's daemon (with name); provider = a shared server
+# main_checkout = true             #   share the main checkout's daemon across linked worktrees (2026.12.8+)
 # image = "nginx:1.28-alpine"      #   a container (container_port, data_mount)
 port = { auto = true, base = 14101, stride = 10 }  # "auto" alone works only on a preset
 # ports.admin = { auto = true, base = 14102, stride = 10 }  # <NAME>_ADMIN_PORT (custom: 2026.11.6+)

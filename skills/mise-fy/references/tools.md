@@ -18,7 +18,7 @@ gets a 3–4 word comment on its line. Don't author `.tool-versions`, idiomatic 
 
 - Enable it (`lockfile = true`) unless the user said no. Set `lockfile_platforms` to where the project runs (the asset's macOS arm64 + Linux; add `windows-x64` or `linux-x64-musl` only when used).
 - **An existing `mise.lock` is rewritten** by plain installs, `mise use` and the first-run installs of `mise run`/`mise x`; only locked mode (`--locked`, `MISE_LOCKED=1`) leaves it alone. A
-  diff after `mise install` (e.g. the `npm:` provenance pin, which only install writes) belongs in the commit.
+  diff after `mise install` belongs in the commit.
 - **The `mise-lock` commit gate** ([assets/.config/hk.pkl](../assets/.config/hk.pkl)) runs `mise lock --check` (2026.11.10+): offline, it fails a `[tools]` change without `mise lock`, for every
   target platform. From 2026.11.12 a platform a tool has no build for goes under `unsupported_platforms`; an older mise fails `--check` on it and drops the list, so keep `min_version` ≥ 2026.11.12
   when it is present.

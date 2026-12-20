@@ -42,7 +42,8 @@ README and AGENTS.md per [`docs.md`](docs.md).
 
 Hooks gate only future commits, so the old tree ambushes the next person to touch it. Show the scope with `mise run check --all` (report only), then let the user choose: a subagent that triages,
 commits the safe `--all --fix` output separately, fills the typos/betterleaks ignore configs with confirmed false positives and lists what needs a human; or a prompt the user runs themselves.
-Never `--fix` blindly. PR checks (`--pr`) stay green meanwhile; the `--all` sweeps stay red until the debt is gone, as expected.
+Never `--fix` blindly. PR checks (`--pr`) stay green meanwhile; for steps with a `diagnostic_format`, `hk check --all --update-baseline` (hk 2.18.0+) can record existing debt so `--all` sweeps
+stay green and fail only on new findings (otherwise `--all` stays red until the debt is gone).
 
 ## Audit checklist
 
