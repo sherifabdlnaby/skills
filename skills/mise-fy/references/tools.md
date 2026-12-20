@@ -58,8 +58,9 @@ A tool only some workflows touch stays out of everyone's `mise install`. All opt
 
 1. **Lazy tool (prefer):** `foo = { version = "1", lazy = true }`. A bare `mise install` skips it; the first call installs it. Non-registry backends name commands in `lazy_bins = ["foo"]`.
 2. **Task-scoped tool**, when exactly one task needs it: `[tasks.x] tools.foo = "1"`. Several tasks: option 1, or the pins drift.
-3. **Tool stub**, for an off-registry binary or one run by path: `mise generate tool-stub ./bin/x --lock` (needs a project config above it; records it in `mise.lock`), committed and executable,
-   with `_.path = ["./bin"]`.
+3. **Tool stub**, for an off-registry binary or one run by path: `mise generate tool-stub ./bin/x --lock` (needs a project config above it; records under `tool-stubs` in `mise.lock`), committed
+   and executable (`chmod +x`), with `_.path = ["./bin"]` if needed on `PATH`. Stubs work with any backend (`tool = "github:..."`, `"aqua:..."`, etc.) or per-platform HTTP URLs; generate
+   rather than hand-authoring HTTP stubs (re-running appends new platforms without overwriting existing ones).
 
 A tool everyone uses (every pre-commit linter) is a plain entry. Keep lazy tools out of hooks and routine tasks: first use needs the network. Install everything at once (laptop before going
 offline, CI image, devcontainer): `mise install --include-lazy --include-task-tools`.

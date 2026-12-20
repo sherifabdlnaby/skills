@@ -8,6 +8,7 @@
 - **Redact secrets:** `{ value = "…", redact = true }`, or the root key `redactions = ["*_TOKEN"]` above the first table (under `[env]` it rejects the whole file). Redaction covers task output
   only.
 - **Shell expansion works in values:** `"prefix/${VAR:-default}/suffix"`, and bare `$VAR`.
+- **`{ required = true }`** fails loud when unset; `{ required = "how to set it" }` prints that hint in the error.
 - **`{ default = "…" }`** applies when the variable is unset **or empty**, takes a string or integer, and can't be combined with `value`, `required` or `age`. In `[vars]` it reads the process
   environment only, not `[env]`. `[vars]` entries take `required` and `redact` too.
 - **`${VAR}` inside a `_.file` file** reads that file and the shell; a value from an earlier file or from `[env]` needs `{ path = …, expand = true }`.

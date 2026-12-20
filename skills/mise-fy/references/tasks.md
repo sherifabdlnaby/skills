@@ -10,9 +10,13 @@
 4. **TOML only up to 5 lines of script; longer logic is an executable file task** in `.config/mise/tasks/` (not `.mise/`, to keep the root small), unless the repo already has a scripts dir.
 5. **Every task has a `description`.** Internal helpers get `hide = true`.
 6. **`depends` for order, `sources` for skip-if-unchanged.** Add explicit `outputs` when the artifact's existence matters: the internal marker tracks inputs only, so a deleted `dist/` still skips.
-7. **Scope `env` and `tools` to the task** when only it needs them (`env.FOO = "1"`, `tools = { rust = "1" }`, both tables). Static values shared between tasks go in `[vars]` ([`env.md`](env.md)).
+7. **Scope `env` and `tools` to the task** when only it needs them (`env.FOO = "1"`, `tools = { rust = "1" }`, both tables). A task's `env` and `tools` are **not** passed to its `depends`. To run
+   sub-tasks sequentially in position with per-step `args` or `env` overrides, use task refs in `run`:
+   `run = ["echo start", { task = "db:migrate", env = { APP_DB = "e2e.db" } }, { task = "db:seed", args = ["{{usage.seed}}"], env = { APP_DB = "e2e.db" } }]` (or `{ tasks = [...] }` in parallel).
+   Static values shared between tasks go in `[vars]` ([`env.md`](env.md)).
 8. **Input through the `usage` spec** (built in; not the deprecated `{{arg()}}`/`{{option()}}`/`{{flag()}}`). Values arrive as `$usage_<name>` and, in a TOML `run`, as `{{usage.<name>}}`. The
-   `check` task in [`assets/mise.toml`](../assets/mise.toml) is a worked example. Add `choices` or a one-line `complete` where useful, but don't enumerate lists that will grow. Handwritten
+   `check` task in [`assets/mise.toml`](../assets/mise.toml) is a worked example. File-task bodies are not Tera-rendered (read `$usage_<name>`, not `{{usage.<name>}}`). Add `choices` for small
+   static sets or `complete "<name>" run="<one-liner>"` for dynamic lists; don't enumerate lists that will grow. Handwritten
    completion scripts only on request, under `.config/mise/completion/` (a convention; mise doesn't load it).
 9. **Gate destructive tasks with `confirm = "…"`.** `depends` run before the prompt, so keep side effects out of them. In CI mise answers yes itself; elsewhere without a terminal pass `-y`
    **before** the task name.
