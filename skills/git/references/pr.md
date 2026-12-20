@@ -56,7 +56,7 @@ No repo template? Fill this. Replace every `<...>` placeholder and instruction c
 four `<!-- pr:x -->` markers survive into the body.
 
 ```markdown
-<!-- AI disclosure: the chip from the ai-disclosure skill, first -->
+<!-- AI disclosure: the right-aligned line from the ai-disclosure skill, first -->
 
 > [!NOTE]
 >

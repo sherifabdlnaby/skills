@@ -35,16 +35,20 @@ deny() { # deny <message>; it must not contain `"` or `\`
 SKILL='Load the ai-disclosure skill for the disclosure line.'
 OPT_OUT='Opt out only with a reason (the user waived the line, or the repo forbids it): put AI_DISCLOSURE=off in front of gh for this one command.'
 
-command -v python3 >/dev/null 2>&1 || command -v uv >/dev/null 2>&1 ||
+# The guard reads the per-command opt-out; when it cannot run, match it coarsely.
+opted_out() { case "$PAYLOAD" in *AI_DISCLOSURE=off*) exit 0 ;; esac; }
+
+if ! command -v python3 >/dev/null 2>&1 && ! command -v uv >/dev/null 2>&1; then
+  opted_out
   deny "Blocked by the ai-disclosure hook: it needs python3 to check this GitHub post for an AI disclosure, and this machine has none. Tell the user to install it (macOS: xcode-select --install, Linux: the python3 package of the distro, e.g. apt install python3), then retry. $SKILL $OPT_OUT"
+fi
 
 # Version manager shims resolve python3 from the working directory; `/` keeps a local
 # config out of it. The guard gets the command's directory from the payload.
 cd /
 guard() { VERDICT="$(printf '%s' "$PAYLOAD" | "$@" -E -s "$DIR/guard" "$PROTOCOL" 2>/dev/null)"; }
 if ! guard python3 && ! guard uv run --no-project --quiet python3; then
-  # The guard reads the per-command opt-out; without it, match it coarsely.
-  case "$PAYLOAD" in *AI_DISCLOSURE=off*) exit 0 ;; esac
+  opted_out
   # Rerun for the error text; the runs above discard stderr.
   WHY="$(printf '%s' "$PAYLOAD" | python3 -E -s "$DIR/guard" "$PROTOCOL" 2>&1 >/dev/null |
     head -n 1 | tr -cd '[:print:]' | tr -d '"\\')"
