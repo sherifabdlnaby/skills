@@ -21,8 +21,8 @@ no `sudo` rights runs `mise run setup </dev/null`.
 - **"port N is already in use"** on a port-block service. Fix: `mise.local.toml` with a copy of the whole `[daemons.<name>]` block and the new port (a block with only `port` fails).
 - **"exceeds 65535 for this worktree".** Fix: keep `B + 5119 ≤ 65535`.
 - **A named port collides.** A preset's, unset, is its default plus the offset. Fix: a slot in the block, `ports.<name> = { auto = true, base = <B+k>, stride = 10 }`.
-- **A save right after a `watch` restart is missed.** pitchfork sees no change for one `supervisor.watch_interval` (default 10s) after a restart it caused. `setup:proxy` sets 500ms on a new
-  machine. On one set up before: `pitchfork settings set --global supervisor.watch_interval 500ms`, then a supervisor restart, which stops every project's services once.
+- **A save right after a `watch` restart is missed.** pitchfork sees no change for one `supervisor.watch_interval` (default 10s) after a restart it caused. Fix: save again
+  after it.
 - **`mise lock` fails with "failed to solve postgresql for macos-arm64".** On Linux the Postgres 18 preset does not lock for macOS (mise 2026.12.6). Fix: lock on a Mac, or `version = "17"`.
 - **Harmless:** "CLI version … differs from supervisor version" (don't restart it); the last daemon's port without `(active)` right after `dev`; what `mise daemons prune` leaves (an empty state
   dir, the namespace entry, a `stopped` line); "port 443 is not redirected" after a reboot (every address holds `:8443`); "systemd-resolved is not active" while `proxy doctor` shows

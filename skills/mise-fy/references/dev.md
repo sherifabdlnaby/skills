@@ -112,8 +112,7 @@ Names need pitchfork's proxy on the machine and each repo registered once. Both 
 
 - **`mise daemons register`** tells the machine about the repo's services without starting them; a request to the name of a stopped service then starts it.
 - **`setup:proxy`** turns the proxy on once per machine and asks for a password. The supervisor loads proxy settings at start, so the task stops it once, with every project's services
-  ([Safety](#safety)); it says so, and the next `mise run dev` starts it again. It also sets `supervisor.watch_interval` to 500ms (why: pitchfork misses each save for one interval after a `watch`
-  restart, and the default is 10s). Where the proxy is on, it changes nothing.
+  ([Safety](#safety)); it says so, and the next `mise run dev` starts it again. Where the proxy is on, it changes nothing.
 - **`dev:missing`** names each repo that an address in `[env]` points to and that the machine does not know ([`dev/connect.md`](dev/connect.md)).
 - **A CI job that starts the stack runs `setup` first.** A repo with no HTTP service takes `mise daemons register` and no `setup:proxy`.
 

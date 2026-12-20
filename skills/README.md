@@ -4,7 +4,7 @@ What each skill costs an agent's context window. The [project README](../README.
 
 <p>
   <img src="https://img.shields.io/badge/All%20SKILL.md-36%2C906%20tokens-2f80ed?style=flat-square" alt="All SKILL.md: 36,906 tokens" />
-  <img src="https://img.shields.io/badge/All%20Markdown-123%2C309%20tokens-2ea44f?style=flat-square" alt="All Markdown: 123,309 tokens" />
+  <img src="https://img.shields.io/badge/All%20Markdown-123%2C210%20tokens-2ea44f?style=flat-square" alt="All Markdown: 123,210 tokens" />
 </p>
 
 Token estimates use tiktoken's `o200k_base` encoding. `SKILL.md` is the entry prompt; the total adds every
@@ -21,7 +21,7 @@ than read, so they are left out.
 | [`fast-feedback-mode`](fast-feedback-mode/)                 |    `433` |    `433` |
 | [`git`](git/)                                               |  `2,090` |  `6,780` |
 | [`grill-me`](grill-me/)                                     |    `678` |    `678` |
-| [`mise-fy`](mise-fy/)                                       |  `1,572` | `33,471` |
+| [`mise-fy`](mise-fy/)                                       |  `1,572` | `33,372` |
 | [`no-comments`](no-comments/)                               |    `530` |    `530` |
 | [`no-docs`](no-docs/)                                       |    `836` |    `836` |
 | [`no-tests`](no-tests/)                                     |  `1,289` |  `1,289` |
@@ -79,9 +79,9 @@ than read, so they are left out.
 | `mise-fy`                    | [`references/dev/compose.md`](mise-fy/references/dev/compose.md)                                   | `1,528` |
 | `mise-fy`                    | [`references/dev/connect-containers.md`](mise-fy/references/dev/connect-containers.md)             | `1,873` |
 | `mise-fy`                    | [`references/dev/connect.md`](mise-fy/references/dev/connect.md)                                   | `2,568` |
-| `mise-fy`                    | [`references/dev/trouble.md`](mise-fy/references/dev/trouble.md)                                   | `1,222` |
-| `mise-fy`                    | [`references/dev/upstream.md`](mise-fy/references/dev/upstream.md)                                 |   `413` |
-| `mise-fy`                    | [`references/dev.md`](mise-fy/references/dev.md)                                                   | `4,398` |
+| `mise-fy`                    | [`references/dev/trouble.md`](mise-fy/references/dev/trouble.md)                                   | `1,183` |
+| `mise-fy`                    | [`references/dev/upstream.md`](mise-fy/references/dev/upstream.md)                                 |   `393` |
+| `mise-fy`                    | [`references/dev.md`](mise-fy/references/dev.md)                                                   | `4,358` |
 | `mise-fy`                    | [`references/docs.md`](mise-fy/references/docs.md)                                                 |   `951` |
 | `mise-fy`                    | [`references/env-and-secrets.md`](mise-fy/references/env-and-secrets.md)                           | `3,243` |
 | `mise-fy`                    | [`references/env.md`](mise-fy/references/env.md)                                                   |   `478` |
