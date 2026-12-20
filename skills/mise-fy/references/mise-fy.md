@@ -14,7 +14,7 @@ skill.
 - **Tasks:** Makefile, package.json scripts, CI steps, README commands. A watch loop (`nodemon`, `--watch`, `cargo watch`) becomes `mise watch` + accurate `sources` ([`tasks.md`](tasks.md#watch)),
   or a daemon for a background server.
 - **Services:** compose files, Procfiles, `docker run` lines, `DATABASE_URL`/`REDIS_URL` in `.env.example`, "start Postgres" steps: each service's version and how the app finds it.
-- **Env and secrets:** per the [env audit](env-and-secrets.md#audit).
+- **Env and secrets:** per the [env audit](env-and-secrets.md#audit). Never print an env file, also not now: list key names only.
 - **CI and hooks:** what runs today, and what to add ([`ci.md`](ci.md)).
 
 ## 2. Plan
@@ -22,15 +22,32 @@ skill.
 Ask the user how open they are to a big-bang change versus a gradual one (mise beside the old managers for a while), and settle per area what converts and how. With no one to ask: gradual,
 old managers kept, open decisions listed at the end. Suggest additions (hk, linters) where they fit. Services map per [`dev.md`](dev.md): an existing compose file stays as one compose daemon.
 
+**Pick how far the services go**, with the user. Each level adds to the one before, so a repo that stops early needs no rework later:
+
+1. **Run** ([`dev.md`](dev.md)): the repo's services start with one command, and each HTTP service has a name. Every project with services takes it.
+2. **Containers** ([`dev/compose.md`](dev/compose.md)): only when a service runs in a container.
+3. **Connect** ([`dev/connect.md`](dev/connect.md)): only when a service calls another one, in this repo or in another repo; with a container that calls the host, also
+   [`dev/connect-containers.md`](dev/connect-containers.md).
+
+Name the levels the project did not take in the summary, so the user knows they exist.
+
 ## 3. Convert
 
-Per area, by the matching reference. Remove old managers only after the mise path is verified.
+Per area, by the matching reference. Remove old managers only after the mise path is verified. A script or a Makefile target that a task or a daemon replaces calls the mise task or goes: never
+leave one that no longer runs, or that starts the app another way.
 
 ## 4. Verify
 
-`mise lock`, `mise install`; `mise doctor` clean; `mise config explain` shows no unknown or deprecated key; every standard task green. **Fresh-clone smoke test:** clone into a temp dir and run
+`mise install`, then `mise lock` (on a new config, `mise lock` alone fails with "not trusted"); `mise doctor` clean (in a shell with no `mise activate` it always reports "mise is not
+activated": that one is about the shell); `mise config explain` shows no unknown or deprecated key; every standard task green. **Fresh-clone smoke test:** clone into a temp dir and run
 `MISE_LOCKED=1 mise install --include-lazy && mise run setup && mise run check`: green with no manual step, `git status` clean (every tool locked, setup didn't rewrite the lock). With services,
 `mise run dev` there, and a second run changes nothing.
+
+- **A machine whose global mise config has tools fails the locked install** ("`<tool>` is not in the lockfile"). Run the test with
+  `MISE_IGNORED_CONFIG_PATHS="$HOME/.config/mise/config.toml"`: a variable for this run, not a change to the user's config.
+- **With services, the clone is a second clone, not a worktree.** Run the three commands one by one: after the locked install and before `mise run setup`, its `mise.local.toml` gives it its own
+  `namespace` ([`dev/trouble.md`](dev/trouble.md#limits)), and nothing else. Its port-block daemons ask for the ports of the main checkout: stop the main checkout's stack for the test. (why: a daemon
+  block in `mise.local.toml` replaces the whole declaration and moves its tool to a `mise.local.lock`, so the locked install fails and the tree is not clean.)
 
 Trust: the first `mise run`/`install`/`exec` trusts a fresh clone, and linked worktrees share it. A bare repo has no main checkout: `mise trust --worktrees` (2026.11.15+) covers every worktree.
 
@@ -47,14 +64,16 @@ stay green and fail only on new findings (otherwise `--all` stays red until the 
 
 ## Audit checklist
 
-- [ ] Every runtime in `[tools]`, pinned by policy; old version files gone (once verified); lazy tools placed
+- [ ] Every runtime in `[tools]`, pinned by policy; old version files gone (once verified; the gradual path keeps them, as an open call); lazy tools placed
 - [ ] `mise.lock` and its sidecars committed, current revision, `lockfile_platforms` set, `mise-lock` gate in hk
 - [ ] Prerequisites as `[doctor.checks]`, run first by setup
-- [ ] `[env]` replaces `.envrc` and exports; shell `${VAR:-default}` fallbacks become `{ default = … }`; secrets redacted; `.env` files pass the [env audit](env-and-secrets.md#audit)
+- [ ] `[env]` replaces `.envrc` and exports; shell `${VAR:-default}` fallbacks become `{ default = … }`; secrets redacted; `.env` files pass the [env audit](env-and-secrets.md#audit),
+      and none sets a key that mise exports ([where a key goes](env-and-secrets.md#where-a-key-goes))
 - [ ] Tasks migrated; lanes respected (only a cached `deps` crosses); watchers replaced
-- [ ] Services as `[daemons]` behind the `dev:*` tasks ([`dev.md`](dev.md))
+- [ ] Local services: the checklist of each level the project took, its run boxes included: [`dev.md`](dev.md#checklist), [`dev/compose.md`](dev/compose.md#checklist),
+      [`dev/connect.md`](dev/connect.md#checklist), [`dev/connect-containers.md`](dev/connect-containers.md#checklist)
 - [ ] hk with a CI counterpart; `hk.pkl`, linter configs and the setup stamp under `.config/`
 - [ ] Retrospective lint run or handed over
 - [ ] CI on `jdx/mise-action`, same tasks; auto-fix variant decided ([`ci/github.md`](ci/github.md#optional-auto-fix-prs))
-- [ ] `mise.local.toml` git-ignored; fresh-clone smoke test passes with no `mise trust` step
+- [ ] `mise.local.toml` and `mise.local.lock` git-ignored; fresh-clone smoke test passes with no `mise trust` step
 - [ ] README and AGENTS.md per [`docs.md`](docs.md)

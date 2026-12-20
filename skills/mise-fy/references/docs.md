@@ -15,9 +15,10 @@ A mise-fy or audit isn't finished until the docs teach a **human** (README.md; s
 
 1. **mise as a dependency:** install steps in a collapsible section (brew first) with a link to the install docs; activate the shell, confirm with `mise doctor`.
 2. **Prerequisites mise can't install**, only if any.
-3. **Set up:** `mise run setup`.
-4. **Run it locally** (only with `[daemons]`): `mise run dev` and what it starts; safe to run again and outlives the terminal; the `dev:*` tasks; connection through env; a stack per worktree
-   (`mise run dev` in a new one, `dev:down` before removing one); debugging a service in the foreground.
+3. **Set up:** `mise run setup`, and what the first setup on a machine changes (with `[daemons]`: a proxy and a trusted certificate for the whole machine, and it stops every project's services once).
+4. **Run it locally** (only with `[daemons]`): `mise run dev` and what it starts; safe to run again and outlives the terminal; the `dev:*` tasks; the address of each service and connection through
+   env; a stack per worktree (own names and data, `mise run setup` then `mise run dev` in a new one, `dev:down` before removing one and `mise daemons prune` after, `--yes` with no terminal); debugging
+   the running service, with the debugger flag of the repo's runtime and what else the flag reaches.
 5. **Everyday commands:** `check` and `test`, and `mise tasks` for the rest.
 6. **Git hooks** (hk only): that they exist, where they live, `mise run check` to run them.
 
@@ -30,6 +31,7 @@ What the README covers, plus how to work in and extend the setup, in one dense b
 - **Hooks** (hk only): commits run the commit gates, pushes the push gates and tests, CI runs the gates as `check`, so a green commit is not yet a green CI. Fix with `mise run check --fix`, never by
   disabling steps. Setup installs them; on Git 2.54+ they live in git config, so an empty `.git/hooks/` doesn't mean none.
 - **One step at a time:** `mise run check --step <name>` / `--skip-step <name>` for a shorter loop.
-- **Local services** (only with `[daemons]`): `mise run dev` first, and as the repair command; env, never hard-coded ports; `dev:status`, `dev:logs <name> -n 50`, `dev:down`; how schema changes
-  land; a new service is one `[daemons.<name>]` block ([`dev.md`](dev.md)) and the `dev:*` tasks need no change.
-- **Extending:** where tools, tasks, hooks and linter configs live, and how to add one.
+- **Local services** (only with `[daemons]`): `mise run dev` first, and as the repair command; each service's address and connection through env, never a port or an address in code; `dev:status`,
+  `dev:logs <name> -n 50`, `dev:down`; how schema changes land; a new service is one `[daemons.<name>]` block ([`dev.md`](dev.md)) and the `dev:*` tasks need no change.
+- **Extending:** where tools, tasks, hooks and linter configs live, and how to add one; where a setting that is no secret goes, and how to add a dependency.
+- **`mise fmt`** after each edit of `mise.toml`, when the `mise` lint step is on.

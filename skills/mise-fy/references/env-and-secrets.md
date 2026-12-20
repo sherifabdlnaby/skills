@@ -14,6 +14,24 @@ Which `.env` files exist, their order, what loads them, and where a secret lives
 - **The user types secret values; never ask for one.** They fill in `.env.local`, or run `mise x -- fnox set <KEY>` (no echo). A value in chat or on a command line stays in context and history.
 - **Inspect fnox with `mise secrets ls`** (names and grants). `fnox get/export/env` and `mise x --secrets … -- printenv` print values.
 
+## Where a key goes
+
+`.env` files say how the app behaves, and `mise.toml` says where things are on this machine. Take the first line that fits. (why: a key with two homes drifts, and the copy that wins differs by
+loader.)
+
+1. **A secret** -> `.env.local`, or the team's store ([Secrets](#secrets)). Its name, with no value, is in `.env`.
+2. **A key that mise exports** (the address or the port of this repo's own service, a preset's `DATABASE_URL`, see [`dev.md`](dev.md)) -> nowhere. No `.env` file sets it.
+3. **The address of a service in another repo** -> `mise.toml`, with the namespace in `[vars]` and the address in `[env]` ([`dev/connect.md`](dev/connect.md#the-address-of-a-service)).
+4. **A value for one person or one worktree** (a branch across repos, a debugger flag) -> `mise.local.toml`, which git ignores.
+5. **A value for tools, tasks, or the mode** (`PATH`, a build flag, `APP_MODE`) -> `[env]` in `mise.toml`.
+6. **Else it is an app setting** -> `.env` for the default, `.env.<mode>` for what one mode changes.
+
+- **An app key that needs one of mise's values refers to it:** `VITE_API_URL=${API_URL}` in `.env.development`, when the app loads its files with a loader that expands (python-dotenv, dotenv-expand).
+  `node --env-file` keeps the text as it is, and with mise as the loader the reference comes out empty: there, and for an app that loads no file, the key goes in `[env]`, below the address
+  (`VITE_API_URL = "{{ env.API_URL }}"`).
+- **A file line for a key that mise exports gives a stale value.** While the app loads the files it applies only outside mise. With mise as the loader it replaces mise's value, e.g. the address
+  of a worktree.
+
 ## Rules
 
 1. **One loader:** the app or mise, never both (with both, a switch to `test` still runs on development values).
@@ -76,7 +94,7 @@ run = "APP_MODE=test mise x -- go test ./..."
   value is the same in every mode: inside mise the exported value counts as set, so it would keep the old mode's value.
 - **`APP_MODE` sits above `_.file` and in no dotenv file.** A task switches mode with a nested `mise x`, as above: its `env.APP_MODE` applies after the files were picked. From the shell, prefix
   (`APP_MODE=test mise run build`) or export it.
-- **Keys mise exports stay out of the files:** the dev stack's connection env ([`dev.md`](dev.md)) and fnox secrets (a file value replaces the worktree's port; mise refuses a secret a file sets).
+- **Keys mise exports stay out of the files** ([Where a key goes](#where-a-key-goes)), and fnox secrets too: mise refuses a secret a file sets.
 - **A missing file is skipped silently**, so a misspelled name loads nothing.
 - **Production reads no file:** mise isn't in the image (advise against putting it there); `.env.production` serves only a production build on a laptop or in CI.
 
@@ -86,6 +104,8 @@ run = "APP_MODE=test mise x -- go test ./..."
 - **No home yet, or the user wants a change: ask what the team uses**, the ignored local files or a store (1Password, Vault, a cloud manager). Unattended ([`SKILL.md`](../SKILL.md#unattended)): local
   files, the store an open call.
 - **The local files are a complete answer.** A new secret gets an empty line in `.env` (with mise as loader `KEY=${KEY:-}`, so CI's value survives) and its value in `.env.local`.
+- **A secret that only has to be random and local** (a session key, a cookie secret) is written by a `setup:*` task: a random value in `.env.local` (and in `.env.test.local` when tests need it: test
+  mode skips `.env.local`), only while the key has none. (why: a fresh clone then runs after `mise run setup`, with no value to ask for.)
 - **Where local files already hold the secrets, never bring up a store or fnox yourself;** say where the value goes and stop. The user raises it (asks for a store, names theirs, or names a problem:
   plaintext on disk, sharing by hand, every task seeing every secret). Then it is fnox run by mise, added after a yes; the same for ciphertext in the repo.
 - **Production gets secrets from the platform** as OS variables.
@@ -135,7 +155,8 @@ Part of every mise-fy audit. **Defects:** a secret in a committed file, an unign
 that differs, a mode per deployment, mise loading where the app could.
 
 Talk to the user before reworking how files load (layout, loader, the first commit of `.env`, a store), and apply what they approve; app code always needs a yes. A rework the user asked for is
-approved: do it, commit and push as asked. Fix small, undoable things (a missing ignore line) without asking. Unattended: apply the small fixes, report the rest as open calls.
+approved: do it, commit and push as asked. Fix small, undoable things (a missing ignore line) without asking. Unattended: fix each defect with the smallest change, apply the small fixes, and report
+each suggestion as an open call. A secret leaves the committed file also when the app's loader must learn to read `.env.local` for it.
 
 - **A mode switch keeps old values:** two loaders (fix: one), or a key missing from `.env` or written `${KEY:-value}` though it differs by mode.
 - **`MISE_ENV` selects `mise.<env>.toml` files**, only mise reads it, and neither a task nor `mise.toml` can set it, so the mode stays `APP_MODE` or the framework's variable.

@@ -40,11 +40,13 @@ outside those tiers is invisible to CI.
 
 ## Recommended linters
 
-Suggest the project's runtime linters, plus: `mise`; file hygiene (newlines, trailing_whitespace, mixed_line_ending, byte_order_marker, check_added_large_files, check_case_conflict,
+Suggest the project's runtime linters, plus: `mise` (see below); file hygiene (newlines, trailing_whitespace, mixed_line_ending, byte_order_marker, check_added_large_files, check_case_conflict,
 check_merge_conflict, check_symlinks, destroyed_symlinks, check_executables_have_shebangs, detect_private_key); GitHub Actions: `arbitre` (replaces `jactionlint`, `zizmor`, and `pinact`; offer
 those only as a fallback, e.g. on hk < 2.18.0); structure: `ryl`, `taplo` (alt:
 `tombi`); `lychee`. Confirm with the user first, each noisy and given a scaffolded config: `betterleaks`, `typos`, `rumdl`, `ryl_format`.
 
+- **mise:** formats and lints the mise config (`mise fmt`). It splits an array or an inline table when the line, with its end-of-line comment, passes 80 columns: put that comment on the line
+  above, as [`assets/mise.toml`](../assets/mise.toml) does. Keep `mise.toml` out of another formatter's files (e.g. oxfmt): the two disagree.
 - **lychee:** local links only (`offline = true` in `.config/lychee.toml`); online links after the user agrees. Set `include_fragments = "anchor-only"` (an enum: `true` fails to parse), or a link to
   a renamed heading passes. Don't scope with `exclude_path` (regexes on the whole path: `.mise` matches `/mise`, and a run with no files exits 0 with `0 OK`); let hk pass the files. Confirm a
   non-zero `OK` count and that a known-bad anchor fails.

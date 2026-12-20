@@ -12,8 +12,10 @@ chosen workflow and replace its mise `version:` with the version current at setu
 3. **`cache: false` on the action, and cache `~/.cache/mise/downloads-cas` with `actions/cache` before it** ([`../ci.md`](../ci.md#caching)): `cache: true` caches installed tools, which
    `--locked` never re-checks.
 4. **`permissions: {}` at the workflow level**, the minimum per job. The job that runs PR code gets `contents: read` only; `pull-requests: write` goes to a separate job that runs no PR code.
-5. **`persist-credentials: false`** on checkout unless a later step pushes with its token. **`timeout-minutes`** on every job.
-6. **`GITHUB_TOKEN`** via env or the `github_token` input; `persist_github_token: true` only when a later `mise run` install hits the rate limit.
+5. **Tests run in their own job.** `test` runs `mise run test` with the steps of `check` up to "Setup mise", `contents: read` and `MISE_LOCKED`. The `test` task depends on `deps`, so the job installs
+   the project's dependencies. A project with no tests deletes the job.
+6. **`persist-credentials: false`** on checkout unless a later step pushes with its token. **`timeout-minutes`** on every job.
+7. **`GITHUB_TOKEN`** via env or the `github_token` input; `persist_github_token: true` only when a later `mise run` install hits the rate limit.
 
 ## The lint workflow
 

@@ -35,7 +35,8 @@ Every project starts with `setup`, `check` (alias `lint`), `test`, and `build` a
 
 ### Setup
 
-Idempotent, cheap to re-run, made of tasks where useful (`depends`/`depends_post` for parallelism). It runs `mise doctor project`, then `mise install`, then `deps`, then `setup:stamp`. hk's hooks
+Idempotent, cheap to re-run. It is a `run` list of commands and other mise tasks, in order, so a failed step stops the rest: `mise doctor project`, then `mise install`, then `deps`, then
+`setup:stamp`. hk's hooks
 install through `[hooks] postinstall`, not a setup step.
 
 #### Prerequisite checks
@@ -49,14 +50,20 @@ What mise can't install (a running Docker, a reachable VPN, the OS) is a `[docto
 
 #### Setup stamp
 
-A hidden `setup:stamp` task writes `vars.setup_version` to `.config/mise/setup` (git-ignored by [.config/mise/.gitignore](../assets/.config/mise/.gitignore), in a committed folder), and the
-`enter` hook nags when it differs, as plain shell ([`hooks.md`](hooks.md)). Bump the counter by hand only for what nothing reconciles itself: a new manual step, a new or changed prerequisite check,
-a one-time migration. Tools and dependencies don't need a bump.
+A hidden `setup:stamp` task writes `vars.setup_version` to `.config/mise/setup` (git-ignored by [.config/mise/.gitignore](../assets/.config/mise/.gitignore), in a committed folder), and the `enter`
+hook nags when it differs, as plain shell ([`hooks.md`](hooks.md)). Bump the counter by hand only for what nothing reconciles itself: a new manual step, a new or changed prerequisite check, a one-time
+migration. Tools and dependencies don't need a bump. The stamp is a step of setup's `run` list, after every step that can fail, so a failed step leaves no stamp and the nag stays. (why: `depends_post`
+tasks run also after a failed task, its own `run` included, so a setup built on them stamps a broken setup.)
 
 ### Deps
 
 Project dependencies (`node_modules`, `.venv`, `vendor/`) get their own `deps` task, never inlined in setup, so `mise run deps` works alone after a lockfile change. `sources` = manifest +
 lockfile, explicit `outputs` = the install dir. A pre-deps step (npm auth for a private registry) is a hidden idempotent task `deps` depends on (`deps:auth`), only when needed.
+
+- An install dir outside the checkout (Go's module cache, `~/.cargo`, `~/.m2`), or a manifest with no dependency yet: `outputs = { auto = true }`. (why: with an `outputs` path that the
+  install never writes, the task runs every time.)
+- A venv folder that exists before the install runs (e.g. made by `_.python.venv`): a stamp that `run` writes last, `outputs = [".venv/.deps"]` with `… && touch .venv/.deps`. (why: with
+  `outputs = [".venv"]` the task is fresh before it ran.)
 
 The experimental [`[deps]` providers](https://mise.jdx.dev/dev-tools/deps.html) do the same natively (built-in per package manager, custom providers with `depends`); with `auto = true` stale deps
 install before every `mise run`/`mise x`. Offer them when the team accepts `experimental = true`, prefer `auto = true` then, and keep the task as default. A provider with no lockfile counts as fresh
