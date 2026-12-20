@@ -30,7 +30,7 @@ hardening in [SKILL.md's `## Always`](../SKILL.md#always) and the artifact scan 
 5. **Code scanning: CodeQL default setup first.** It picks languages, query suite, and triggers on its
    own; move to the advanced workflow only for a custom build, extra query packs, or path excludes.
    Other scanners join the same Security tab via SARIF upload (Trivy:
-   [`artifacts/docker.md`](artifacts/docker.md#scan); zizmor has a SARIF mode too).
+   [`artifacts/docker.md`](artifacts/docker.md#scan); `arbitre`, or `zizmor` as fallback, has a SARIF mode too).
 
 ## Notes & gotchas:
 

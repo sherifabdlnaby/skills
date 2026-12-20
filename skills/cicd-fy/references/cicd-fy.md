@@ -61,7 +61,7 @@ auto-tag model).
 
 ### 4. Verify
 
-`jactionlint` + `zizmor` pass on every workflow; a `workflow_dispatch` dry run where one exists; a
+`arbitre` (fallback: `jactionlint` + `zizmor`) passes on every workflow; a `workflow_dispatch` dry run where one exists; a
 scratch PR exercising the checks and the bump gate/preview; for the release path, an `-rc.N` dispatch
 before trusting it with a stable version.
 
@@ -86,7 +86,7 @@ the user):
 
 ### Hardening
 
-- [ ] Actions SHA-pinned with `# vX.Y.Z` comments; `jactionlint` + `zizmor` pass
+- [ ] Actions SHA-pinned with `# vX.Y.Z` comments; `arbitre` (fallback: `jactionlint` + `zizmor`) passes
 - [ ] Top-level read-only `permissions`, widened per job only
 - [ ] `persist-credentials: false` except jobs that push with the checkout token (justified inline)
 - [ ] Concurrency by intent: PR runs cancel superseded; publish runs and required-check runs queue
@@ -120,7 +120,7 @@ the user):
 
 - [ ] Default branch protected; check + test jobs required; job names stable (ruleset updated with any rename)
 - [ ] Impact + Kind labels seeded per the taxonomy ([`hygiene.md`](hygiene.md#label-taxonomy)) before the first gated PR
-- [ ] Action pins have an updater (Renovate / Dependabot / pinact in the sweep)
+- [ ] Action pins have an updater (Renovate / Dependabot / `arbitre update` or `pinact` in the sweep)
 - [ ] Publish jobs environment-gated where a human approves
 - [ ] `timeout-minutes` set on every job; dead workflows pruned
 - [ ] Badges checked. And match repo visibility and doesn't state the obvious. ([`hygiene.md`](hygiene.md#badges))
