@@ -15,21 +15,21 @@
       "sourceType": "github"
     },
     "codebase-design": {
-      "commit": "de544d8daf3a6da0c6e55fee8b0c136bef0b1b8e",
+      "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
       "computedHash": "d40f025dc1b0f2020663260f38f2bcb8d6ed3523afb11e5fda624b01238677e8",
       "skillPath": "skills/engineering/codebase-design/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github"
     },
     "correct": {
-      "commit": "8b41f6814e682e6c9614ab8537724a0dc72bdc3a",
+      "commit": "37a77f767cd0a409a746e00bff005f6a9166d218",
       "computedHash": "63f55b279f1298d3cabe91999063920cdc2a2f16a671cb8fbd87ddecc7fde216",
       "skillPath": "harness/pstack/claude-code/skills/correct/SKILL.md",
       "source": "cursor/plugins",
       "sourceType": "github"
     },
     "domain-modeling": {
-      "commit": "de544d8daf3a6da0c6e55fee8b0c136bef0b1b8e",
+      "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
       "computedHash": "0309daaa3e5520b6a1d9c8496bb20284c478748148910730294311ee5690e364",
       "skillPath": "skills/engineering/domain-modeling/SKILL.md",
       "source": "mattpocock/skills",
@@ -43,35 +43,35 @@
       "sourceType": "github"
     },
     "handoff": {
-      "commit": "de544d8daf3a6da0c6e55fee8b0c136bef0b1b8e",
+      "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
       "computedHash": "1b0bcb3a4fc86b2fd3ced50146d519ae7a244097b56c9ae5c806e81654fddafb",
       "skillPath": "skills/productivity/handoff/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github"
     },
     "humanizer": {
-      "commit": "a32f24407364c74c812b43c15926d638bee1e072",
-      "computedHash": "6da5d71e32eb66770b4c1ebe38b7e5c271bfca6290c9248aeb8449a84dbfe914",
+      "commit": "772ddef05eaca885ea74a24eb3ff56c96a200a3b",
+      "computedHash": "5ecbacbfa039a4549479be8cf2e9c52ad051d6d8b615be862aa706e3d9c5c380",
       "skillPath": "SKILL.md",
       "source": "blader/humanizer",
       "sourceType": "github"
     },
     "improve-codebase-architecture": {
-      "commit": "de544d8daf3a6da0c6e55fee8b0c136bef0b1b8e",
-      "computedHash": "5d69191136d3a0d622ff3a4a07dfa96ec286326380946b8a5e335d5cb6f6b8bc",
+      "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
+      "computedHash": "ba3c687d1f7e318ce14494332edac52d2ee8acc79ed5026b2772ee2fbc4212d3",
       "skillPath": "skills/engineering/improve-codebase-architecture/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github"
     },
     "in-your-own-words": {
-      "commit": "8b41f6814e682e6c9614ab8537724a0dc72bdc3a",
+      "commit": "37a77f767cd0a409a746e00bff005f6a9166d218",
       "computedHash": "eaacabc9a2c7a1a674334a4e01e5900a6f7a764d405237ce17d4e4200cf528be",
       "skillPath": "harness/pstack/claude-code/skills/in-your-own-words/SKILL.md",
       "source": "cursor/plugins",
       "sourceType": "github"
     },
     "prototype": {
-      "commit": "de544d8daf3a6da0c6e55fee8b0c136bef0b1b8e",
+      "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
       "computedHash": "3401d13909707b567ebffae8759651699929ab1a4a771b71a2de9730712c6361",
       "skillPath": "skills/engineering/prototype/SKILL.md",
       "source": "mattpocock/skills",
@@ -85,7 +85,7 @@
       "sourceType": "github"
     },
     "why": {
-      "commit": "8b41f6814e682e6c9614ab8537724a0dc72bdc3a",
+      "commit": "37a77f767cd0a409a746e00bff005f6a9166d218",
       "computedHash": "2050d10fff1d0fa6e19c0a96552a641af6a24f012614955a6dcf3763bf54ac3c",
       "skillPath": "harness/pstack/claude-code/skills/why/SKILL.md",
       "source": "cursor/plugins",
