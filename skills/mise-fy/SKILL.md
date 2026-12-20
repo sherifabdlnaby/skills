@@ -32,7 +32,7 @@ training. `--help` and the current docs win over a page.
   a service that calls another service, in this repo or in another one (`<NAME>_URL`, certificates, a branch across repos) -> also [`dev/connect.md`](references/dev/connect.md); a container
   that calls services on the host -> also [`dev/connect-containers.md`](references/dev/connect-containers.md)
 - **mise hooks** (`enter`/`cd`, `postinstall`) -> [`hooks.md`](references/hooks.md); **git hooks and linters (hk)** -> [`hk.md`](references/hk.md)
-- **CI** -> [`ci.md`](references/ci.md); GitHub Actions -> [`ci/github.md`](references/ci/github.md)
+- **CI** (running mise, caching, SBOM and supply-chain layers) -> [`ci.md`](references/ci.md); GitHub Actions -> [`ci/github.md`](references/ci/github.md)
 - **mise-fy or audit a project** -> [`mise-fy.md`](references/mise-fy.md)
 - **README and AGENTS.md** -> [`docs.md`](references/docs.md)
 - **Standard tasks (`setup`, `deps`, `check`, `test`, `build`, `dev`) and the project layout** -> [`reference-setup-and-patterns.md`](references/reference-setup-and-patterns.md)

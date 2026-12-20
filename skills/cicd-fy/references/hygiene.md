@@ -13,7 +13,7 @@ not inside the workflow YAML. GitHub mechanics named; the concepts port to any f
    required check.
 4. **Pins need an updater.** SHA-pinned actions don't move; without upkeep, pinning trades supply-chain
    risk for CVE rot. Wire Dependabot to bump the pinned SHAs (it keeps the `# vX.Y.Z` comment in
-   sync; see [`security.md`](security.md)), or run `pinact` in the scheduled sweep.
+   sync; see [`security.md`](security.md)), or run `arbitre update` (fallback: `pinact`) in the scheduled sweep.
 5. **Gate publish jobs behind an environment when a human should approve.** A protected environment
    (required reviewers) on the job that pushes and signs never on the check jobs, which must stay
    frictionless.

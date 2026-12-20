@@ -65,9 +65,9 @@ timeouts, badges, pruning dead workflows.
 **Community control & hygiene** (stale PRs/issues, locking old threads, abandoned branches, community files) -> [`references/community.md`](references/community.md)
 plus the community-files (CONTRIBUTING; SECURITY/FUNDING/GOVERNANCE/CITATION).
 
-**Security** (Dependabot, dependency, secret scanning, code scanning) -> [`references/security.md`](references/security.md)
-Alerts + update PRs with cooldown and groups, PR dependency review,
-push protection, private vulnerability reporting, CodeQL default setup, SARIF uploads;
+**Security** (SBOM & supply-chain layers, Dependabot, secret/code scanning) -> [`references/security.md`](references/security.md)
+The 3-layer SBOM model (toolchain, app deps, shipped artifacts), alerts + update PRs with cooldown and groups, PR dependency review,
+push protection, private vulnerability reporting, CodeQL default setup, SARIF uploads across all linters;
 report-only by default, gates offered to the user.
 
 **Project docs** (README/AGENTS release sections, CONTRIBUTING.md) -> [`references/docs.md`](references/docs.md)

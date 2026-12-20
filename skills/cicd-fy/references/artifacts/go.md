@@ -38,7 +38,9 @@ prerelease behavior. The adapted release job:
 
 - grants `contents: write` + `id-token: write` + `attestations: write` (+ `packages: write` if it also
   pushes an image);
-- installs cosign (`sigstore/cosign-installer`) and syft (`anchore/sbom-action/download-syft`);
+- installs cosign (`sigstore/cosign-installer`) and syft (`anchore/sbom-action/download-syft`,
+  GoReleaser's built-in SBOM generator; see
+  [SBOM and supply-chain layers](../security.md#sbom-and-supply-chain-layers));
 - runs `goreleaser release --clean` (add `--draft` if you gate publishing).
 
 `release.prerelease: auto` in the config means a `-rc.N` tag publishes as a prerelease with no extra

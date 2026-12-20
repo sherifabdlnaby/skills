@@ -1,12 +1,12 @@
 # GitHub Actions notes & gotchas
 
 The GitHub mechanics behind [SKILL.md's `## Always`](../../SKILL.md#always) floor, plus platform gotchas. All demonstrated
-in `assets/`; lint the workflows themselves with `jactionlint` (the maintained actionlint fork) + `zizmor`.
+in `assets/`; lint the workflows themselves with `arbitre` (covers correctness, security audits, and SHA-pinning in one binary; fall back to `zizmor` + `jactionlint` where `arbitre` isn't available).
 
 ## Mechanics
 
-- **Pin**: `uses: owner/action@<40-char-sha> # vX.Y.Z`. `pinact`
-  maintains the pins and `zizmor` flags a version comment that doesn't match its SHA.
+- **Pin**: `uses: owner/action@<40-char-sha> # vX.Y.Z`. `arbitre` checks pinning and updates pins with `arbitre update` (fallback: `pinact` maintains the pins and `zizmor` flags a version comment that
+  doesn't match its SHA).
 - **Permissions**: top-level `permissions: contents: read` at most (`{}` in the check workflows), widened per job. The job that posts the fix-hint comment adds
   `pull-requests: write` and runs no PR code; the job that runs PR code stays read-only. A release job adds `contents: write` (tag + release).
   Sign/attest/push adds `id-token: write` + `attestations: write` + `packages: write`.
@@ -20,25 +20,31 @@ in `assets/`; lint the workflows themselves with `jactionlint` (the maintained a
 - **Untrusted input**: pass through `env:` and reference the shell var; never `${{ }}` inside `run:`
   (zizmor `template-injection`; its auto-fix is marked unsafe, apply the indirection by hand). Repo-wide
   exceptions go in `.github/zizmor.yml` with a written justification.
-- **Tokens**: feed `GITHUB_TOKEN` to tool installers (mise-action, Trivy DB pulls, pinact) and set
+- **Tokens**: feed `GITHUB_TOKEN` to tool installers (mise-action, Trivy DB pulls; also `pinact` if used as fallback) and set
   `GH_TOKEN` for the `gh` CLI, so nothing hits anonymous rate limits. mise-action keeps its token to its
   own install step; set `persist_github_token: true` only when a later `mise run` install hits a rate limit.
 
 ## Annotations
 
-Surface errors as annotations:
+Maximize GitHub-native reporting and aggregation across **all** linters and scanners:
 
-- **File/line via the tool's own GitHub format.** Most linters ship one (e.g. `ruff --output-format
-  github`, golangci-lint's `github-actions` format); turn it on in CI and errors annotate the exact line
-  in the PR diff. Scoping stays in the task; the format flag can be CI-only (env-gated).
+- **One-shot across all hk linters.** Always run `hk check --github-annotations` in CI so every step
+  with a `diagnostic_format` annotates its exact line in *Files changed*; upload `--sarif hk.sarif`
+  via `github/codeql-action/upload-sarif` (`security-events: write`, skip fork PRs) to aggregate all
+  linter findings in the GitHub Security tab. For custom steps, emit SARIF/JSON/GCC output and set
+  `diagnostic_format` so they join both surfaces.
+- **File/line via the tool's own GitHub format** (when not running through hk). Most linters ship one
+  (e.g. `ruff --output-format github`, golangci-lint's `github-actions` format); turn it on in CI so
+  errors annotate the exact line in the PR diff. Scoping stays in the task; the format flag can be
+  CI-only (env-gated).
 - **Problem matcher** when the tool has no native format: register a regex matcher with
   `::add-matcher::path/matcher.json` at step start (and `::remove-matcher::` after) to turn plain output
   into file/line annotations.
 - **`::error`/`::warning` workflow commands** for hand-rolled steps: `::error file=x,line=1,title=T::msg`
   anchors to code; bare `::error::msg` annotates the run. The check workflows emit the run-level summary
   this way.
-- **SARIF upload** for security findings (Trivy in `build-test-scan.yml`): they annotate code in the
-  Security tab and on PRs.
+- **SARIF upload** for security and supply-chain findings (Trivy in `build-test-scan.yml`, `arbitre`,
+  `trivy sbom` on `mise sbom`): they aggregate in the Security tab and annotate PR diffs.
 
 ## Gotchas
 

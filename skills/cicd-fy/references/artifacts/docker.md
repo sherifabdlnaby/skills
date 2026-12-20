@@ -30,7 +30,8 @@ stable release, detected from the tag string itself (a `-` marks a pre-release; 
   and attest that.
 - **Provenance + SBOM.** `actions/attest-build-provenance` and `actions/attest-sbom` on
   `subject-name` + `subject-digest`, `push-to-registry: true` so the attestations live beside the image.
-  SBOM is Syft `spdx-json`.
+  Generate `spdx-json` with **Trivy** (reusing the same scanner as `build-test-scan.yml`, no separate
+  Syft install; see [SBOM and supply-chain layers](../security.md#sbom-and-supply-chain-layers)).
 - **Verify (put in the Release body / README):**
 
   ```bash
