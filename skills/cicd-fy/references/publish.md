@@ -10,8 +10,9 @@ Artifact-agnostic rules for shipping what a release built. Per-artifact mechanic
    or rotate.
 2. **Attest provenance always; SBOM where it applies.** `actions/attest-build-provenance` (SLSA) over
    the published subject (an image by `subject-name`+`subject-digest`, or a checksums file) for every
-   artifact. `actions/attest-sbom` for artifacts that carry dependencies (images and compiled binaries);
-   a packaged bundle's checksums get provenance alone.
+   artifact. `actions/attest-sbom` for artifacts that carry dependencies (images and compiled binaries;
+   see [SBOM and supply-chain layers](security.md#sbom-and-supply-chain-layers) for which tool generates
+   each layer); a packaged bundle's checksums get provenance alone.
 3. **A signature on top for registries.** A keyless cosign signature over the attestation for what lives
    in a registry; a Release asset can skip the detached signature (attestation already binds it to the
    pipeline).

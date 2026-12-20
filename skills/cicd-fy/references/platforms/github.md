@@ -26,19 +26,25 @@ in `assets/`; lint the workflows themselves with `arbitre` (covers correctness, 
 
 ## Annotations
 
-Surface errors as annotations:
+Maximize GitHub-native reporting and aggregation across **all** linters and scanners:
 
-- **File/line via the tool's own GitHub format.** Most linters ship one (e.g. `ruff --output-format
-  github`, golangci-lint's `github-actions` format); turn it on in CI and errors annotate the exact line
-  in the PR diff. Scoping stays in the task; the format flag can be CI-only (env-gated).
+- **One-shot across all hk linters.** Always run `hk check --github-annotations` in CI so every step
+  with a `diagnostic_format` annotates its exact line in *Files changed*; upload `--sarif hk.sarif`
+  via `github/codeql-action/upload-sarif` (`security-events: write`, skip fork PRs) to aggregate all
+  linter findings in the GitHub Security tab. For custom steps, emit SARIF/JSON/GCC output and set
+  `diagnostic_format` so they join both surfaces.
+- **File/line via the tool's own GitHub format** (when not running through hk). Most linters ship one
+  (e.g. `ruff --output-format github`, golangci-lint's `github-actions` format); turn it on in CI so
+  errors annotate the exact line in the PR diff. Scoping stays in the task; the format flag can be
+  CI-only (env-gated).
 - **Problem matcher** when the tool has no native format: register a regex matcher with
   `::add-matcher::path/matcher.json` at step start (and `::remove-matcher::` after) to turn plain output
   into file/line annotations.
 - **`::error`/`::warning` workflow commands** for hand-rolled steps: `::error file=x,line=1,title=T::msg`
   anchors to code; bare `::error::msg` annotates the run. The check workflows emit the run-level summary
   this way.
-- **SARIF upload** for security findings (Trivy in `build-test-scan.yml`): they annotate code in the
-  Security tab and on PRs.
+- **SARIF upload** for security and supply-chain findings (Trivy in `build-test-scan.yml`, `arbitre`,
+  `trivy sbom` on `mise sbom`): they aggregate in the Security tab and annotate PR diffs.
 
 ## Gotchas
 

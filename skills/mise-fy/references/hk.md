@@ -17,6 +17,9 @@ outside those tiers is invisible to CI.
 5. **`hk check` needs its own `check` hook** (no fallback to `pre-commit`). Define **no** `fix` hook (`hk fix` then fails, on purpose) and no top-level `steps` block, which hk 2 turns into implicit
    `check`/`fix`/`pre-commit` hooks. One `check` task forwards to `hk check` with an opt-in `--fix` ([`reference-setup-and-patterns.md`](reference-setup-and-patterns.md#check-lint)).
 6. **Linter configs live in `.config/`** (see below), and every one is proven to be read.
+7. **Maximize GitHub-native reporting (`diagnostic_format`).** Prefer builtins that set `diagnostic_format`; for any custom linter step (or a builtin whose `diagnostic_format` is `null`), emit a
+   machine-readable format the tool supports (SARIF, JSON, GCC/unix `file:line:col: msg`) and declare `diagnostic_format` on the step. One declaration unlocks inline PR annotations
+   (`--github-annotations`), Security-tab aggregation (`--sarif`), and findings baselines (`--update-baseline`).
 
 ## Gotchas
 
@@ -28,10 +31,10 @@ outside those tiers is invisible to CI.
 - **Ignores in one place:** `local commonIgnores = List(...)` and root `exclude = commonIgnores`, for committed paths only (`.gitignore` is honored). A step's `exclude` adds to it, so never repeat
   the common ones.
 - **User config** is `~/.config/hk/config.pkl` (`.hkrc.pkl`, `hk.toml`, `UserConfig.pkl` are gone in hk 2). `hk check --plan --json` prints the plan, e.g. for step completion.
-- **Findings** (`--github-annotations`, `--sarif`, `--format json`) come only from steps with a `diagnostic_format`; others fail without findings. List them with
+- **Findings** (`--github-annotations`, `--sarif`, `--format json`) come only from steps with a `diagnostic_format`; others fail without findings. Audit coverage with
   `mise x pkl -- pkl eval --external-module-reader 'hk=hk read' -f json .config/hk.pkl | jq '.hooks.check.steps | map_values(.diagnostic_format)'` (`null` = none). Your own step can set one
   (`"gcc"` for `file:line:col: message`). Use `--no-fail-fast`: a cancelled step reports nothing. For existing debt, `hk check --all --update-baseline` (hk 2.18.0+) records current findings from
-  `diagnostic_format` steps in `hk-baseline.json` (movable via root `baseline`) so only new findings fail.
+  `diagnostic_format` steps in `hk-baseline.json` (put it in `.config/` via root `baseline = ".config/hk-baseline.json"`) so only new findings fail.
 - **`cache = true`** (hk 2.13.0+) skips a check that passed on the same file contents. The key covers only the step's files: a step that reads more lists it in `cache_inputs`, plus `mise.toml`.
 - **`Builtins.hk_validate`** (hk 2.14.0+) lints `hk.pkl` itself; the asset mounts it. A misspelled property or a glob that never matches otherwise checks nothing, green.
 - **`arbitre`** (hk 2.18.0+) covers workflow correctness (with `shellcheck` pinned for `run:` blocks), security audits, and SHA-pinning policy offline (`--online` for GitHub API checks;

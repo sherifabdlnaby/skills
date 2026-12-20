@@ -5,8 +5,8 @@ Platform-agnostic rules. GitHub Actions: [`ci/github.md`](ci/github.md).
 1. **Run the same tasks as locally** (`mise run check`, `mise run test`) through `mise run`/`mise x`; never re-encode commands in YAML.
 2. **`MISE_LOCKED=1` for the whole job**, with `mise.lock` committed: `--locked` on the install step alone misses lazy and task tools that `mise run` installs later.
 3. **A `GITHUB_TOKEN`** (or the provider's) against API rate limits on installs.
-4. **`mise audit`** (2026.11.12+) looks up each tool version in OSV.dev and exits 1 on a match. **`mise sbom`** (2026.12.9+, e.g. `mise sbom --no-global > mise.cdx.json`) emits a CycloneDX 1.6
-   JSON SBOM of the project's tools with `mise.lock` checksums (for compliance artifacts or downstream scanners). Both are CI-only, never the commit gate.
+4. **Supply-chain checks are CI-only**, never the commit gate: `mise audit` (2026.11.12+, OSV.dev) and `mise sbom` (2026.12.9+, CycloneDX 1.6). See
+   [SBOM and supply-chain layers](#sbom-and-supply-chain-layers).
 5. **`mise run --report-file <path>`** (2026.11.2+) writes a JSON summary per task (status, exit code, duration), also on failure; one path per step. Useful for many small tasks, not for one that
    wraps a tool (`check` running hk).
 6. **Color is off in CI by default:** set `CLICOLOR_FORCE: "1"` / `FORCE_COLOR: "1"` so linter logs stay readable.
@@ -33,3 +33,18 @@ cache:
   key: { files: [mise.lock], prefix: mise-cas- }
   paths: [.mise-cache/downloads-cas]
 ```
+
+## SBOM and supply-chain layers
+
+Supply-chain scanning and SBOMs have **three distinct layers**. Use as few tools as possible — favor forge built-ins and standard tools, and use `mise` where it actually has visibility (do not
+pretend `mise` covers layers it cannot see):
+
+| Layer                     | What it covers                                                         | Default minimal tool                                                                                                                                       | Boundary                                                                     |
+| ------------------------- | ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| **1. Toolchain**          | Pinned runtimes, linters, and CLIs in `mise.toml` / `mise.lock`        | **`mise`**: `mise audit` (OSV.dev CVEs) + `mise sbom --no-global > mise.cdx.json` (CycloneDX 1.6 with `mise.lock` checksums)                               | Covers `mise.lock` only; never inspects app lockfiles or built artifacts.    |
+| **2. Project / App deps** | App lockfiles (`package-lock.json`, `uv.lock`, `go.sum`, `Cargo.lock`) | **Forge built-ins** (GitHub Dependency Graph with native SPDX export + Dependabot + `dependency-review-action`); non-GitHub: `trivy fs`                    | Zero extra scanners on GitHub; blind to `mise.lock` and container OS layers. |
+| **3. Shipped artifact**   | Built container images or compiled release binaries                    | **Trivy** for Docker images (vuln/secret SARIF scan *and* `spdx-json` SBOM for `actions/attest-sbom`); GoReleaser's built-in **Syft** hook for Go binaries | Inspects what actually ships (OS packages + compiled deps).                  |
+
+- **Unifying into one Security tab (optional):** `mise audit` is enough for most repos. When a project wants toolchain CVEs aggregated in GitHub's Security tab alongside CodeQL and image scans,
+  pipe `mise sbom --no-global > mise.cdx.json` into `trivy sbom mise.cdx.json --format sarif` and upload via `github/codeql-action/upload-sarif` (reuses Trivy; no extra tool).
+- **Keep `mise.lock` committed** ([`tools.md`](tools.md#lockfile)): both `mise audit` and `mise sbom` rely on resolved versions and checksums from the lockfile.

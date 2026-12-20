@@ -27,10 +27,24 @@ hardening in [SKILL.md's `## Always`](../SKILL.md#always) and the artifact scan 
    leak; push protection blocks the push itself. why: a secret that reaches a commit is burned
    (revoke and rotate; deleting the commit un-leaks nothing), so the push is the only cheap moment to
    stop it. (A core pattern set is push-blocked by default wherever secret scanning is on.)
-5. **Code scanning: CodeQL default setup first.** It picks languages, query suite, and triggers on its
-   own; move to the advanced workflow only for a custom build, extra query packs, or path excludes.
-   Other scanners join the same Security tab via SARIF upload (Trivy:
-   [`artifacts/docker.md`](artifacts/docker.md#scan); `arbitre`, or `zizmor` as fallback, has a SARIF mode too).
+5. **Code scanning & GitHub-native aggregation:** start with CodeQL default setup (it picks languages, query suite, and triggers on its own; move to the advanced workflow only for a custom
+   build, extra query packs, or path excludes). Maximize GitHub-aggregated reporting across **all** linters and scanners via SARIF upload (`github/codeql-action/upload-sarif`, skipping fork PRs):
+   `hk check --sarif hk.sarif` (covers every `diagnostic_format` linter at once), Trivy image scans ([`artifacts/docker.md`](artifacts/docker.md#scan)), `arbitre` (or `zizmor` as fallback), and
+   `trivy sbom` when unifying `mise sbom` into the Security tab.
+
+## SBOM and supply-chain layers
+
+Supply-chain scanning and SBOMs have **three distinct layers**. Default to as few tools as possible — favor forge built-ins and standard tools, and use `mise` where it has visibility without
+expecting it to cover layers it cannot see:
+
+| Layer                     | What it covers                                                         | Default minimal tool                                                                                                                                                                                                                                       | Boundary                                                                                                          |
+| ------------------------- | ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| **1. Toolchain**          | Pinned runtimes, linters, and CLIs in `mise.toml` / `mise.lock`        | **`mise`**: `mise audit` (OSV.dev CVEs) + `mise sbom --no-global > mise.cdx.json` (CycloneDX 1.6 with `mise.lock` checksums)                                                                                                                               | Covers `mise.lock` only; blind to app lockfiles and built artifacts.                                              |
+| **2. Project / App deps** | App lockfiles (`package-lock.json`, `uv.lock`, `go.sum`, `Cargo.lock`) | **GitHub built-ins** (Dependency Graph with native SPDX export + Dependabot + `dependency-review-action`); non-GitHub: `trivy fs`                                                                                                                          | Zero extra scanners on GitHub; blind to `mise.lock` and container OS layers.                                      |
+| **3. Shipped artifact**   | Built container images or compiled release binaries                    | **Trivy** for Docker images (PR vuln/secret SARIF scan *and* release `spdx-json` SBOM for `actions/attest-sbom`, [`artifacts/docker.md`](artifacts/docker.md)); GoReleaser's built-in **Syft** hook for Go binaries ([`artifacts/go.md`](artifacts/go.md)) | Inspects what actually ships (OS packages + compiled deps); see [`publish.md`](publish.md) for attestation rules. |
+
+- **Unifying into one Security tab (optional):** `mise audit` is enough for most repos. To surface toolchain CVEs in GitHub's Security tab alongside CodeQL and image scans, pipe
+  `mise sbom --no-global > mise.cdx.json` into `trivy sbom mise.cdx.json --format sarif` and upload via `upload-sarif` (reuses Trivy; no new tool).
 
 ## Notes & gotchas:
 

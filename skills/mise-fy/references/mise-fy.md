@@ -57,10 +57,16 @@ README and AGENTS.md per [`docs.md`](docs.md).
 
 ## 6. Retrospective lint
 
-Hooks gate only future commits, so the old tree ambushes the next person to touch it. Show the scope with `mise run check --all` (report only), then let the user choose: a subagent that triages,
-commits the safe `--all --fix` output separately, fills the typos/betterleaks ignore configs with confirmed false positives and lists what needs a human; or a prompt the user runs themselves.
-Never `--fix` blindly. PR checks (`--pr`) stay green meanwhile; for steps with a `diagnostic_format`, `hk check --all --update-baseline` (hk 2.18.0+) can record existing debt so `--all` sweeps
-stay green and fail only on new findings (otherwise `--all` stays red until the debt is gone).
+Hooks gate only future commits, so the old tree ambushes the next person to touch it. Show the scope with `mise run check --all` (report only). Never `--fix` blindly.
+
+- **Small, safe fixes:** commit safe `--all --fix` output separately and fill `typos`/`betterleaks` ignore configs with confirmed false positives.
+- **Hard-to-fix or large backlogs -> baseline (hk 2.18.0+):** for steps with a `diagnostic_format`, suggest baselining existing findings (`hk check --all --update-baseline`, placed at
+  `.config/hk-baseline.json` via root `baseline = ".config/hk-baseline.json"` when linter configs live in `.config/`). PR checks (`--pr`) and `--all` sweeps then stay green and fail only on new
+  findings; verify `mise run check --all` passes after creating the baseline.
+- **Interactive:** ask the user per bucket whether to fix now (subagent triage or hand-off prompt), baseline existing debt, or leave `--all` red until cleaned up.
+- **Unattended:** baseline hard or large `diagnostic_format` debt directly (`hk check --all --update-baseline`), commit the baseline, verify `mise run check --all` passes (reporting any remaining
+  non-`diagnostic_format` failures that cannot be baselined), and include exact commands in the final report for the user to verify (`mise run check --all`), prune fixed items
+  (`hk check --all --prune-baseline`), or inspect the full backlog (`hk check --all --no-baseline`).
 
 ## Audit checklist
 
@@ -72,8 +78,8 @@ stay green and fail only on new findings (otherwise `--all` stays red until the 
 - [ ] Tasks migrated; lanes respected (only a cached `deps` crosses); watchers replaced
 - [ ] Local services: the checklist of each level the project took, its run boxes included: [`dev.md`](dev.md#checklist), [`dev/compose.md`](dev/compose.md#checklist),
       [`dev/connect.md`](dev/connect.md#checklist), [`dev/connect-containers.md`](dev/connect-containers.md#checklist)
-- [ ] hk with a CI counterpart; `hk.pkl`, linter configs and the setup stamp under `.config/`
-- [ ] Retrospective lint run or handed over
+- [ ] hk with a CI counterpart (`--github-annotations`, plus `--sarif` upload where Code Scanning is used; `diagnostic_format` maximized); `hk.pkl`, linter configs and the setup stamp under `.config/`
+- [ ] Retrospective lint run, baselined (and verified green with `mise run check --all`), or handed over
 - [ ] CI on `jdx/mise-action`, same tasks; auto-fix variant decided ([`ci/github.md`](ci/github.md#optional-auto-fix-prs))
 - [ ] `mise.local.toml` and `mise.local.lock` git-ignored; fresh-clone smoke test passes with no `mise trust` step
 - [ ] README and AGENTS.md per [`docs.md`](docs.md)
