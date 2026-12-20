@@ -4,6 +4,9 @@ A service in a container calls the services on the host with the same `<NAME>_UR
 project keeps its own network. It builds on [`connect.md`](connect.md) and [`compose.md`](compose.md#a-compose-stack): read those first. Use it for a service that must run in a container and calls
 the host; a datastore or a container that calls nothing on the host needs only `compose.md`. Verified on OrbStack (macOS), and on Linux with rootful Docker, rootless Docker and Podman 4.9.
 
+**Only on request, and experimental.** Apply this page when the user asks for it in so many words. In a conversion or an audit, do not apply it and do not offer it: say in one line of the
+summary that a container of the project calls the host and that this level exists. (why: it adds two helper containers and a pinned image to a setup that is else only mise config.)
+
 **Parts.** `net` (gost, in each `compose.yaml`) owns the app's network: it sends a loopback connection that nothing in the container listens on to the relay, and answers `*.localhost` with
 `127.0.0.1` as the network's DNS server. `dev-host-relay` (gost, one container per machine, host network) connects to the host's `127.0.0.1`; its Unix socket lives in the `dev-host-relay` volume,
 so no port is published.

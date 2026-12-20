@@ -10,7 +10,7 @@ The canonical files are in [../assets](../assets).
 │   ├── hk.pkl                 # git hooks and linters (linter configs beside it)
 │   └── mise/
 │       ├── .gitignore         # ignores the local setup stamp
-│       └── tasks/             # file tasks
+│       └── tasks/             # file tasks: the shared ones, copied unchanged
 ├── .github/workflows/
 │   ├── check.yml              # report-only lint on PRs
 │   └── check.autofix.yml      # opt-in variant that pushes fixes
@@ -28,21 +28,26 @@ Every project starts with `setup`, `check` (alias `lint`), `test`, and `build` a
 
 ### Fast path vs slow path
 
-- **Fast path:** `check`, `test`, `dev`, `build`, the `enter` hook, pre-commit. Many runs a day: cheap, offline-safe, non-interactive, never `depends` on the slow path. Staleness is reported here
-  (the `enter` nag), never repaired. (`test depends = ["setup"]` puts online work into a loop that runs dozens of times a day.)
-- **Slow path:** `setup` and `setup:*`. Run on purpose; may be slow, online, interactive. `setup` is never a dependency.
+- **Fast path:** `check`, `test`, `dev`, `build`, `doctor`, the `enter` hook, pre-commit. Many runs a day: cheap, offline-safe, non-interactive, never `depends` on the slow path. Staleness is
+  reported here, never repaired: the `enter` hook nags, and `dev` stops on `doctor` with the command to run. (`test depends = ["setup"]` puts online work into a loop that runs dozens of times a
+  day.)
+- **Slow path:** `setup`, `setup:*` and `mise doctor project`. Run on purpose; may be slow, online, interactive. `setup` is never a dependency.
 - **The one crossing: `deps`**, a no-op when fresh thanks to its cache, self-healing when stale.
 
 ### Setup
 
-Idempotent, cheap to re-run. It is a `run` list of commands and other mise tasks, in order, so a failed step stops the rest: `mise doctor project`, then `mise install`, then `deps`, then
-`setup:stamp`. hk's hooks
-install through `[hooks] postinstall`, not a setup step.
+Idempotent, cheap to re-run: each step looks at the state and changes only what differs, so a second run changes nothing. It is a `run` list of commands and other mise tasks, in order, so a
+failed step stops the rest: `mise install`, then `deps`, then `mise doctor project`, then `setup:stamp`. hk's hooks install through `[hooks] postinstall`, not a
+setup step. No step uses `sudo`.
 
 #### Prerequisite checks
 
-What mise can't install (a running Docker, a reachable VPN, the OS) is a `[doctor.checks.<name>]` with `run`, `description` and a `hint` that says exactly how to fix it. Setup runs
-`mise doctor project` first, so a machine that can't finish fails in seconds; with no checks it passes, so keep the call. Check and instruct only: what a script can fix is a setup step.
+What mise can't install (a running Docker, a reachable VPN, the OS), and what proves that setup worked, is a `[doctor.checks.<name>]` with `run`, `description` and a `hint` that says exactly how
+to fix it. These are the slow checks: they may take seconds and use the network. Setup runs `mise doctor project` after its steps and before the stamp, so a machine that fails one gets no stamp;
+with no checks it passes, so keep the call. Check and instruct only: what a script can fix is a setup step. `[doctor.checks]` has no warning level and no groups: a check that every `dev` needs is
+a fast `doctor:<name>` task ([`dev.md`](dev.md#the-doctor-checks)).
+
+- **Docker is two checks:** the engine (`docker info`) and the Compose plugin (`docker compose version`), the second with `depends` on the first, as in [the asset](../assets/mise.toml).
 
 - **Raw commands** (`docker info`, `nc -z host port`, `uname`), not mise tools: a missing tool downloads before the fail-fast, and project deps don't exist yet.
 - **Chain with `depends`** (Compose needs the engine) so a blocked check doesn't fail twice with a misleading hint.
@@ -50,10 +55,42 @@ What mise can't install (a running Docker, a reachable VPN, the OS) is a `[docto
 
 #### Setup stamp
 
-A hidden `setup:stamp` task writes `vars.setup_version` to `.config/mise/setup` (git-ignored by [.config/mise/.gitignore](../assets/.config/mise/.gitignore), in a committed folder), and the `enter`
-hook nags when it differs, as plain shell ([`hooks.md`](hooks.md)). Bump the counter by hand only for what nothing reconciles itself: a new manual step, a new or changed prerequisite check, a one-time
-migration. Tools and dependencies don't need a bump. The stamp is a step of setup's `run` list, after every step that can fail, so a failed step leaves no stamp and the nag stays. (why: `depends_post`
-tasks run also after a failed task, its own `run` included, so a setup built on them stamps a broken setup.)
+A hidden `setup:stamp` task writes `vars.setup_version` to `.config/mise/setup` (git-ignored by [.config/mise/.gitignore](../assets/.config/mise/.gitignore), in a committed folder; its line is
+`/setup`, since a bare `setup` also ignores the `setup:*` task files). When it differs, the `enter` hook nags, as plain shell ([`hooks.md`](hooks.md)), and `doctor:setup` stops `dev`. Both read the
+version with `mise config get -f <the project's mise.toml>`, not from a template. (why: in a monorepo, a template in a root task run from an app folder gets the app's `[vars]`.) Bump the counter by
+hand only for what nothing reconciles itself: a new manual step, a new or changed prerequisite check, a one-time migration. Tools and dependencies don't need a bump. The stamp is a step of setup's
+`run` list, after every step that can fail, so a failed step leaves no stamp and the nag stays. (why: `depends_post` tasks run also after a failed task, its own `run` included, so a setup built on
+them stamps a broken setup.)
+
+### Shared task files
+
+The tasks that are the same in every repo are files in `.config/mise/tasks/`, copied from [the asset](../assets/.config/mise/tasks) as they are: `setup:proxy`, `setup:stamp`, `doctor`,
+`doctor:setup`, `dev`, `dev:down`, `dev:logs`, `dev:reset`. Two more come with a level: `doctor:repos` for a repo that calls another repo ([assets/connect](../assets/connect)), and
+`doctor:secrets` with fnox ([assets/secrets](../assets/secrets)). `mise.toml` keeps what names this repo:
+`setup`, `deps`, `dev:setup`, `dev:status`, its services, its own `doctor:<name>` tasks and `[doctor.checks]`.
+
+- **Never edit a shared file, and never put a repo's service, path or port in one.** A repo that needs other behavior adds a task in `mise.toml`. (why: an edited copy no longer takes the next
+  version, and two repos then fail in two ways.)
+- **Take only the files the repo uses:** with no `[daemons]`, only `setup:stamp`, `doctor` and `doctor:setup`; with no HTTP service, no `setup:proxy`.
+- **Each file holds a version line.** An audit compares each shared file that the repo has with the asset's copy (`diff`): a difference is a defect, fixed by a new copy; a higher version in
+  the asset is an update to offer.
+
+### Monorepo
+
+Each app folder has its own `mise.toml`, for its tools, tasks and setup stamp; the root holds the machine step and every service. The lines are in
+[assets/monorepo](../assets/monorepo/mise.toml), checked on mise 2026.12.14.
+
+- **The root sets `monorepo_root = true` and lists the app folders in `[monorepo] config_roots`.** `[task_config] cascade = true` with `includes = [".config/mise/tasks"]` gives each app folder
+  every shared task file as its own task, run with that folder as the project.
+- **Each app has its own `setup_version` and stamp.** Its `setup` depends on `//:setup` and ends with `setup:stamp`. Its `dev` is a task in its own `mise.toml`: it depends on its own `doctor`
+  and on `//:doctor:setup`, then runs its `dev:setup` and starts its service by name. So a raised version at the root or in the app stops that app's `dev`, and another app's does not.
+- **`mise run dev` at the root starts every service, so a root `doctor:apps` task depends on `//apps/*:doctor:setup`:** it stops while an app is not set up. `mise run '//...:setup'` at the
+  root sets up every app.
+- **Every service is in the root `mise.toml`, each with its own name** (`billing`, `billing-worker`), under the repo's one namespace: `https://billing.acme-app.localhost:8443`. A namespace or a
+  `[daemons]` block in an app folder gives addresses that answer 404, or a second app that does not start ([`dev/upstream.md`](dev/upstream.md)).
+- **An app's setup step is a task of that app**, listed in that app's `dev:setup`; the root's `dev:setup` depends on each app's (`//apps/billing:dev:setup`), and a oneshot daemon at the root
+  runs what a service cannot start without (`task = "//apps/billing:db:migrate"`, [`dev.md`](dev.md#rules) rule 9).
+- **Ignore every stamp:** `**/.config/mise/setup` in the root `.gitignore`.
 
 ### Deps
 

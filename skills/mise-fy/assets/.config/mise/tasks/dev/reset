@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Shared task file, v1: the same in every repo. Do not edit it; what is specific to this repo goes in mise.toml.
+#MISE description="Delete a daemon's data (e.g. a broken local database); the next `mise run dev` starts it fresh"
+#MISE confirm="Delete all data of {{usage.daemon}}?"
+#USAGE arg "<daemon>" help="Daemon whose data to delete"
+#USAGE complete "daemon" run="mise daemons ls --json | jq -r '.[] | select(.data_dir) | .name'"
+set -euo pipefail
+dir=$(mise daemons ls --json | jq -r --arg n "$usage_daemon" '.[] | select(.name == $n) | .data_dir // empty')
+[ -n "$dir" ] || {
+	echo "$usage_daemon keeps no data" >&2
+	exit 1
+}
+mise daemons stop "$usage_daemon"
+rm -rf "$dir"

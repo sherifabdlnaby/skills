@@ -19,15 +19,17 @@ skill.
 
 ## 2. Plan
 
-Ask the user how open they are to a big-bang change versus a gradual one (mise beside the old managers for a while), and settle per area what converts and how. With no one to ask: gradual,
-old managers kept, open decisions listed at the end. Suggest additions (hk, linters) where they fit. Services map per [`dev.md`](dev.md): an existing compose file stays as one compose daemon.
+Ask the user how open they are to a big-bang change versus a gradual one (mise beside the old managers for a while), and settle per area what converts and how. With no one to ask: gradual, old
+managers kept, open decisions listed at the end. Suggest additions (hk, linters) where they fit. Services map per [`dev.md`](dev.md): an existing compose file stays as one compose daemon. A monorepo
+gets one root `mise.toml`; a `mise.toml` per app folder only where the apps have their own tools or setup steps, or the user asks for it
+([Monorepo](reference-setup-and-patterns.md#monorepo)).
 
 **Pick how far the services go**, with the user. Each level adds to the one before, so a repo that stops early needs no rework later:
 
 1. **Run** ([`dev.md`](dev.md)): the repo's services start with one command, and each HTTP service has a name. Every project with services takes it.
 2. **Containers** ([`dev/compose.md`](dev/compose.md)): only when a service runs in a container.
-3. **Connect** ([`dev/connect.md`](dev/connect.md)): only when a service calls another one, in this repo or in another repo; with a container that calls the host, also
-   [`dev/connect-containers.md`](dev/connect-containers.md).
+3. **Connect** ([`dev/connect.md`](dev/connect.md)): only when a service calls another one, in this repo or in another repo. A container that calls the host is its own level
+   ([`dev/connect-containers.md`](dev/connect-containers.md)): name it in the summary, and apply it only when the user asks.
 
 Name the levels the project did not take in the summary, so the user knows they exist.
 
@@ -72,12 +74,13 @@ Hooks gate only future commits, so the old tree ambushes the next person to touc
 
 - [ ] Every runtime in `[tools]`, pinned by policy; old version files gone (once verified; the gradual path keeps them, as an open call); lazy tools placed
 - [ ] `mise.lock` and its sidecars committed, current revision, `lockfile_platforms` set, `mise-lock` gate in hk
-- [ ] Prerequisites as `[doctor.checks]`, run first by setup
+- [ ] Prerequisites and proofs of setup as `[doctor.checks]`, run by setup before the stamp; each must-have of `dev` as a `doctor:<name>` task; no `sudo` in any task
+- [ ] Each shared task file that the repo has equals the asset's copy ([shared task files](reference-setup-and-patterns.md#shared-task-files)), and no repo detail is in one
 - [ ] `[env]` replaces `.envrc` and exports; shell `${VAR:-default}` fallbacks become `{ default = … }`; secrets redacted; `.env` files pass the [env audit](env-and-secrets.md#audit),
       and none sets a key that mise exports ([where a key goes](env-and-secrets.md#where-a-key-goes))
 - [ ] Tasks migrated; lanes respected (only a cached `deps` crosses); watchers replaced
 - [ ] Local services: the checklist of each level the project took, its run boxes included: [`dev.md`](dev.md#checklist), [`dev/compose.md`](dev/compose.md#checklist),
-      [`dev/connect.md`](dev/connect.md#checklist), [`dev/connect-containers.md`](dev/connect-containers.md#checklist)
+      [`dev/connect.md`](dev/connect.md#checklist), and [`dev/connect-containers.md`](dev/connect-containers.md#checklist) where the user asked for that level
 - [ ] hk with a CI counterpart (`--github-annotations`, plus `--sarif` upload where Code Scanning is used; `diagnostic_format` maximized); `hk.pkl`, linter configs and the setup stamp under `.config/`
 - [ ] Retrospective lint run, baselined (and verified green with `mise run check --all`), or handed over
 - [ ] CI on `jdx/mise-action`, same tasks; auto-fix variant decided ([`ci/github.md`](ci/github.md#optional-auto-fix-prs))

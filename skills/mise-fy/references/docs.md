@@ -9,13 +9,14 @@ A mise-fy or audit isn't finished until the docs teach a **human** (README.md; s
 - **No `mise trust` step:** `mise run setup` trusts the project.
 - **Mention hk only if the repo uses it.** Drop instructions for tools and managers the project no longer uses.
 - **Declare prerequisites mise can't install** (a Docker engine, a cluster, a database not run as a daemon): what to install, and `mise doctor project` to confirm, naming the
-  `[doctor.checks]` probe that covers it.
+  `[doctor.checks]` probe that covers it. With secrets: which ones a person must have, and how to get access.
 
 ## README.md, in order
 
 1. **mise as a dependency:** install steps in a collapsible section (brew first) with a link to the install docs; activate the shell, confirm with `mise doctor`.
 2. **Prerequisites mise can't install**, only if any.
-3. **Set up:** `mise run setup`, and what the first setup on a machine changes (with `[daemons]`: a proxy and a trusted certificate for the whole machine, and it stops every project's services once).
+3. **Set up:** `mise run setup`, and what the first setup on a machine changes (with `[daemons]`: it turns on a proxy for the whole machine, asks for no password, stops every project's services
+   once, and on macOS one system dialog asks to trust the proxy's certificate). `mise run dev` stops with the command to run when setup is missing or stale.
 4. **Run it locally** (only with `[daemons]`): `mise run dev` and what it starts; safe to run again and outlives the terminal; the `dev:*` tasks; the address of each service and connection through
    env; a stack per worktree (own names and data, `mise run setup` then `mise run dev` in a new one, `dev:down` before removing one and `mise daemons prune` after, `--yes` with no terminal); debugging
    the running service, with the debugger flag of the repo's runtime and what else the flag reaches.
@@ -32,6 +33,7 @@ What the README covers, plus how to work in and extend the setup, in one dense b
   disabling steps. Setup installs them; on Git 2.54+ they live in git config, so an empty `.git/hooks/` doesn't mean none.
 - **One step at a time:** `mise run check --step <name>` / `--skip-step <name>` for a shorter loop.
 - **Local services** (only with `[daemons]`): `mise run dev` first, and as the repair command; each service's address and connection through env, never a port or an address in code; `dev:status`,
-  `dev:logs <name> -n 50`, `dev:down`; how schema changes land; a new service is one `[daemons.<name>]` block ([`dev.md`](dev.md)) and the `dev:*` tasks need no change.
+  `dev:logs <name> -n 50`, `dev:down`; how schema changes land; a new service is one `[daemons.<name>]` block ([`dev.md`](dev.md)) and the `dev:*` tasks need no change; the files in
+  `.config/mise/tasks/` are shared with other repos and are never edited.
 - **Extending:** where tools, tasks, hooks and linter configs live, and how to add one; where a setting that is no secret goes, and how to add a dependency.
 - **`mise fmt`** after each edit of `mise.toml`, when the `mise` lint step is on.

@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Shared task file, v1: the same in every repo. Do not edit it; what is specific to this repo goes in mise.toml.
+#MISE description="Start the local stack in the background (safe to run again), then show its status"
+#MISE alias="dev:up"
+#MISE depends=["doctor"]
+#MISE output="interleave"
+#USAGE arg "[daemons]" var=#true double_dash="automatic" help="Daemon names (default: all), or flags for mise daemons start"
+#USAGE complete "daemons" run="mise daemons ls --json | jq -r '.[].name'"
+set -eu
+mise run dev:setup
+eval "set -- ${usage_daemons:-}"
+mise daemons start "$@"
+mise run dev:status

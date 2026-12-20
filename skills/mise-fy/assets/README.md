@@ -60,9 +60,9 @@ From the repo root:
 mise run setup  # install the pinned tools (git hooks self-install via mise)
 ```
 
-The first setup on a machine asks for your password once. It turns on the HTTPS names of the local services (`https://*.localhost`) for every repo on the machine: pitchfork's proxy on
-port 8443 (with port 443 sent to it), and its certificate authority in the system trust store. It stops the services of every project on this machine once; `mise run dev`
-starts them again.
+The first setup on a machine turns on the HTTPS names of the local services (`https://*.localhost`) for every repo on the machine: pitchfork's proxy on port 8443. It asks for no password. It
+stops the services of every project on this machine once; `mise run dev` starts them again. On macOS, one system dialog asks to trust the proxy's certificate: say yes, and the browser shows the
+lock. On Linux the browser shows a certificate warning once; everything else works without it.
 
 That's everything. You're ready to work.
 
@@ -83,6 +83,7 @@ so it is also the repair command. The services keep running after you close the 
 | `mise run dev:logs [name…]` | Follow the logs (add `-n 50` to skip old lines); Ctrl+C closes them |
 | `mise run dev:down [name…]` | Stop everything, or one service; the data is kept                   |
 | `mise run dev:reset <name>` | Delete a service's data, e.g. a broken local database (asks first)  |
+| `mise run doctor`           | Run the checks that `mise run dev` runs first                       |
 
 Connection settings come from mise, not from a `.env` file: `DATABASE_URL`, `PGHOST`/`PGPORT`/…, `REDIS_URL`, and `API_URL`, the API's address. `mise daemons urls` prints the addresses. In your shell
 (with mise activated), `psql` connects with no flags and `redis-cli -u $REDIS_URL` reaches Redis.

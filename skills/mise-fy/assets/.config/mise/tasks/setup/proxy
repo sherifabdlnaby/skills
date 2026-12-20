@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Shared task file, v1: the same in every repo. Do not edit it; what is specific to this repo goes in mise.toml.
+#MISE description="Once per machine: turn on pitchfork's HTTPS proxy on port 8443, for https://*.localhost names"
+set -eu
+if [ "$(pitchfork settings get proxy.enable)" != true ] || [ "$(pitchfork settings get proxy.port)" != 8443 ]; then
+	pitchfork settings set --global proxy.enable true
+	pitchfork settings set --global proxy.port 8443
+	echo "setup:proxy: pitchfork restarts once to load these settings. The services of every project on this machine stop now; 'mise run dev' starts them again."
+	pitchfork supervisor start --force
+fi
+pitchfork supervisor start >/dev/null 2>&1

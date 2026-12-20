@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Shared task file, v1: the same in every repo. Do not edit it; what is specific to this repo goes in mise.toml.
+#MISE description="Run the fast checks of this checkout: a failed one stops, a warning prints one line"
+#MISE depends=["doctor:*"]
+#MISE quiet=true

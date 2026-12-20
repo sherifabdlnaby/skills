@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Shared task file, v1: the same in every repo. Do not edit it; what is specific to this repo goes in mise.toml.
+#MISE hide=true
+#MISE quiet=true
+set -eu
+version=$(mise config get -f "$MISE_PROJECT_ROOT" vars.setup_version)
+mkdir -p "$MISE_PROJECT_ROOT/.config/mise"
+printf %s "$version" >"$MISE_PROJECT_ROOT/.config/mise/setup"
+echo "✅ Setup v$version stamped"

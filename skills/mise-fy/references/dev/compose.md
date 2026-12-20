@@ -1,8 +1,9 @@
 # Containers and compose stacks as services
 
 A service in a container is a daemon like the others in [`dev.md`](../dev.md) (port block, `depends`, checks, `retry`, logs, the `dev:*` tasks): read that page first. A container that calls
-services on the host also needs [`connect-containers.md`](connect-containers.md). Declare Docker or Podman as a `[doctor.checks]` probe
-([prerequisite checks](../reference-setup-and-patterns.md#prerequisite-checks)): mise neither starts the engine nor builds images.
+services on the host is another level, [`connect-containers.md`](connect-containers.md), only when the user asks for it. Declare the engine and the Compose plugin as two `[doctor.checks]`
+probes ([prerequisite checks](../reference-setup-and-patterns.md#prerequisite-checks)), and the engine also as a fast `doctor:docker` task ([`dev.md`](../dev.md#the-doctor-checks)): mise neither
+starts the engine nor builds images.
 
 ## A container image
 
@@ -60,13 +61,14 @@ services:
 - **A task that calls `docker compose` needs every variable the file requires.** One that exists only inside the daemon (`$PORT` of an `expect`/`bump` daemon) gets a placeholder:
   `PORT=0 docker compose ps`.
 - **`dev:status`** adds `docker compose ps --format 'table {% raw %}{{.Service}}\t{{.Status}}\t{{.Ports}}{% endraw %}'` for labelled ports.
-- **`dev:reset <name>` gets a branch for the compose daemon**, ahead of the asset's `data_dir` lookup: `mise daemons stop <name>`, then `docker compose down --volumes` (its data is in compose
+- **A compose repo has its own `dev:reset <name>`**, a task in `mise.toml` in place of the shared file (which it does not copy), with a branch for the compose daemon ahead of the
+  asset's `data_dir` lookup: `mise daemons stop <name>`, then `docker compose down --volumes` (its data is in compose
   volumes). Where several daemons share the compose project: `docker compose rm -sf db`, then `docker volume rm "${COMPOSE_PROJECT_NAME}_db-data"`.
 
 ## Checklist
 
 - [ ] An existing compose file is kept, as one compose daemon: ports on `127.0.0.1` from the daemon's env, a stop timeout, no `health_cmd`
 - [ ] A crash ends the daemon: `--abort-on-container-exit`, `; exit 1`, `init: true` on app containers
-- [ ] `COMPOSE_PROJECT_NAME` comes from the worktree's path; Docker or Podman is behind a `[doctor.checks]` probe
+- [ ] `COMPOSE_PROJECT_NAME` comes from the worktree's path; the engine and the Compose plugin are two `[doctor.checks]` probes, and the engine also a `doctor:docker` task
 - [ ] The README says how a removed worktree's containers and volumes go: `mise x -- docker compose down --volumes` in it, after `mise run dev:down`
 - [ ] **Run:** a second `mise run dev` changes nothing, and after `mise run dev:down` no container of the stack runs
