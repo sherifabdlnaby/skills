@@ -16,7 +16,8 @@ Before you plan, read every reference below that matches the goal (at least one)
 `which`. Trust your own knowledge for the rest, and open online docs only when a page links them for a key or flag it doesn't show; experimental features (`[daemons]`, secrets) are thin in your
 training. `--help` and the current docs win over a page.
 
-**Versions.** Checked against mise 2026.12.14, hk 2.18.0, pitchfork 2.39.0 and fnox 1.54.0 on 2026-12-20.
+**Versions.** Checked against mise 2026.12.14, hk 2.18.0, pitchfork 2.39.0 and fnox 1.54.0 on 2026-12-20. To update this line, read the newer release notes for the changes in
+[`references/dev/upstream.md`](references/dev/upstream.md).
 
 ## Router
 
@@ -26,7 +27,10 @@ training. `--help` and the current docs win over a page.
 - **`[env]` and `[vars]`** -> [`env.md`](references/env.md)
 - **Layer or audit `.env` files, or place a secret** (`.env.local`, modes, fnox) -> [`env-and-secrets.md`](references/env-and-secrets.md)
 - **Tasks** (TOML vs file tasks, caching, args, watch) -> [`tasks.md`](references/tasks.md)
-- **Local services** (databases, caches, app servers as `[daemons]`, a stack per worktree) -> [`dev.md`](references/dev.md)
+- **Local services** (databases, caches, app servers as `[daemons]`, an HTTPS `*.localhost` name and the next free port for each HTTP service, a stack per worktree) ->
+  [`dev.md`](references/dev.md). It is the first level, and each next one adds to it: a container image or a compose file as a service -> also [`dev/compose.md`](references/dev/compose.md);
+  a service that calls another service, in this repo or in another one (`<NAME>_URL`, certificates, a branch across repos) -> also [`dev/connect.md`](references/dev/connect.md); a container
+  that calls services on the host -> also [`dev/connect-containers.md`](references/dev/connect-containers.md)
 - **mise hooks** (`enter`/`cd`, `postinstall`) -> [`hooks.md`](references/hooks.md); **git hooks and linters (hk)** -> [`hk.md`](references/hk.md)
 - **CI** -> [`ci.md`](references/ci.md); GitHub Actions -> [`ci/github.md`](references/ci/github.md)
 - **mise-fy or audit a project** -> [`mise-fy.md`](references/mise-fy.md)

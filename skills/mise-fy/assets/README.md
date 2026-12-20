@@ -60,6 +60,10 @@ From the repo root:
 mise run setup  # install the pinned tools (git hooks self-install via mise)
 ```
 
+The first setup on a machine asks for your password once. It turns on the HTTPS names of the local services (`https://*.localhost`) for every repo on the machine: pitchfork's proxy on
+port 8443 (with port 443 sent to it), and its certificate authority in the system trust store. It stops the services of every project on this machine once; `mise run dev`
+starts them again.
+
 That's everything. You're ready to work.
 
 ## Run it locally
@@ -68,8 +72,9 @@ That's everything. You're ready to work.
 mise run dev    # alias: mise run dev:up
 ```
 
-This starts the local services (Postgres, Redis, and the API) in the background, then prints their status and ports. No Docker is needed: mise downloads the services like any other project tool.
-`mise run dev` is safe to run again: it starts what is down and leaves the rest alone, so it is also the repair command. The services keep running after you close the terminal.
+This starts the local services (Postgres, Redis, and the API) in the background, then prints their status. The API answers at `https://api.acme-app.localhost:8443`, and a request to that address
+starts the stack when it is down. No Docker is needed: mise downloads the services like any other project tool. `mise run dev` is safe to run again: it starts what is down and leaves the rest alone,
+so it is also the repair command. The services keep running after you close the terminal.
 
 | Command                     | What it does                                                        |
 | --------------------------- | ------------------------------------------------------------------- |
@@ -77,31 +82,42 @@ This starts the local services (Postgres, Redis, and the API) in the background,
 | `mise run dev:status`       | Show the state of the local services: each one's status and port    |
 | `mise run dev:logs [name…]` | Follow the logs (add `-n 50` to skip old lines); Ctrl+C closes them |
 | `mise run dev:down [name…]` | Stop everything, or one service; the data is kept                   |
-| `mise run dev:reset <name>` | Delete a service's data, e.g. a broken local database               |
+| `mise run dev:reset <name>` | Delete a service's data, e.g. a broken local database (asks first)  |
 
-Connection settings come from mise, not from a `.env` file: `DATABASE_URL`, `PGHOST`/`PGPORT`/…, `REDIS_URL`, and `API_PORT`. In your shell (with mise activated), `psql` connects with no flags and
-`redis-cli -u $REDIS_URL` reaches Redis.
+Connection settings come from mise, not from a `.env` file: `DATABASE_URL`, `PGHOST`/`PGPORT`/…, `REDIS_URL`, and `API_URL`, the API's address. `mise daemons urls` prints the addresses. In your shell
+(with mise activated), `psql` connects with no flags and `redis-cli -u $REDIS_URL` reaches Redis.
 
-The API restarts when you save a file under `src/`. Each `mise run dev` applies new migrations first, and the API waits for them. If it crashes or stops answering its health check, it restarts a few
-times on its own; after that it shows as `errored` (`mise run dev:status`) until you fix it and run `mise run dev`.
+The API restarts when you save a file under `src/` or install a dependency. Each `mise run dev` applies new migrations first, and the API waits for them. If it crashes or stops answering its health
+check, it restarts a few times on its own; after that it shows as `errored` (`mise run dev:status`) until the next save or `mise run dev`. After a pull or an edit that changes `mise.toml`, run
+`mise run dev:down`, then `mise run dev`: `mise run dev` alone leaves a running service as it is. After a restart of the machine, run `mise run dev` again.
 
 ### Many checkouts at once
 
-Each git worktree runs its own stack, with its own data and ports. This project owns ports 14100–14109, and each worktree shifts that block by a multiple of 10. In a new worktree:
+Each git worktree runs its own stack, with its own data, ports and names: the API of a worktree in the folder `fix-login` answers at `https://api.fix-login.acme-app.localhost:8443`. In a new worktree:
 
 ```sh
+mise run setup
 mise run dev
 ```
 
-Before you delete a worktree, run `mise run dev:down` in it.
+Before you delete a worktree, run `mise run dev:down` in it. `mise daemons prune` then removes what the machine keeps for worktrees that are gone: their registration and their data (in a script:
+`mise daemons prune --yes`).
 
-### Debug a service in the foreground
+### Debug a service
+
+Debug the service that runs in the background: its address follows it. Put the debugger flag in `mise.local.toml`, which git ignores, then stop and start the service:
+
+```toml
+[env]
+NODE_OPTIONS = "--inspect=127.0.0.1:9229"
+```
 
 ```sh
-mise run dev:down api                           # the other services keep running
-mise x -- node src/server.js --port $API_PORT   # same env as the background service
-mise run dev                                    # put it back in the background when you're done
+mise run dev:down api
+mise run dev api
 ```
+
+The flag reaches every process that mise starts in this checkout, tasks and tests too: take the line out when you are done.
 
 ## Everyday commands
 

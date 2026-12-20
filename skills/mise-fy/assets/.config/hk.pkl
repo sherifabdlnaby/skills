@@ -22,7 +22,8 @@ local commitGates: Mapping<String, Step> = new Mapping<String, Step> {
   // A [tools] change without `mise lock` fails here, not later at a locked install in CI.
   ["mise-lock"] {
     glob = List("mise.toml", "mise.lock")
-    check = "mise lock --check"
+    // stdout is one line per tool and platform, which pushes the error and its hint out of view
+    check = "mise lock --check >/dev/null"
   }
   ["shfmt"] = Builtins.shfmt
   ["jactionlint"] = Builtins.jactionlint // hk 2.18.0+: switch to Builtins.arbitre (covers actionlint, zizmor, and SHA-pinning)
