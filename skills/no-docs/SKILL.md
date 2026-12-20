@@ -4,7 +4,7 @@ description: Apply the coding skill's docs rules to changed docs and human-facin
 license: MIT
 metadata:
   author: sherifabdlnaby
-  version: "0.3.1"
+  version: "0.3.2"
 ---
 
 # no-docs
@@ -31,8 +31,7 @@ When the caller asks for a report only (e.g. a non-author): make no edits, and r
    - **Headings in sentence case** (`D10`).
    - **Say it plainly**: "is" or "has", not "serves as" or "boasts"; the plain word; one idea per sentence; no arrows or abbreviations other than "e.g.".
    - **Say the fact**: name the mechanism or the number. Cut a sentence that is true of any project and gives this reader nothing to act on, and the adverb a number can replace.
-   - **Cut the tells**: a trailing "-ing" phrase that adds no fact, "not just X, but Y", "from X to Y" when X and Y are not two ends of one scale, a forced triad, a vague attribution ("experts say"),
-     filler ("in order to"), more than one hedge in a sentence, a generic closing line, a chatbot phrase, a praise opener.
+   - **Cut the tells** (`D13`).
    - **One name per thing**: repeat it, do not vary it.
    - **Light formatting**: bold only what the reader must not miss, never a label that restates its line or every proper noun. An emoji only on the one or two things the reader must not miss (`D12`),
      none when most lines would get one, never in human-facing text (`U4`). Straight quotes.

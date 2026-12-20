@@ -63,6 +63,8 @@ Module and API docs, `AGENTS.md`, developer guides. Skill files keep the **skill
 - `D10` **Match the voice** the doc has; headings are in sentence case.
 - `D11` **Nothing that rots**: no hard-coded counts, versions or file lists.
 - `D12` **An emoji draws the eye** to the one or two things the reader must not miss. None when most lines would get one.
+- `D13` **Cut the tells**: a trailing "-ing" phrase that adds no fact, "not just X, but Y", "from X to Y" when X and Y are not two ends of one scale, a forced triad, a vague attribution
+  ("experts say"), filler ("in order to"), more than one hedge in a sentence, a generic closing line, a chatbot phrase, a praise opener.
 
 ## Human-facing text
 

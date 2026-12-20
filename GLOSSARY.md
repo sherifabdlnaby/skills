@@ -23,5 +23,5 @@ _Avoid_: AI slop, cruft
 done" are not yolo runs. _Avoid_: autonomous run, unattended run (those include runs that are not yolo)
 
 **Handoff**:
-A document for a reader who was not in the session: a PR body, or the session summary the vendored `handoff` skill writes.
+A document for a reader who was not in the session, e.g. a PR body.
 _Avoid_: using it for **Human-review-ready**

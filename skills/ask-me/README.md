@@ -7,4 +7,4 @@
 - Questions come in rounds, through the harness's question tool, recommended answer first. You can always answer in your own words.
 - Context you must read goes where you can see it: in the question, at the end of the turn, or in a tool that shows text mid-turn. Text between tool calls can end up hidden.
 
-For an interview that stress-tests a plan, use [`grilling`](../grilling/README.md).
+For an interview that stress-tests a plan, use [`grill-me`](../grill-me/README.md).
