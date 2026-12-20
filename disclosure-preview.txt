@@ -1,0 +1,12 @@
+Dummy file for previewing AI disclosure placement. Do not merge.
+
+func poll(host string) error {
+	budget := perHost[host]
+	for budget.Left() > 0 {
+		if err := fetch(host); err == nil {
+			return nil
+		}
+		budget.Spend()
+	}
+	return ErrBudget
+}
