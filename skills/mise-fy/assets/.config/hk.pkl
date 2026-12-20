@@ -25,7 +25,7 @@ local commitGates: Mapping<String, Step> = new Mapping<String, Step> {
     check = "mise lock --check"
   }
   ["shfmt"] = Builtins.shfmt
-  ["jactionlint"] = Builtins.jactionlint
+  ["jactionlint"] = Builtins.jactionlint // hk 2.18.0+: switch to Builtins.arbitre
   // Without $GITHUB_TOKEN (local), check offline: `--verify-comment` costs one API call per pin and
   // the anonymous limit (60/hour) blocks commits. Never pass `gh auth token`: it grants the full account.
   ["pinact"] = (Builtins.pinact) {

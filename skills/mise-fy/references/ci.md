@@ -16,8 +16,8 @@ Prefer the platform's integration (`jdx/mise-action`), pinned to a commit SHA **
 curl and verification: `mise generate install-script -V <version> -w ./bin/mise`, then call `./bin/mise install --locked` etc. It embeds per-platform SHA256s; bump by regenerating. Add
 `~/.local/share/mise/shims` to `PATH` only as a fallback for stray bare calls: shims carry no `[env]` and fire no hooks. Avoid `mise activate` in CI.
 
-Tool downloads are verified against `mise.lock` checksums; provenance (cosign, SLSA, attestations) is verified when `mise lock` writes the entry. A tool already installed is never re-checked, which
-is why you cache downloads, not tools.
+Tool downloads are verified against `mise.lock` checksums; provenance (cosign, SLSA, attestations) is verified when `mise lock` writes the entry. By default, an installed tool is not re-checked
+(experimental `verify_installs` from 2026.12.11 adds tree digests, except `node` and `postinstall` tools), so cache downloads, not tools.
 
 ## Caching
 

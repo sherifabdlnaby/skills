@@ -1,7 +1,7 @@
 # Env files and secrets
 
 Which `.env` files exist, their order, what loads them, and where a secret lives. A **mode** picks the files and how the app behaves: `development`, `test`, `production`. Frameworks call it
-`NODE_ENV`, `RAILS_ENV`, `APP_ENV`; an app with none gets `APP_MODE`. Checked on mise 2026.12.6 and fnox 1.52.0; "(docs)" marks what comes from the docs only.
+`NODE_ENV`, `RAILS_ENV`, `APP_ENV`; an app with none gets `APP_MODE`. Checked on mise 2026.12.14 and fnox 1.54.0; "(docs)" marks what comes from the docs only.
 
 ## Safety
 
