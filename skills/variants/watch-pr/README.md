@@ -2,7 +2,7 @@
 
 [All skills](../../) | [SKILL.md](SKILL.md)
 
-**Use:** `/watch-pr [PR] [duration]`, e.g. `/watch-pr 123 1h` or `/watch-pr forever`. No PR means the current branch's; the default is 30 minutes.
+**Use:** `/watch-pr [PR] [duration]`, or say "watch pr", e.g. `/watch-pr 123 1h` or `/watch-pr forever`. No PR means the current branch's; the default is 30 minutes.
 
 - It watches CI, reviews, and comments in the background. It fixes a red check, answers routine review comments, and asks you only when a call needs you.
 - It ends when CI is green and the reviews are quiet, the PR merges or closes, or the time runs out. A pushed fix restarts the clock.

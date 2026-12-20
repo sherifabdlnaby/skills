@@ -7,7 +7,7 @@ license: MIT
 argument-hint: "[loose|balanced|strict] [PR number or URL]"
 metadata:
   author: sherifabdlnaby
-  version: "0.11.0"
+  version: "0.11.1"
 ---
 
 # review
@@ -40,7 +40,8 @@ prompt they wrote counts). When a rule or another skill loads this one (e.g. cod
    `strict`, when the user asked for the review, tell no-comments to run its comment-sicko subagent; otherwise load them anyway, and no-comments does the pass in its own context. A non-author asks
    each for a report only.
 3. **Past the diff.** A deleted line is a Chesterton's fence: name what it guaranteed and where the new code still does. For a changed signature, return shape, or precondition, read its callers.
-4. **Tests.** Run **no-tests** on the diff's tests; a non-author asks it for a report only. Hold the tests the diff lacks to coding's Tests rules, and run the tests for the changed area.
+4. **Tests.** Run **no-tests** on the diff's tests; a non-author asks it for a report only. Hold the tests the diff lacks to coding's Tests rules, and run the tests for the changed area, unless they
+   passed on this tree (coding's `H3`).
 5. **Name the failure, then judge.** Check each finding, the subagent's too, against the current tree. Each finding names its failure: the input, state, or next change that breaks. Reproduce it when
    cheap; otherwise point to the lines. Drop a finding only on proof (a quoted line, a guard); "unlikely" is not proof. When a coding rule rejects the fix a finding asks for, the finding is an opinion
    at most. Then judge it at the level.

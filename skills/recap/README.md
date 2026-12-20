@@ -4,8 +4,12 @@
 
 **Use:** `/recap` when you come back to a chat that kept working: agents ran, CI finished, PRs moved.
 
-- A short catch-up of what changed since your last message, pictures first when the work made any.
+- Your goal in one line, then a short catch-up of what changed since your last message.
 - Then each decision that waits on you, with the agent's pick, the evidence, and the risk.
 - It changes nothing.
 
-Forked from `ketchup` in [cursor/plugins](https://github.com/cursor/plugins).
+`/recap goals` only restates your goals and problem in the agent's words, so you can check it understood.
+
+It needs the vendored [`show-me`](../vendor/show-me/) skill for visuals.
+
+Forked from `ketchup` and `in-your-own-words` in [cursor/plugins](https://github.com/cursor/plugins).

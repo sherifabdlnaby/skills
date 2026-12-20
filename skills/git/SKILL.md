@@ -7,7 +7,7 @@ license: MIT
 argument-hint: "[commit|branch|pr|attach|rebase|review|watch]"
 metadata:
   author: sherifabdlnaby
-  version: "0.6.4"
+  version: "0.6.5"
 ---
 
 # Git
@@ -30,6 +30,8 @@ tool's surface: `--help` and the current docs win. Assume `gh` is installed and 
 - **Never commit to the trunk** unless the user told you to. New work starts on a branch.
 - **Group changes by verifiable step.** Commit logical parts together so you do not split and re-run E2E or test suites for small commits that will be verified together anyway. Commits can be
   bigger when the verified step is bigger: the boundary is a coherent, verifiable step that passes checks, not tiny reviewable slices.
+- **Commit only for a reason**: a step that is complete and passes its tests, or the user asked for it. Do not commit only to save progress.
+- **Push when a step passes, not after each commit**: each push starts the push hook and CI on the whole branch. A review round is one push, not one per comment.
 - **A refactor goes in its own commit**, apart from the feature (including a cleanup or refactor after introducing a concept).
 - **Conventional commits**, unless the conversation or a skill states another style. The message outlives the PR and the chat, so it mentions neither, nor the user.
 - **Unrelated edits stay out**, and the reply names what you left out.

@@ -14,13 +14,6 @@
       "source": "ast-grep/agent-skill",
       "sourceType": "github"
     },
-    "codebase-design": {
-      "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
-      "computedHash": "d40f025dc1b0f2020663260f38f2bcb8d6ed3523afb11e5fda624b01238677e8",
-      "skillPath": "skills/engineering/codebase-design/SKILL.md",
-      "source": "mattpocock/skills",
-      "sourceType": "github"
-    },
     "correct": {
       "commit": "37a77f767cd0a409a746e00bff005f6a9166d218",
       "computedHash": "63f55b279f1298d3cabe91999063920cdc2a2f16a671cb8fbd87ddecc7fde216",
@@ -42,32 +35,11 @@
       "source": "github/gh-stack",
       "sourceType": "github"
     },
-    "handoff": {
-      "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
-      "computedHash": "1b0bcb3a4fc86b2fd3ced50146d519ae7a244097b56c9ae5c806e81654fddafb",
-      "skillPath": "skills/productivity/handoff/SKILL.md",
-      "source": "mattpocock/skills",
-      "sourceType": "github"
-    },
     "humanizer": {
       "commit": "772ddef05eaca885ea74a24eb3ff56c96a200a3b",
       "computedHash": "5ecbacbfa039a4549479be8cf2e9c52ad051d6d8b615be862aa706e3d9c5c380",
       "skillPath": "SKILL.md",
       "source": "blader/humanizer",
-      "sourceType": "github"
-    },
-    "improve-codebase-architecture": {
-      "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
-      "computedHash": "ba3c687d1f7e318ce14494332edac52d2ee8acc79ed5026b2772ee2fbc4212d3",
-      "skillPath": "skills/engineering/improve-codebase-architecture/SKILL.md",
-      "source": "mattpocock/skills",
-      "sourceType": "github"
-    },
-    "in-your-own-words": {
-      "commit": "37a77f767cd0a409a746e00bff005f6a9166d218",
-      "computedHash": "eaacabc9a2c7a1a674334a4e01e5900a6f7a764d405237ce17d4e4200cf528be",
-      "skillPath": "harness/pstack/claude-code/skills/in-your-own-words/SKILL.md",
-      "source": "cursor/plugins",
       "sourceType": "github"
     },
     "prototype": {

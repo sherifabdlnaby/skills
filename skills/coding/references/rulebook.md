@@ -13,7 +13,7 @@ these rules.
 | Level       | Rules                                                                                                                        | A skip needs                                                               | **review** `loose`       | `balanced`                        | `strict`                   |
 | ----------- | ---------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- | ------------------------ | --------------------------------- | -------------------------- |
 | **Firm**    | `M1`-`M5`, `M17`, `M9`, `V3`, `H1`, `T1`, `T3`, `C0`, and any one-way door (stored data, a released API, flag, key or event) | the owner's or a human reviewer's explicit OK                              | raised; blocks           | raised; blocks                    | raised; blocks             |
-| **Default** | Design, Tests, `V1`, `V6`                                                                                                    | the owner's OK, or a yolo run (**afk-yolo**, or "your call on everything") | raised; own code: fix it | raised; blocks in own code        | raised; blocks in own code |
+| **Default** | Design, Tests, `V1`, `V6`, `H3`                                                                                              | the owner's OK, or a yolo run (**afk-yolo**, or "your call on everything") | raised; own code: fix it | raised; blocks in own code        | raised; blocks in own code |
 | **Loose**   | Readability, `V2`, `V5`, `H2`, `M16`, comments, docs, human-facing text                                                      | a stated cost                                                              | not raised               | raised when it costs every reader | raised; blocks in own code |
 
 On someone else's PR, a `C0` breach is raised at every level and never blocks.
@@ -63,6 +63,8 @@ Module and API docs, `AGENTS.md`, developer guides. Skill files keep the **skill
 - `D10` **Match the voice** the doc has; headings are in sentence case.
 - `D11` **Nothing that rots**: no hard-coded counts, versions or file lists.
 - `D12` **An emoji draws the eye** to the one or two things the reader must not miss. None when most lines would get one.
+- `D13` **Cut the tells**: a trailing "-ing" phrase that adds no fact, "not just X, but Y", "from X to Y" when X and Y are not two ends of one scale, a forced triad, a vague attribution
+  ("experts say"), filler ("in order to"), more than one hedge in a sentence, a generic closing line, a chatbot phrase, a praise opener.
 
 ## Human-facing text
 

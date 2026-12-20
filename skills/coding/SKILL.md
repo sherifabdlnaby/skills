@@ -6,7 +6,7 @@ description: >
 license: MIT
 metadata:
   author: sherifabdlnaby
-  version: "0.11.1"
+  version: "0.12.0"
 ---
 
 
@@ -90,8 +90,11 @@ Docs, `README.md`, CLI help, errors, UI text:
 
 Work is **human-review-ready** when its owner gets it to review: a PR opens (a draft too), or you say the work is finished.
 
-- `H2` **Between edits**, run the tests of the code you changed and of its callers. Leave linters to the commit hook and the rest of the suite to the push hook, and read their output. When a repo has
-  no hooks, run them yourself once at the end and suggest wiring them with the **mise-fy** skill.
+- `H2` **Between edits, run only the tests for the code you changed** and for its callers. When a test fails, run only that test until it passes, then the tests for the changed code once more. Do
+  not run the full suite between commits. The commit hook runs the linters: read its output.
+- `H3` **Run the full suite before a reviewer sees the work**: all tests and checks pass before you open a PR (a draft too), mark a PR ready, or push to an open PR (bot reviewers start on each push).
+  A push hook that runs them counts. In a repo with no hooks, run them yourself and suggest the **mise-fy** skill to add hooks. A passing run stays valid until a file it tests changes: after a change
+  to docs, comments or a commit message, or a clean rebase, do not run them again. (why: a second run on the same code costs minutes and shows nothing new.)
 - `H1` **Right before**, clean the whole diff once (firm): the **no-comments** skill, then **no-docs**, then **review** on your own work. Do them yourself, with no subagent unless the user asked for a
   review. Say that you did. A later diff that adds a function, a file or a command runs them again; a one-line nit or a rebase does not. Those skills (and **no-tests**) also read
   [`rulebook.md`](references/rulebook.md) for levels and extended checks.

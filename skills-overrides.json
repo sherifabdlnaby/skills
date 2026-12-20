@@ -6,9 +6,6 @@
     "disable-model-invocation": true,
     "description": "Rewrite AI-sounding text so it reads like the writer."
   },
-  "in-your-own-words": {
-    "description": "Restate the user's goals and problem in your own words."
-  },
   "show-me": {
     "disable-model-invocation": null,
     "description": "Show the current topic as the smallest useful visual."

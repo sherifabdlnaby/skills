@@ -1,12 +1,11 @@
 ---
 name: watch-pr-comments
-description: Watch a PR's reviews and comments and answer them as they land.
+description: Answer a PR's review comments. Load when the user says "watch pr comments".
 license: MIT
 argument-hint: "[PR number or URL] [duration|forever] [humans] (defaults to current branch's PR, 30m)"
-disable-model-invocation: true
 metadata:
   author: sherifabdlnaby
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # watch-pr-comments
