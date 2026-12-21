@@ -8,6 +8,7 @@ min_version = "2026.12.14" # oldest mise that supports everything in this file a
 # linters & formatters
 arbitre = "3"                  # GitHub Actions: syntax, security and SHA pins
 shellcheck = "0.11"            # arbitre lints workflow run: blocks with it; 0.x, pin minor
+shfmt = "3"                    # shell formatter
 lychee = "0.24"                # dead-link checker (offline; see .config/lychee.toml) — 0.x, pin minor
 ruff = "0.15"                  # python lint + format (skills/git/scripts/*.py); native binary, no python — 0.x, pin minor
 betterleaks = "2"              # secret scanning (exceptions in .config/betterleaks.toml)
