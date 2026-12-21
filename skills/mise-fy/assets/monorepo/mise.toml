@@ -34,7 +34,7 @@ depends = ["postgres"]
 
 [daemons.billing] # a name per app: https://billing.acme-app.localhost:8443
 run = "exec node apps/billing/src/server.js --port $PORT"
-watch = ["apps/billing/src/**"]
+watch = ["apps/billing/src/**", "apps/billing/package-lock.json"]
 port = { expect = [3000], bump = true }
 ready_cmd = "curl -sf -m 2 http://127.0.0.1:$PORT/health"
 health_cmd = "curl -sf -m 2 http://127.0.0.1:$PORT/health"

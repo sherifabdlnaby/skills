@@ -139,9 +139,10 @@ experimental = true
 - **Every secret has a level, `if_missing`, and a `description` of what stops without it.** `"error"`: a must-have. `"warn"`: work goes on, with one line. `"ignore"`: optional, silent. The
   level also applies when the provider fails (no login, no network). Set it on each secret: the default is `warn`. The local stack must start with every `warn` and `ignore` secret missing.
 - **`doctor:secrets` stops `dev` before a service starts** when a must-have is missing: copy [`secrets.toml`](../assets/secrets/.config/mise/tasks/secrets.toml) as it is
-  ([shared task files](reference-setup-and-patterns.md#shared-task-files)). It runs `fnox --non-interactive exec -- true`, which reads the cache, prints no value and never asks: when it fails, it
-  names the command that offers the provider's login. A value that is missing is not cached, so each `dev` asks the provider again for a `warn` or `ignore` secret that a person has no access to. The
-  slow check, with every provider asked again, is a `[doctor.checks]` entry: `run = "fnox check --all && fnox doctor"`.
+  ([shared task files](reference-setup-and-patterns.md#shared-task-files)). It runs `fnox --non-interactive exec --timeout 10s -- true`, which reads the cache, prints no value, never asks, and stops
+  waiting for a provider after 10 s (a store's own app can hold a read for an approval): when it fails, it names the command that offers the provider's login. A value that is missing is not cached, so
+  each `dev` asks the provider again for a `warn` or `ignore` secret that a person has no access to. The slow check, with every provider asked again, is a `[doctor.checks]` entry:
+  `run = "fnox check --all && fnox doctor"`.
 - **A key is a secret or an env var:** one that `[env]` or a loaded `.env` also sets fails the task (`X is both a secret and a mise env var`).
 - **`fnox.toml` is committed:** with a store, a provider and a reference per secret (read its [provider page](https://fnox.jdx.dev/providers/overview.html) first); with none, `age`
   (`default_provider = "age"`, `[providers.age] type = "age"`, `recipients = ["age1…"]` public keys, each person's private key stays local; values are ciphertext written by `fnox set`). A

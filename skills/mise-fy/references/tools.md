@@ -10,7 +10,8 @@
 3. Run `mise lock`, and commit `mise.lock` with everything `mise lock --sidecars` lists (e.g. `.mise/locks/`).
 4. Check the floor in [SKILL.md](../SKILL.md#always-applies): `min_version` still covers what the config uses, `github.use_git_credentials = true` is set. If `minimum_release_age` is missing,
    suggest it (`"7d"`, above mise's 24h default; months are `6mo`), with `minimum_release_age_excludes` for fast movers. The cutoff can hold a tool below a release that a
-   page needs (a key of fnox, hk or pitchfork that is days old): give that one tool `{ version = "1", minimum_release_age = "0s" }`, and say so in the summary.
+   page needs (a key of fnox, hk or pitchfork that is days old): keep that tool's version and give it `minimum_release_age = "0s"`
+   (`fnox = { version = "1", minimum_release_age = "0s" }`), and say so in the summary.
 
 **Layout in `[tools]`:** runtimes, then anything else, then linters and formatters, then hk. With more than 6 tools, group them under a one-line comment title. A tool whose purpose isn't obvious
 gets a 3–4 word comment on its line. Don't author `.tool-versions`, idiomatic files (`.nvmrc`) or asdf/vfox plugins; keep existing ones only while a migration is underway.

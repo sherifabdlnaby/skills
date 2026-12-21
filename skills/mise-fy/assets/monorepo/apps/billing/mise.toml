@@ -8,7 +8,7 @@ setup_version = "1" # this app's own counter; the root has its own
 description = "Set up this app, after the repo"
 depends = ["//:setup:root"]
 # in order; a failed step stops the rest, so a broken setup gets no stamp
-run = [{ task = "deps" }, { task = "setup:stamp" }]
+run = [{ task = "deps" }, "mise doctor project", { task = "setup:stamp" }]
 
 [tasks.deps]
 description = "Install this app's runtime dependencies (cached; skipped when the lockfile is unchanged)"

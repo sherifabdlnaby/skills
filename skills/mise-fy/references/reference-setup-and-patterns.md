@@ -86,8 +86,9 @@ Each app folder has its own `mise.toml`, for its tools, tasks and setup stamp; t
   every shared task as its own, run with that folder as the project.
 - **`mise run setup` works at the root and in an app folder.** The root's step list is the task `setup:root`; the root's `setup` depends on it and on `//apps/*:setup`, so it sets up the repo and
   every app. The README gives that one command.
-- **Each app has its own `setup_version` and stamp.** Its `setup` depends on `//:setup:root` and ends with `setup:stamp`. Its `dev` is a task in its own `mise.toml`: it depends on its own `doctor`
-  and on `//:doctor:setup`, then runs its `dev:setup` and starts its service by name. So a raised version at the root or in the app stops that app's `dev`, and another app's does not.
+- **Each app has its own `setup_version` and stamp.** Its `setup` depends on `//:setup:root`, runs `mise doctor project` after its steps, and ends with `setup:stamp`. Its `dev` is a task in its own
+  `mise.toml`: it depends on its own `doctor` and on `//:doctor:setup`, then runs its `dev:setup` and starts its service by name. So a raised version at the root or in the app stops that app's `dev`,
+  and another app's does not.
 - **`mise run dev` at the root starts every service, so a root `doctor:apps` task depends on `//apps/*:doctor:setup`:** it stops while an app is not set up.
 - **Every service is in the root `mise.toml`, each with its own name** (`billing`, `billing-worker`), under the repo's one namespace: `https://billing.acme-app.localhost:8443`. A namespace or a
   `[daemons]` block in an app folder gives addresses that answer 404, or a second app that does not start ([`dev/upstream.md`](dev/upstream.md)).

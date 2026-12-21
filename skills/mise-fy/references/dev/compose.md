@@ -1,9 +1,9 @@
 # Containers and compose stacks as services
 
-A service in a container is a daemon like the others in [`dev.md`](../dev.md) (port block, `depends`, checks, `retry`, logs, the `dev:*` tasks): read that page first. A container that calls
-services on the host is another level, [`connect-containers.md`](connect-containers.md), only when the user asks for it. Declare the engine and the Compose plugin as two `[doctor.checks]`
-probes ([prerequisite checks](../reference-setup-and-patterns.md#prerequisite-checks)), and the engine also as a fast `doctor:docker` task ([`dev.md`](../dev.md#the-doctor-checks)): mise neither
-starts the engine nor builds images.
+A service in a container is a daemon like the others in [`dev.md`](../dev.md) (port block, `depends`, checks, `retry`, logs, the `dev:*` tasks): read that page first. A container that calls services
+on the host is another level, [`connect-containers.md`](connect-containers.md), only when the user asks for it. Declare the engine as a `[doctor.checks]` probe, and for a compose daemon the Compose
+plugin as a second one ([prerequisite checks](../reference-setup-and-patterns.md#prerequisite-checks)), and the engine also as a fast `doctor:docker` task ([`dev.md`](../dev.md#the-doctor-checks)):
+mise neither starts the engine nor builds images.
 
 ## A container image
 
@@ -69,6 +69,6 @@ services:
 
 - [ ] An existing compose file is kept, as one compose daemon: ports on `127.0.0.1` from the daemon's env, a stop timeout, no `health_cmd`
 - [ ] A crash ends the daemon: `--abort-on-container-exit`, `; exit 1`, `init: true` on app containers
-- [ ] `COMPOSE_PROJECT_NAME` comes from the worktree's path; the engine and the Compose plugin are two `[doctor.checks]` probes, and the engine also a `doctor:docker` task
+- [ ] `COMPOSE_PROJECT_NAME` comes from the worktree's path; the engine is a `[doctor.checks]` probe and a `doctor:docker` task, and the Compose plugin a second probe
 - [ ] The README says how a removed worktree's containers and volumes go: `mise x -- docker compose down --volumes` in it, after `mise run dev:down`
 - [ ] **Run:** a second `mise run dev` changes nothing, and after `mise run dev:down` no container of the stack runs
