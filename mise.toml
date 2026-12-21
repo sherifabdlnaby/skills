@@ -1,23 +1,22 @@
 # Minimum `mise` version. If not matched, mise guides the user to update.
 # -> Bump when relying on a newly introduced setting.
-min_version = "2026.12.10" # oldest mise that supports everything in this file and .config/mise/tasks/shared.toml
+min_version = "2026.12.14" # oldest mise that supports everything in this file and .config/mise/tasks/shared.toml; 2026.12.14+ accepts arbitre 3 on a machine that had jactionlint
 
 # ── 🛠️ tools ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 [tools]
 
 # linters & formatters
-jactionlint = "2"              # GitHub Actions linter (maintained actionlint fork)
-shellcheck = "0.11"            # jactionlint uses it to lint workflow run: blocks — 0.x, pin minor
-zizmor = "1"                   # GitHub Actions security
-pinact = "5"                   # pin GitHub Actions to SHAs
-lychee = "0.24"                # dead-link checker (offline; see .config/lychee.toml) — 0.x, pin minor
-ruff = "0.15"                  # python lint + format (skills/git/scripts/*.py); native binary, no python — 0.x, pin minor
-betterleaks = "1"              # secret scanning (allowlist in .config/betterleaks.toml)
-typos = "1"                    # source-code spell checker (excludes/words in .config/typos.toml)
-pkl = "0.31"                   # pkl lint + format (.config/hk.pkl) — 0.x, pin minor
-rumdl = "0.2"                  # markdown lint + format; table cell-alignment (MD060) — config in .config/rumdl.toml — 0.x, pin minor
-"aqua:owenlamont/ryl" = "0.26" # YAML structure (duplicate keys, indentation); rules in .config/ryl.toml — 0.x, pin minor
-taplo = "0.10"                 # TOML lint + format (mise.toml, *.toml) — 0.x, pin minor
+# GitHub Actions: syntax, security and SHA pins; newer than the 7d cooldown, for hk's arbitre step
+arbitre = { version = "3", minimum_release_age = "0s" }
+shellcheck = "0.11"                                     # arbitre lints workflow run: blocks with it — 0.x, pin minor
+lychee = "0.24"                                         # dead-link checker (offline; see .config/lychee.toml) — 0.x, pin minor
+ruff = "0.15"                                           # python lint + format (skills/git/scripts/*.py); native binary, no python — 0.x, pin minor
+betterleaks = "1"                                       # secret scanning (allowlist in .config/betterleaks.toml)
+typos = "1"                                             # source-code spell checker (excludes/words in .config/typos.toml)
+pkl = "0.31"                                            # pkl lint + format (.config/hk.pkl) — 0.x, pin minor
+rumdl = "0.2"                                           # markdown lint + format; table cell-alignment (MD060) — config in .config/rumdl.toml — 0.x, pin minor
+"aqua:owenlamont/ryl" = "0.26"                          # YAML structure (duplicate keys, indentation); rules in .config/ryl.toml — 0.x, pin minor
+taplo = "0.10"                                          # TOML lint + format (mise.toml, *.toml) — 0.x, pin minor
 
 # tasks' own dependencies
 jq = "1"        # JSON reads in tasks (version:check manifests, check completions)
@@ -25,7 +24,8 @@ python = "3.13" # token estimate generator
 uv = "0.12"     # locked Python dependencies
 
 # pre-commit
-hk = "2"
+# hk 2.18.0+ for the arbitre step and betterleaks `config`; newer than the 7d cooldown
+hk = { version = "2", minimum_release_age = "0s" }
 
 # ── 🌳 environment variables ──────────────────────────────────────────────────────────────────────────────────────────
 [env]
@@ -192,6 +192,12 @@ sources = ["pyproject.toml", "uv.lock"]
 outputs = [".venv/.deps"]
 run = "uv sync --locked && touch .venv/.deps"
 
+# replaces the shared dev, which starts [daemons]: this repo has none, so dev only checks the setup
+[tasks.dev]
+description = "Check that this checkout is set up (this repo runs no local services)"
+depends = ["doctor"]
+run = 'echo "✅ Set up. This repo runs no local services."'
+
 # ── 🧩 daemons (local services) ───────────────────────────────────────────────────────────────────────────────────────
 # None yet. A local service is one [daemons.<name>] block; the dev:* tasks in shared.toml start and stop it.
 
@@ -217,7 +223,6 @@ lockfile_platforms = [
   "macos-arm64",
   "linux-x64",
   "linux-arm64",
-  "windows-x64",
 ] # where contributors and CI run
 minimum_release_age = "7d" # ignore releases <7d old (supply-chain cooldown)
 disable_backends = [

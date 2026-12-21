@@ -155,7 +155,7 @@ jobs:
     steps:
       # Keeps the checkout token: the tag-push step below needs it.
       - name: Checkout
-        # zizmor: ignore[artipacked] -- this job pushes the release tag
+        # keeps the token: this job pushes the release tag
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0 # full history + tags, for the latest-tag lookup and generated notes
@@ -163,7 +163,7 @@ jobs:
       - name: Resolve version and compare to the latest tag
         id: version
         env:
-          INPUT_VERSION: ${{ inputs.version }} # user-controllable; via env, never interpolated (zizmor: template-injection)
+          INPUT_VERSION: ${{ inputs.version }} # user-controllable; via env, never interpolated (template-injection)
           INPUT_PLUGIN: ${{ inputs.plugin }}
           NAME: ${{ matrix.plugin.name }}
           ROOT: ${{ matrix.plugin.root }}
