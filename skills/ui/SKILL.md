@@ -1,14 +1,14 @@
 ---
 name: ui
 description: >
-  Load before you build, change, or review anything a person sees or clicks: a screen, a component, a form, a button, a table, a dialog, a toast, styles, or the text, numbers and dates on them.
+  Load before you build, change, or review anything a person sees or clicks: a screen, a component, a form, a button, a list or a table and its row actions, a chart, a dialog, a toast, styles, or the text, numbers and dates on them.
   Load also for a one-line UI fix and when the request does not say "UI" ("add a loading state", "show the price", "fix the layout"), and after UI work, for the finishing pass or an audit.
   UI built without it is sent back: focus, wait states and data formats break first.
 license: MIT
 argument-hint: "[audit | finish | states | data | keyboard | copy | visual | motion | widgets | a11y | frontend] [target]"
 metadata:
   author: sherifabdlnaby
-  version: "0.2.0"
+  version: "0.2.1"
 ---
 
 # ui
@@ -32,7 +32,7 @@ that touches several rows reads several pages.
 - **Any animation, transition, drag, hover menu, or tooltip** (`motion`) -> [`motion.md`](references/motion.md). Traps: an exit that never plays, a menu that grows from nothing, motion that
   ignores the reduced-motion setting, a drag that breaks when the pointer leaves.
 - **A chart, a splitter, a rich text editor, a canvas, a media player, streamed AI output** (`widgets`) -> [`widgets.md`](references/widgets.md). Trap: a hand-built widget where a library
-  exists, and the settings that library needs.
+  exists, and the settings that library needs. Read it also when a chart skill is loaded: that skill sets the look, this page the behavior.
 - **Names, contrast, target sizes, announcements** (`a11y`) -> [`accessibility.md`](references/accessibility.md). Traps: an icon button with no name, status by color alone, a 16 px target.
 - **URL state, links, images, hydration, performance** (`frontend`) -> [`frontend.md`](references/frontend.md). Traps: a filter lost on reload, a `div` that navigates, an image with no size.
 
