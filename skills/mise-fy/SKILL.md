@@ -55,7 +55,8 @@ The floor for every change, a one-tool edit included:
 5. **Fast path vs slow path.** **Fast path** is work that runs many times a day (`check`, `test`, `build`, `dev`, hooks): cheap, offline-safe, non-interactive. **Slow path** is one-time or on-demand
    setup (`setup`). Never make fast-path tasks depend on slow-path work: nag, or stop with the command to run. The [lane map](references/reference-setup-and-patterns.md#fast-path-vs-slow-path) lists
    every member.
-6. **Top-level order in `mise.toml`**, also when adding a section: `min_version` → `[tools]` → `[env]` → `[vars]` → `[tasks]` → `[daemons]` → `[hooks]` → `[doctor]` → `[settings]`. An unlisted
+6. **Never print an env file** (`.env`, `.env.*`), also not in the first read of a repo: list key names only ([`env-and-secrets.md`](references/env-and-secrets.md#safety)).
+7. **Top-level order in `mise.toml`**, also when adding a section: `min_version` → `[tools]` → `[env]` → `[vars]` → `[tasks]` → `[daemons]` → `[hooks]` → `[doctor]` → `[settings]`. An unlisted
    section goes before `[settings]`, next to the one it works with. Root keys such as `redactions` sit above the first table.
 
 ## Unattended

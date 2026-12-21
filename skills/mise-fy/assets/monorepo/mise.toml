@@ -10,6 +10,12 @@ lockfile = true           # one mise.lock at the root
 cascade = true                    # each app folder gets the shared task files as its own tasks
 includes = [".config/mise/tasks"]
 
+[tasks.setup]
+description = "Set up the repo and every app"
+depends = ["setup:root", "//apps/*:setup"]
+
+# [tasks."setup:root"]: the `setup` list of ../mise.toml, under this name
+
 [tasks."doctor:apps"]
 description = "Stop when the setup of an app folder is stale"
 quiet = true

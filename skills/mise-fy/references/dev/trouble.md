@@ -24,7 +24,8 @@ the names still work: services get the CA file from pitchfork, a task or a test 
 - **A named port collides.** A preset's, unset, is its default plus the offset. Fix: a slot in the block, `ports.<name> = { auto = true, base = <B+k>, stride = 10 }`.
 - **A save right after a `watch` restart is missed.** pitchfork sees no change for one `supervisor.watch_interval` (default 10s) after a restart it caused. Fix: save again
   after it.
-- **`mise lock` fails with "failed to solve postgresql for macos-arm64".** On Linux the Postgres 18 preset does not lock for macOS (mise 2026.12.6). Fix: lock on a Mac, or `version = "17"`.
+- **`mise lock` fails with "failed to solve postgresql for macos-arm64"** (also with "under the minimum_release_age cutoff"). On Linux the Postgres 18 preset does not lock for macOS
+  (mise 2026.12.14). Fix: lock on a Mac, or `version = "17"`.
 - **Harmless:** "CLI version … differs from supervisor version" (don't restart it); the last daemon's port without `(active)` right after `dev`; what `mise daemons prune` leaves (an empty state
   dir, the namespace entry, a `stopped` line); "port 443 is not redirected" from `proxy doctor` (every address holds `:8443`); "systemd-resolved is not active" while `proxy doctor` shows
   `system resolution` ok.

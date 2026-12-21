@@ -6,10 +6,11 @@ A mise-fy or audit isn't finished until the docs teach a **human** (README.md; s
 - **Teach discovery, don't enumerate.** One or two examples (`mise run check`, `mise run test`), then `mise tasks` for the list and `mise run <task> --help` for a task's flags.
 - **Point at `mise.toml`** as the source of truth for tools, tasks and env; don't copy it into prose.
 - **Concise:** one short section makes a contributor productive. Examples are the commands run most.
-- **No `mise trust` step:** `mise run setup` trusts the project.
+- **No `mise trust` step:** `mise run setup` trusts the project. Where the README runs `mise doctor` before setup, it says that a "not trusted" line in a new clone is normal.
 - **Mention hk only if the repo uses it.** Drop instructions for tools and managers the project no longer uses.
-- **Declare prerequisites mise can't install** (a Docker engine, a cluster, a database not run as a daemon): what to install, and `mise doctor project` to confirm, naming the
-  `[doctor.checks]` probe that covers it. With secrets: which ones a person must have, and how to get access.
+- **Declare prerequisites mise can't install** (a Docker engine, a cluster, a database not run as a daemon): what to install, and that `mise run setup` checks it and names what is missing (the
+  `[doctor.checks]` probe that covers it). `mise doctor project` runs the checks alone, after the first setup: before it, the checks that prove the setup fail. With secrets: which ones a person must
+  have, and how to get access.
 
 ## README.md, in order
 
@@ -17,9 +18,9 @@ A mise-fy or audit isn't finished until the docs teach a **human** (README.md; s
 2. **Prerequisites mise can't install**, only if any.
 3. **Set up:** `mise run setup`, and what the first setup on a machine changes (with `[daemons]`: it turns on a proxy for the whole machine, asks for no password, stops every project's services
    once, and on macOS one system dialog asks to trust the proxy's certificate). `mise run dev` stops with the command to run when setup is missing or stale.
-4. **Run it locally** (only with `[daemons]`): `mise run dev` and what it starts; safe to run again and outlives the terminal; the `dev:*` tasks; the address of each service and connection through
-   env; a stack per worktree (own names and data, `mise run setup` then `mise run dev` in a new one, `dev:down` before removing one and `mise daemons prune` after, `--yes` with no terminal); debugging
-   the running service, with the debugger flag of the repo's runtime and what else the flag reaches.
+4. **Run it locally** (only with `[daemons]`): `mise run dev` and what it starts; safe to run again and outlives the terminal; the `dev:*` tasks; the address of each service (a curl example carries
+   `--cacert <CA file>`, which Linux needs) and connection through env; a stack per worktree (own names and data, `mise run setup` then `mise run dev` in a new one, `dev:down` before removing one and
+   `mise daemons prune` after, `--yes` with no terminal); debugging the running service, with the debugger flag of the repo's runtime and what else the flag reaches.
 5. **Everyday commands:** `check` and `test`, and `mise tasks` for the rest.
 6. **Git hooks** (hk only): that they exist, where they live, `mise run check` to run them.
 

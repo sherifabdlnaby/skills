@@ -69,7 +69,8 @@ mise x -- pitchfork list                                  # every repo's service
 
 ## Rules
 
-1. **Simplest kind first.** An existing compose file stays, as one compose daemon ([`dev/compose.md`](dev/compose.md#a-compose-stack)). Else a preset (mise installs it, keeps data, exports
+1. **Simplest kind first.** An existing compose file stays, as one compose project: one compose daemon, or one per service that needs a name
+   ([`dev/compose.md`](dev/compose.md#a-compose-stack)). Else a preset (mise installs it, keeps data, exports
    connection env), else a custom daemon on a mise tool, else a container daemon ([`dev/compose.md`](dev/compose.md#a-container-image)), else a compose daemon.
 2. **Names.** The namespace is `<org>-<repo>`, unique on the machine, never a generic word. A repo with one service names it after the repo (`acme/web`: `[daemons.web]`), a monorepo after each app
    folder, a datastore or broker after its kind (`postgres`, `kafka`). (why: another repo can write the name before it sees this repo.) A service's ID is `<namespace>/<service>`.

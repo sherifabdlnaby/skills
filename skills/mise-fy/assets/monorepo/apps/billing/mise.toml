@@ -6,7 +6,7 @@ setup_version = "1" # this app's own counter; the root has its own
 
 [tasks.setup]
 description = "Set up this app, after the repo"
-depends = ["//:setup"]
+depends = ["//:setup:root"]
 # in order; a failed step stops the rest, so a broken setup gets no stamp
 run = [{ task = "deps" }, { task = "setup:stamp" }]
 

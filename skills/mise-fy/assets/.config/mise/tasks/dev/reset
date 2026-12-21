@@ -5,10 +5,11 @@
 #USAGE arg "<daemon>" help="Daemon whose data to delete"
 #USAGE complete "daemon" run="mise daemons ls --json | jq -r '.[] | select(.data_dir) | .name'"
 set -euo pipefail
-dir=$(mise daemons ls --json | jq -r --arg n "$usage_daemon" '.[] | select(.name == $n) | .data_dir // empty')
+daemon=${usage_daemon:?}
+dir=$(mise daemons ls --json | jq -r --arg n "$daemon" '.[] | select(.name == $n) | .data_dir // empty')
 [ -n "$dir" ] || {
-	echo "$usage_daemon keeps no data" >&2
+	echo "$daemon keeps no data" >&2
 	exit 1
 }
-mise daemons stop "$usage_daemon"
+mise daemons stop "$daemon"
 rm -rf "$dir"

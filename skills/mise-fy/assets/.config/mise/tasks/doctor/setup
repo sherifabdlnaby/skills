@@ -6,5 +6,5 @@ set -eu
 want=$(mise config get -f "$MISE_PROJECT_ROOT" vars.setup_version)
 have=$(cat "$MISE_PROJECT_ROOT/.config/mise/setup" 2>/dev/null || true)
 [ -n "$want" ] && [ "$have" = "$want" ] && exit 0
-echo "❌ The setup of $MISE_PROJECT_ROOT is stale. Run in it: mise run setup" >&2
+echo "❌ $MISE_PROJECT_ROOT is not set up, or its setup is out of date. Run in it: mise run setup" >&2
 exit 1

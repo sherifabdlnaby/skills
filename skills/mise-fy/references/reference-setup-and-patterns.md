@@ -82,12 +82,14 @@ Each app folder has its own `mise.toml`, for its tools, tasks and setup stamp; t
 
 - **The root sets `monorepo_root = true` and lists the app folders in `[monorepo] config_roots`.** `[task_config] cascade = true` with `includes = [".config/mise/tasks"]` gives each app folder
   every shared task file as its own task, run with that folder as the project.
-- **Each app has its own `setup_version` and stamp.** Its `setup` depends on `//:setup` and ends with `setup:stamp`. Its `dev` is a task in its own `mise.toml`: it depends on its own `doctor`
+- **`mise run setup` works at the root and in an app folder.** The root's step list is the task `setup:root`; the root's `setup` depends on it and on `//apps/*:setup`, so it sets up the repo and
+  every app. The README gives that one command.
+- **Each app has its own `setup_version` and stamp.** Its `setup` depends on `//:setup:root` and ends with `setup:stamp`. Its `dev` is a task in its own `mise.toml`: it depends on its own `doctor`
   and on `//:doctor:setup`, then runs its `dev:setup` and starts its service by name. So a raised version at the root or in the app stops that app's `dev`, and another app's does not.
-- **`mise run dev` at the root starts every service, so a root `doctor:apps` task depends on `//apps/*:doctor:setup`:** it stops while an app is not set up. `mise run '//...:setup'` at the
-  root sets up every app.
+- **`mise run dev` at the root starts every service, so a root `doctor:apps` task depends on `//apps/*:doctor:setup`:** it stops while an app is not set up.
 - **Every service is in the root `mise.toml`, each with its own name** (`billing`, `billing-worker`), under the repo's one namespace: `https://billing.acme-app.localhost:8443`. A namespace or a
   `[daemons]` block in an app folder gives addresses that answer 404, or a second app that does not start ([`dev/upstream.md`](dev/upstream.md)).
+- **A workspace with one install at the root (pnpm, npm workspaces) keeps one `deps`, at the root:** an app's tasks depend on `//:deps`.
 - **An app's setup step is a task of that app**, listed in that app's `dev:setup`; the root's `dev:setup` depends on each app's (`//apps/billing:dev:setup`), and a oneshot daemon at the root
   runs what a service cannot start without (`task = "//apps/billing:db:migrate"`, [`dev.md`](dev.md#rules) rule 9).
 - **Ignore every stamp:** `**/.config/mise/setup` in the root `.gitignore`.

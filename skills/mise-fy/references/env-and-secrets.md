@@ -118,7 +118,7 @@ mise runs [fnox](https://fnox.jdx.dev) (experimental): nobody installs it by han
 min_version = "2026.10.13"       # 2026.10.4+ for task secrets; floor is 2026.10.13
 
 [tools]
-fnox = "1"
+fnox = { version = "1", minimum_release_age = "0s" } # while 1.54.0, which the cache keys need, is inside the cutoff
 
 [secrets.fnox]                   # after [env]
 
@@ -152,6 +152,8 @@ experimental = true
   fetch), or `daemon_cache = false`. Without a terminal, mise reads no cache; a service that starts through `fnox exec` does.
 - **Task output redacts granted values**, derived ones too; `mise x` and `raw` tasks don't (docs).
 - **A resolved secret beats an OS variable**; an unresolved one falls back to it with a warning (`if_missing`: `warn` default, `ignore`, `error`).
+- **With `age`, a new person cannot read the values until a teammate adds their public key and encrypts again** (`fnox reencrypt`). Until then a must-have stops their `dev`: the README says
+  whom to send the key to. A must-have that only has to be random and local gets its value from a `setup:*` task, in `fnox.local.toml`, while the person's key cannot read `fnox.toml`.
 - **`fnox.local.toml`** (git-ignored) holds personal overrides. A deployment's secrets are a profile (`[profiles.staging.secrets]`, `FNOX_PROFILE=staging` or a fixed `profile = "staging"` under
   `[secrets.fnox]`), never tied to the mode.
 - **CI** keeps passing its secrets as variables, with `FNOX_IF_MISSING=ignore`; a CI that passes none gets one bootstrap credential (`FNOX_AGE_KEY`, a service account token, OIDC) with
