@@ -752,8 +752,9 @@ def browse(
                 )
             chunk = os.read(replies, 1 << 20)
             if not chunk:
+                said = log.read_text(errors="replace").strip().splitlines()
                 raise Fail(
-                    f"{Path(chrome).name} stopped before it took the shot. Take the shot with your browser tool and give the .png."
+                    f"{Path(chrome).name} stopped before it took the shot{': ' + said[-1] if said else ''}. Take the shot with your browser tool and give the .png."
                 )
             unread += chunk
 
@@ -773,23 +774,24 @@ def browse(
         return result["result"].get("value")
 
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as profile:
-        process = subprocess.Popen(
-            [
-                "/bin/sh",
-                "-c",
-                f'exec "$@" 3<&{theirs[0]} 4>&{theirs[1]}',
-                "sh",
-                chrome,
-                "--headless=new",
-                "--remote-debugging-pipe",
-                f"--user-data-dir={profile}",
-                "--no-first-run",
-                "--hide-scrollbars",
-                "about:blank",
-            ],
-            pass_fds=theirs,
-            stderr=subprocess.DEVNULL,
-        )
+        log = Path(profile) / "chrome.log"
+        with log.open("wb") as errors:
+            process = subprocess.Popen(
+                [
+                    sys.executable,
+                    "-c",
+                    f"import os, sys; os.dup2({theirs[0]}, 3); os.dup2({theirs[1]}, 4); os.execv(sys.argv[1], sys.argv[1:])",
+                    chrome,
+                    "--headless=new",
+                    "--remote-debugging-pipe",
+                    f"--user-data-dir={profile}",
+                    "--no-first-run",
+                    "--hide-scrollbars",
+                    "about:blank",
+                ],
+                pass_fds=theirs,
+                stderr=errors,
+            )
         for fd in (commands_in, replies_out, *theirs):
             os.close(fd)
         try:
