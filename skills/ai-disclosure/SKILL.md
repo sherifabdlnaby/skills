@@ -33,6 +33,19 @@ _<sub>🤝 Human Guided: <TOOL> · <MODEL> (<EFFORT>)</sub>_
 - `<EFFORT>`: the reasoning effort, when the harness exposes it (Claude Code: `$CLAUDE_EFFORT`).
   Unknown: drop ` (<EFFORT>)`.
 
+### Independent reviewer (optional)
+
+On a PR body, add a second line right underneath **only** when a separate, independent reviewer
+model reviewed the PR (a different model reviewing on its own, never the author model reviewing its
+own work):
+
+```markdown
+_<sub>🔍 Reviewed by <MODEL> (<EFFORT>)</sub>_
+```
+
+Drop ` (<EFFORT>)` when unknown. Join multiple independent reviewer models with `, `. Omit this line
+when no independent reviewer model ran.
+
 ## Tier
 
 Judge the decisions the post carries, not the request behind it.
@@ -68,6 +81,19 @@ their plan, is 🤖. One tier per post.
   <div align="right">
 
   <sub> ╰</sub> _<sub>🤖 Agent Decided: <TOOL> · <MODEL> (<EFFORT>)</sub>_
+
+  </div>
+
+  The post starts here.
+  ```
+
+  With an independent reviewer model on a PR body, put the reviewer line right underneath in the
+  same `div` with `<br>`:
+
+  ```markdown
+  <div align="right">
+
+  <sub> ╰</sub> _<sub>🤝 Human Guided: <TOOL> · <MODEL> (<EFFORT>)</sub>_<br>_<sub>🔍 Reviewed by <MODEL> (<EFFORT>)</sub>_
 
   </div>
 

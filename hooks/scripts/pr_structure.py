@@ -3,8 +3,8 @@
 
 Companion to the PR-body skeleton in skills/git/references/pr.md: every body
 carries the same required parts, and each one keeps its hidden `<!-- pr:x -->`
-marker. A body with no visual says so, with a reason, in
-`<!-- pr:no-visuals: <reason> -->`. Wired to the pre-shell hook (PreToolUse:Bash /
+marker. Parts that allow a reasoned opt-out (`surfaces`, `visuals`) accept
+`<!-- pr:no-<part>: <reason> -->`. Wired to the pre-shell hook (PreToolUse:Bash /
 beforeShellExecution): a `gh pr create` or `gh pr edit` whose body misses a marker
 is denied, and the denial names the parts.
 
@@ -35,7 +35,17 @@ sys.path.insert(
 import github  # noqa: E402
 
 # The parts every body carries, in body order.
-REQUIRED = ("summary", "visuals", "changes", "decisions")
+REQUIRED = (
+    "summary",
+    "changes",
+    "surfaces",
+    "verification",
+    "visuals",
+    "decisions",
+)
+
+# Parts that accept a reasoned `<!-- pr:no-<part>: <reason> -->` opt-out.
+OPT_OUT_PARTS = ("surfaces", "visuals")
 
 # Only bodies of the PR itself carry the skeleton; comments and reviews don't.
 BODY_POSTS = {"gh pr create", "gh pr edit"}
@@ -45,19 +55,21 @@ UNREADABLE = object()
 
 # Whitespace-tolerant so a reformatted marker still counts.
 MARKER_RE = re.compile(r"<!--\s*pr:([a-z-]+)\s*-->")
-NO_VISUALS_RE = re.compile(r"<!--\s*pr:no-visuals\s*:(.*?)-->", re.DOTALL)
-BYPASS_RE = re.compile(r"<!--\s*pr:skeleton-off\b.*?-->", re.DOTALL)
+OPT_OUT_RE = re.compile(r"<!--\s*pr:no-([a-z-]+)\s*:(.*?)-->", re.DOTALL)
+BYPASS_RE = re.compile(r"<!--\s*pr:skeleton-off\s*:(.*?)-->", re.DOTALL)
 
 
 def marked(body):
     """Return the names of the parts `body` carries a marker for.
 
-    The visuals opt-out counts as `visuals` only with a reason: the reason is what
-    makes a body without a visual a decision.
+    An opt-out counts only for allowed parts and only with a non-empty reason:
+    the reason is what makes omitting a part a conscious decision.
     """
     found = set(MARKER_RE.findall(body))
-    if any(match.group(1).strip() for match in NO_VISUALS_RE.finditer(body)):
-        found.add("visuals")
+    for match in OPT_OUT_RE.finditer(body):
+        part = match.group(1)
+        if part in OPT_OUT_PARTS and match.group(2).strip():
+            found.add(part)
     return found
 
 
@@ -72,7 +84,7 @@ def missing_parts(command, cwd):
         if post.what not in BODY_POSTS:
             continue
         (body,) = post.bodies  # gh posts one PR body
-        if BYPASS_RE.search(body.text):
+        if any(match.group(1).strip() for match in BYPASS_RE.finditer(body.text)):
             return []
         found = marked(body.text)
         missing = [name for name in REQUIRED if name not in found]
@@ -89,14 +101,18 @@ UNREADABLE_REASON = (
 
 
 def format_reason(missing):
+    opt_outs = " or ".join(
+        f"`<!-- pr:no-{part}: <reason> -->`" for part in OPT_OUT_PARTS
+    )
+    opt_out_names = " or ".join(f"`{part}`" for part in OPT_OUT_PARTS)
     return (
         "PR-structure guard: the PR body misses these required parts: "
         f"{', '.join(missing)}. Each one keeps its hidden `<!-- pr:<part> -->` marker "
-        "from the skeleton. A body with no visual carries "
-        "`<!-- pr:no-visuals: <reason> -->` in place of the visuals marker. Rules and "
-        "skeleton: the git skill, skills/git/references/pr.md. A body shaped by a "
-        "repo PR template, or one you did not write, carries "
-        "`<!-- pr:skeleton-off: <reason> -->` instead. Write the part, then retry."
+        f"from the skeleton. For {opt_out_names}, a reasoned opt-out ({opt_outs}) "
+        "replaces the marker. Rules and skeleton: the git skill, "
+        "skills/git/references/pr.md. A body shaped by a repo PR template, or one you "
+        "did not write, carries `<!-- pr:skeleton-off: <reason> -->` instead. Write "
+        "the part, then retry."
     )
 
 

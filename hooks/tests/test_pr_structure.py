@@ -9,6 +9,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scripts"))
 
 import pr_structure  # noqa: E402
 
+SURFACES = "<!-- pr:surfaces -->"
 VISUALS = "<!-- pr:visuals -->"
 ALL = " ".join(f"<!-- pr:{name} -->" for name in pr_structure.REQUIRED)
 
@@ -30,9 +31,13 @@ class MissingParts(unittest.TestCase):
 
     def test_complete_bodies_pass(self):
         no_visuals = ALL.replace(VISUALS, "<!-- pr:no-visuals: text-only change -->")
+        no_surfaces = ALL.replace(
+            SURFACES, "<!-- pr:no-surfaces: single-surface repo -->"
+        )
         for command in (
             "gh pr create --title t --body-file full.md",
             f"gh pr edit 3 --body '{no_visuals}'",
+            f"gh pr edit 3 --body '{no_surfaces}'",
             "gh pr create --title t --body '<!-- pr:skeleton-off: one-liner -->'",
             "gh pr create --title t --body-file - <<'EOF'\n" + ALL + "\nEOF",
         ):
@@ -43,12 +48,28 @@ class MissingParts(unittest.TestCase):
         missing = self.missing("gh pr create --title t --body-file partial.md")
         self.assertEqual(missing, list(pr_structure.REQUIRED[1:]))
 
-    def test_visuals_opt_out_needs_a_reason(self):
-        for opt_out in ("<!-- pr:no-visuals: -->", "<!-- pr:no-visuals -->"):
+    def test_opt_outs_need_a_reason_and_must_be_allowed(self):
+        for part, marker, opt_out in (
+            ("visuals", VISUALS, "<!-- pr:no-visuals: -->"),
+            ("visuals", VISUALS, "<!-- pr:no-visuals -->"),
+            ("surfaces", SURFACES, "<!-- pr:no-surfaces: -->"),
+            ("surfaces", SURFACES, "<!-- pr:no-surfaces -->"),
+            (
+                "verification",
+                "<!-- pr:verification -->",
+                "<!-- pr:no-verification: skipped -->",
+            ),
+        ):
+            with self.subTest(part=part, opt_out=opt_out):
+                body = ALL.replace(marker, opt_out)
+                self.assertEqual(self.missing(f"gh pr edit 3 --body '{body}'"), [part])
+
+    def test_skeleton_off_needs_a_reason(self):
+        for opt_out in ("<!-- pr:skeleton-off: -->", "<!-- pr:skeleton-off -->"):
             with self.subTest(opt_out=opt_out):
-                body = ALL.replace(VISUALS, opt_out)
                 self.assertEqual(
-                    self.missing(f"gh pr edit 3 --body '{body}'"), ["visuals"]
+                    self.missing(f"gh pr create --title t --body '{opt_out}'"),
+                    list(pr_structure.REQUIRED),
                 )
 
     def test_body_follows_a_cd(self):
