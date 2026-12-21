@@ -7,7 +7,7 @@ min_version = "2026.12.14" # oldest mise that supports everything in this file a
 
 # linters & formatters
 arbitre = "3"                  # GitHub Actions: syntax, security and SHA pins
-shellcheck = "0.11"            # arbitre lints workflow run: blocks with it — 0.x, pin minor
+shellcheck = "0.11"            # arbitre lints workflow run: blocks with it; 0.x, pin minor
 lychee = "0.24"                # dead-link checker (offline; see .config/lychee.toml) — 0.x, pin minor
 ruff = "0.15"                  # python lint + format (skills/git/scripts/*.py); native binary, no python — 0.x, pin minor
 betterleaks = "1"              # secret scanning (allowlist in .config/betterleaks.toml)
@@ -183,7 +183,7 @@ run = [
   { task = "setup:stamp" },
 ]
 
-[tasks.deps] # install runtime/project dependencies; runnable on its own after a lockfile change
+[tasks.deps]
 description = "Install the Python dependencies of the tooling in .config/ (cached; skipped when the lockfile is unchanged)"
 sources = ["pyproject.toml", "uv.lock"]
 # uv may reuse a .venv that exists already, so a stamp written last marks the install
@@ -197,7 +197,7 @@ depends = ["doctor"]
 run = 'echo "✅ Set up. This repo runs no local services."'
 
 # ── 🧩 daemons (local services) ───────────────────────────────────────────────────────────────────────────────────────
-# None yet. A local service is one [daemons.<name>] block; the dev:* tasks in shared.toml start and stop it.
+# No local services. A local service is one [daemons.<name>] block; the dev:* tasks in shared.toml start and stop it.
 
 # ── 🪝 hooks ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 [hooks]

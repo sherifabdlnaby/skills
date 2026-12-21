@@ -63,7 +63,7 @@ local commitGates: Mapping<String, Step> = new Mapping<String, Step> {
     check = withFlag(Builtins.lychee.check, "lychee", "--config=.config/lychee.toml")
   }
 
-  // GitHub Actions: workflow syntax, security and SHA pins, offline
+  // GitHub Actions
   ["arbitre"] = Builtins.arbitre
 
   // safety / hygiene
