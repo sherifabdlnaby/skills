@@ -47,7 +47,8 @@ to fix it. These are the slow checks: they may take seconds and use the network.
 with no checks it passes, so keep the call. Check and instruct only: what a script can fix is a setup step. `[doctor.checks]` has no warning level and no groups: a check that every `dev` needs is
 a fast `doctor:<name>` task ([`dev.md`](dev.md#the-doctor-checks)).
 
-- **Docker is two checks:** the engine (`docker info`) and the Compose plugin (`docker compose version`), the second with `depends` on the first, as in [the asset](../assets/mise.toml).
+- **Docker is the engine check** (`docker info`) for any container daemon. A repo with a compose daemon adds the Compose plugin check (`docker compose version`), with `depends` on the
+  first, as in [the asset](../assets/mise.toml); an image daemon does not need the plugin.
 
 - **Raw commands** (`docker info`, `nc -z host port`, `uname`), not mise tools: a missing tool downloads before the fail-fast, and project deps don't exist yet.
 - **Chain with `depends`** (Compose needs the engine) so a blocked check doesn't fail twice with a misleading hint.
