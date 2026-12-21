@@ -21,6 +21,24 @@ def colors(image: Image.Image) -> set:
     return {color for _, color in rgb.getcolors(rgb.width * rgb.height)}
 
 
+def frames_at(path: Path, *times: float) -> list:
+    frames = imageio_ffmpeg.read_frames(str(path), pix_fmt="rgb24")
+    meta = next(frames)
+    wanted = [round(t * meta["fps"]) for t in times]
+    found = [
+        Image.frombytes("RGB", meta["size"], frame)
+        for index, frame in zip(range(max(wanted) + 1), frames)
+        if index in wanted
+    ]
+    frames.close()
+    return found
+
+
+def differ(one: Image.Image, other: Image.Image) -> bool:
+    visible = ImageChops.difference(one, other).convert("L").point(lambda v: v > 60)
+    return visible.getbbox() is not None
+
+
 def seconds(path: Path) -> float:
     frames = imageio_ffmpeg.read_frames(str(path))
     duration = next(frames)["duration"]
@@ -243,7 +261,7 @@ class Redaction(ShotCase):
 
 
 class Captions(ShotCase):
-    def test_a_caption_over_a_still_stretch_keeps_its_time_in_the_clip(self) -> None:
+    def test_each_caption_over_a_still_stretch_shows_in_the_clip(self) -> None:
         recording = self.recording(
             "recording.mp4", "-f lavfi -i color=red:s=320x240:r=30:d=6"
         )
@@ -262,6 +280,17 @@ class Captions(ShotCase):
         )
         self.assertEqual(done.returncode, 0, done.stderr)
         self.assertAlmostEqual(seconds(out), 3 * 0.4 + 1.5, delta=0.2)
+        first, second, third = (
+            frame.crop((0, 240, frame.width, frame.height))
+            for frame in frames_at(out, 0.2, 0.6, 1.0)
+        )
+        self.assertTrue(differ(first, second))
+        self.assertTrue(differ(second, third))
+        self.assertTrue(differ(first, third))
+        still_picture = [
+            frame.crop((0, 0, frame.width, 240)) for frame in frames_at(out, 0.2, 1.0)
+        ]
+        self.assertFalse(differ(*still_picture))
 
     def test_each_run_gets_its_own_check_sheet(self) -> None:
         recording = self.recording(
