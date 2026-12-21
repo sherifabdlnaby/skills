@@ -20,7 +20,7 @@ needs, ffmpeg too.
 
 ## Concepts
 
-- **Shot:** a raw capture of the running app, PNG, untouched. Keep it: every output is made from it, and a second try starts from it.
+- **Shot:** a raw capture of the running app, PNG, untouched. Keep it: the script makes every output from it, and a second try starts from it.
 - **Region:** `X,Y,W,H` in CSS pixels, read from the app (element bounds), not judged by eye. `--scale` is the capture's device pixel ratio.
 - **Mark:** what the script draws on a shot: a box, an arrow, a numbered step, a spotlight, a redaction.
 - **Fast path:** one `shot.py` call that gets only regions and text. The script picks the label places, the crop margin, the frame, the backdrop, the layout, and the file format settings.
@@ -92,8 +92,8 @@ shot clip recording.mp4 -o clip.mp4 --caption "0-2.5:Click Upgrade" --caption "2
 
 - **The script places each label** on the emptiest free side of its mark. Give the region and the text, not a position.
 - **A whole window gets a frame** (padding, a shadow, a backdrop with contrast) and a cropped shot gets none. Both are defaults: `--frame` and `--backdrop` change them.
-- **Read the lines the script prints:** the file, its size, and what it chose. A `warning:` line means the file is written and something is off: the file is over a target, or a label covers part of
-  the picture. Follow its advice, or keep the file when the case needs it.
+- **Read the lines the script prints:** the file, its size, and what it chose. A `warning:` line means the script wrote the file and something is off: the file is over a target, or a label covers part
+  of the picture. Follow its advice, or keep the file when the case needs it.
 - **Look at the output before you use it.** Open the image and check that no mark covers what it points at. For a clip, open the check sheet that `clip` prints: frames of the clip in order. Wrong?
   Change the call and run it on the shot again.
 - **Regions stay in the units of the shot** when you crop: `--crop` does not shift them.

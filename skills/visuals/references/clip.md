@@ -25,12 +25,12 @@ clip.mp4  1280x856  4.4 s (recording: 6.9 s)  39 KB  350 ms
 check sheet, 6 frames in order: /tmp/clip.mp4.check.png
 ```
 
-| Flag                           | Does                                                                                              |
-| ------------------------------ | ------------------------------------------------------------------------------------------------- |
-| `--caption START-END:TEXT`     | A caption under the clip between two times of the recording, in seconds. Repeat it for each step. |
-| `--caption TEXT`               | One caption for the whole clip.                                                                   |
-| `--keep-pauses`                | Keeps the still moments. For a clip that shows a wait, such as a loading time.                    |
-| `--crisp`                      | For a `.gif` only: full width, more frames, full color with dither. About three times the size.   |
+| Flag                       | Does                                                                                                                               |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `--caption START-END:TEXT` | A caption under the clip between two times of the recording, in seconds. Repeat it for each step.                                  |
+| `--caption TEXT`           | One caption for the whole clip.                                                                                                    |
+| `--keep-pauses`            | Keeps the still moments. For a clip that shows a wait, such as a loading time.                                                     |
+| `--crisp`                  | For a `.gif` only: full width, more frames, full color with dither. A larger file, several times larger for a clip with gradients. |
 
 - **`.mp4` for a PR description** and for an artifact: the smallest file and the sharpest picture.
 - **`.gif` only where a video does not play:** a table cell, a README, chat. Add `--crisp` when its text must be sharp.
@@ -42,11 +42,11 @@ check sheet, 6 frames in order: /tmp/clip.mp4.check.png
 warning: clip.mp4 is 30 s (target: 12 s). A reviewer watches a short clip to the end: record fewer steps, or make one clip for each step. Keep it only if the change needs it.
 ```
 
-The file is written. A short clip is the default, and a long one is right when the flow itself is long: keep it then, and put it in a pull request artifact rather than the PR body.
+The script still writes the file. A short clip is the default, and a long one is right when the flow itself is long: keep it then, and put it in a pull request artifact rather than the PR body.
 
 ## Check it
 
 - **Open the check sheet** that `clip` prints: frames of the finished clip, in order, with their captions. Each step shows, each caption matches its frame, the last frame is the result, nothing
   private shows.
 - **Caption only what the clip shows.** When the recording and your notes disagree, the recording is right: drop the caption, and say that the recording does not show that step.
-- **A rough take is recorded again,** not shipped.
+- **Record a rough take again.** Do not ship it.

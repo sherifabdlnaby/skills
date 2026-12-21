@@ -86,7 +86,7 @@ warning: out.png is 720 KB. Target: 500 KB. Crop to the subject (--crop marks), 
 ```
 
 - **One line for the file:** path, pixel size, what it chose, file size, time.
-- **A `warning:` line** when the file is over a size or length target. The file is written and the exit code is 0.
+- **A `warning:` line** when the file is over a size or length target. The script writes the file and exits with code 0.
 - **`error: ...` and exit code 1** when it cannot make the file. The message names the fix.
 
 `compare` and `clip` have their own pages: [`compare.md`](compare.md), [`clip.md`](clip.md).

@@ -30,6 +30,7 @@ from PIL import (
     ImageFilter,
     ImageFont,
     ImageStat,
+    UnidentifiedImageError,
 )
 
 ACCENT = (229, 72, 77)
@@ -168,12 +169,17 @@ def crop_box(
             )
         )
         x0, y0, x1, y1 = x, y, x + w, y + h
-    return (
+    box = (
         max(0, round(x0)),
         max(0, round(y0)),
         min(size[0], round(x1)),
         min(size[1], round(y1)),
     )
+    if box[0] >= box[2] or box[1] >= box[3]:
+        raise Fail(
+            f"--crop {crop} is outside the shot, which is {size[0] / scale:g} x {size[1] / scale:g} CSS pixels at --scale {scale:g}. Check the region and --scale."
+        )
+    return box
 
 
 def frame(
@@ -185,7 +191,15 @@ def frame(
         tile = tile.resize(
             (round(tile.width * k), round(tile.height * k)), Image.Resampling.LANCZOS
         )
-    return tile, [m.moved(box[0], box[1], k) for m in marks]
+    placed = [m.moved(box[0], box[1], k) for m in marks]
+    for mark in placed:
+        if not overlaps(mark.rect, (0, 0, tile.width, tile.height)) and not (
+            0 <= mark.rect[0] <= tile.width and 0 <= mark.rect[1] <= tile.height
+        ):
+            raise Fail(
+                f"The --{mark.kind} mark{f' {mark.label!r}' if mark.label else ''} is outside the picture. Check its region, --scale, and --crop."
+            )
+    return tile, placed
 
 
 def backdrop(choice: str, plain: Image.Image):
@@ -264,6 +278,10 @@ def legend_strip(
     lines: list[list[tuple[int | None, str, float]]] = []
     for number, text in items:
         wide = measure.textlength(text, font=text_font) + (30 * z if number else 0)
+        if wide > width * SUPERSAMPLE:
+            raise Fail(
+                f"The text '{text}' is wider than the picture. Shorten it, or crop wider."
+            )
         if (
             not lines
             or number is None
@@ -500,7 +518,10 @@ def draw(
             )
     for m in marks:
         if m.kind == "redact":
-            d.rounded_rectangle(m.rect, radius=4 * z, fill=REDACTED)
+            d.rectangle(
+                (m.rect[0] - z, m.rect[1] - z, m.rect[2] + z, m.rect[3] + z),
+                fill=REDACTED,
+            )
         if m.kind in ("box", "step"):
             d.rounded_rectangle(
                 outlines[id(m)], radius=8 * z, outline=ACCENT, width=round(3 * z)
@@ -606,9 +627,16 @@ def report(out: Path, detail: str, started: float) -> None:
     )
 
 
+def open_shot(path: Path) -> Image.Image:
+    try:
+        return Image.open(path).convert("RGB")
+    except UnidentifiedImageError:
+        raise Fail(f"{path} is not an image. Give a PNG shot.") from None
+
+
 def still(args: argparse.Namespace) -> None:
     started = time.perf_counter()
-    img = Image.open(args.image).convert("RGB")
+    img = open_shot(args.image)
     marks = parse_marks(args)
     style = args.frame or ("none" if args.crop else "shadow")
     box = crop_box(args.crop, marks, img.size, args.scale)
@@ -646,10 +674,10 @@ def still(args: argparse.Namespace) -> None:
 
 def pair(args: argparse.Namespace) -> None:
     started = time.perf_counter()
-    before, after = (Image.open(p).convert("RGB") for p in (args.before, args.after))
+    before, after = open_shot(args.before), open_shot(args.after)
     if before.size != after.size:
         raise Fail(
-            f"Before is {before.size[0]}x{before.size[1]} and after is {after.size[0]}x{after.size[1]}. Capture both at the same viewport size."
+            f"Before is {before.size[0]}x{before.size[1]} and after is {after.size[0]}x{after.size[1]}. Take both shots at the same viewport size and scale."
         )
     marks = parse_marks(args)
     box = crop_box(args.crop, marks, after.size, args.scale)
@@ -809,17 +837,17 @@ def compare(args: argparse.Namespace) -> None:
     started = time.perf_counter()
     if args.out.suffix != ".html":
         raise Fail(f"{args.out.name}: write a .html file.")
-    before, after = (Image.open(p).convert("RGB") for p in (args.before, args.after))
+    before, after = open_shot(args.before), open_shot(args.after)
     if before.size != after.size:
         raise Fail(
-            f"Before is {before.size[0]}x{before.size[1]} and after is {after.size[0]}x{after.size[1]}. Capture both at the same viewport size and scale."
+            f"Before is {before.size[0]}x{before.size[1]} and after is {after.size[0]}x{after.size[1]}. Take both shots at the same viewport size and scale."
         )
     box = crop_box(args.crop, [], after.size, args.scale)
     before, after = before.crop(box), after.crop(box)
     share, regions = changes(before, after)
     if not regions:
         raise Fail(
-            f"Before and after are identical: all {before.width * before.height:,} pixels match ({before.width}x{before.height}). No page is written. For a change with no visible effect, this line is the proof. If you expected a difference, check that the two captures come from different builds."
+            f"Before and after are identical: all {before.width * before.height:,} pixels match ({before.width}x{before.height}). The script writes no page. For a change with no visible effect, this line is the proof. If you expected a difference, check that the two shots come from different builds."
         )
 
     def encoded(img: Image.Image) -> str:
@@ -861,15 +889,21 @@ def compare(args: argparse.Namespace) -> None:
 def run(cmd: list[str]) -> str:
     done = subprocess.run(cmd, capture_output=True, text=True)
     if done.returncode:
+        problem = done.stderr.strip().splitlines() or ["it printed no error"]
         raise Fail(
-            f"{Path(cmd[0]).name} failed: {done.stderr.strip().splitlines()[-1]}"
+            f"{Path(cmd[0]).name} failed: {problem[-1]}. Check that the recording plays."
         )
     return done.stdout
 
 
 def probe(path: Path) -> tuple[int, int, float]:
-    frames = imageio_ffmpeg.read_frames(str(path))
-    meta = next(frames)
+    try:
+        frames = imageio_ffmpeg.read_frames(str(path))
+        meta = next(frames)
+    except OSError:
+        raise Fail(
+            f"{path} is not a video. Give a recording as .mp4, .webm or .mov."
+        ) from None
     frames.close()
     return (*meta["source_size"], meta["duration"])
 
@@ -912,6 +946,8 @@ def clip(args: argparse.Namespace) -> None:
         for i, (start, end, text) in enumerate(captions):
             strip = Image.new("RGB", (width, bar), INK)
             d = ImageDraw.Draw(strip)
+            if d.textlength(text, font=font(round(15 * u))) > width - round(120 * u):
+                raise Fail(f"The caption '{text}' is wider than the clip. Shorten it.")
             d.text(
                 (round(16 * u), bar / 2),
                 text,
@@ -1009,9 +1045,27 @@ def clip(args: argparse.Namespace) -> None:
         )
 
 
+def positive(text: str) -> float:
+    try:
+        value = float(text)
+    except ValueError:
+        value = 0
+    if value <= 0:
+        raise argparse.ArgumentTypeError(f"{text} is not a number above 0")
+    return value
+
+
+def output(text: str) -> Path:
+    if not Path(text).parent.is_dir():
+        raise argparse.ArgumentTypeError(
+            f"the folder of {text} does not exist. Create it first"
+        )
+    return Path(text)
+
+
 def existing(text: str) -> Path:
     if not Path(text).is_file():
-        raise argparse.ArgumentTypeError(f"{text} is not a file")
+        raise argparse.ArgumentTypeError(f"{text} is not a file. Check the path")
     return Path(text)
 
 
@@ -1022,12 +1076,12 @@ def main() -> None:
     commands = parser.add_subparsers(required=True)
 
     marks = argparse.ArgumentParser(add_help=False)
-    marks.add_argument("-o", "--out", type=Path, required=True, help=".png or .webp")
+    marks.add_argument("-o", "--out", type=output, required=True, help=".png or .webp")
     marks.add_argument(
         "--scale",
-        type=float,
+        type=positive,
         default=1,
-        help="device pixel ratio of the capture: regions are in CSS pixels (default 1)",
+        help="device pixel ratio of the shot: regions are in CSS pixels (default 1)",
     )
     marks.add_argument(
         "--box",
@@ -1083,7 +1137,7 @@ def main() -> None:
     )
     marks.add_argument(
         "--width",
-        type=int,
+        type=lambda text: round(positive(text)),
         default=1600,
         help="largest output width in pixels (default 1600)",
     )
@@ -1123,19 +1177,19 @@ def main() -> None:
     )
     p.add_argument("before", type=existing)
     p.add_argument("after", type=existing)
-    p.add_argument("-o", "--out", type=Path, required=True, help=".html")
+    p.add_argument("-o", "--out", type=output, required=True, help=".html")
     p.add_argument(
         "--scale",
-        type=float,
+        type=positive,
         default=1,
-        help="device pixel ratio of the captures (default 1)",
+        help="device pixel ratio of the shots (default 1)",
     )
     p.add_argument(
         "--crop",
         metavar="X,Y,W,H",
-        help="cut both captures to one region, in CSS pixels",
+        help="cut both shots to one region, in CSS pixels",
     )
-    p.add_argument("--title", default="Before and after")
+    p.add_argument("--title", default="Before and after", help="heading of the page")
     p.add_argument("--caption", help="one sentence that states the change")
     p.add_argument(
         "--before-label", default="Before", help="for example: Before, main 1a2b3c4"
@@ -1151,7 +1205,7 @@ def main() -> None:
     p.add_argument(
         "-o",
         "--out",
-        type=Path,
+        type=output,
         required=True,
         help=".mp4 for a PR description, .gif where a video does not play",
     )
@@ -1165,7 +1219,7 @@ def main() -> None:
     p.add_argument(
         "--crisp",
         action="store_true",
-        help="sharpest .gif: full width, 15 fps, full palette with dither. About 3 times larger.",
+        help="sharpest .gif: full width, more frames, full color with dither. A larger file",
     )
     p.add_argument(
         "--keep-pauses",

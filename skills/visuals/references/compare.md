@@ -28,7 +28,7 @@ compare.html  2560x1600  13.9% changed  83 KB  175 ms
 changed regions (X,Y,W,H): 352,248,824,384
 ```
 
-- **One self-contained `.html` file:** a slider, side by side, fade, and a Difference view (black is identical, any color is a changed pixel). The images inside are lossless and not resized.
+- **One self-contained `.html` file:** a slider, side by side, fade, and a Difference view (black is identical, any color is a changed pixel). The images inside are lossless, at the size of the shots.
 - **The changed regions it prints are regions of the shot.** Pass one to `--box` or `--crop` of `still` and `pair`.
 - **`--crop X,Y,W,H`** cuts both shots to one region.
 - **Two shots of different sizes stop it with an error.**
@@ -47,6 +47,6 @@ Marks go on the after side. Flags: [`shot-flags.md`](shot-flags.md#pair-layout).
 
 A pull request artifact shows the page in the Artifacts tab of the PR. Load the **gh-pr-artifact** skill for the command and its approval rules.
 
-- **Publish under one stable name** (`Before and after`), again after each push: the same name replaces the last version, and each version is tied to its commit.
+- **Publish under one stable name** (`Before and after`), again after each push: the same name replaces the last version, and GitHub ties each version to its commit.
 - **The tab is a preview that each reader turns on.** Keep one `pair` picture in the PR body for a reader who has it off.
 - **An `.html` artifact takes no attachments,** which is why the page carries its images inside.
