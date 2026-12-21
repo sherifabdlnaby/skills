@@ -6,17 +6,16 @@ min_version = "2026.12.14" # oldest mise that supports everything in this file a
 [tools]
 
 # linters & formatters
-# GitHub Actions: syntax, security and SHA pins; newer than the 7d cooldown, for hk's arbitre step
-arbitre = { version = "3", minimum_release_age = "0s" }
-shellcheck = "0.11"                                     # arbitre lints workflow run: blocks with it — 0.x, pin minor
-lychee = "0.24"                                         # dead-link checker (offline; see .config/lychee.toml) — 0.x, pin minor
-ruff = "0.15"                                           # python lint + format (skills/git/scripts/*.py); native binary, no python — 0.x, pin minor
-betterleaks = "1"                                       # secret scanning (allowlist in .config/betterleaks.toml)
-typos = "1"                                             # source-code spell checker (excludes/words in .config/typos.toml)
-pkl = "0.31"                                            # pkl lint + format (.config/hk.pkl) — 0.x, pin minor
-rumdl = "0.2"                                           # markdown lint + format; table cell-alignment (MD060) — config in .config/rumdl.toml — 0.x, pin minor
-"aqua:owenlamont/ryl" = "0.26"                          # YAML structure (duplicate keys, indentation); rules in .config/ryl.toml — 0.x, pin minor
-taplo = "0.10"                                          # TOML lint + format (mise.toml, *.toml) — 0.x, pin minor
+arbitre = "3"                  # GitHub Actions: syntax, security and SHA pins
+shellcheck = "0.11"            # arbitre lints workflow run: blocks with it — 0.x, pin minor
+lychee = "0.24"                # dead-link checker (offline; see .config/lychee.toml) — 0.x, pin minor
+ruff = "0.15"                  # python lint + format (skills/git/scripts/*.py); native binary, no python — 0.x, pin minor
+betterleaks = "1"              # secret scanning (allowlist in .config/betterleaks.toml)
+typos = "1"                    # source-code spell checker (excludes/words in .config/typos.toml)
+pkl = "0.31"                   # pkl lint + format (.config/hk.pkl) — 0.x, pin minor
+rumdl = "0.2"                  # markdown lint + format; table cell-alignment (MD060) — config in .config/rumdl.toml — 0.x, pin minor
+"aqua:owenlamont/ryl" = "0.26" # YAML structure (duplicate keys, indentation); rules in .config/ryl.toml — 0.x, pin minor
+taplo = "0.10"                 # TOML lint + format (mise.toml, *.toml) — 0.x, pin minor
 
 # tasks' own dependencies
 jq = "1"        # JSON reads in tasks (version:check manifests, check completions)
@@ -24,8 +23,7 @@ python = "3.13" # token estimate generator
 uv = "0.12"     # locked Python dependencies
 
 # pre-commit
-# hk 2.18.0+ for the arbitre step and betterleaks `config`; newer than the 7d cooldown
-hk = { version = "2", minimum_release_age = "0s" }
+hk = "2"
 
 # ── 🌳 environment variables ──────────────────────────────────────────────────────────────────────────────────────────
 [env]
