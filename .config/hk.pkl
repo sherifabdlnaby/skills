@@ -67,10 +67,7 @@ local commitGates: Mapping<String, Step> = new Mapping<String, Step> {
   ["arbitre"] = Builtins.arbitre
 
   // safety / hygiene
-  ["betterleaks"] = (Builtins.betterleaks) {
-    version = "1"
-    config = ".config/betterleaks.toml"
-  } // secret scanning — allowlist lives there
+  ["betterleaks"] = (Builtins.betterleaks) { config = ".config/betterleaks.toml" } // secret scanning; exceptions live there
   ["detect-private-key"] = Builtins.detect_private_key // block committed private keys
   ["newlines"] = Builtins.newlines // trailing newline
   ["trailing-whitespace"] = Builtins.trailing_whitespace // strip trailing whitespace
