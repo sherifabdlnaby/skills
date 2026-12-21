@@ -46,14 +46,17 @@ class Case(unittest.TestCase):
 
 class DisclosureShape(Case):
     def test_any_placement_the_skill_teaches(self):
-        header = (
-            f'<div align="right">\n\n<sub> ╰</sub> {DISCLOSURE}\n\n</div>\n\nSummary'
+        header = f'<div align="right">\n\n<sub> ╰</sub> {DISCLOSURE}\n\n</div>\n\n<br>\n\nSummary'
+        reviewed_header = (
+            f'<div align="right">\n\n<sub> ╰</sub> {DISCLOSURE}<br>'
+            "_<sub>🔍 Reviewed by GPT-6.3 (high)</sub>_\n\n</div>\n\n<br>\n\nSummary"
         )
         footer = f"Fixed.\n<sub><sub> ╰</sub> {DISCLOSURE}</sub>"
         self.assertVerdicts(
             [
                 (ALLOW, f"gh pr comment 1 --body '{BODY}'"),
                 (ALLOW, f"gh pr create --title t --body '{header}'"),
+                (ALLOW, f"gh pr create --title t --body '{reviewed_header}'"),
                 (ALLOW, f"gh pr comment 1 --body '{footer}'"),
                 (ALLOW, f"gh pr comment 1 --body 'Looks good.\n\n---\n\n{DISCLOSURE}'"),
             ]
