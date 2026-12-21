@@ -28,6 +28,13 @@
       "source": "mattpocock/skills",
       "sourceType": "github"
     },
+    "gh-pr-artifact": {
+      "commit": "4d2c0cffbbb75bebfdbffcadb982317dca84adf9",
+      "computedHash": "e4f8e6a9cc32e26cf30b0b8b3c013dd4315804b262b781b73fef3a9c2c793138",
+      "skillPath": "skills/gh-pr-artifact/SKILL.md",
+      "source": "github/gh-pr-artifact",
+      "sourceType": "github"
+    },
     "gh-stack": {
       "commit": "80b6d6e910cc1b7eaa26b961d7721ade21084fed",
       "computedHash": "4ff26e30a0103af77552e5eebbabfbf80734fd23b1485f0c513a0b35a3126613",
