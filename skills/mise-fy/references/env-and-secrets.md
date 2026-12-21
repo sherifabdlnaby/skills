@@ -147,9 +147,10 @@ experimental = true
   (`default_provider = "age"`, `[providers.age] type = "age"`, `recipients = ["age1…"]` public keys, each person's private key stays local; values are ciphertext written by `fnox set`). A
   `default = "…"` there is plaintext.
 - **The cache is fnox's daemon, in memory:** `[daemon]` with `enabled = true`, `idle_timeout = "48h"`, `cache_ttl = "48h"` (counted from the last read), `share_across_commands = true` and
-  `share_across_worktrees = true` (fnox 1.54.0+), so every command and every linked worktree with the same `fnox.toml` reuses a fetched value with no new prompt (docs; a provider that reads local
-  files, such as `age`, keeps entries per worktree). A reboot or an edit of `fnox.toml` clears it. A secret that must ask again sooner sets its own `cache_ttl` and `max_cache_ttl` (counted from the
-  fetch), or `daemon_cache = false`. Without a terminal, mise reads no cache; a service that starts through `fnox exec` does.
+  `share_across_worktrees = true` (fnox 1.54.0+), so every command and every linked worktree with the same `fnox.toml` reuses a fetched value with no new prompt (checked with `age` and its key in the
+  default place; with `key_file` or `identities` set, and for the other providers that read local files, fnox keeps entries per worktree). A reboot or an edit of `fnox.toml` clears it. A secret that
+  must ask again sooner sets its own `cache_ttl` and `max_cache_ttl` (counted from the fetch), or `daemon_cache = false`. Without a terminal, mise reads no cache; a service that starts through
+  `fnox exec` does.
 - **Task output redacts granted values**, derived ones too; `mise x` and `raw` tasks don't (docs).
 - **A resolved secret beats an OS variable**; an unresolved one falls back to it with a warning (`if_missing`: `warn` default, `ignore`, `error`).
 - **With `age`, a new person cannot read the values until a teammate adds their public key and encrypts again** (`fnox reencrypt`). Until then a must-have stops their `dev`: the README says

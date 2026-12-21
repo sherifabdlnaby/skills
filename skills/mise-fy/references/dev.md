@@ -113,8 +113,9 @@ Names need pitchfork's proxy on the machine and each repo registered once. Both 
 
 - **`mise daemons register`** tells the machine about the repo's services without starting them; a request to the name of a stopped service then starts it.
 - **`setup:proxy`** turns the proxy on, on port 8443, once per machine. The supervisor loads proxy settings at start, so the task restarts it once, which stops every project's services
-  ([Safety](#safety)); it says so, and the next `mise run dev` starts them again. Where the proxy is on at that port, it only starts a supervisor that does not run (after a reboot). It is
-  ahead of `mise daemons register` in the list, so the first supervisor of a machine starts with the proxy on.
+  ([Safety](#safety)); it says so, and the next `mise run dev` starts them again. Where the proxy is on at that port, it only starts a supervisor that does not run (after a reboot). Then it waits
+  until the proxy answers, up to a minute: on macOS the first start holds until the person answers the trust dialog (checked on macOS with pitchfork 2.38.0). It is ahead of `mise daemons register` in
+  the list, so the first supervisor of a machine starts with the proxy on.
 - **Trust is pitchfork's own step, not the repo's.** On macOS it adds its CA to the login keychain when it starts, behind one system dialog: the browser then shows the lock, and curl works.
   On Linux that needs root, so nothing is trusted: services, tests and tasks get the CA file through env ([`dev/connect.md`](dev/connect.md#certificates)), curl takes `--cacert`, and a
   browser warns once. Never add a trust step or `sudo` to setup.

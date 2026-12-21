@@ -6,6 +6,12 @@ if [ "$(pitchfork settings get proxy.enable)" != true ] || [ "$(pitchfork settin
 	pitchfork settings set --global proxy.enable true
 	pitchfork settings set --global proxy.port 8443
 	echo "setup:proxy: pitchfork restarts once to load these settings. The services of every project on this machine stop now; 'mise run dev' starts them again."
-	pitchfork supervisor start --force
+	pitchfork supervisor stop >/dev/null 2>&1 || true
 fi
-pitchfork supervisor start >/dev/null 2>&1
+pitchfork supervisor start >/dev/null 2>&1 || true
+for _ in $(seq 60); do
+	curl -sf -o /dev/null -m 1 http://127.0.0.1:8443/proxy.pac && exit 0
+	sleep 1
+done
+echo "❌ pitchfork's proxy does not answer on port 8443. On macOS, approve the dialog that asks to trust its certificate, then run setup again." >&2
+exit 1
