@@ -45,7 +45,9 @@ Load the **ai-disclosure** skill first; its line opens the body.
   overflow visuals fold.
 - **Every PR has the seven marked parts**, a chore too. Drop an optional part (`Human Note`, `Breaking`, `Not in this change`, `Try it`, `More visuals`, `Links`) only when it has nothing to say.
 - **Orient once:** what this part of the project does, and each project term the reader needs, in a few plain words with a link to its code, doc or ticket.
-- **Claim only what has a source.** With no source for a motive, write no motive. Report only runs that happened. When verification was not possible, say so in `Verification` and explain why.
+- **Claim only what has a source.** A motive, a problem, an impact, and a statement of what people or agents do today each need a source you can name: the user's words in the session, a ticket, a
+  measurement, a run, the code. With no source, say what the change does and stop, or open the sentence with "Agent's reading:" (why: the PR goes out in the user's name). Report only runs that
+  happened. When verification was not possible, say so in `Verification` and explain why.
 
 ### Repo template
 
@@ -72,7 +74,7 @@ _<sub>Copied verbatim from the author's input.</sub>_
 
 ### Problem <!-- pr:problem -->
 
-<What this part of the project does, each project term linked, the ticket too.> <What is broken or missing, its impact, and why it happens (root cause).>
+<What this part of the project does, each project term linked, the ticket too.> <What is broken or missing, its impact, and why it happens (root cause), each from a source. A change the user asked for: what they asked for, and no impact without a source.>
 
 <!-- pr:visuals -->
 
@@ -145,7 +147,8 @@ _<sub>Copied verbatim from the author's input.</sub>_
 ### Parts
 
 - **Human Note:** a top section above `---` carrying the user's own words verbatim and ending with `_<sub>Copied verbatim from the author's input.</sub>_`, included only when they hand you one.
-- **Problem:** orient once in 2 to 3 short sentences: what this area does, what is broken or missing, its impact, and root cause when non-obvious.
+- **Problem:** orient once in 2 to 3 short sentences: what this area does, what is broken or missing, its impact, and root cause when non-obvious. Each needs its source. A change the user asked for
+  states the request, and its reason only when they gave one.
 - **Changes:** open with one sentence naming what changed and the outcome, then group bullets by product area (never a code layer). End with `---`.
 - **Surfaces:** for multi-surface repos (clients, adapters, platforms, entry points), list each surface as `done` or give the real reason it was untouched (never bare `N/A` or `follow-up`). On a
   single-surface repo or change, omit the section and write `<!-- pr:no-surfaces: <reason> -->`.
