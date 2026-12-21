@@ -3,8 +3,8 @@
 What each skill costs an agent's context window. The [project README](../README.md) says what each one does.
 
 <p>
-  <img src="https://img.shields.io/badge/All%20SKILL.md-36%2C985%20tokens-2f80ed?style=flat-square" alt="All SKILL.md: 36,985 tokens" />
-  <img src="https://img.shields.io/badge/All%20Markdown-126%2C989%20tokens-2ea44f?style=flat-square" alt="All Markdown: 126,989 tokens" />
+  <img src="https://img.shields.io/badge/All%20SKILL.md-37%2C017%20tokens-2f80ed?style=flat-square" alt="All SKILL.md: 37,017 tokens" />
+  <img src="https://img.shields.io/badge/All%20Markdown-127%2C283%20tokens-2ea44f?style=flat-square" alt="All Markdown: 127,283 tokens" />
 </p>
 
 Token estimates use tiktoken's `o200k_base` encoding. `SKILL.md` is the entry prompt; the total adds every
@@ -14,12 +14,12 @@ than read, so they are left out.
 | Skill                                                       | SKILL.md |    Total |
 | ----------------------------------------------------------- | -------: | -------: |
 | [`afk`](afk/)                                               |    `313` |    `313` |
-| [`ai-disclosure`](ai-disclosure/)                           |  `1,529` |  `1,529` |
+| [`ai-disclosure`](ai-disclosure/)                           |  `1,561` |  `1,561` |
 | [`ask-me`](ask-me/)                                         |    `437` |    `437` |
 | [`cicd-fy`](cicd-fy/)                                       |  `1,824` | `17,113` |
 | [`coding`](coding/)                                         |  `2,202` |  `3,833` |
 | [`fast-feedback-mode`](fast-feedback-mode/)                 |    `433` |    `433` |
-| [`git`](git/)                                               |  `2,090` |  `6,780` |
+| [`git`](git/)                                               |  `2,090` |  `7,042` |
 | [`grill-me`](grill-me/)                                     |    `678` |    `678` |
 | [`mise-fy`](mise-fy/)                                       |  `1,651` | `37,151` |
 | [`no-comments`](no-comments/)                               |    `530` |    `530` |
@@ -45,7 +45,7 @@ than read, so they are left out.
 | Skill                        | File                                                                                               |  Tokens |
 | ---------------------------- | -------------------------------------------------------------------------------------------------- | ------: |
 | `afk`                        | [`SKILL.md`](afk/SKILL.md)                                                                         |   `313` |
-| `ai-disclosure`              | [`SKILL.md`](ai-disclosure/SKILL.md)                                                               | `1,529` |
+| `ai-disclosure`              | [`SKILL.md`](ai-disclosure/SKILL.md)                                                               | `1,561` |
 | `ask-me`                     | [`SKILL.md`](ask-me/SKILL.md)                                                                      |   `437` |
 | `cicd-fy`                    | [`SKILL.md`](cicd-fy/SKILL.md)                                                                     | `1,824` |
 | `cicd-fy`                    | [`assets/CONTRIBUTING.md`](cicd-fy/assets/CONTRIBUTING.md)                                         |   `393` |
@@ -65,7 +65,7 @@ than read, so they are left out.
 | `coding`                     | [`references/rulebook.md`](coding/references/rulebook.md)                                          | `1,631` |
 | `fast-feedback-mode`         | [`SKILL.md`](fast-feedback-mode/SKILL.md)                                                          |   `433` |
 | `git`                        | [`SKILL.md`](git/SKILL.md)                                                                         | `2,090` |
-| `git`                        | [`references/pr.md`](git/references/pr.md)                                                         | `2,487` |
+| `git`                        | [`references/pr.md`](git/references/pr.md)                                                         | `2,749` |
 | `git`                        | [`references/review-responses.md`](git/references/review-responses.md)                             |   `283` |
 | `git`                        | [`references/stacks.md`](git/references/stacks.md)                                                 |   `566` |
 | `git`                        | [`references/watch-flags.md`](git/references/watch-flags.md)                                       |   `576` |
