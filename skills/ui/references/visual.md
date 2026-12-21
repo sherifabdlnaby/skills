@@ -1,6 +1,6 @@
 # Visual design
 
-Covers: the floor, defaults to refuse, layout, typography, color, responsive, simplify and calm, check.
+Covers: the floor, defaults to refuse, layout, typography, color, responsive, simplify and calm, checklist.
 
 Work inside the project's visual system: its tokens, type, palette, and components. These rules sharpen that system; they never replace it unless the person asked for a redesign.
 
@@ -17,7 +17,7 @@ Check these on the render at the sizes it ships, together, in one look:
 
 ## Refuse unless the brief asks for it
 
-These are the defaults that make a UI look generated. Rewrite the element instead:
+These are the defaults that make a UI look generated. Rewrite the element instead. What the project already has stays.
 
 - A grid of identical icon, heading, and text cards as the page structure; cards inside cards.
 - A big-number hero with small labels; a small label (kicker) above every heading; section numbers (01, 02) that carry no sequence.
@@ -25,6 +25,8 @@ These are the defaults that make a UI look generated. Rewrite the element instea
 - Emoji or Unicode glyphs as icons (use the project's icon set); monospace as a "technical" look for text that is not code or data.
 - A modal for a task that needs neither interruption nor protected focus.
 - The same fade-in on every section; motion on every hover.
+- Motion that carries no information: a press that shrinks or bounces, a pop or a burst on a like, a field that shakes, a focus ring that glides, digits that roll, a skeleton sheen, a button
+  that morphs into a dialog, a custom cursor. The test is in [`motion.md`](motion.md#when-to-animate).
 - Visual noise: an icon beside every label, a badge or chip on every row, a border, a card, and a divider around the same group, two or more primary buttons on one screen.
 
 ## Layout
@@ -33,13 +35,15 @@ These are the defaults that make a UI look generated. Rewrite the element instea
 - **Group by proximity before containers.** A border or card that only fixes weak spacing goes away.
 - **Spacing from the scale** (a 4-unit base); `gap` for sibling rhythm. Rhythm comes from contrast between tight and generous intervals, not one value repeated.
 - **Density follows use**: a tool used all day is denser than a page read once.
+- **Nested corners are concentric**: an inner radius is the outer radius minus the padding.
 - **DOM order, focus order, and visual order agree** at every breakpoint.
 
 ## Typography
 
 - **Fewest families and roles** that make the hierarchy clear; size, weight, and space together, not size alone.
-- **Body at 16 px or more** on the web; respect zoom and user font settings.
-- **`text-wrap: balance` on headings, `pretty` on body**; `font-variant-numeric: tabular-nums` in tables and changing numbers.
+- **Reading text at 16 px or more.** Dense tool UI follows the project's scale (13 to 14 px is common), and inputs are 16 px on touch. Respect zoom and user font settings.
+- **`text-wrap: balance` on headings, `pretty` on body**; `font-variant-numeric: tabular-nums` in tables and on numbers that change in place, not on body text.
+- **Real or nothing**: `font-synthesis: none`, and load every weight and style the design uses. Uppercase labels get letter-spacing.
 - **Light text on dark** gets a little more line height and tracking, and a step more weight if the face needs it.
 - **Load only the weights used**, with `font-display: swap` and a metric-matched fallback.
 
@@ -52,9 +56,19 @@ These are the defaults that make a UI look generated. Rewrite the element instea
 
 ## Responsive
 
-- **Change structure, not only size**: reorder, collapse, or move secondary content behind a disclosure as space shrinks; cap line length and content width on wide screens.
-- **Container queries** for a component that appears in containers of different widths.
-- **Touch first on small screens**: 44 px targets, no hover-only actions, controls within thumb reach; `env(safe-area-inset-*)` on full-bleed layouts.
+- **Change structure, not only size**: reorder, collapse, or move secondary content behind a disclosure as space shrinks; cap line length and content width on wide screens. A shape change keeps
+  the same content in the same order: a table that becomes cards keeps the name, the values people compare, and the status.
+- **A breakpoint goes where the content stops fitting**, not at a device width. Shrink the window until the first thing breaks, in the longest language you ship.
+- **Components ask their container** (`@container`, `container-type: inline-size` on the wrapper); media queries are for the page shell. Write queries in `rem` or `em`.
+- **Full height is `100dvh`** for an app shell with a bottom bar and `100svh` for a hero, each after a `100vh` fallback. (why: `100vh` on a phone is the tallest viewport, so the bottom of the
+  screen sits under the browser toolbar.)
+- **A bottom bar stays above the on-screen keyboard** (`interactive-widget=resizes-content` on Android, the visual viewport on iOS).
+- **Safe areas**: with `viewport-fit=cover`, every fixed bar pads with `max(<padding>, env(safe-area-inset-*))`.
+- **Fluid type and space use `clamp()` with a `rem` term**, and a maximum of at most 2.5 times the minimum, so zoom still works. Page gutters and titles may be fluid; control text, icons, and
+  row heights are not.
+- **Touch first on small screens**: targets per [`accessibility.md`](accessibility.md#hover-and-targets), no hover-only actions, controls within thumb reach.
+- **Width is for layout; `pointer` and `hover` are for input.** Never detect touch from the width or the user agent.
+- **No horizontal scroll at 320 CSS px.** No fixed-width layout block; tables, maps, and code scroll inside their own frame.
 
 ## Simplify and calm
 
@@ -62,6 +76,12 @@ These are the defaults that make a UI look generated. Rewrite the element instea
 - **A loud design calms down** through lower saturation, fewer colors, lighter weights, fewer borders and effects, and shorter motion, keeping emphasis on the few things that matter.
 - **Personality goes where the moment earns it**: a first success, a milestone, an empty state. Celebration scales down as the action repeats.
 
-## Check
+## Checklist
 
 Look at each changed view at its smallest and widest supported sizes, at 200% zoom, and in each theme. Fix what one look shows before the next look.
+
+- [ ] The floor holds: contrast, spacing, type, designed states, themed browser surfaces.
+- [ ] Nothing from the refuse list was added without the brief asking for it.
+- [ ] At 320 CSS px wide nothing scrolls sideways, and on a phone no control sits under a toolbar, the keyboard, or the notch.
+- [ ] A component looks right in each container it appears in.
+- [ ] The same content is present, in the same order, at every size.

@@ -1,16 +1,40 @@
 ---
 name: ui
 description: >
-  Load before you build, change, or review a user interface: a screen, a component, a form, a dialog, styles, or the text on them.
-  Also load after UI work, for the finishing pass, and for a one-line UI fix: keyboard, focus, and state rules break there first.
+  Load before you build, change, or review anything a person sees or clicks: a screen, a component, a form, a button, a table, a dialog, a toast, styles, or the text, numbers and dates on them.
+  Load also for a one-line UI fix and when the request does not say "UI" ("add a loading state", "show the price", "fix the layout"), and after UI work, for the finishing pass or an audit.
+  UI built without it is sent back: focus, wait states and data formats break first.
 license: MIT
-argument-hint: "[finish | copy | keyboard | a11y | states | visual | frontend] [target]"
+argument-hint: "[audit | finish | states | data | keyboard | copy | visual | motion | widgets | a11y | frontend] [target]"
 metadata:
   author: sherifabdlnaby
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # ui
+
+Read the matching page below **before** you plan or act, not after. SKILL.md names the traps; the pages hold the rules, so SKILL.md alone is not enough. Match by what the task touches: a task
+that touches several rows reads several pages.
+
+`/ui <mode> [target]` names the page to read; with no mode, pick from the router.
+
+## Router
+
+- **A button, a form submit, anything that loads or saves** (`states`) -> [`states.md`](references/states.md). Traps: a spinner that flashes, a button that changes width or loses focus while it
+  works, a table that goes blank on a refetch, a view with only its happy state.
+- **Numbers, money, dates, a date picker, a table** (`data`) -> [`data.md`](references/data.md). Traps: a date one day early, `"$" + n.toFixed(2)`, `value ?? 0` for an unknown value, "1 items",
+  a sort that a refetch undoes.
+- **A dialog, a menu, a shortcut, a selection, a row that can be removed** (`keyboard`) -> [`keyboard.md`](references/keyboard.md). Traps: focus lost on the page body after a close or a delete,
+  a hand-built focus trap, a shortcut that fires while the person types.
+- **Text on screen** (`copy`) -> [`copy.md`](references/copy.md). Traps: a subtitle under every heading, a raw server error, "Are you sure?", a toast after every click.
+- **A new screen, a layout, phone sizes, type or color** (`visual`) -> [`visual.md`](references/visual.md). Traps: `100vh` under the mobile toolbar, cards inside cards, a breakpoint at a device
+  width, decoration nobody asked for.
+- **Any animation, transition, drag, hover menu, or tooltip** (`motion`) -> [`motion.md`](references/motion.md). Traps: an exit that never plays, a menu that grows from nothing, motion that
+  ignores the reduced-motion setting, a drag that breaks when the pointer leaves.
+- **A chart, a splitter, a rich text editor, a canvas, a media player, streamed AI output** (`widgets`) -> [`widgets.md`](references/widgets.md). Trap: a hand-built widget where a library
+  exists, and the settings that library needs.
+- **Names, contrast, target sizes, announcements** (`a11y`) -> [`accessibility.md`](references/accessibility.md). Traps: an icon button with no name, status by color alone, a 16 px target.
+- **URL state, links, images, hydration, performance** (`frontend`) -> [`frontend.md`](references/frontend.md). Traps: a filter lost on reload, a `div` that navigates, an image with no size.
 
 ## Always applies
 
@@ -19,47 +43,28 @@ metadata:
   widget with a keyboard contract (dialog, menu, combobox, listbox, tabs, tooltip, toast, date picker), use the accessible primitive library the project has (e.g. Radix, React Aria, Base UI, Ark UI,
   Headless UI, Reka UI, Bits UI). A project with none: propose one before you hand-roll. (why: focus trapping, roving focus, typeahead, Escape layering, and screen-reader wiring are where hand-rolled
   widgets fail.)
-- **Keyboard is a first-class input.** Every flow works with the keyboard alone, per [`keyboard.md`](references/keyboard.md).
-- **Design every state**: loading, empty, error, partial, and long content, per [`states.md`](references/states.md).
-- **Less is the default.** Agents over-build UI: a subtitle under every heading, helper text that repeats the label, a toast after every click, a badge or icon on every row. Each word and
-  element passes the deletion test in [`copy.md`](references/copy.md#noise-first): delete it, and if the person loses nothing they need, it stays deleted. (why: noise buries the one line or
-  control the person came for.)
-- **UI text** follows [`copy.md`](references/copy.md) and the **coding** skill's Human-facing text rules.
-- **Prove it on the render.** Look at the running UI at the sizes it ships, in every state you touched, before you call it done. No way to run it: say so and review the code only.
+- **Keyboard is a first-class input.** Every flow works with the keyboard alone.
+- **Design every state**: loading, empty, error, partial, and long content.
+- **Less is the default.** Agents over-build UI: a subtitle under every heading, helper text that repeats the label, a toast after every click, a badge or icon on every row, motion that carries
+  no information. Each word and element passes the deletion test in [`copy.md`](references/copy.md#noise-first): delete it, and if the person loses nothing they need, it stays deleted. (why: noise
+  buries the one line or control the person came for.)
+- **A control stays focusable and keeps its width while it works**: `aria-busy` and `aria-disabled`, not `disabled`, and a spinner over the label
+  ([`states.md`](references/states.md#controls-while-they-work)).
+- **Never flash, never blank.** No loading indicator under about 300 ms, and a refetch keeps the old content on screen ([`states.md`](references/states.md#waiting)).
+- **Format through `Intl` with an explicit locale.** Never `new Date("YYYY-MM-DD")` for a calendar day, and an unknown value is not `0` ([`data.md`](references/data.md)).
+- **UI text** follows [`copy.md`](references/copy.md) and the **coding** skill's rules for text people read.
+- **Prove it on the render.** Look at the running UI at the sizes it ships, in every state you touched, before you call it done. No way to run it: say so and review the code only. The pass is
+  in [Audit and finish](#audit-and-finish).
 
-## How to read
+## Audit and finish
 
-Read the matching reference **before** planning or acting, not after; SKILL.md alone is not enough. Read at least one; a task that spans several reads several. A new screen or component usually
-reads `visual.md`, `states.md`, and `keyboard.md`.
-
-`/ui <mode> [target]` names the page to read; with no mode, pick from the router by the task.
-
-## Router
-
-**Write or review UI text** (`copy`) -> [`references/copy.md`](references/copy.md) Noise and the deletion test, the tells table (restating subtitles, intros, helper text, happy talk, toasts, filler),
-headings, reading the flow, verb and object labels, destructive confirmations, forms, errors, loading, empty states by cause, success, tone by stakes, translation.
-
-**Add keyboard support or shortcuts** (`keyboard`) -> [`references/keyboard.md`](references/keyboard.md) Tab order, focus visibility, return, and trapping, composite widgets and roving focus, Escape
-layering, app shortcuts, discoverability, reserved keys, text fields, platform modifiers, shortcut libraries.
-
-**Make it accessible, or audit accessibility** (`a11y`) -> [`references/accessibility.md`](references/accessibility.md)
-Native elements and names, ARIA attributes, headings, form errors, live regions, contrast ratios, color-only meaning, reduced motion, hover gating, touch targets, automated pass.
-
-**Handle real data, errors, and edge cases** (`states`) -> [`references/states.md`](references/states.md)
-The state list, long and short content, overflow, large lists, RTL and `Intl`, error mapping, form behavior, double submit, concurrency, interrupted gestures.
-
-**Design or restyle: layout, type, color, responsive** (`visual`) -> [`references/visual.md`](references/visual.md)
-The floor, defaults to refuse, hierarchy and spacing, type roles and measure, color roles and dark mode, responsive structure, simplify, calm, personality.
-
-**Implement UI in code** (`frontend`) -> [`references/frontend.md`](references/frontend.md)
-URL state, links, animation properties, images and media, measuring performance, virtualization, touch and scroll, theming, hydration, anti-patterns.
-
-**Finish or review UI work** (`finish`) -> [`references/finish.md`](references/finish.md)
-The pass after a UI change: code, keyboard, states, text, and visual passes over the changed files, then the report.
+- **Finish your own UI change, or review someone's** (`finish`) -> [`audit.md`](references/audit.md) at diff scope. Run it when the last UI edit of the task is in.
+- **Audit a screen, a flow, or the app** (`audit`) -> [`audit.md`](references/audit.md) at audit scope: inventory, sweep, the checklist of each page, a render check, then a report by `path:line`.
 
 ## Unattended
 
-A cron, a trigger, an afk run. Where a rule says propose a library or ask before changing factual copy: build with native elements, keep the copy, and put the open call in the final report.
+A cron, a trigger, an afk run. Where a rule says propose a library, ask before changing factual copy, or propose a conventions note: build with native elements, keep the copy, write no note,
+and put the open call in the final report. An audit of someone else's work reports and edits nothing.
 
 ## Compatibility
 

@@ -3,8 +3,8 @@
 What each skill costs an agent's context window. The [project README](../README.md) says what each one does.
 
 <p>
-  <img src="https://img.shields.io/badge/All%20SKILL.md-37%2C017%20tokens-2f80ed?style=flat-square" alt="All SKILL.md: 37,017 tokens" />
-  <img src="https://img.shields.io/badge/All%20Markdown-127%2C283%20tokens-2ea44f?style=flat-square" alt="All Markdown: 127,283 tokens" />
+  <img src="https://img.shields.io/badge/All%20SKILL.md-37%2C442%20tokens-2f80ed?style=flat-square" alt="All SKILL.md: 37,442 tokens" />
+  <img src="https://img.shields.io/badge/All%20Markdown-136%2C773%20tokens-2ea44f?style=flat-square" alt="All Markdown: 136,773 tokens" />
 </p>
 
 Token estimates use tiktoken's `o200k_base` encoding. `SKILL.md` is the entry prompt; the total adds every
@@ -25,12 +25,12 @@ than read, so they are left out.
 | [`no-comments`](no-comments/)                               |    `530` |    `530` |
 | [`no-docs`](no-docs/)                                       |    `836` |    `836` |
 | [`no-tests`](no-tests/)                                     |  `1,289` |  `1,289` |
-| [`no-ui-slop`](no-ui-slop/)                                 |    `355` |    `355` |
+| [`no-ui-slop`](no-ui-slop/)                                 |    `363` |    `363` |
 | [`recap`](recap/)                                           |    `490` |    `490` |
 | [`review`](review/)                                         |  `2,209` |  `3,904` |
 | [`skill-fy`](skill-fy/)                                     |  `2,276` |  `5,108` |
 | [`stop-asking`](stop-asking/)                               |    `229` |    `229` |
-| [`ui`](ui/)                                                 |  `1,178` |  `7,453` |
+| [`ui`](ui/)                                                 |  `1,595` | `16,935` |
 | [`variants/afk-careful`](variants/afk-careful/)             |     `97` |     `97` |
 | [`variants/afk-soon`](variants/afk-soon/)                   |    `222` |    `222` |
 | [`variants/afk-yolo`](variants/afk-yolo/)                   |    `110` |    `110` |
@@ -96,7 +96,7 @@ than read, so they are left out.
 | `no-comments`                | [`SKILL.md`](no-comments/SKILL.md)                                                                 |   `530` |
 | `no-docs`                    | [`SKILL.md`](no-docs/SKILL.md)                                                                     |   `836` |
 | `no-tests`                   | [`SKILL.md`](no-tests/SKILL.md)                                                                    | `1,289` |
-| `no-ui-slop`                 | [`SKILL.md`](no-ui-slop/SKILL.md)                                                                  |   `355` |
+| `no-ui-slop`                 | [`SKILL.md`](no-ui-slop/SKILL.md)                                                                  |   `363` |
 | `recap`                      | [`SKILL.md`](recap/SKILL.md)                                                                       |   `490` |
 | `review`                     | [`SKILL.md`](review/SKILL.md)                                                                      | `2,209` |
 | `review`                     | [`references/others-pr.md`](review/references/others-pr.md)                                        |   `434` |
@@ -107,14 +107,17 @@ than read, so they are left out.
 | `skill-fy`                   | [`references/scaffold.md`](skill-fy/references/scaffold.md)                                        |   `742` |
 | `skill-fy`                   | [`references/skill-fy.md`](skill-fy/references/skill-fy.md)                                        |   `610` |
 | `stop-asking`                | [`SKILL.md`](stop-asking/SKILL.md)                                                                 |   `229` |
-| `ui`                         | [`SKILL.md`](ui/SKILL.md)                                                                          | `1,178` |
-| `ui`                         | [`references/accessibility.md`](ui/references/accessibility.md)                                    |   `646` |
-| `ui`                         | [`references/copy.md`](ui/references/copy.md)                                                      | `1,960` |
-| `ui`                         | [`references/finish.md`](ui/references/finish.md)                                                  |   `331` |
-| `ui`                         | [`references/frontend.md`](ui/references/frontend.md)                                              |   `755` |
-| `ui`                         | [`references/keyboard.md`](ui/references/keyboard.md)                                              |   `802` |
-| `ui`                         | [`references/states.md`](ui/references/states.md)                                                  |   `723` |
-| `ui`                         | [`references/visual.md`](ui/references/visual.md)                                                  | `1,058` |
+| `ui`                         | [`SKILL.md`](ui/SKILL.md)                                                                          | `1,595` |
+| `ui`                         | [`references/accessibility.md`](ui/references/accessibility.md)                                    | `1,037` |
+| `ui`                         | [`references/audit.md`](ui/references/audit.md)                                                    | `1,173` |
+| `ui`                         | [`references/copy.md`](ui/references/copy.md)                                                      | `2,326` |
+| `ui`                         | [`references/data.md`](ui/references/data.md)                                                      | `1,937` |
+| `ui`                         | [`references/frontend.md`](ui/references/frontend.md)                                              |   `778` |
+| `ui`                         | [`references/keyboard.md`](ui/references/keyboard.md)                                              | `1,500` |
+| `ui`                         | [`references/motion.md`](ui/references/motion.md)                                                  | `1,760` |
+| `ui`                         | [`references/states.md`](ui/references/states.md)                                                  | `1,855` |
+| `ui`                         | [`references/visual.md`](ui/references/visual.md)                                                  | `1,655` |
+| `ui`                         | [`references/widgets.md`](ui/references/widgets.md)                                                | `1,319` |
 | `variants/afk-careful`       | [`SKILL.md`](variants/afk-careful/SKILL.md)                                                        |    `97` |
 | `variants/afk-soon`          | [`SKILL.md`](variants/afk-soon/SKILL.md)                                                           |   `222` |
 | `variants/afk-yolo`          | [`SKILL.md`](variants/afk-yolo/SKILL.md)                                                           |   `110` |

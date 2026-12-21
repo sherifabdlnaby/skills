@@ -39,6 +39,17 @@ A skill is a folder with a `SKILL.md` that the `skills` list of a plugin manifes
 - **Versions line.** A skill that teaches third-party tools (e.g. mise-fy) says in `SKILL.md` which release of each tool it was checked against, and when. Update the line only when a
   change comes from reading newer release notes.
 
+## Evals
+
+`evals/` holds one folder per case for `claude plugin eval`: `prompt.md` (what a user types, never the skill's name), `setup.sh` (builds the small workspace), and one grader per behavior in
+`graders/`. The method is in the **skill-fy** skill.
+
+- **Run:** `claude plugin eval . --scaffold --allow-tools Write Edit --trust-plugin --no-publish`, with `--case <glob>`, `--tag <tag>`, `--runs <n>` or `--model <model>` to narrow it. Each
+  run is a real model call: say what a large run costs before you start it, and cap it with `--max-cost-usd`.
+- **`--ablation none`** runs only the arm with the plugin and scores every grader. Use it to measure whether a skill loads (`tool_used` on `Skill`) and which page it opens (`tool_used` on
+  `Read`).
+- Results go to `evals/results/`, which git ignores.
+
 ## Vendored skills
 
 | Intent                  | Command                                                                                         |

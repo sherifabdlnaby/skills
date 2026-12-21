@@ -1,6 +1,6 @@
 # UI text
 
-Covers: noise and the deletion test, the tells, headings, actions, destructive actions, forms, errors, loading, empty and success states, tone, translation, check.
+Covers: noise and the deletion test, the tells, headings, actions, destructive actions, forms, errors, loading, empty and success states, casing, tone, translation, checklist.
 
 People scan a screen; they do not read it. Every word competes with the one they need. The product's existing voice and terms win over every default here. Ask before you change a factual
 claim, a legal meaning, or a domain term.
@@ -58,8 +58,10 @@ Find and fix these on sight:
 
 ## Actions
 
-- **Verb and object**: "Send invite", "Delete project". Never "OK", "Submit", "Yes", or "Click here". The label says what happens, not the gesture.
-- **Destructive actions** name the object and the consequence once. The confirm button repeats the verb ("Delete"). Prefer an undo window over a confirmation when recovery is safe.
+- **Verb and object**: "Send invite", "Delete project". Never "OK", "Submit", "Yes", or "Click here". The label says what happens, not the gesture. A button is one to four words.
+- **Delete, remove, and archive are different words.** Delete is gone for good; remove takes a thing out of a group that stays; archive hides it and can be undone.
+- **Destructive actions** name the object and the consequence once. An action that can be undone gets Undo and no confirmation ([`states.md`](states.md#toasts-and-undo)). A permanent one gets
+  a dialog whose title names the thing ("Delete 'Q3 report'?", never "Are you sure?") and whose button repeats the verb ("Delete").
 - **"Cancel" only while the person can still cancel the operation.** Closing a dialog does not undo a saved record; an optional follow-up says "Skip".
 - **Links make sense out of context**; icon-only controls get an accessible name that matches the visible outcome.
 
@@ -74,17 +76,28 @@ Find and fix these on sight:
 
 An error answers three questions: what failed, why (when known and useful), and what the person does now. "Can't upload: the file is over 10 MB. Choose a smaller file."
 
-- **No internal codes as the message.** A code may follow for support.
+- **Never show server text.** No `error.message`, status code, or stack trace on screen. Map known failures to copy, fall back to a plain message for the rest, and put the code on a second,
+  quiet line for support.
+- **Two sentences at most**: what happened, then the fix.
 - **Promise only what the system knows.** No guessed cause, no "we will fix this soon".
 - **Serious moments stay serious.** Payment, deletion, lost access, and blocked work get plain words; warmth is fine, jokes are not.
 - **Permission asks lead with the benefit**: "Get notified when your order ships. Turn on notifications."
 
 ## Loading, empty, success
 
-- **Loading names the real operation** ("Saving draft…") and ends with `…`. Show real progress when it exists; never invent it. A wait under about a second needs no text.
+- **Loading names the real operation** ("Saving draft…") and ends with `…`, in a status line or a region; a button keeps its own label ([`states.md`](states.md#controls-while-they-work)). Show real
+  progress when it exists; never invent it. A wait under about a second needs no text.
 - **Empty states differ by cause**: first use (what goes here and the action to start, in one or two lines), cleared by the person (light, easy to refill), no results (change the query, clear
   filters), no permission (why, and how to get access), failed to load (what happened, retry).
-- **Success confirms the outcome** in past tense ("Project deleted"), not the interface action. When the screen already shows the result, say nothing.
+- **Success confirms the outcome** in past tense ("Project deleted"), not the interface action. When the screen already shows the result, say nothing. A toast leads with the thing: "Ada Lin
+  removed from Design".
+
+## Casing
+
+- **Casing is set per role** (button, title, tab, label, badge). Match three or four nearby strings of the same role; a written product rule wins over the code's current mix. Where the
+  nearby strings disagree, say so and do not pick in silence.
+- **Uppercase is a style, not a string**: write sentence case and apply `text-transform: uppercase`. Never `text-transform: capitalize`, which capitalizes every word.
+- **In locale files, fix the source language only.** Other languages follow their own grammar.
 
 ## Tone
 
@@ -96,10 +109,12 @@ proportional to the achievement, and quieter each time it repeats.
 - **Whole sentences, not concatenated fragments**; variables and numbers as placeholders a translator can reorder; plurals through the i18n library's plural rules, never `count !== 1 ? 's' : ''`.
 - **Leave room**: translations run 30 to 40% longer. Never abbreviate to fit a fixed width.
 - **Meaning never rides on color, icon, or punctuation alone.** Alt text carries the image's information; decorative images get `alt=""`.
-- **Typography**: `…` not `...`, non-breaking spaces in `10 MB` and `⌘ K`, numerals for counts ("8 files").
+- **Typography**: `…` not `...`, non-breaking spaces in `10 MB` and `⌘ K`, numerals for counts ("8 files"). Typographic quotes, a true minus sign, and primes are for editorial pages, on
+  request; app text keeps plain quotes and what `Intl` prints ([`data.md`](data.md)).
 
-## Check
+## Checklist
 
-1. Count the words on each changed screen, then run the deletion test on every line that is not a label, a value, or an action. Report the count before and after.
-2. Read the flow as someone without product knowledge: at every error, empty state, and decision point they can tell what happened and what to do.
-3. No tell from the table survives.
+- [ ] The words on each changed screen are counted before and after, and the deletion test ran on every line that is not a label, a value, or an action.
+- [ ] Someone without product knowledge can tell, at every error, empty state, and decision point, what happened and what to do.
+- [ ] No tell from the table survives.
+- [ ] No server text reaches the screen; one word names each concept; the casing matches the role.
