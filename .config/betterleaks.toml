@@ -3,8 +3,8 @@
 # Docs: https://github.com/betterleaks/betterleaks/blob/main/docs/config.md
 
 # Add exceptions only for confirmed false positives (example keys, test fixtures), never real
-# secrets. Both are Expr expressions; a true result skips the item. They stay above [extend]:
-# a key below a table header belongs to that table.
+# secrets. prefilter and filter are Expr expressions: when one returns true, betterleaks skips the
+# item. Keep them above [extend]: TOML puts a key below a table header into that table.
 #
 # # Skips whole files before the scan (by path).
 # prefilter = '''

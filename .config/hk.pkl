@@ -46,7 +46,7 @@ local commitGates: Mapping<String, Step> = new Mapping<String, Step> {
     check = "pkl eval --external-module-reader 'hk=hk read' {{files}} >/dev/null"
   } // pkl validate; plain `pkl` can't resolve hk:/ imports
   ["rumdl"] = Builtins.rumdl // markdown lint + format; table cell-alignment — .config/rumdl.toml, discovered natively
-  // shell format; the repo's style is 2-space indent with indented case arms (shfmt's own default is tabs)
+  // the repo's shell style: 2-space indent, indented case arms (shfmt's default is tabs)
   ["shfmt"] = (Builtins.shfmt) {
     check_list_files = withFlag(Builtins.shfmt.check_list_files, "shfmt", "-i 2 -ci")
     check_diff = withFlag(Builtins.shfmt.check_diff, "shfmt", "-i 2 -ci")
