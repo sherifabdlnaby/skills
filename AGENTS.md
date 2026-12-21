@@ -6,7 +6,7 @@ The terms the skills share (e.g. human-review-ready, slop) are in [`GLOSSARY.md`
 
 ## Every change
 
-- **Set up** once, and again in each new worktree: `mise trust && mise run setup`.
+- **Set up** once, and again in each new worktree: `mise run setup`. `mise run dev` and the shell hook say when the setup is out of date.
 - **Work through mise.** `mise tasks` lists every task, `mise run <task> --help` its flags. A missing tool or script becomes a mise tool or task, so local runs, hooks, and CI stay in sync.
 - **Finish** with `mise run check --fix`, `mise run version:check --fix`, then `mise run check`. The first formats and regenerates the token tables, the second bumps the plugin versions
   the change needs. A failure names its fix. `mise run test` runs the tests.
@@ -77,11 +77,11 @@ A skill is a folder with a `SKILL.md` that the `skills` list of a plugin manifes
 
 Edit the config, then run `mise run check`.
 
-| What                                                    | Where                                                                            |
-| ------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| tools, tasks, env, settings, hooks                      | `mise.toml`; file tasks in `.config/mise/tasks/`                                 |
-| lint and format steps (commit, push, `check` pipelines) | `.config/hk.pkl`                                                                 |
-| a linter's own config                                   | `.config/`, wired from `.config/hk.pkl` when the tool does not find it there     |
+| What                                                    | Where                                                                                                                |
+| ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| tools, tasks, env, settings, hooks                      | `mise.toml`; file tasks in `.config/mise/tasks/`, with `shared.toml`: the tasks every repo shares, never edited here |
+| lint and format steps (commit, push, `check` pipelines) | `.config/hk.pkl`                                                                                                     |
+| a linter's own config                                   | `.config/`, wired from `.config/hk.pkl` when the tool does not find it there                                         |
 
 Configured in the repo settings, outside the tree, so scaffold no replacement: CodeQL default setup, Dependabot alerts and security updates, secret scanning with push protection, and a
 `main` ruleset that requires the `check` job.
