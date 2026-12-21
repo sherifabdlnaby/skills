@@ -30,12 +30,13 @@ training. `--help` and the current docs win over a page.
 - **Local services** (databases, caches, app servers as `[daemons]`, an HTTPS `*.localhost` name and the next free port for each HTTP service, a stack per worktree) ->
   [`dev.md`](references/dev.md). It is the first level, and each next one adds to it: a container image or a compose file as a service -> also [`dev/compose.md`](references/dev/compose.md);
   a service that calls another service, in this repo or in another one (`<NAME>_URL`, certificates, a branch across repos) -> also [`dev/connect.md`](references/dev/connect.md); a container
-  that calls services on the host -> also [`dev/connect-containers.md`](references/dev/connect-containers.md)
+  that calls services on the host, only when the user asks for it -> also [`dev/connect-containers.md`](references/dev/connect-containers.md)
 - **mise hooks** (`enter`/`cd`, `postinstall`) -> [`hooks.md`](references/hooks.md); **git hooks and linters (hk)** -> [`hk.md`](references/hk.md)
 - **CI** (running mise, caching, SBOM and supply-chain layers) -> [`ci.md`](references/ci.md); GitHub Actions -> [`ci/github.md`](references/ci/github.md)
 - **mise-fy or audit a project** -> [`mise-fy.md`](references/mise-fy.md)
 - **README and AGENTS.md** -> [`docs.md`](references/docs.md)
-- **Standard tasks (`setup`, `deps`, `check`, `test`, `build`, `dev`) and the project layout** -> [`reference-setup-and-patterns.md`](references/reference-setup-and-patterns.md)
+- **Standard tasks (`setup`, `deps`, `check`, `test`, `build`, `dev`, `doctor`), the project layout, the shared task file, a monorepo** ->
+  [`reference-setup-and-patterns.md`](references/reference-setup-and-patterns.md)
 - **CI/CD pipelines, release, publishing** -> the **cicd-fy** skill (same author), if installed. This skill covers running mise in CI.
 
 ## Always applies
@@ -51,10 +52,11 @@ The floor for every change, a one-tool edit included:
    on every change.
 4. **`[settings] github.use_git_credentials = true`** in every project config you touch, against GitHub rate limits on installs (`github.gh_cli_tokens` is already on by default). In CI a
    `GITHUB_TOKEN` works too.
-5. **Fast path vs slow path.** **Fast path** is work that runs many times a day (`check`, `test`, `build`, `dev`, hooks): cheap, offline-safe, non-interactive. **Slow path** is one-time or
-   on-demand setup (`setup`). Never make fast-path tasks depend on slow-path work: nag instead. The [lane map](references/reference-setup-and-patterns.md#fast-path-vs-slow-path) lists every
-   member.
-6. **Top-level order in `mise.toml`**, also when adding a section: `min_version` → `[tools]` → `[env]` → `[vars]` → `[tasks]` → `[daemons]` → `[hooks]` → `[doctor]` → `[settings]`. An unlisted
+5. **Fast path vs slow path.** **Fast path** is work that runs many times a day (`check`, `test`, `build`, `dev`, hooks): cheap, offline-safe, non-interactive. **Slow path** is one-time or on-demand
+   setup (`setup`). Never make fast-path tasks depend on slow-path work: nag, or stop with the command to run. The [lane map](references/reference-setup-and-patterns.md#fast-path-vs-slow-path) lists
+   every member.
+6. **Never print an env file** (`.env`, `.env.*`), also not in the first read of a repo: list key names only ([`env-and-secrets.md`](references/env-and-secrets.md#safety)).
+7. **Top-level order in `mise.toml`**, also when adding a section: `min_version` → `[tools]` → `[env]` → `[vars]` → `[tasks]` → `[daemons]` → `[hooks]` → `[doctor]` → `[settings]`. An unlisted
    section goes before `[settings]`, next to the one it works with. Root keys such as `redactions` sit above the first table.
 
 ## Unattended

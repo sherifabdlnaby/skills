@@ -112,13 +112,13 @@ run = "APP_MODE=test mise x -- go test ./..."
 
 ## Secrets with fnox
 
-mise runs [fnox](https://fnox.jdx.dev) (experimental): nobody installs it by hand or wraps commands in `fnox exec`.
+mise runs [fnox](https://fnox.jdx.dev) (experimental): nobody installs it by hand, and a task gets its secrets from mise. The example config is [assets/secrets/fnox.toml](../assets/secrets/fnox.toml).
 
 ```toml
 min_version = "2026.10.13"       # 2026.10.4+ for task secrets; floor is 2026.10.13
 
 [tools]
-fnox = "1"
+fnox = { version = "1", minimum_release_age = "0s" } # while 1.54.0, which the cache keys need, is inside the cutoff
 
 [secrets.fnox]                   # after [env]
 
@@ -134,13 +134,27 @@ experimental = true
 ```
 
 - **Only tasks that list a secret get it:** not dependencies, hooks, daemons, `mise env`, the shell or a plain `mise x`. One-offs: `mise run --secrets KEY task`, `mise x --secrets KEY -- cmd`.
+- **A `[daemons]` service gets no mise secret** (a daemon whose task lists `secrets` fails at start). It starts through fnox, with only the keys it needs:
+  `run = "exec fnox exec --only STRIPE_KEY -- node src/server.js --port $PORT"`.
+- **Every secret has a level, `if_missing`, and a `description` of what stops without it.** `"error"`: a must-have. `"warn"`: work goes on, with one line. `"ignore"`: optional, silent. The
+  level also applies when the provider fails (no login, no network). Set it on each secret: the default is `warn`. The local stack must start with every `warn` and `ignore` secret missing.
+- **`doctor:secrets` stops `dev` before a service starts** when a must-have is missing: copy [`secrets.toml`](../assets/secrets/.config/mise/tasks/secrets.toml) as it is
+  ([shared task files](reference-setup-and-patterns.md#shared-task-files)). It runs `fnox --non-interactive exec -- true`, which reads the cache, prints no value and never asks: when it fails, it
+  names the command that offers the provider's login. A value that is missing is not cached, so each `dev` asks the provider again for a `warn` or `ignore` secret that a person has no access to. The
+  slow check, with every provider asked again, is a `[doctor.checks]` entry: `run = "fnox check --all && fnox doctor"`.
 - **A key is a secret or an env var:** one that `[env]` or a loaded `.env` also sets fails the task (`X is both a secret and a mise env var`).
 - **`fnox.toml` is committed:** with a store, a provider and a reference per secret (read its [provider page](https://fnox.jdx.dev/providers/overview.html) first); with none, `age`
   (`default_provider = "age"`, `[providers.age] type = "age"`, `recipients = ["age1…"]` public keys, each person's private key stays local; values are ciphertext written by `fnox set`). A
-  `default = "…"` there is plaintext. Default `[daemon]` to `enabled = true` and `share_across_worktrees = true` (fnox 1.54.0+) so linked worktrees with an identical `fnox.toml`/`fnox.local.toml`
-  reuse cached secrets instead of re-prompting Touch ID or 1Password (sharing turns off automatically for local-file providers such as `age` with `key_file`).
+  `default = "…"` there is plaintext.
+- **The cache is fnox's daemon, in memory:** `[daemon]` with `enabled = true`, `idle_timeout = "48h"`, `cache_ttl = "48h"` (counted from the last read), `share_across_commands = true` and
+  `share_across_worktrees = true` (fnox 1.54.0+), so every command and every linked worktree with the same `fnox.toml` reuses a fetched value with no new prompt (checked with `age` and its key in the
+  default place; with `key_file` or `identities` set, and for the other providers that read local files, fnox keeps entries per worktree). A reboot or an edit of `fnox.toml` clears it. A secret that
+  must ask again sooner sets its own `cache_ttl` and `max_cache_ttl` (counted from the fetch), or `daemon_cache = false`. Without a terminal, mise reads no cache; a service that starts through
+  `fnox exec` does.
 - **Task output redacts granted values**, derived ones too; `mise x` and `raw` tasks don't (docs).
 - **A resolved secret beats an OS variable**; an unresolved one falls back to it with a warning (`if_missing`: `warn` default, `ignore`, `error`).
+- **With `age`, a new person cannot read the values until a teammate adds their public key and encrypts again** (`fnox reencrypt`). Until then a must-have stops their `dev`: the README says
+  whom to send the key to. A must-have that only has to be random and local gets its value from a `setup:*` task, in `fnox.local.toml`, while the person's key cannot read `fnox.toml`.
 - **`fnox.local.toml`** (git-ignored) holds personal overrides. A deployment's secrets are a profile (`[profiles.staging.secrets]`, `FNOX_PROFILE=staging` or a fixed `profile = "staging"` under
   `[secrets.fnox]`), never tied to the mode.
 - **CI** keeps passing its secrets as variables, with `FNOX_IF_MISSING=ignore`; a CI that passes none gets one bootstrap credential (`FNOX_AGE_KEY`, a service account token, OIDC) with

@@ -1,0 +1,42 @@
+# The lines that the root mise.toml of a monorepo adds to ../mise.toml. Each app folder has its own mise.toml
+# (apps/billing/mise.toml here) for its tools, tasks and setup stamp. Every service of the repo stays in this file.
+monorepo_root = true
+
+[monorepo]
+config_roots = ["apps/*"]
+lockfile = true           # one mise.lock at the root
+
+[task_config]
+cascade = true                    # each app folder gets the shared tasks as its own
+includes = [".config/mise/tasks"]
+
+[tasks.setup]
+description = "Set up the repo and every app"
+depends = ["setup:root", "//apps/*:setup"]
+
+# [tasks."setup:root"]: the `setup` list of ../mise.toml, under this name
+
+[tasks."doctor:apps"]
+description = "Stop when the setup of an app folder is stale"
+quiet = true
+# `mise run dev` here starts every app's service, so every app must be set up
+depends = ["//apps/*:doctor:setup"]
+
+[tasks."dev:setup"]
+# each app's own list: this is what runs before the services start
+depends = ["//apps/billing:dev:setup"]
+
+# runs on every start of billing, also one that `dev` does not make (a request to its name, another repo)
+[daemons.billing-migrate]
+task = "//apps/billing:db:migrate"
+oneshot = true
+depends = ["postgres"]
+
+[daemons.billing] # a name per app: https://billing.acme-app.localhost:8443
+run = "exec node apps/billing/src/server.js --port $PORT"
+watch = ["apps/billing/src/**"]
+port = { expect = [3000], bump = true }
+ready_cmd = "curl -sf -m 2 http://127.0.0.1:$PORT/health"
+health_cmd = "curl -sf -m 2 http://127.0.0.1:$PORT/health"
+depends = ["billing-migrate"]
+retry = 3

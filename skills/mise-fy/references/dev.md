@@ -9,7 +9,7 @@ pitchfork 2.25.0+ on `PATH`, which may lack keys used here.
 
 - **A container image or a compose file as a service** -> [`dev/compose.md`](dev/compose.md)
 - **A service that calls another service**, in this repo or in another one -> [`dev/connect.md`](dev/connect.md)
-- **A container that calls services on the host** -> [`dev/connect-containers.md`](dev/connect-containers.md), on top of both
+- **A container that calls services on the host** -> [`dev/connect-containers.md`](dev/connect-containers.md), on top of both, and only when the user asks for it
 
 ## Safety
 
@@ -69,7 +69,8 @@ mise x -- pitchfork list                                  # every repo's service
 
 ## Rules
 
-1. **Simplest kind first.** An existing compose file stays, as one compose daemon ([`dev/compose.md`](dev/compose.md#a-compose-stack)). Else a preset (mise installs it, keeps data, exports
+1. **Simplest kind first.** An existing compose file stays, as one compose project: one compose daemon, or one per service that needs a name
+   ([`dev/compose.md`](dev/compose.md#a-compose-stack)). Else a preset (mise installs it, keeps data, exports
    connection env), else a custom daemon on a mise tool, else a container daemon ([`dev/compose.md`](dev/compose.md#a-container-image)), else a compose daemon.
 2. **Names.** The namespace is `<org>-<repo>`, unique on the machine, never a generic word. A repo with one service names it after the repo (`acme/web`: `[daemons.web]`), a monorepo after each app
    folder, a datastore or broker after its kind (`postgres`, `kafka`). (why: another repo can write the name before it sees this repo.) A service's ID is `<namespace>/<service>`.
@@ -92,7 +93,7 @@ mise x -- pitchfork list                                  # every repo's service
 7. **Ready, health and a bounded retry on every custom daemon:** `ready_cmd` and `health_cmd` with a timeout in the probe (`curl -sf -m 2 http://127.0.0.1:$PORT/health`), and `retry = 3`, on presets
    too. A worker with no port takes `ready_output` and no health check; a compose daemon takes no health check.
 8. **Never `retry = true`:** a daemon that fails before ready is retried forever, `mise run dev` spins, and Ctrl+C leaves the supervisor retrying until `mise daemons stop`.
-9. **Tasks do the work; daemons run processes.** Migrations, queue declares and seeds are tasks that one `dev:setup` lists; `dev` depends on `dev:setup`, then runs `mise daemons start`. A bare
+9. **Tasks do the work; daemons run processes.** Migrations, queue declares and seeds are tasks that one `dev:setup` lists; `dev` runs `dev:setup`, then `mise daemons start`. A bare
    `mise daemons start api` skips the setup.
    - **Each step skips work already done:** by itself, or behind a `skip_if` probe (a seed: a count query that finds its rows). Cache on `sources` only when the result lives in the checkout (a
      database lives in a data dir that `dev:reset` empties).
@@ -107,23 +108,39 @@ mise x -- pitchfork list                                  # every repo's service
 
 ## The machine step
 
-Names need pitchfork's proxy on the machine and each repo registered once. Both are steps of `setup` (slow path): copy `setup`, `setup:proxy`, `setup:stamp`, `dev` and `dev:missing` from
-[the asset](../assets/mise.toml), and keep the `run` of `setup:proxy` and `dev:missing` as it is. A repo that already has a setup stamp raises `setup_version`.
+Names need pitchfork's proxy on the machine and each repo registered once. Both are steps of `setup` (slow path). No step needs root, and none asks for a password. Copy the `setup` list of
+[the asset](../assets/mise.toml) and its [shared task file](reference-setup-and-patterns.md#shared-task-files). A repo that already has a setup stamp raises `setup_version`.
 
 - **`mise daemons register`** tells the machine about the repo's services without starting them; a request to the name of a stopped service then starts it.
-- **`setup:proxy`** turns the proxy on once per machine and asks for a password. The supervisor loads proxy settings at start, so the task stops it once, with every project's services
-  ([Safety](#safety)); it says so, and the next `mise run dev` starts it again. Where the proxy is on, it changes nothing.
-- **`dev:missing`** names each repo that an address in `[env]` points to and that the machine does not know ([`dev/connect.md`](dev/connect.md)).
+- **`setup:proxy`** turns the proxy on, on port 8443, once per machine. The supervisor loads proxy settings at start, so the task restarts it once, which stops every project's services
+  ([Safety](#safety)); it says so, and the next `mise run dev` starts them again. Where the proxy is on at that port, it only starts a supervisor that does not run (after a reboot). Then it waits
+  until the proxy answers, up to a minute: on macOS the first start holds until the person answers the trust dialog (checked on macOS with pitchfork 2.38.0). It is ahead of `mise daemons register` in
+  the list, so the first supervisor of a machine starts with the proxy on.
+- **Trust is pitchfork's own step, not the repo's.** On macOS it adds its CA to the login keychain when it starts, behind one system dialog: the browser then shows the lock, and curl works.
+  On Linux that needs root, so nothing is trusted: services, tests and tasks get the CA file through env ([`dev/connect.md`](dev/connect.md#certificates)), curl takes `--cacert`, and a
+  browser warns once. Never add a trust step or `sudo` to setup.
 - **A CI job that starts the stack runs `setup` first.** A repo with no HTTP service takes `mise daemons register` and no `setup:proxy`.
+
+## The `doctor` checks
+
+`dev` stops before anything starts when the checkout is not ready, with the command that fixes it. It never repairs, and it never runs `setup`.
+
+- **Fast checks are `doctor:<name>` tasks.** `doctor` runs them all in parallel, and `dev` depends on it. A check that exits 1 is a must-have and stops `dev`; a warning prints one `⚠️` line to stderr
+  and exits 0. Keep each one offline and in milliseconds. The shared ones: `doctor:setup` (the [stamp](reference-setup-and-patterns.md#setup-stamp) is stale), and for a repo that calls another repo
+  `doctor:repos` (that repo is not on this machine, a warning, see [`dev/connect.md`](dev/connect.md)). A repo adds its own as a task in `mise.toml`, e.g. a compose daemon: `[tasks."doctor:docker"]`
+  with `run = "docker info >/dev/null 2>&1 || { echo '❌ Docker is not running. Start it, then run again.' >&2; exit 1; }"` and `quiet = true`.
+- **Slow checks are `[doctor.checks]`** ([prerequisite checks](reference-setup-and-patterns.md#prerequisite-checks)): what needs the network or seconds, and what proves the setup (the proxy
+  answers; Docker and the Compose plugin; the secret providers). `setup` runs `mise doctor project` after its steps and before the stamp, so a failed one leaves `dev` stopped.
 
 ## The `dev:*` tasks
 
-Every project with daemons has them; copy all from [the asset](../assets/mise.toml), also a `dev:setup` with no step: `dev [names…]` (alias `dev:up`: start, then show status; safe to rerun, the
-repair command), `dev:setup`, `dev:status` (the whole dev environment, compose services included, via each tool's own view), `dev:logs [names…]` (follows only in a terminal), `dev:down [names…]`
-(data kept), `dev:reset <name>` (deletes data, behind `confirm`; nobody to ask: `mise run --yes dev:reset <name>`), `dev:missing`.
+Every project with daemons has them. The ones that are the same in every repo are in the [shared task file](reference-setup-and-patterns.md#shared-task-files): `dev [names…]` (alias `dev:up`: the fast
+checks, `dev:setup`, start, then status; safe to rerun, the repair command), `dev:logs [names…]` (follows only in a terminal), `dev:down [names…]` (data kept), `dev:reset <name>` (deletes
+data, behind `confirm`; nobody to ask: `mise run --yes dev:reset <name>`). Two stay in `mise.toml`, since the repo fills them: `dev:setup` (also one with no step) and `dev:status` (the whole
+dev environment, compose services included, via each tool's own view).
 
 - **A new service is one `[daemons.<name>]` block**; no task changes. No daemon takes a `dev:` verb as its name.
-- **`dev` depends on `deps`**, the one fast-path crossing; mise installs pitchfork and preset binaries on first run.
+- **`dev:setup` depends on `deps`**, the one fast-path crossing; mise installs pitchfork and preset binaries on first run.
 - **`dev` leaves a running service as it is.** A change of `[env]` reaches it at any restart (a `watch` one too); a change of its own block only at `mise run dev:down <service>`, then
   `mise run dev <service>`. (why: `mise daemons restart <service>` also restarts its datastores.)
 - **`dev:down` does not keep a service down:** a request to its name starts it again. `mise x -- pitchfork disable <namespace>/<service>` does, until `pitchfork enable`.
@@ -140,11 +157,13 @@ exported as its `<NAME>_URL`. Name the folder after its branch, never after a se
 
 ## On failure
 
-- **A name does not answer** -> `mise x -- pitchfork proxy doctor` names the failed part, and `mise run setup:proxy` repairs it. After a reboot, `mise run dev` in any repo starts the supervisor.
+- **`dev` stops on a check** -> run the command it names; `mise run doctor` runs the checks alone.
+- **A name does not answer** -> `mise doctor project` names the failed part (`mise x -- pitchfork proxy doctor` says more; its certificate and port 443 lines are expected to fail on Linux).
+  After a reboot, `mise run dev` in any repo starts the supervisor.
 - **A name answers 404** -> not registered: `mise run dev` in its repo. A new worktree's name can take a second or two.
 - **A name answers 502** -> its service does not start: `mise run dev` in that checkout, then `mise daemons logs <service>`.
 - **A TLS error** from a service, a test or a task -> [`dev/connect.md`](dev/connect.md#certificates).
-- **Anything else** (a daemon that never gets ready, a port in use, a missed save, a second clone, no root or no terminal for `setup:proxy`, a limit of names) ->
+- **Anything else** (a daemon that never gets ready, a port in use, a missed save, a second clone, a limit of names) ->
   [`dev/trouble.md`](dev/trouble.md). Before you raise the pinned mise or pitchfork: [`dev/upstream.md`](dev/upstream.md).
 
 ## Checklist
@@ -154,7 +173,8 @@ exported as its `<NAME>_URL`. Name the folder after its branch, never after a se
 - [ ] Each service with no HTTP: the port block, `stride = 10` everywhere, named in a comment, `proxy = false` on a custom one
 - [ ] Custom daemons: `exec`, `watch`, `ready_cmd` and `health_cmd` with timeouts (a worker: `ready_output`), `depends`; `retry = 3` on all but oneshots
 - [ ] Setup in tasks under `dev:setup`, safe to repeat; what a daemon cannot run without also on the daemon (rule 9)
-- [ ] `setup` registers the services and runs `setup:proxy`; the `dev:*` tasks and `dev:missing` are the asset's
+- [ ] `setup` registers the services and runs `setup:proxy`, with no `sudo` and no trust step; the shared task file is the asset's, unchanged, and `mise.toml` links to it
+- [ ] `dev` stops on a stale stamp; each must-have of the repo is a `doctor:<name>` task, each slow check a `[doctor.checks]` entry
 - [ ] App code reads connection env: no port and no address in code, none of these keys in a `.env` file
 - [ ] The checklist of each next level the repo took; README and AGENTS.md cover the stack ([`docs.md`](docs.md))
 - [ ] **Run:** a fresh clone starts with `mise run setup`, then `mise run dev`, with no step by hand, and a second `mise run dev` changes nothing

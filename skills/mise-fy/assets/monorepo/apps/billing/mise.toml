@@ -1,0 +1,40 @@
+# An app folder of a monorepo. The root mise.toml gives it the tools, the env, the services and the shared tasks
+# (doctor, setup:stamp); this file adds what only this app needs.
+
+[vars]
+setup_version = "1" # this app's own counter; the root has its own
+
+[tasks.setup]
+description = "Set up this app, after the repo"
+depends = ["//:setup:root"]
+# in order; a failed step stops the rest, so a broken setup gets no stamp
+run = [{ task = "deps" }, { task = "setup:stamp" }]
+
+[tasks.deps]
+description = "Install this app's runtime dependencies (cached; skipped when the lockfile is unchanged)"
+sources = ["package-lock.json", "package.json"]
+outputs = ["node_modules"]
+run = "npm ci"
+
+[tasks.dev]
+description = "Start this app's service and what it needs"
+# this app's fast checks and the root's stamp, not the other apps'
+depends = ["doctor", "//:doctor:setup"]
+run = [
+  "mise run dev:setup",
+  "mise daemons start billing",
+  "mise daemons status billing",
+]
+
+[tasks."dev:setup"]
+description = "Prepare this app's data before its service starts"
+depends = ["deps", "db:migrate"]
+
+[tasks."db:migrate"]
+description = "Apply new database migrations of this app to the local database"
+depends = ["deps"]
+daemons = ["postgres"]
+run = "npm run db:migrate"
+
+[hooks]
+enter = '[ "$(cat "{{config_root}}/.config/mise/setup" 2>/dev/null)" = "$(mise config get -f "{{config_root}}" vars.setup_version)" ] || echo "⚠️  The setup of this app is stale, run: mise run setup" >&2'

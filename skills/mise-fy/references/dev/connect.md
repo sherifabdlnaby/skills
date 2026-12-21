@@ -2,7 +2,8 @@
 
 A service calls another by its address, `https://<service>.<namespace>.localhost:8443`, read from `<NAME>_URL`: in one repo and across repos, with no path or port of another repo in any config. It
 adds lines to the setup of [`dev.md`](../dev.md) and changes none. What a caller adds is in [`assets/connect/mise.toml`](../../assets/connect/mise.toml). Containers that call these services:
-[`connect-containers.md`](connect-containers.md), on top. A repo that calls no other repo yet takes steps 1 and 3: tell the user that step 2 is all it needs to join another repo.
+[`connect-containers.md`](connect-containers.md), on top, only when the user asks for it. A repo that calls no other repo yet takes steps 1 and 3: tell the user that step 2 is all it needs to join
+another repo.
 
 ## The address of a service
 
@@ -36,7 +37,8 @@ adds lines to the setup of [`dev.md`](../dev.md) and changes none. What a caller
   ([where a key goes](../env-and-secrets.md#where-a-key-goes)).
 - **No path to another repo in any committed file.** A git-ignored `.env` can hold one: read it in the [audit](../env-and-secrets.md#audit).
 - **The other repo runs once on the machine before it has a name** (`mise run setup` or `mise run dev` in it). Until then `depends` on its ID fails, its address answers "Unknown project", and
-  `dev:missing` names it. `dev:missing` reads the namespace in front of `.localhost:8443`, so it does not see a service that has only a port.
+  `doctor:repos` names it, at each `mise run dev`: copy [`connect.toml`](../../assets/connect/.config/mise/tasks/connect.toml) as it is
+  ([shared task files](../reference-setup-and-patterns.md#shared-task-files)). It reads the namespace in front of `.localhost:8443`, so it does not see a service that has only a port.
 - **A plain TCP or UDP service has a port, not a name** (a datastore, a broker). It belongs to one repo, which keeps the port block on it with the well-known port as its base, and whose README gives
   callers the port and the ID. A caller lists the ID in `depends` and writes `127.0.0.1` and the port in `[env]` under the app's own variable.
 - **A request follows the caller's addresses:** a worktree of web that calls main billing gets main billing's api, also when api has a worktree.
@@ -58,13 +60,14 @@ adds lines to the setup of [`dev.md`](../dev.md) and changes none. What a caller
   A variable that replaces the trust roots (`REQUESTS_CA_BUNDLE`, `SSL_CERT_FILE`) leaves only the proxy's CA: a service that also calls public HTTPS hosts points it at a file that holds the
   system bundle and the CA (`cat` both into a git-ignored file in a setup step).
 
-- **Tasks, tests and the shell get no CA variable.** The file is `{{ env.PITCHFORK_STATE_DIR | default(value=xdg_state_home ~ '/pitchfork') }}/proxy/ca.pem`; curl reads the system store.
-  `[env]` takes only a variable that adds to the trust roots (`NODE_EXTRA_CA_CERTS`, or `NODE_USE_SYSTEM_CA = "1"` on Node 22.23 and 24). One that replaces them (`SSL_CERT_FILE`,
-  `REQUESTS_CA_BUNDLE`) goes in the `env` of the one task that calls a name. (why: in `[env]`, `mise install` and `uv sync` then trust only the proxy's CA and fail with "UnknownIssuer".)
+- **Tasks, tests and the shell get no CA variable.** The file is `{{ env.PITCHFORK_STATE_DIR | default(value=xdg_state_home ~ '/pitchfork') }}/proxy/ca.pem`. curl reads the system store, which holds
+  the CA only on macOS: on Linux it takes `--cacert <file>`. `[env]` takes only a variable that adds to the trust roots (`NODE_EXTRA_CA_CERTS`, or `NODE_USE_SYSTEM_CA = "1"` on Node 22.23 and 24). One
+  that replaces them (`SSL_CERT_FILE`, `REQUESTS_CA_BUNDLE`) goes in the `env` of the one task that calls a name. (why: in `[env]`, `mise install` and `uv sync` then trust only the proxy's CA and fail
+  with "UnknownIssuer".)
 - **Python 3.13+ rejects the proxy's certificates** ("Missing Authority Key Identifier", pitchfork 2.38), with any CA variable. The client turns the strict flag off for `*.localhost` hosts and
   keeps the certificate check on (`ctx.verify_flags &= ~ssl.VERIFY_X509_STRICT`; `requests` takes the context from an `HTTPAdapter` that passes it as `ssl_context` in `init_poolmanager`). This is
   a change to app code: tell the user.
-- **Linux Chrome reads its own CA database:** `certutil -d sql:$HOME/.pki/nssdb -A -t C,, -n pitchfork -i <CA file>`.
+- **Linux Chrome reads its own CA database.** A person who wants the lock there runs, by hand: `certutil -d sql:$HOME/.pki/nssdb -A -t C,, -n pitchfork -i <CA file>`.
 
 ## Other protocols
 

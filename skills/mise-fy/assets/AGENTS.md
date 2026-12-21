@@ -5,7 +5,8 @@
 This project uses [**mise**](https://mise.jdx.dev) to pin tools, expose tasks, run the local services, and wire git hooks. `mise.toml` is the source of truth. Don't install tools by hand or add
 ad-hoc scripts; add a mise tool or task instead.
 
-**Setup** (once, and per new worktree): `mise run setup`. The first one on a machine turns on the HTTPS names of the local services, and asks for a password.
+**Setup** (once, and per new worktree): `mise run setup`. The first one on a machine turns on the HTTPS names of the local services; it asks for no password. `mise run dev` stops and names
+`mise run setup` when the setup is missing or stale: run it, never work around it.
 
 **Run via mise.** The git hooks run `mise run check` and the tests; run them by hand only outside the hooks. A few examples, not the full list:
 
@@ -50,5 +51,6 @@ Changing tools, tasks, env, mise hooks, or pre-commit hooks? This is where thing
 - **`mise.toml`**: the source of truth for `[tools]`, `[tasks]`, `[daemons]`, `[env]`/`[vars]`, `[settings]`, and `[hooks]`.
 - **`mise.lock`**: resolved versions plus checksums, the services' binaries included. Commit it; regenerate with `mise lock` after a `[tools]` or service version change (the commit hook fails until
   you do).
-- **`.config/mise/`**: project-local state, like the gitignored setup stamp the `setup`/`enter` hooks read. File tasks can live in `.config/mise/tasks/`.
+- **`.config/mise/`**: project-local state, like the gitignored setup stamp that `setup`, the `enter` hook and `mise run doctor` read. `.config/mise/tasks/shared.toml` holds the tasks that are the
+  same in every repo (`mise.toml` links to it): do not edit it. A new task, or a check that `mise run dev` must pass first (`doctor:<name>`), goes in `mise.toml`.
 - **`.config/hk.pkl`**: the pre-commit and `check` pipeline (linters and formatters, in Pkl). Add or edit a lint step here; linter configs live beside it in `.config/`.
