@@ -15,3 +15,6 @@ __pycache__/
 
 # mise local lockfile (pairs with mise.local.toml)
 mise.local.lock
+
+# claude plugin eval writes each run here
+evals/results/
