@@ -41,8 +41,9 @@ Key terms used below:
 
 Load the **ai-disclosure** skill first; its line opens the body.
 
-- **Open what needs the reader, fold what informs the reader.** The Human Note, problem, visuals, changes, and `Links` stay open; every other part folds. A fold that holds something the reader must
-  not miss says so in its summary: `<summary>🚧 Not in this change (⚠️ <the point in a few words>)</summary>`.
+- **Open what needs the reader, fold what informs the reader.** The Human Note, problem, visuals, changes, and `Links` stay open; every other part folds.
+- **Mark the part the reader must not skip**, open or folded, with one level emoji at the end of its heading or summary: `<summary>✅ Verification ⚠️</summary>`. 🚨: the reader must act before the
+  merge (something breaks, a manual step). ⚠️: a risk or a gap the reader must know. Most parts carry none (why: a mark on every part draws the eye to nothing).
 - **Every PR has the seven marked parts**, a chore too. Drop an optional part (`Human Note`, `Breaking`, `Not in this change`, `Try it`, `More visuals`, `Links`) only when it has nothing to say.
 - **Orient once:** what this part of the project does, and each project term the reader needs, in a few plain words with a link to its code, doc or ticket.
 - **Claim only what has a source.** A motive, a problem, an impact, and a statement of what people or agents do today each need a source you can name: the user's words in the session, a ticket, a
