@@ -6,11 +6,14 @@
 import argparse
 import base64
 import colorsys
+import fcntl
 import html
 import io
+import json
 import math
 import os
 import re
+import select
 import shutil
 import subprocess
 import sys
@@ -57,10 +60,43 @@ BACKDROPS = {
 DISPLAY_WIDTH = 900
 SUPERSAMPLE = 2
 MARGIN = 48
+CONTAINER_MARGIN = 24
 SMALLEST_CROP = (560, 280)
 BUSY_UNDER_LABEL = 12
 CHECK_FRAMES = (3, 2)
 WIDE_TILE = 2.5
+SHEET_WIDTH = 1600
+
+KINDS = ("spotlight", "redact", "box", "step", "arrow")
+REGION = "a region. Write X,Y,W,H in CSS pixels. A CSS selector works only when the shot is a URL"
+POINT = (
+    "a point. Write X,Y in CSS pixels. A CSS selector works only when the shot is a URL"
+)
+
+CHROMES = (
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "/Applications/Chromium.app/Contents/MacOS/Chromium",
+    "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge",
+    "/Applications/Brave Browser.app/Contents/MacOS/Brave Browser",
+    "google-chrome",
+    "chromium",
+    "chromium-browser",
+    "microsoft-edge",
+)
+PAGE_SIZE = (1280, 800)
+PAGE_SCALE = 2
+PAGE_WAIT = 30
+STILL_PAGE = "new Promise(r => document.readyState === 'complete' ? r() : addEventListener('load', r)).then(() => document.fonts.ready).then(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))))"
+ELEMENT_SHOWS = "new Promise(done => (function look() { document.querySelector(%s) ? done() : setTimeout(look, 50) })())"
+LOCATE = """(specs => specs.map(([spec, labelled]) => {
+  for (let cut = spec.length; cut > 0; cut = labelled ? spec.lastIndexOf(":", cut - 1) : -1) {
+    let found
+    try { found = document.querySelector(spec.slice(0, cut)) } catch { continue }
+    const r = found && found.getBoundingClientRect()
+    if (r && (r.width || r.height)) return [r.x, r.y, r.width, r.height, spec.slice(cut + 1)]
+  }
+  return null
+}))(%s)"""
 
 STILL_TARGET_KB = 500
 PALETTE_LOSS = 6
@@ -88,6 +124,10 @@ GIF = {
 
 
 class Fail(Exception):
+    pass
+
+
+class Url(str):
     pass
 
 
@@ -119,32 +159,48 @@ def numbers(text: str, count: int, what: str) -> list[float]:
     return values
 
 
-def parse_marks(args: argparse.Namespace) -> list[Mark]:
+def numeric(region: str) -> bool:
+    return re.fullmatch(r"[\d.,\s-]+", region) is not None
+
+
+def selectors(args: argparse.Namespace) -> list[tuple[str, bool]]:
+    asked = [
+        (spec, kind != "redact")
+        for kind in KINDS
+        for spec in getattr(args, kind, [])
+        if not numeric(spec.partition(":")[0])
+    ]
+    if args.crop and args.crop != "marks" and not numeric(args.crop):
+        asked.append((args.crop, False))
+    return asked
+
+
+def parse_marks(args: argparse.Namespace, located: dict) -> list[Mark]:
     marks = []
-    for kind in ("spotlight", "redact", "box", "step", "arrow"):
+    for kind in KINDS:
         for spec in getattr(args, kind):
             region, _, label = spec.partition(":")
-            if kind in ("arrow", "step") and not label:
-                raise Fail(
-                    f"--{kind} {spec} has no label. Write --{kind} {region}:TEXT."
-                )
-            if kind == "arrow":
-                x, y = (
-                    v * args.scale
-                    for v in numbers(region, 2, "a point. Write X,Y in CSS pixels")
-                )
-                marks.append(Mark(kind, (x, y, x, y), label))
+            if spec in located:
+                x, y, w, h, label = located[spec]
+                if kind == "arrow":
+                    x, y, w, h = x + w / 2, y + h / 2, 0, 0
+            elif kind == "arrow":
+                x, y, w, h = *numbers(region, 2, POINT), 0, 0
             else:
-                x, y, w, h = (
-                    v * args.scale
-                    for v in numbers(region, 4, "a region. Write X,Y,W,H in CSS pixels")
-                )
-                marks.append(Mark(kind, (x, y, x + w, y + h), label))
+                x, y, w, h = numbers(region, 4, REGION)
+            if kind in ("arrow", "step") and not label:
+                raise Fail(f"--{kind} {spec} has no label. Write --{kind} {spec}:TEXT.")
+            k = args.scale
+            marks.append(Mark(kind, (x * k, y * k, (x + w) * k, (y + h) * k), label))
     return marks
 
 
 def crop_box(
-    crop: str | None, marks: list[Mark], size: tuple[int, int], scale: float
+    crop: str | None,
+    marks: list[Mark],
+    size: tuple[int, int],
+    scale: float,
+    located: dict,
 ) -> tuple[int, int, int, int]:
     if crop is None:
         return (0, 0, *size)
@@ -161,13 +217,12 @@ def crop_box(
         grow_x = max(0, SMALLEST_CROP[0] * scale - (x1 - x0)) / 2
         grow_y = max(0, SMALLEST_CROP[1] * scale - (y1 - y0)) / 2
         x0, y0, x1, y1 = x0 - grow_x, y0 - grow_y, x1 + grow_x, y1 + grow_y
+    elif crop in located:
+        x, y, w, h = (v * scale for v in located[crop][:4])
+        pad = CONTAINER_MARGIN * scale
+        x0, y0, x1, y1 = x - pad, y - pad, x + w + pad, y + h + pad
     else:
-        x, y, w, h = (
-            v * scale
-            for v in numbers(
-                crop, 4, "a region. Write X,Y,W,H in CSS pixels, or 'marks'"
-            )
-        )
+        x, y, w, h = (v * scale for v in numbers(crop, 4, REGION))
         x0, y0, x1, y1 = x, y, x + w, y + h
     box = (
         max(0, round(x0)),
@@ -432,7 +487,7 @@ def draw(
     img: Image.Image, marks: list[Mark], display_width: float, steps_beside: bool
 ) -> Image.Image:
     if not marks:
-        return img
+        return img, []
     u = max(1.0, img.width / display_width)
     z = u * SUPERSAMPLE
     label_font = font(round(14 * z))
@@ -451,6 +506,7 @@ def draw(
         for m in marks
     }
     taken = list(outlines.values())
+    spilled = []
     tall, gap = 26 * z, 6 * z
 
     def wide(text: str, number: int | None) -> float:
@@ -460,7 +516,7 @@ def draw(
             + (22 * z if number else 0)
         )
 
-    def pill(candidates, text: str, number: int | None = None):
+    def pill(candidates, text: str, number: int | None = None, movable=False):
         w = wide(text, number)
         best = None
         for x, y in candidates:
@@ -473,6 +529,10 @@ def draw(
             )
             if best is None or cost < best[0]:
                 best = (cost, r)
+        if movable and (best is None or best[0] > BUSY_UNDER_LABEL):
+            spilled.append(text)
+            print(f"label '{text}' is under the picture: no free side had room")
+            return None
         if best is None:
             raise Fail(
                 f"No room for the label '{text}'. Crop wider, or use a shorter label."
@@ -523,7 +583,7 @@ def draw(
             )
     for m in marks:
         if m.kind in ("box", "spotlight") and m.label:
-            pill(beside(outlines[id(m)], m.label), m.label)
+            pill(beside(outlines[id(m)], m.label), m.label, movable=True)
         if m.kind == "arrow":
             tx, ty = m.rect[:2]
             w, reach = wide(m.label, None), 40 * z
@@ -579,7 +639,7 @@ def draw(
     small = (
         layer.convert("RGBa").resize(img.size, Image.Resampling.LANCZOS).convert("RGBA")
     )
-    return Image.alpha_composite(img.convert("RGBA"), small).convert("RGB")
+    return Image.alpha_composite(img.convert("RGBA"), small).convert("RGB"), spilled
 
 
 def kb(path: Path) -> float:
@@ -642,15 +702,169 @@ def open_shot(path: Path) -> Image.Image:
     try:
         return Image.open(path).convert("RGB")
     except UnidentifiedImageError:
-        raise Fail(f"{path} is not an image. Give a PNG shot.") from None
+        raise Fail(f"{path} is not an image. Give a .png or a .webp.") from None
+
+
+def browse(
+    url: str, args: argparse.Namespace, asked: list[tuple[str, bool]]
+) -> tuple[Image.Image, dict]:
+    chrome = next(
+        (
+            found
+            for name in (os.environ.get("CHROME"), *CHROMES)
+            if name and (found := shutil.which(name))
+        ),
+        None,
+    )
+    if chrome is None:
+        raise Fail(
+            "No Chrome, Chromium, Edge or Brave on this machine. Take the shot with your browser tool and give the .png, or set CHROME to a browser's path."
+        )
+    commands_in, commands = os.pipe()
+    replies, replies_out = os.pipe()
+    theirs = [fcntl.fcntl(fd, fcntl.F_DUPFD, 10) for fd in (commands_in, replies_out)]
+    deadline = time.monotonic() + PAGE_WAIT
+    unread = b""
+    sent = 0
+
+    def call(method: str, session: str | None = None, **params):
+        nonlocal sent, unread
+        sent += 1
+        message = {"id": sent, "method": method, "params": params}
+        if session:
+            message["sessionId"] = session
+        os.write(commands, json.dumps(message).encode() + b"\0")
+        while True:
+            while b"\0" in unread:
+                raw, unread = unread.split(b"\0", 1)
+                reply = json.loads(raw)
+                if reply.get("id") == sent:
+                    if "error" in reply:
+                        raise Fail(
+                            f"Chrome refused {method}: {reply['error']['message']}. Check the URL and the page flags."
+                        )
+                    return reply["result"]
+            if not select.select(
+                [replies], [], [], max(0, deadline - time.monotonic())
+            )[0]:
+                raise Fail(
+                    f"{url} was not ready in {PAGE_WAIT} s. Check that the app runs, and that --wait-for names an element that appears."
+                )
+            chunk = os.read(replies, 1 << 20)
+            if not chunk:
+                raise Fail(
+                    f"{Path(chrome).name} stopped before it took the shot. Take the shot with your browser tool and give the .png."
+                )
+            unread += chunk
+
+    def evaluate(expression: str):
+        result = call(
+            "Runtime.evaluate",
+            page,
+            expression=expression,
+            awaitPromise=True,
+            returnByValue=True,
+        )
+        if "exceptionDetails" in result:
+            problem = result["exceptionDetails"]["exception"]["description"]
+            raise Fail(
+                f"The page raised an error: {problem.splitlines()[0].rstrip('.')}. Check the selector of --wait-for."
+            )
+        return result["result"].get("value")
+
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as profile:
+        process = subprocess.Popen(
+            [
+                "/bin/sh",
+                "-c",
+                f'exec "$@" 3<&{theirs[0]} 4>&{theirs[1]}',
+                "sh",
+                chrome,
+                "--headless=new",
+                "--remote-debugging-pipe",
+                f"--user-data-dir={profile}",
+                "--no-first-run",
+                "--hide-scrollbars",
+                "about:blank",
+            ],
+            pass_fds=theirs,
+            stderr=subprocess.DEVNULL,
+        )
+        for fd in (commands_in, replies_out, *theirs):
+            os.close(fd)
+        try:
+            target = call("Target.createTarget", url="about:blank")["targetId"]
+            page = call("Target.attachToTarget", targetId=target, flatten=True)[
+                "sessionId"
+            ]
+            call(
+                "Emulation.setDeviceMetricsOverride",
+                page,
+                width=args.size[0],
+                height=args.size[1],
+                deviceScaleFactor=args.scale,
+                mobile=False,
+            )
+            call(
+                "Emulation.setEmulatedMedia",
+                page,
+                features=[
+                    {"name": "prefers-reduced-motion", "value": "reduce"},
+                    {
+                        "name": "prefers-color-scheme",
+                        "value": "dark" if args.dark else "light",
+                    },
+                ],
+            )
+            refused = call("Page.navigate", page, url=url).get("errorText")
+            if refused:
+                raise Fail(f"Can't open {url}: {refused}. Check that the app runs.")
+            if args.wait_for:
+                evaluate(ELEMENT_SHOWS % json.dumps(args.wait_for))
+            evaluate(STILL_PAGE)
+            places = evaluate(LOCATE % json.dumps(asked))
+            for (spec, _), place in zip(asked, places):
+                if place is None:
+                    raise Fail(
+                        f"Nothing visible on {url} matches '{spec}'. Check the selector, or write the region as X,Y,W,H."
+                    )
+            data = call("Page.captureScreenshot", page, format="png")["data"]
+            call("Browser.close")
+            try:
+                process.wait(5)
+            except subprocess.TimeoutExpired:
+                pass
+        finally:
+            if process.poll() is None:
+                process.kill()
+            process.wait()
+            os.close(commands)
+            os.close(replies)
+    shot = Image.open(io.BytesIO(base64.b64decode(data))).convert("RGB")
+    return shot, {spec: place for (spec, _), place in zip(asked, places)}
+
+
+def take(args: argparse.Namespace, *sources) -> tuple[list[Image.Image], dict]:
+    if args.scale is None:
+        args.scale = PAGE_SCALE if any(isinstance(s, Url) for s in sources) else 1
+    shots, located = [], {}
+    for origin in sources:
+        if isinstance(origin, Url):
+            asked = selectors(args) if origin is sources[-1] else []
+            shot, located = browse(origin, args, asked)
+            shots.append(shot)
+        else:
+            shots.append(open_shot(origin))
+    return shots, located
 
 
 def still(args: argparse.Namespace) -> None:
     started = time.perf_counter()
-    marks = parse_marks(args)
-    img = redacted(open_shot(args.image), marks)
-    style = args.frame or ("none" if args.crop else "shadow")
-    box = crop_box(args.crop, marks, img.size, args.scale)
+    (img,), located = take(args, args.image)
+    marks = parse_marks(args, located)
+    img = redacted(img, marks)
+    style = args.frame or ("none" if args.crop else "mac")
+    box = crop_box(args.crop, marks, img.size, args.scale, located)
     tile, placed = frame(
         img,
         marks,
@@ -658,8 +872,8 @@ def still(args: argparse.Namespace) -> None:
         args.width if style == "none" else round(args.width / (1 + 2 * FRAME_SHARE)),
     )
     beside = args.step_text == "beside"
-    shot = draw(tile, placed, DISPLAY_WIDTH, beside)
-    items = legend(args.caption, placed, beside)
+    shot, spilled = draw(tile, placed, DISPLAY_WIDTH, beside)
+    items = legend(args.caption, placed, beside) + [(None, text) for text in spilled]
     if style == "none":
         result = with_bar(shot, items)
     else:
@@ -685,14 +899,14 @@ def still(args: argparse.Namespace) -> None:
 
 def pair(args: argparse.Namespace) -> None:
     started = time.perf_counter()
-    before, after = open_shot(args.before), open_shot(args.after)
+    (before, after), located = take(args, args.before, args.after)
     if before.size != after.size:
         raise Fail(
             f"Before is {before.size[0]}x{before.size[1]} and after is {after.size[0]}x{after.size[1]}. Take both shots at the same viewport size and scale."
         )
-    marks = parse_marks(args)
+    marks = parse_marks(args, located)
     before, after = redacted(before, marks), redacted(after, marks)
-    box = crop_box(args.crop, marks, after.size, args.scale)
+    box = crop_box(args.crop, marks, after.size, args.scale, located)
     layout = args.layout or (
         "vertical"
         if (box[2] - box[0]) / (box[3] - box[1]) >= WIDE_TILE
@@ -710,7 +924,7 @@ def pair(args: argparse.Namespace) -> None:
     left, _ = frame(before, [], box, tile_width)
     right, placed = frame(after, marks, box, tile_width)
     beside = args.step_text == "beside"
-    right = draw(right, placed, display, beside)
+    right, spilled = draw(right, placed, display, beside)
     offset = (0, left.height + head + gap) if stacked else (left.width + gap, 0)
     sheet = Image.new(
         "RGB", (offset[0] + right.width, offset[1] + head + right.height), INK
@@ -725,7 +939,9 @@ def pair(args: argparse.Namespace) -> None:
             anchor="lm",
         )
         sheet.paste(tile, (x, y + head))
-    result = with_bar(sheet, legend(args.caption, placed, beside))
+    result = with_bar(
+        sheet, legend(args.caption, placed, beside) + [(None, text) for text in spilled]
+    )
     save_image(result, args.out)
     report(args.out, f"{result.width}x{result.height} {layout}", started)
 
@@ -849,18 +1065,19 @@ def compare(args: argparse.Namespace) -> None:
     started = time.perf_counter()
     if args.out.suffix != ".html":
         raise Fail(f"{args.out.name}: write a .html file.")
-    before, after = open_shot(args.before), open_shot(args.after)
+    (before, after), located = take(args, args.before, args.after)
     if before.size != after.size:
         raise Fail(
             f"Before is {before.size[0]}x{before.size[1]} and after is {after.size[0]}x{after.size[1]}. Take both shots at the same viewport size and scale."
         )
-    box = crop_box(args.crop, [], after.size, args.scale)
+    box = crop_box(args.crop, [], after.size, args.scale, located)
     before, after = before.crop(box), after.crop(box)
     share, regions = changes(before, after)
     if not regions:
-        raise Fail(
-            f"Before and after are identical: all {before.width * before.height:,} pixels match ({before.width}x{before.height}). The script writes no page. For a change with no visible effect, this line is the proof. If you expected a difference, check that the two shots come from different builds."
+        print(
+            f"Before and after are identical: all {before.width * before.height:,} pixels match ({before.width}x{before.height}). No page is written. For a change with no visible effect, this line is the proof. If you expected a difference, check that the two shots come from different builds."
         )
+        return
 
     def encoded(img: Image.Image) -> str:
         data = io.BytesIO()
@@ -896,6 +1113,67 @@ def compare(args: argparse.Namespace) -> None:
             else ""
         )
     )
+
+
+def capture(args: argparse.Namespace) -> None:
+    started = time.perf_counter()
+    if args.out.suffix != ".png":
+        raise Fail(f"{args.out.name}: write a .png. The shot stays untouched.")
+    args.scale = args.scale or PAGE_SCALE
+    shot, located = browse(args.url, args, [(spec, False) for spec in args.selector])
+    tmp = staging(args.out)
+    shot.save(tmp)
+    os.replace(tmp, args.out)
+    report(
+        args.out,
+        f"{args.size[0]}x{args.size[1]} CSS pixels at --scale {args.scale:g}",
+        started,
+    )
+    for spec, place in located.items():
+        print(f"{spec}: " + ",".join(f"{v:g}" for v in place[:4]))
+
+
+def sheet(args: argparse.Namespace) -> None:
+    started = time.perf_counter()
+    if args.out.suffix != ".png":
+        raise Fail(f"{args.out.name}: write a .png.")
+    count = len(args.images)
+    columns = args.columns or (count if count <= 3 else 2 if count == 4 else 3)
+    gap, head = 16, 30
+    cell = (SHEET_WIDTH - gap) // columns - gap
+    tiles = []
+    for path in args.images:
+        try:
+            tile = Image.open(path).convert("RGBA")
+        except UnidentifiedImageError:
+            raise Fail(f"{path} is not an image. Give a .png or a .webp.") from None
+        if tile.width > cell:
+            tile = tile.resize(
+                (cell, round(tile.height * cell / tile.width)), Image.Resampling.LANCZOS
+            )
+        tiles.append(tile)
+    rows = [tiles[i : i + columns] for i in range(0, count, columns)]
+    heights = [head + max(t.height for t in row) + gap for row in rows]
+    board = Image.new(
+        "RGB", (gap + columns * (cell + gap), gap + sum(heights)), SOFT_INK
+    )
+    for index, (path, tile) in enumerate(zip(args.images, tiles)):
+        x = gap + (index % columns) * (cell + gap)
+        y = gap + sum(heights[: index // columns])
+        name = Image.new("RGB", (cell, head), SOFT_INK)
+        ImageDraw.Draw(name).text(
+            (0, head / 2),
+            f"{index + 1}. {path.name}",
+            font=font(15),
+            fill=WHITE,
+            anchor="lm",
+        )
+        board.paste(name, (x, y))
+        board.paste(tile, (x, y + head), tile)
+    tmp = staging(args.out)
+    board.save(tmp, optimize=True)
+    os.replace(tmp, args.out)
+    report(args.out, f"{board.width}x{board.height}  {count} pictures", started)
 
 
 def run(cmd: list[str]) -> str:
@@ -1083,53 +1361,88 @@ def existing(text: str) -> Path:
     return Path(text)
 
 
+def address(text: str) -> Url:
+    if not re.match(r"(https?|file)://", text):
+        raise argparse.ArgumentTypeError(
+            f"{text} is not a URL. Start it with http://, https:// or file://"
+        )
+    return Url(text)
+
+
+def source(text: str) -> Url | Path:
+    return Url(text) if re.match(r"(https?|file)://", text) else existing(text)
+
+
+def page_size(text: str) -> tuple[int, int]:
+    found = re.fullmatch(r"(\d+)x(\d+)", text)
+    if not found or not int(found[1]) or not int(found[2]):
+        raise argparse.ArgumentTypeError(f"{text} is not a size. Write it as 1280x800")
+    return int(found[1]), int(found[2])
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(
         description="Make a picture or a clip that shows a change: annotated, cropped, and small enough to upload."
     )
     commands = parser.add_subparsers(required=True)
 
-    marks = argparse.ArgumentParser(add_help=False)
-    marks.add_argument("-o", "--out", type=output, required=True, help=".png or .webp")
-    marks.add_argument(
+    page = argparse.ArgumentParser(add_help=False)
+    page.add_argument(
         "--scale",
         type=positive,
-        default=1,
-        help="device pixel ratio of the shot: regions are in CSS pixels (default 1)",
+        help=f"device pixel ratio: regions are in CSS pixels. Default: 1 for a shot file, {PAGE_SCALE} for a URL",
     )
+    page.add_argument(
+        "--size",
+        type=page_size,
+        default=PAGE_SIZE,
+        metavar="WxH",
+        help=f"viewport of a URL shot in CSS pixels (default {PAGE_SIZE[0]}x{PAGE_SIZE[1]})",
+    )
+    page.add_argument(
+        "--wait-for",
+        metavar="SELECTOR",
+        help="take a URL shot only after this element is on the page",
+    )
+    page.add_argument(
+        "--dark", action="store_true", help="a URL shot in the page's dark mode"
+    )
+
+    marks = argparse.ArgumentParser(add_help=False, parents=[page])
+    marks.add_argument("-o", "--out", type=output, required=True, help=".png or .webp")
     marks.add_argument(
         "--box",
         action="append",
         default=[],
-        metavar="X,Y,W,H[:LABEL]",
+        metavar="REGION[:LABEL]",
         help="outline one element",
     )
     marks.add_argument(
         "--arrow",
         action="append",
         default=[],
-        metavar="X,Y:LABEL",
+        metavar="POINT:LABEL",
         help="point at a detail that a box would hide",
     )
     marks.add_argument(
         "--step",
         action="append",
         default=[],
-        metavar="X,Y,W,H:LABEL",
+        metavar="REGION:LABEL",
         help="numbered outline, in the order given",
     )
     marks.add_argument(
         "--spotlight",
         action="append",
         default=[],
-        metavar="X,Y,W,H[:LABEL]",
+        metavar="REGION[:LABEL]",
         help="dim all but this region",
     )
     marks.add_argument(
         "--redact",
         action="append",
         default=[],
-        metavar="X,Y,W,H",
+        metavar="REGION",
         help="cover private data",
     )
     marks.add_argument(
@@ -1146,7 +1459,7 @@ def main() -> None:
     )
     marks.add_argument(
         "--crop",
-        metavar="X,Y,W,H|marks",
+        metavar="REGION|marks",
         help="cut to a region, or to the marks plus a margin",
     )
     marks.add_argument(
@@ -1156,12 +1469,17 @@ def main() -> None:
         help="largest output width in pixels (default 1600)",
     )
 
-    p = commands.add_parser("still", parents=[marks], help="annotate one screenshot")
-    p.add_argument("image", type=existing)
+    p = commands.add_parser(
+        "still",
+        parents=[marks],
+        help="annotate one screenshot",
+        epilog="REGION is X,Y,W,H in CSS pixels. When the shot is a URL, it is also a CSS selector.",
+    )
+    p.add_argument("image", type=source, metavar="SHOT|URL")
     p.add_argument(
         "--frame",
         choices=("shadow", "mac", "none"),
-        help="backdrop, padding and a shadow around the shot; mac adds a title bar. Default: shadow for a whole window, none with --crop",
+        help="backdrop, padding and a shadow around the shot; mac adds a title bar. Default: mac for a whole window, none with --crop",
     )
     p.add_argument(
         "--backdrop",
@@ -1175,9 +1493,10 @@ def main() -> None:
         "pair",
         parents=[marks],
         help="before and after in one image; marks go on the after side",
+        epilog="REGION is X,Y,W,H in CSS pixels. When AFTER is a URL, it is also a CSS selector.",
     )
-    p.add_argument("before", type=existing)
-    p.add_argument("after", type=existing)
+    p.add_argument("before", type=source, metavar="BEFORE")
+    p.add_argument("after", type=source, metavar="AFTER")
     p.add_argument(
         "--layout",
         choices=("horizontal", "vertical"),
@@ -1187,21 +1506,16 @@ def main() -> None:
 
     p = commands.add_parser(
         "compare",
+        parents=[page],
         help="before and after in one self-contained .html page: slider, side by side, fade, and a pixel difference view",
     )
-    p.add_argument("before", type=existing)
-    p.add_argument("after", type=existing)
+    p.add_argument("before", type=source, metavar="BEFORE")
+    p.add_argument("after", type=source, metavar="AFTER")
     p.add_argument("-o", "--out", type=output, required=True, help=".html")
     p.add_argument(
-        "--scale",
-        type=positive,
-        default=1,
-        help="device pixel ratio of the shots (default 1)",
-    )
-    p.add_argument(
         "--crop",
-        metavar="X,Y,W,H",
-        help="cut both shots to one region, in CSS pixels",
+        metavar="REGION",
+        help="cut both shots to one region: X,Y,W,H in CSS pixels, or a CSS selector when AFTER is a URL",
     )
     p.add_argument("--title", default="Before and after", help="heading of the page")
     p.add_argument("--caption", help="one sentence that states the change")
@@ -1210,6 +1524,34 @@ def main() -> None:
     )
     p.add_argument("--after-label", default="After", help="for example: After, 5d6e7f8")
     p.set_defaults(run=compare)
+
+    p = commands.add_parser(
+        "capture",
+        parents=[page],
+        help="take a shot of a URL with Chrome, and print the region of each selector",
+    )
+    p.add_argument("url", type=address, metavar="URL")
+    p.add_argument("-o", "--out", type=output, required=True, help=".png")
+    p.add_argument(
+        "--selector",
+        action="append",
+        default=[],
+        help="print this element's region as X,Y,W,H",
+    )
+    p.set_defaults(run=capture)
+
+    p = commands.add_parser(
+        "sheet",
+        help="put several pictures in one, each with its file name, to check them in one look",
+    )
+    p.add_argument("images", type=existing, nargs="+", metavar="PICTURE")
+    p.add_argument("-o", "--out", type=output, required=True, help=".png")
+    p.add_argument(
+        "--columns",
+        type=lambda text: round(positive(text)),
+        help="default: one row up to three pictures, then rows of two or three",
+    )
+    p.set_defaults(run=sheet)
 
     p = commands.add_parser(
         "clip",

@@ -15,6 +15,7 @@ from PIL import Image, ImageChops
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "shot.py"
 WHITE, RED, BLUE = (255, 255, 255), (220, 30, 30), (30, 60, 220)
+GREEN, BLACK = (20, 160, 60), (0, 0, 0)
 
 
 def colors(image: Image.Image) -> set:
@@ -123,6 +124,20 @@ class Still(ShotCase):
             drawn = ImageChops.difference(result.convert("RGB"), plain).getbbox()
         self.assertIsNotNone(drawn)
 
+    def test_a_label_with_no_free_side_goes_under_the_picture(self) -> None:
+        shot = self.shot("shot.png", {(100, 100, 200, 60): BLUE})
+        result = self.made(
+            "still",
+            shot,
+            "--crop",
+            "100,100,200,60",
+            "--box",
+            "100,100,200,60:Now blue",
+        )
+        self.assertEqual(result.width, 200)
+        self.assertGreater(result.height, 60)
+        self.assertEqual(colors(result.crop((10, 10, 190, 50))), {BLUE})
+
     def test_step_text_goes_below_the_picture_or_beside_the_number(self) -> None:
         shot = self.shot("shot.png", {(150, 120, 100, 40): BLUE})
         step = ("--frame", "none", "--step", "150,120,100,40:Look here")
@@ -138,6 +153,16 @@ class Still(ShotCase):
         self.assertGreater(whole.width, 400)
         self.assertGreater(whole.height, 300)
         self.assertEqual(cropped.size, (200, 100))
+
+    def test_a_whole_window_gets_the_mac_frame_unless_another_is_named(self) -> None:
+        shot = self.shot("shot.png", {(150, 120, 100, 40): BLUE})
+        default = self.made("still", shot)
+        self.assertEqual(
+            default.tobytes(), self.made("still", shot, "--frame", "mac").tobytes()
+        )
+        self.assertLess(
+            self.made("still", shot, "--frame", "shadow").height, default.height
+        )
 
     def test_a_clear_backdrop_is_transparent_around_the_window(self) -> None:
         shot = self.shot("shot.png", {})
@@ -201,10 +226,14 @@ class Compare(ShotCase):
         self.assertNotIn("<script", page)
         self.assertIn('type="range"', page)
 
-    def test_identical_shots_write_no_page(self) -> None:
+    def test_identical_shots_report_the_match_and_write_no_page(self) -> None:
         before = self.shot("before.png", {(120, 80, 60, 40): BLUE})
         after = self.shot("after.png", {(120, 80, 60, 40): BLUE})
-        self.refused(self.dir / "compare.html", "compare", before, after)
+        out = self.dir / "compare.html"
+        done = self.run_shot("compare", before, after, "-o", out)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertIn("all 120,000 pixels match", done.stdout)
+        self.assertFalse(out.exists())
 
 
 class Clip(ShotCase):
@@ -310,6 +339,97 @@ class Captions(ShotCase):
         for sheet in sheets:
             self.assertTrue(sheet.is_file())
             self.assertEqual(sheet.parent.resolve(), self.dir.resolve())
+
+
+PAGE = """<!doctype html>
+<style>
+  body { margin: 0; background: rgb(255, 255, 255) }
+  @media (prefers-color-scheme: dark) { body { background: rgb(0, 0, 0) } }
+  div { position: absolute; background: rgb(30, 60, 220) }
+  #target { left: 40px; top: 60px; width: 200px; height: 100px }
+  #late { left: 300px; top: 200px; width: 50px; height: 50px }
+</style>
+<div id="target"></div>
+<script>
+  setTimeout(() => document.body.insertAdjacentHTML("beforeend", '<div id="late"></div>'), 300)
+</script>
+"""
+
+
+class Capture(ShotCase):
+    def setUp(self) -> None:
+        super().setUp()
+        page = self.dir / "page.html"
+        page.write_text(PAGE)
+        self.url = page.resolve().as_uri()
+        self.raw = self.dir / "raw.png"
+        self.taken = self.run_shot(
+            "capture", self.url, "-o", self.raw, "--selector", "#target"
+        )
+        if "No Chrome" in self.taken.stderr:
+            self.skipTest("no Chrome on this machine")
+
+    def test_capture_takes_the_page_and_prints_where_an_element_is(self) -> None:
+        self.assertEqual(self.taken.returncode, 0, self.taken.stderr)
+        self.assertIn("#target: 40,60,200,100", self.taken.stdout)
+        with Image.open(self.raw) as shot:
+            self.assertEqual(shot.size, (2560, 1600))
+            self.assertEqual(shot.getpixel((280, 220)), BLUE)
+            self.assertEqual(shot.getpixel((20, 20)), WHITE)
+
+    def test_a_selector_marks_the_same_place_as_its_region(self) -> None:
+        look = ("--frame", "none", "--crop", "marks")
+        by_selector = self.made("still", self.url, *look, "--box", "#target:Now: blue")
+        by_region = self.made(
+            "still", self.raw, "--scale", 2, *look, "--box", "40,60,200,100:Now: blue"
+        )
+        self.assertEqual(by_selector.tobytes(), by_region.tobytes())
+
+    def test_a_selector_crop_keeps_a_margin_around_the_element(self) -> None:
+        result = self.made("still", self.url, "--crop", "#target")
+        self.assertEqual(result.size, (2 * (200 + 2 * 24), 2 * (100 + 2 * 24)))
+        self.assertEqual(result.getpixel((10, 10)), WHITE)
+        self.assertEqual(result.getpixel((result.width // 2, result.height // 2)), BLUE)
+
+    def test_wait_for_holds_the_shot_until_the_element_is_there(self) -> None:
+        out = self.dir / "late.png"
+        done = self.run_shot(
+            "capture", self.url, "-o", out, "--wait-for", "#late", "--selector", "#late"
+        )
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertIn("#late: 300,200,50,50", done.stdout)
+
+    def test_dark_takes_the_page_in_its_dark_mode(self) -> None:
+        out = self.dir / "dark.png"
+        done = self.run_shot("capture", self.url, "-o", out, "--dark")
+        self.assertEqual(done.returncode, 0, done.stderr)
+        with Image.open(out) as shot:
+            self.assertEqual(shot.getpixel((20, 20)), BLACK)
+
+    def test_a_selector_that_finds_nothing_stops_with_an_error(self) -> None:
+        out = self.dir / "out.png"
+        for name, shot in {
+            "no such element": self.url,
+            "a shot file": self.raw,
+        }.items():
+            with self.subTest(name):
+                self.refused(out, "still", shot, "--box", "#missing:Label")
+
+
+class Sheet(ShotCase):
+    def test_a_sheet_holds_each_picture_in_the_order_given(self) -> None:
+        pictures = [
+            self.shot(f"{name}.png", {(0, 0, 400, 300): color})
+            for name, color in (("one", RED), ("two", BLUE), ("three", GREEN))
+        ]
+        out = self.dir / "sheet.png"
+        done = self.run_shot("sheet", *pictures, "-o", out)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        with Image.open(out) as sheet:
+            board = sheet.convert("RGB")
+        row = [board.getpixel((x, board.height // 2)) for x in range(board.width)]
+        self.assertLess(row.index(RED), row.index(BLUE))
+        self.assertLess(row.index(BLUE), row.index(GREEN))
 
 
 if __name__ == "__main__":

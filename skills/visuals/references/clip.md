@@ -1,6 +1,7 @@
 # Record a flow and cut a clip
 
-`clip` turns a raw recording into a short file: it cuts the still moments, holds the last frame, adds captions, and encodes it small.
+`clip` turns a raw recording into a short file: it cuts the still moments, holds the last frame, adds captions, and encodes it small. `shot` stands for
+`uv run <visuals-skill-dir>/scripts/shot.py`, written in full in each call. The recording comes from your own browser or simulator tool.
 
 ## Record
 
@@ -16,7 +17,7 @@
 ## Cut
 
 ```sh
-uv run <visuals-skill-dir>/scripts/shot.py clip recording.mp4 -o clip.mp4 \
+shot clip recording.mp4 -o clip.mp4 \
   --caption "0-2.5:Click Upgrade" --caption "2.5-6:Confirm" --caption "6-20:The plan is Pro, with no reload"
 ```
 
