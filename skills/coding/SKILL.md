@@ -6,13 +6,15 @@ description: >
 license: MIT
 metadata:
   author: sherifabdlnaby
-  version: "0.12.0"
+  version: "0.12.1"
 ---
 
 
 # coding
 
 The rules below are all you need when writing or changing code. Do not open any other file in this skill during normal coding.
+
+**UI work also loads the ui skill**, when it is installed, before the first edit to anything a person sees or clicks: a component, a style, a string on screen. This page has no UI rules.
 
 ## How rules work
 
