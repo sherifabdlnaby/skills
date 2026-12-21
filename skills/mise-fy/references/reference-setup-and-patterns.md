@@ -47,7 +47,8 @@ to fix it. These are the slow checks: they may take seconds and use the network.
 with no checks it passes, so keep the call. Check and instruct only: what a script can fix is a setup step. `[doctor.checks]` has no warning level and no groups: a check that every `dev` needs is
 a fast `doctor:<name>` task ([`dev.md`](dev.md#the-doctor-checks)).
 
-- **Docker is two checks:** the engine (`docker info`) and the Compose plugin (`docker compose version`), the second with `depends` on the first, as in [the asset](../assets/mise.toml).
+- **Docker is the engine check** (`docker info`) for any container daemon. A repo with a compose daemon adds the Compose plugin check (`docker compose version`), with `depends` on the
+  first, as in [the asset](../assets/mise.toml); an image daemon does not need the plugin.
 
 - **Raw commands** (`docker info`, `nc -z host port`, `uname`), not mise tools: a missing tool downloads before the fail-fast, and project deps don't exist yet.
 - **Chain with `depends`** (Compose needs the engine) so a blocked check doesn't fail twice with a misleading hint.
@@ -86,8 +87,9 @@ Each app folder has its own `mise.toml`, for its tools, tasks and setup stamp; t
   every shared task as its own, run with that folder as the project.
 - **`mise run setup` works at the root and in an app folder.** The root's step list is the task `setup:root`; the root's `setup` depends on it and on `//apps/*:setup`, so it sets up the repo and
   every app. The README gives that one command.
-- **Each app has its own `setup_version` and stamp.** Its `setup` depends on `//:setup:root` and ends with `setup:stamp`. Its `dev` is a task in its own `mise.toml`: it depends on its own `doctor`
-  and on `//:doctor:setup`, then runs its `dev:setup` and starts its service by name. So a raised version at the root or in the app stops that app's `dev`, and another app's does not.
+- **Each app has its own `setup_version` and stamp.** Its `setup` depends on `//:setup:root`, runs `mise doctor project` after its steps, and ends with `setup:stamp`. Its `dev` is a task in its own
+  `mise.toml`: it depends on its own `doctor` and on `//:doctor:setup`, then runs its `dev:setup` and starts its service by name. So a raised version at the root or in the app stops that app's `dev`,
+  and another app's does not.
 - **`mise run dev` at the root starts every service, so a root `doctor:apps` task depends on `//apps/*:doctor:setup`:** it stops while an app is not set up.
 - **Every service is in the root `mise.toml`, each with its own name** (`billing`, `billing-worker`), under the repo's one namespace: `https://billing.acme-app.localhost:8443`. A namespace or a
   `[daemons]` block in an app folder gives addresses that answer 404, or a second app that does not start ([`dev/upstream.md`](dev/upstream.md)).
