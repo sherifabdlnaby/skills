@@ -32,7 +32,7 @@ hk = "2"
 
 # ── 📏 vars ───────────────────────────────────────────────────────────────────────────────────────────────────────────
 [vars]
-setup_version = "2" # increment when setup steps change / users must re-run setup
+setup_version = "3" # increment when setup steps change / users must re-run setup
 
 # ── ▶️ tasks ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 # The tasks that are the same in every repo are in .config/mise/tasks/shared.toml: dev, dev:down, dev:logs, dev:reset,
