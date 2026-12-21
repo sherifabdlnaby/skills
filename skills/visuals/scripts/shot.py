@@ -38,7 +38,7 @@ INK = (17, 19, 24)
 WHITE = (255, 255, 255)
 MUTED = (155, 161, 166)
 DIM = (10, 13, 20, 158)
-REDACTED = (28, 32, 36, 255)
+REDACTED = (28, 32, 36)
 NEUTRAL = (125, 133, 144)
 SOFT_INK = (28, 32, 36)
 RING = (128, 134, 144, 110)
@@ -517,11 +517,6 @@ def draw(
                 outlines[id(m)], radius=10 * z, outline=WHITE, width=round(2 * z)
             )
     for m in marks:
-        if m.kind == "redact":
-            d.rectangle(
-                (m.rect[0] - z, m.rect[1] - z, m.rect[2] + z, m.rect[3] + z),
-                fill=REDACTED,
-            )
         if m.kind in ("box", "step"):
             d.rounded_rectangle(
                 outlines[id(m)], radius=8 * z, outline=ACCENT, width=round(3 * z)
@@ -627,6 +622,18 @@ def report(out: Path, detail: str, started: float) -> None:
     )
 
 
+def redacted(img: Image.Image, marks: list[Mark]) -> Image.Image:
+    covered = img.copy()
+    for mark in marks:
+        if mark.kind == "redact":
+            x0, y0, x1, y1 = mark.rect
+            ImageDraw.Draw(covered).rectangle(
+                (math.floor(x0), math.floor(y0), math.ceil(x1), math.ceil(y1)),
+                fill=REDACTED,
+            )
+    return covered
+
+
 def open_shot(path: Path) -> Image.Image:
     try:
         return Image.open(path).convert("RGB")
@@ -636,8 +643,8 @@ def open_shot(path: Path) -> Image.Image:
 
 def still(args: argparse.Namespace) -> None:
     started = time.perf_counter()
-    img = open_shot(args.image)
     marks = parse_marks(args)
+    img = redacted(open_shot(args.image), marks)
     style = args.frame or ("none" if args.crop else "shadow")
     box = crop_box(args.crop, marks, img.size, args.scale)
     tile, placed = frame(
@@ -680,6 +687,7 @@ def pair(args: argparse.Namespace) -> None:
             f"Before is {before.size[0]}x{before.size[1]} and after is {after.size[0]}x{after.size[1]}. Take both shots at the same viewport size and scale."
         )
     marks = parse_marks(args)
+    before, after = redacted(before, marks), redacted(after, marks)
     box = crop_box(args.crop, marks, after.size, args.scale)
     layout = args.layout or (
         "vertical"
@@ -942,7 +950,7 @@ def clip(args: argparse.Namespace) -> None:
         bar = even(40 * u) if captions else 0
         inputs = ["-i", str(args.recording)]
         cut = not args.keep_pauses
-        graph = f"[0:v]fps=30,{'mpdecimate,' if cut else ''}scale={width}:{height}:flags=lanczos,pad={width}:{height + bar}:0:0:color=0x111318[v0]"
+        graph = f"[0:v]fps=30,scale={width}:{height}:flags=lanczos,pad={width}:{height + bar}:0:0:color=0x111318[v0]"
         for i, (start, end, text) in enumerate(captions):
             strip = Image.new("RGB", (width, bar), INK)
             d = ImageDraw.Draw(strip)
@@ -970,7 +978,7 @@ def clip(args: argparse.Namespace) -> None:
             graph += f";[v{i}][{i + 1}:v]overlay=0:{height}:enable='between(t,{start},{end})'[v{i + 1}]"
         graph += f";[v{len(captions)}]"
         if cut:
-            graph += f"setpts='if(isnan(PREV_OUTPTS),0,PREV_OUTPTS+min(PTS-PREV_INPTS,{PAUSE_KEPT}/TB))',fps=30,"
+            graph += f"mpdecimate,setpts='if(isnan(PREV_OUTPTS),0,PREV_OUTPTS+min(PTS-PREV_INPTS,{PAUSE_KEPT}/TB))',fps=30,"
         graph += f"tpad=stop_mode=clone:stop_duration={LAST_FRAME_HOLD}"
 
         made = work / ("clip" + args.out.suffix)
@@ -1008,7 +1016,9 @@ def clip(args: argparse.Namespace) -> None:
         shutil.move(made, tmp_out)
         os.replace(tmp_out, args.out)
         columns, rows = CHECK_FRAMES
-        sheet = Path(tempfile.gettempdir()) / f"{args.out.name}.check.png"
+        handle, name = tempfile.mkstemp(prefix=f"{args.out.name}.", suffix=".check.png")
+        os.close(handle)
+        sheet = Path(name)
         run(
             [
                 ffmpeg,

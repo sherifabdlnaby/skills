@@ -27,7 +27,7 @@ Repeat a flag for more marks.
 | `--arrow X,Y:LABEL`           | An arrow to a point, from its label.                                                                    |
 | `--step X,Y,W,H:LABEL`        | A numbered outline, numbered in the order given.                                                        |
 | `--spotlight X,Y,W,H[:LABEL]` | Dims everything but the region.                                                                         |
-| `--redact X,Y,W,H`            | A solid block over private data.                                                                        |
+| `--redact X,Y,W,H`            | A solid block over private data. On a pair it covers both sides.                                        |
 | `--caption TEXT`              | One line under the picture.                                                                             |
 | `--step-text below\|beside`   | Step text in a legend under the picture (default), or beside each number on the picture.                |
 | `--accent COLOR`              | The color of the marks, red by default. Change it when the subject itself is red: `--accent "#2563eb"`. |

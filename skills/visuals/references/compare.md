@@ -48,5 +48,6 @@ Marks go on the after side. Flags: [`shot-flags.md`](shot-flags.md#pair-layout).
 A pull request artifact shows the page in the Artifacts tab of the PR. Load the **gh-pr-artifact** skill for the command and its approval rules.
 
 - **Publish under one stable name** (`Before and after`), again after each push: the same name replaces the last version, and GitHub ties each version to its commit.
+- **Pass the commit of the after shot** as `--commit <full SHA>`, on a retry too. Without it GitHub ties the page to the head at the time of the publish, which can be newer than the shots.
 - **The tab is a preview that each reader turns on.** Keep one `pair` picture in the PR body for a reader who has it off.
 - **An `.html` artifact takes no attachments,** which is why the page carries its images inside.

@@ -3,8 +3,8 @@
 What each skill costs an agent's context window. The [project README](../README.md) says what each one does.
 
 <p>
-  <img src="https://img.shields.io/badge/All%20SKILL.md-43%2C314%20tokens-2f80ed?style=flat-square" alt="All SKILL.md: 43,314 tokens" />
-  <img src="https://img.shields.io/badge/All%20Markdown-145%2C934%20tokens-2ea44f?style=flat-square" alt="All Markdown: 145,934 tokens" />
+  <img src="https://img.shields.io/badge/All%20SKILL.md-43%2C339%20tokens-2f80ed?style=flat-square" alt="All SKILL.md: 43,339 tokens" />
+  <img src="https://img.shields.io/badge/All%20Markdown-146%2C047%20tokens-2ea44f?style=flat-square" alt="All Markdown: 146,047 tokens" />
 </p>
 
 Token estimates use tiktoken's `o200k_base` encoding. `SKILL.md` is the entry prompt; the total adds every
@@ -37,7 +37,7 @@ than read, so they are left out.
 | [`variants/watch-pr`](variants/watch-pr/)                   |    `613` |    `613` |
 | [`variants/watch-pr-ci`](variants/watch-pr-ci/)             |    `250` |    `250` |
 | [`variants/watch-pr-comments`](variants/watch-pr-comments/) |    `246` |    `246` |
-| [`visuals`](visuals/)                                       |  `2,387` |  `5,605` |
+| [`visuals`](visuals/)                                       |  `2,412` |  `5,718` |
 | [`wait-what`](wait-what/)                                   |    `186` |    `186` |
 | [`vendor/`](vendor/README.md) (10 skills)                   | `18,197` | `40,289` |
 
@@ -125,8 +125,8 @@ than read, so they are left out.
 | `variants/watch-pr`          | [`SKILL.md`](variants/watch-pr/SKILL.md)                                                           |   `613` |
 | `variants/watch-pr-ci`       | [`SKILL.md`](variants/watch-pr-ci/SKILL.md)                                                        |   `250` |
 | `variants/watch-pr-comments` | [`SKILL.md`](variants/watch-pr-comments/SKILL.md)                                                  |   `246` |
-| `visuals`                    | [`SKILL.md`](visuals/SKILL.md)                                                                     | `2,387` |
-| `visuals`                    | [`references/clip.md`](visuals/references/clip.md)                                                 |   `807` |
-| `visuals`                    | [`references/compare.md`](visuals/references/compare.md)                                           |   `800` |
-| `visuals`                    | [`references/shot-flags.md`](visuals/references/shot-flags.md)                                     | `1,611` |
+| `visuals`                    | [`SKILL.md`](visuals/SKILL.md)                                                                     | `2,412` |
+| `visuals`                    | [`references/clip.md`](visuals/references/clip.md)                                                 |   `838` |
+| `visuals`                    | [`references/compare.md`](visuals/references/compare.md)                                           |   `849` |
+| `visuals`                    | [`references/shot-flags.md`](visuals/references/shot-flags.md)                                     | `1,619` |
 | `wait-what`                  | [`SKILL.md`](wait-what/SKILL.md)                                                                   |   `186` |

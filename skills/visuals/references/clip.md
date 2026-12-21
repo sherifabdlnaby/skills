@@ -22,7 +22,7 @@ uv run <visuals-skill-dir>/scripts/shot.py clip recording.mp4 -o clip.mp4 \
 
 ```text
 clip.mp4  1280x856  4.4 s (recording: 6.9 s)  39 KB  350 ms
-check sheet, 6 frames in order: /tmp/clip.mp4.check.png
+check sheet, 6 frames in order: /tmp/clip.mp4.k3x9v2.check.png
 ```
 
 | Flag                       | Does                                                                                                                               |
@@ -35,6 +35,7 @@ check sheet, 6 frames in order: /tmp/clip.mp4.check.png
 - **`.mp4` for a PR description** and for an artifact: the smallest file and the sharpest picture.
 - **`.gif` only where a video does not play:** a table cell, a README, chat. Add `--crisp` when its text must be sharp.
 - **A caption time past the end is fine:** the last caption stays through the held frame.
+- **A caption over a still stretch keeps a short pause of its own,** so each caption shows in the clip.
 
 ## Over the target
 

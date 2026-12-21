@@ -104,7 +104,8 @@ shot clip recording.mp4 -o clip.mp4 --caption "0-2.5:Click Upgrade" --caption "2
 - **A PR description:** the **git** skill owns the upload and the place in the body. Motion in a PR description is an `.mp4`. A `.gif` is for where a video does not play: a table cell, a README, chat.
 - **More than the PR body takes** (every pair, a slider page, a long clip): a pull request artifact, with the **gh-pr-artifact** skill. The Artifacts tab is a preview that each reader turns on, so
   the one picture that carries the point stays in the PR body.
-- **A README or docs page:** readers see it on a light and on a dark page. Use `--backdrop clear`, and look at the file on white and on a dark color before you use it. GitHub shows `.png` and `.webp`.
+- **A README or docs page:** readers see it on a light and on a dark page. For a framed `still`, use `--backdrop clear`, and look at the file on white and on a dark color before you use it. A `pair`
+  and a `clip` have no backdrop and take no such flag. GitHub shows `.png` and `.webp`.
 - **Never commit an output file** to show it in a PR.
 
 ## On failure
