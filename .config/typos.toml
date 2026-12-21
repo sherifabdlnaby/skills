@@ -23,7 +23,7 @@ extend-ignore-re = [
 [default.extend-words]
 # crate = "crate"
 Sherif = "Sherif"   # the maintainer's name, not a misspelling of "Sheriff"
-arbitre = "arbitre" # GitHub Actions linter (jactionlint v3 rename), not "arbiter"
+arbitre = "arbitre" # GitHub Actions linter, not "arbiter"
 gost = "gost"       # the GO Simple Tunnel binary (github.com/go-gost/gost)
 
 # Accept specific identifiers (variable / function names) verbatim.

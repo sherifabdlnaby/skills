@@ -1,6 +1,6 @@
 # Minimum `mise` version. If not matched, mise guides the user to update.
 # -> Bump when relying on a newly introduced setting.
-min_version = "2026.12.14" # oldest mise that supports everything in this file and .config/mise/tasks/shared.toml; 2026.12.14+ accepts arbitre 3 on a machine that had jactionlint
+min_version = "2026.12.14" # oldest mise that supports everything in this file and .config/mise/tasks/shared.toml
 
 # ── 🛠️ tools ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 [tools]
@@ -198,7 +198,7 @@ depends = ["doctor"]
 run = 'echo "✅ Set up. This repo runs no local services."'
 
 # ── 🧩 daemons (local services) ───────────────────────────────────────────────────────────────────────────────────────
-# No local services. A local service is one [daemons.<name>] block; the dev:* tasks in shared.toml start and stop it.
+# None: this repo runs no local services.
 
 # ── 🪝 hooks ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 [hooks]

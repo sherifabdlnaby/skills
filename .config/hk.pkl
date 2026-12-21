@@ -46,12 +46,7 @@ local commitGates: Mapping<String, Step> = new Mapping<String, Step> {
     check = "pkl eval --external-module-reader 'hk=hk read' {{files}} >/dev/null"
   } // pkl validate; plain `pkl` can't resolve hk:/ imports
   ["rumdl"] = Builtins.rumdl // markdown lint + format; table cell-alignment — .config/rumdl.toml, discovered natively
-  // the repo's shell style: 2-space indent, indented case arms (shfmt's default is tabs)
-  ["shfmt"] = (Builtins.shfmt) {
-    check_list_files = withFlag(Builtins.shfmt.check_list_files, "shfmt", "-i 2 -ci")
-    check_diff = withFlag(Builtins.shfmt.check_diff, "shfmt", "-i 2 -ci")
-    fix = withFlag(Builtins.shfmt.fix, "shfmt", "-i 2 -ci")
-  }
+  ["shfmt"] = Builtins.shfmt // shell format; indent in .editorconfig
   ["taplo"] = Builtins.taplo // TOML lint + format (no config file; nothing to route)
   ["ryl"] = Builtins.ryl // YAML structure only — .config/ryl.toml, discovered natively
   ["mise"] = Builtins.mise // validate mise.toml
@@ -121,6 +116,9 @@ local pushGates: Mapping<String, Step> = new Mapping<String, Step> {
 
 exclude = commonIgnores
 
+// pre-commit fix steps run in parallel: re-run a check whose file a later fixer rewrote.
+recheck_after_fix = true
+
 // Test gates: tests are not lint, so they stay out of `check`; pre-push and CI run them.
 local testGates: Mapping<String, Step> = new Mapping<String, Step> {
   ["test"] {
@@ -151,12 +149,18 @@ hooks {
     steps = commitGates
   }
 
-  // `git push` — push gates only (every commit already passed the commit gates), plus the tests.
-  // Best-effort locally (`--no-verify` skips); CI runs `check` and `test` as the authoritative gate.
+  // `git push`: push gates and tests (every commit already passed the commit gates). Best-effort
+  // locally (`--no-verify` skips); CI is the authoritative gate.
   ["pre-push"] {
     steps {
       ...pushGates
       ...testGates
+      // Scan pushed commit history to catch a secret a later commit removed (requires a ref range,
+      // so `check` keeps the file scan).
+      ["betterleaks-commits"] = (Builtins.betterleaks) {
+        scan = "commits"
+        config = ".config/betterleaks.toml"
+      }
     }
   }
 
