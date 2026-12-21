@@ -41,8 +41,8 @@ Key terms used below:
 
 Load the **ai-disclosure** skill first; its line opens the body.
 
-- **Open what needs the reader, fold what informs the reader.** Problem, visuals, changes, surfaces, and scope fence stay open; verification details, human decisions, agent decisions, and tall
-  overflow visuals fold.
+- **Open what needs the reader, fold what informs the reader.** The Human Note, problem, visuals, changes, and `Links` stay open; every other part folds. A fold that holds something the reader must
+  not miss says so in its summary: `<summary>🚧 Not in this change (⚠️ <the point in a few words>)</summary>`.
 - **Every PR has the seven marked parts**, a chore too. Drop an optional part (`Human Note`, `Breaking`, `Not in this change`, `Try it`, `More visuals`, `Links`) only when it has nothing to say.
 - **Orient once:** what this part of the project does, and each project term the reader needs, in a few plain words with a link to its code, doc or ticket.
 - **Claim only what has a source.** A motive, a problem, an impact, and a statement of what people or agents do today each need a source you can name: the user's words in the session, a ticket, a
@@ -62,7 +62,7 @@ No repo template? Fill this. Replace every `<...>` placeholder and instruction c
 seven `<!-- pr:x -->` markers (or a reasoned `pr:no-*` opt-out for `surfaces` / `visuals`) survive into the body.
 
 ```markdown
-<!-- AI disclosure: the right-aligned line from the ai-disclosure skill, first -->
+<!-- AI disclosure: the right-aligned line from the ai-disclosure skill, first, with no `<br>` under it: a heading follows -->
 
 ### 🧍🏻 Human Note
 
@@ -102,14 +102,18 @@ _<sub>Copied verbatim from the author's input.</sub>_
 
 ---
 
-### Surfaces <!-- pr:surfaces -->
+<details><summary>🧩 Surfaces</summary> <!-- pr:surfaces -->
 
 - **<Surface A>:** done (<brief>)
 - **<Surface B>:** <concrete reason untouched, never bare "N/A" or "follow-up">
 
-### Not in this change <!-- optional: 1 to 3 bullets when scope boundaries matter -->
+</details>
+
+<details><summary>🚧 Not in this change</summary> <!-- optional: 1 to 3 bullets when scope boundaries matter -->
 
 - <Adjacent thing intentionally left alone>: <reason>.
+
+</details>
 
 <details><summary>✅ Verification</summary> <!-- pr:verification -->
 
@@ -150,9 +154,9 @@ _<sub>Copied verbatim from the author's input.</sub>_
 - **Problem:** orient once in 2 to 3 short sentences: what this area does, what is broken or missing, its impact, and root cause when non-obvious. Each needs its source. A change the user asked for
   states the request, and its reason only when they gave one.
 - **Changes:** open with one sentence naming what changed and the outcome, then group bullets by product area (never a code layer). End with `---`.
-- **Surfaces:** for multi-surface repos (clients, adapters, platforms, entry points), list each surface as `done` or give the real reason it was untouched (never bare `N/A` or `follow-up`). On a
-  single-surface repo or change, omit the section and write `<!-- pr:no-surfaces: <reason> -->`.
-- **Not in this change:** 1 to 3 open bullets fencing off adjacent bugs, follow-ups, or deliberate omissions so reviewers do not ask why they were skipped.
+- **Surfaces:** folded under `🧩 Surfaces`. For multi-surface repos (clients, adapters, platforms, entry points), list each surface as `done` or give the real reason it was untouched (never bare
+  `N/A` or `follow-up`). On a single-surface repo or change, omit the fold and write `<!-- pr:no-surfaces: <reason> -->`.
+- **Not in this change:** 1 to 3 bullets, folded under `🚧 Not in this change`, fencing off adjacent bugs, follow-ups, or deliberate omissions so reviewers do not ask why they were skipped.
 - **Verification:** required, folded under `✅ Verification`. Show observed before-vs-after proof pinned to `<base sha>` and `<head sha>` (screenshots, recordings, metrics, query plans, or a
   regression test that failed before the fix). Report what each run proves, not bare counts of tests, packages, or files. Declare `Tests kept:` (`none (<why>)` is fine when ephemeral proof is
   enough). Always state `Not verified:`, and if verification could not run at all, say so upfront and explain why.

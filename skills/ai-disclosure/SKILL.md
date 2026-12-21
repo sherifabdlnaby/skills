@@ -75,8 +75,9 @@ their plan, is 🤖. One tier per post.
 ## GitHub
 
 - **PR body, issue:** put the line first, on the right. Keep the blank lines inside the `div`, or
-  GitHub prints the `_`. Put `<br>` after `</div>` so GitHub leaves a blank line before an opening
-  paragraph (`div` has no bottom margin).
+  GitHub prints the `_`. Put `<br>` after `</div>` only when the post opens with a paragraph, so
+  GitHub leaves a blank line before it (`div` has no bottom margin). When the post opens with a
+  heading, leave the `<br>` out: the heading has its own space above.
 
   ```markdown
   <div align="right">
