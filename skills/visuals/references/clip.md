@@ -47,7 +47,11 @@ The script still writes the file. A short clip is the default, and a long one is
 
 ## Check it
 
-- **Open the check sheet** that `clip` prints: frames of the finished clip, in order, with their captions. Each step shows, each caption matches its frame, the last frame is the result, nothing
-  private shows.
+- **Open the check sheet** that `clip` prints: a sample of frames of the finished clip, in order, with their captions. Check that the first frame is the start, that the last frame is the result,
+  and that each caption in the sample matches its frame.
+- **The sheet is a sample, not the whole clip.** A short step can fall between two frames, and a clean sheet does not prove that nothing private is in the clip. Privacy comes from the recording:
+  fake data, never a real account. For a step that the sheet does not show, say that you did not see it, or record that step alone.
+- **One file, one sheet.** A second run to the same output path replaces the clip. Upload a clip only after you read the sheet that its own run printed, and give each take that you keep its own file
+  name.
 - **Caption only what the clip shows.** When the recording and your notes disagree, the recording is right: drop the caption, and say that the recording does not show that step.
 - **Record a rough take again.** Do not ship it.

@@ -94,8 +94,8 @@ shot clip recording.mp4 -o clip.mp4 --caption "0-2.5:Click Upgrade" --caption "2
 - **A whole window gets a frame** (padding, a shadow, a backdrop with contrast) and a cropped shot gets none. Both are defaults: `--frame` and `--backdrop` change them.
 - **Read the lines the script prints:** the file, its size, and what it chose. A `warning:` line means the script wrote the file and something is off: the file is over a target, or a label covers part
   of the picture. Follow its advice, or keep the file when the case needs it.
-- **Look at the output before you use it.** Open the image and check that no mark covers what it points at. For a clip, open the check sheet that `clip` prints: frames of the clip in order. Wrong?
-  Change the call and run it on the shot again.
+- **Look at the output before you use it.** Open the image and check that no mark covers what it points at. For a clip, open the check sheet that `clip` prints: a sample of its frames, in order.
+  Wrong? Change the call and run it on the shot again.
 - **Regions stay in the units of the shot** when you crop: `--crop` does not shift them.
 - **Write outputs to a temp folder,** not into the repo.
 

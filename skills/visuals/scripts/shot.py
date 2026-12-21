@@ -590,8 +590,12 @@ def warn(text: str) -> None:
     print(f"warning: {text}", file=sys.stderr)
 
 
+def staging(out: Path) -> Path:
+    return out.with_name(f"{out.stem}.{os.getpid()}.tmp{out.suffix}")
+
+
 def save_image(img: Image.Image, out: Path, gradient: bool = False) -> None:
-    tmp = out.with_name(out.stem + ".tmp" + out.suffix)
+    tmp = staging(out)
     if out.suffix == ".webp":
         img.save(tmp, lossless=True, method=4)
     elif out.suffix == ".png" and (gradient or img.mode == "RGBA"):
@@ -879,7 +883,7 @@ def compare(args: argparse.Namespace) -> None:
         after_label=html.escape(args.after_label),
         width=round(after.width / args.scale),
     )
-    tmp = args.out.with_name(args.out.stem + ".tmp" + args.out.suffix)
+    tmp = staging(args.out)
     tmp.write_text(page, encoding="utf-8")
     os.replace(tmp, args.out)
     report(args.out, f"{after.width}x{after.height}  {share:.1%} changed", started)
@@ -1012,9 +1016,6 @@ def clip(args: argparse.Namespace) -> None:
             )
 
         seconds = probe(made)[2]
-        tmp_out = args.out.with_name(args.out.stem + ".tmp" + args.out.suffix)
-        shutil.move(made, tmp_out)
-        os.replace(tmp_out, args.out)
         columns, rows = CHECK_FRAMES
         handle, name = tempfile.mkstemp(prefix=f"{args.out.name}.", suffix=".check.png")
         os.close(handle)
@@ -1026,7 +1027,7 @@ def clip(args: argparse.Namespace) -> None:
                 "error",
                 "-y",
                 "-i",
-                str(args.out),
+                str(made),
                 "-vf",
                 f"fps={columns * rows}/{seconds},scale=640:-2,tile={columns}x{rows}",
                 "-frames:v",
@@ -1034,6 +1035,9 @@ def clip(args: argparse.Namespace) -> None:
                 str(sheet),
             ]
         )
+        tmp_out = staging(args.out)
+        shutil.move(made, tmp_out)
+        os.replace(tmp_out, args.out)
     report(
         args.out,
         f"{width}x{height + bar}  {seconds:.1f} s (recording: {source_seconds:.1f} s)",

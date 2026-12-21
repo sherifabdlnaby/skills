@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import re
 import subprocess
 import sys
@@ -65,6 +66,7 @@ class ShotCase(unittest.TestCase):
             [sys.executable, str(SCRIPT), *map(str, args)],
             capture_output=True,
             text=True,
+            env={**os.environ, "TMPDIR": str(self.dir)},
         )
 
     def refused(self, out: Path, *args) -> None:
@@ -307,7 +309,7 @@ class Captions(ShotCase):
         self.assertNotEqual(sheets[0], sheets[1])
         for sheet in sheets:
             self.assertTrue(sheet.is_file())
-            sheet.unlink()
+            self.assertEqual(sheet.parent.resolve(), self.dir.resolve())
 
 
 if __name__ == "__main__":
