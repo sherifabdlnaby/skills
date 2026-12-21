@@ -21,7 +21,7 @@ class MissingParts(unittest.TestCase):
         self.cwd = tmp.name
         for name, text in (
             ("full.md", ALL),
-            ("partial.md", "<!-- pr:summary -->"),
+            ("partial.md", "<!-- pr:problem -->"),
         ):
             with open(os.path.join(self.cwd, name), "w", encoding="utf-8") as fh:
                 fh.write(text)

@@ -75,7 +75,8 @@ their plan, is 🤖. One tier per post.
 ## GitHub
 
 - **PR body, issue:** put the line first, on the right. Keep the blank lines inside the `div`, or
-  GitHub prints the `_`.
+  GitHub prints the `_`. Put `<br>` after `</div>` so GitHub leaves a blank line before an opening
+  paragraph (`div` has no bottom margin).
 
   ```markdown
   <div align="right">
@@ -83,6 +84,8 @@ their plan, is 🤖. One tier per post.
   <sub> ╰</sub> _<sub>🤖 Agent Decided: <TOOL> · <MODEL> (<EFFORT>)</sub>_
 
   </div>
+
+  <br>
 
   The post starts here.
   ```
@@ -96,6 +99,8 @@ their plan, is 🤖. One tier per post.
   <sub> ╰</sub> _<sub>🤝 Human Guided: <TOOL> · <MODEL> (<EFFORT>)</sub>_<br>_<sub>🔍 Reviewed by <MODEL> (<EFFORT>)</sub>_
 
   </div>
+
+  <br>
 
   The post starts here.
   ```

@@ -36,12 +36,13 @@ import github  # noqa: E402
 
 # The parts every body carries, in body order.
 REQUIRED = (
-    "summary",
+    "problem",
+    "visuals",
     "changes",
     "surfaces",
     "verification",
-    "visuals",
-    "decisions",
+    "human-decisions",
+    "agent-decisions",
 )
 
 # Parts that accept a reasoned `<!-- pr:no-<part>: <reason> -->` opt-out.

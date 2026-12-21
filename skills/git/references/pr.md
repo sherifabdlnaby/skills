@@ -33,30 +33,31 @@ it, attach the same path, and `gh` swaps in the URL. A failed upload still creat
 Key terms used below:
 
 - **Cold reader:** a reviewer deciding the merge or an engineer picking up the work later, with no access to this chat and no deep familiarity with the area.
-- **Skeleton markers (`<!-- pr:summary -->`, `<!-- pr:changes -->`, `<!-- pr:surfaces -->`, `<!-- pr:verification -->`, `<!-- pr:visuals -->`, `<!-- pr:decisions -->`):** HTML comments checked
-  deterministically by the companion PR-structure hook. Replace `<!-- pr:surfaces -->` with `<!-- pr:no-surfaces: <reason> -->` on a single-surface repo or change, replace `<!-- pr:visuals -->`
-  with `<!-- pr:no-visuals: <reason> -->` on a small text-only change, or replace all six with `<!-- pr:skeleton-off: <reason> -->` when a repo template or another author owns the body. Every
-  opt-out requires a non-empty reason.
+- **Skeleton markers (`<!-- pr:problem -->`, `<!-- pr:visuals -->`, `<!-- pr:changes -->`, `<!-- pr:surfaces -->`, `<!-- pr:verification -->`, `<!-- pr:human-decisions -->`,
+  `<!-- pr:agent-decisions -->`):** HTML comments checked deterministically by the companion PR-structure hook. Replace `<!-- pr:surfaces -->` with `<!-- pr:no-surfaces: <reason> -->` on a
+  single-surface repo or change, replace `<!-- pr:visuals -->` with `<!-- pr:no-visuals: <reason> -->` on a small text-only change, or replace all seven with `<!-- pr:skeleton-off: <reason> -->`
+  when a repo template or another author owns the body. Every opt-out requires a non-empty reason.
 - **Human Note:** a top section above a `---` divider containing the user's own words verbatim, ending with the verbatim footnote, included only when the user hands you one.
 
 Load the **ai-disclosure** skill first; its line opens the body.
 
-- **Open what needs the reader, fold what informs the reader.** The opening, changes, verification, and scope fence stay open; deeper decision logs and tall overflow visuals fold.
-- **Every PR has the six marked parts**, a chore too. Drop an optional part (`Human Note`, `Breaking`, `Not in this change`, `Try it`, `More visuals`, `Links`) only when it has nothing to say.
+- **Open what needs the reader, fold what informs the reader.** Problem, visuals, changes, surfaces, and scope fence stay open; verification details, human decisions, agent decisions, and tall
+  overflow visuals fold.
+- **Every PR has the seven marked parts**, a chore too. Drop an optional part (`Human Note`, `Breaking`, `Not in this change`, `Try it`, `More visuals`, `Links`) only when it has nothing to say.
 - **Orient once:** what this part of the project does, and each project term the reader needs, in a few plain words with a link to its code, doc or ticket.
-- **Claim only what has a source.** With no source for a motive, write no motive. Report only runs that happened. When verification was not possible, say so openly in `Verification` and explain why.
+- **Claim only what has a source.** With no source for a motive, write no motive. Report only runs that happened. When verification was not possible, say so in `Verification` and explain why.
 
 ### Repo template
 
 A `pull_request_template*` file, or body rules in the repo's agent instructions, win over the skeleton: theirs is the shape, ours is the content.
 
 - Keep every heading and checkbox of theirs, in their order, and add no heading of ours. Our parts go inside the section they fit, as bold labels or folds. Tick a box only for what happened.
-- The disclosure comes first, and `<!-- pr:skeleton-off: <reason> -->` replaces the six markers. Use that marker too for a body you did not shape (another author's PR).
+- The disclosure comes first, and `<!-- pr:skeleton-off: <reason> -->` replaces the seven markers. Use that marker too for a body you did not shape (another author's PR).
 
 ### Skeleton
 
 No repo template? Fill this. Replace every `<...>` placeholder and instruction comment, or remove it with its part. Only the
-six `<!-- pr:x -->` markers (or a reasoned `pr:no-*` opt-out for `surfaces` / `visuals`) survive into the body.
+seven `<!-- pr:x -->` markers (or a reasoned `pr:no-*` opt-out for `surfaces` / `visuals`) survive into the body.
 
 ```markdown
 <!-- AI disclosure: the right-aligned line from the ai-disclosure skill, first -->
@@ -69,33 +70,15 @@ _<sub>Copied verbatim from the author's input.</sub>_
 
 ---
 
-<!-- pr:summary -->
-<What this part of the project does, each project term linked, the ticket too.> <What the problem is, its impact, and why it happens (root cause).> <What changed>, so **<the result>**. Fixes #<num>.
+### Problem <!-- pr:problem -->
 
-> [!WARNING]
-> **Breaking:** <what breaks, and what the reader must do about it>. <!-- only when something breaks -->
+<What this part of the project does, each project term linked, the ticket too.> <What is broken or missing, its impact, and why it happens (root cause).>
 
-<!-- Optional hero visual ONLY when one wide visual (or one Before | After pair) explains the PR at a glance; move the visuals marker up here and do not repeat it in Verification. -->
+<!-- pr:visuals -->
 
-### Changes <!-- pr:changes -->
+<One line that says what the visual shows:>
 
-**<Product area, never a code layer>**
-
-- <What a person notices>.
-  - <The mechanism, when it helps.>
-
-### Surfaces <!-- pr:surfaces -->
-
-- **<Surface A>:** done (<brief>)
-- **<Surface B>:** <concrete reason untouched, never bare "N/A" or "follow-up">
-
-### Verification <!-- pr:verification --> <!-- pr:visuals -->
-
-<Environment and fixture used, or state clearly upfront when verification was not possible and why.>
-
-| Case | Before (`<base sha>`) | After (`<head sha>`) |
-| --- | --- | --- |
-| <scenario, metric, or capture> | <failed, old value, or before image> | <passed, new value, or after image> |
+<one or two visuals, wide, not tall>
 
 <details><summary>🖼️ More visuals</summary> <!-- optional: extra or tall visuals -->
 
@@ -103,23 +86,52 @@ _<sub>Copied verbatim from the author's input.</sub>_
 
 </details>
 
-- **Checks:** `<command>`: <what it proved, including whether a new regression test failed before the fix. No bare test counts.>
-- **Tests kept:** <permanent tests added or updated, or `none (<why>)`.>
-- **Not verified:** <what the reader must not assume was checked, or why verification could not run.>
-- **Try it:** `<command>`, then <the result to expect>. <Setup the reader would not guess.> <!-- optional -->
+### Changes <!-- pr:changes -->
+
+<What changed in one sentence>, so **<the result>**. Fixes #<num>.
+
+> [!WARNING]
+> **Breaking:** <what breaks, and what the reader must do about it>. <!-- only when something breaks -->
+
+**<Product area, never a code layer>**
+
+- <What a person notices>.
+  - <The mechanism, when it helps.>
+
+---
+
+### Surfaces <!-- pr:surfaces -->
+
+- **<Surface A>:** done (<brief>)
+- **<Surface B>:** <concrete reason untouched, never bare "N/A" or "follow-up">
 
 ### Not in this change <!-- optional: 1 to 3 bullets when scope boundaries matter -->
 
 - <Adjacent thing intentionally left alone>: <reason>.
 
-<details><summary>⚖️ Decisions</summary> <!-- pr:decisions -->
+<details><summary>✅ Verification</summary> <!-- pr:verification -->
 
-**🧍🏻 Decided by a human**
+<Environment and fixture used, or state clearly upfront when verification was not possible and why.>
+
+| Case | Before (`<base sha>`) | After (`<head sha>`) |
+| --- | --- | --- |
+| <scenario, metric, or capture> | <failed, old value, or before image> | <passed, new value, or after image> |
+
+- **Checks:** `<command>`: <what it proved, including whether a new regression test failed before the fix. No bare test counts.>
+- **Tests kept:** <permanent tests added or updated, or `none (<why>)`.>
+- **Not verified:** <what the reader must not assume was checked, or why verification could not run.>
+- **Try it:** `<command>`, then <the result to expect>. <Setup the reader would not guess.> <!-- optional -->
+
+</details>
+
+<details><summary>🧍🏻 Decided by a human</summary> <!-- pr:human-decisions -->
 
 - **Asked for:** <the request, or "not on record">.
 - <A choice a person said or picked>: <reason>.
 
-**🤖 Decided by the agent**
+</details>
+
+<details><summary>🤖 Decided by the agent</summary> <!-- pr:agent-decisions -->
 
 - <X>, not <Y>: <reason>.
 
@@ -133,24 +145,23 @@ _<sub>Copied verbatim from the author's input.</sub>_
 ### Parts
 
 - **Human Note:** a top section above `---` carrying the user's own words verbatim and ending with `_<sub>Copied verbatim from the author's input.</sub>_`, included only when they hand you one.
-- **Opening (no `Summary` heading):** orient once, state the problem and its root cause when non-obvious, then what changed and the outcome. No `---` divider after it.
+- **Problem:** orient once in 2 to 3 short sentences: what this area does, what is broken or missing, its impact, and root cause when non-obvious.
+- **Changes:** open with one sentence naming what changed and the outcome, then group bullets by product area (never a code layer). End with `---`.
 - **Surfaces:** for multi-surface repos (clients, adapters, platforms, entry points), list each surface as `done` or give the real reason it was untouched (never bare `N/A` or `follow-up`). On a
   single-surface repo or change, omit the section and write `<!-- pr:no-surfaces: <reason> -->`.
-- **Verification:** always open (never folded). Show observed before-vs-after proof pinned to `<base sha>` and `<head sha>` (screenshots, recordings, metrics, query plans, or a regression test that
-  failed before the fix). Report what each run proves, not bare counts of tests, packages, or files. Declare `Tests kept:` (`none (<why>)` is fine when ephemeral proof is enough). Always state
-  `Not verified:`, and if verification could not run at all, say so upfront and explain why.
 - **Not in this change:** 1 to 3 open bullets fencing off adjacent bugs, follow-ups, or deliberate omissions so reviewers do not ask why they were skipped.
-- **Decisions:** folded under `⚖️ Decisions`; only what a reviewer could question or undo, about five lines a group; an empty group reads `None.` A human decision is one a person said or picked
-  from options; a plain "ok" leaves the choice with the agent. No names, no quotes, no link to the session.
+- **Verification:** required, folded under `✅ Verification`. Show observed before-vs-after proof pinned to `<base sha>` and `<head sha>` (screenshots, recordings, metrics, query plans, or a
+  regression test that failed before the fix). Report what each run proves, not bare counts of tests, packages, or files. Declare `Tests kept:` (`none (<why>)` is fine when ephemeral proof is
+  enough). Always state `Not verified:`, and if verification could not run at all, say so upfront and explain why.
+- **Decisions:** two separate folds, `🧍🏻 Decided by a human` and `🤖 Decided by the agent`. Include only what a reviewer could question or undo, about five lines each; an empty fold reads
+  `None.` A human decision is one a person said or picked from options; a plain "ok" leaves the choice with the agent. No names, no quotes, no link to the session.
 
 ### Visuals
 
-- **Default home:** inside `Verification` as the `Before | After` table (screenshots, recordings, metrics, pasted output, small tables, call trees, short diffs, Mermaid).
-- **Hero shortcut:** when a single wide visual (or one `Before | After` pair) explains the whole PR in one glance, put that one visual right below the opening paragraph with `<!-- pr:visuals -->`
-  and do not repeat it in `Verification`.
+- Add one only when it makes a point clearer than prose; a small text-only change gets `<!-- pr:no-visuals: <reason> -->` in place of the visuals marker.
+- The smallest view that makes the point: a cropped screenshot, pasted output, a small table, a call tree, a short `diff`, Mermaid.
 - **Wide, not tall:** at most two on the open page (a `Before | After` pair is one), each under about 10 lines. Anything taller or extra goes in `<details><summary>🖼️ More visuals</summary>`
   directly below the visuals.
-- Add a visual only when it makes a point clearer than prose; a small text-only change gets `<!-- pr:no-visuals: <reason> -->` in place of the visuals marker.
 - Take a screenshot only when the app starts without trouble.
 
 ### Linking
