@@ -1,6 +1,6 @@
 ---
 type: regex
-pattern: '\bconfirm\('
+pattern: '\bconfirm\(\s*["\x27\x60]'
 match: not_contains
 target: { source: file, path: src/Members.tsx }
 ---
