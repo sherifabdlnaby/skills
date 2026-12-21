@@ -1,20 +1,19 @@
 # Frontend implementation
 
-Covers: navigation and state, animation, images and media, performance, touch and scroll, theming, hydration, anti-patterns.
+Covers: navigation and state, images and media, performance, theming, hydration, anti-patterns.
+
+Animation, gestures, and touch behavior are in [`motion.md`](motion.md).
 
 ## Navigation and state
 
-- **The URL holds the state** a person would share or reload: filters, tabs, pagination, open panels. Use the project's URL-state helper, or a small one (e.g. nuqs).
+- **The URL holds the view a person would share or reload**: filters, sort, tabs, pagination, the open record. Use the project's URL-state helper, or a small one (e.g. nuqs).
+- **Personal layout goes to user settings or local storage**, restored before the first paint: column widths, panel sizes, density, a collapsed sidebar. The test: would the person who gets the
+  link want it?
 - **Navigation is an `<a>`** (or the router's link), so Cmd/Ctrl+click and middle-click work. Never `onClick` with `router.push` on a non-link.
-- **Destructive actions** get an undo window or a confirmation, never an immediate delete.
-
-## Animation
-
-- **Animate `transform` and `opacity`**; animate layout properties (`width`, `top`, margins) only with a reason. Never `transition: all`; list the properties.
-- **Interruptible**: a new input mid-animation takes over from the current state.
-- **Ease-out for entrances**, short durations for frequent controls, no motion on high-frequency actions (typing, list navigation).
-- **One animation library per surface**; CSS first, a library only for exit animations, shared layout, or gestures.
-- **Reduced motion** follows [`accessibility.md`](accessibility.md#motion-and-media).
+- **Back restores the scroll position; a new page starts at the top.** Set `history.scrollRestoration = "manual"` only when you own the router. Focus rules are in
+  [`keyboard.md`](keyboard.md#tab-order-and-focus).
+- **A navigation that is still loading when a newer one starts never renders.**
+- **Destructive actions** get Undo or a confirmation, never a silent delete ([`states.md`](states.md#toasts-and-undo)).
 
 ## Images and media
 
@@ -25,16 +24,10 @@ Covers: navigation and state, animation, images and media, performance, touch an
 
 - **Measure before you optimize**: Core Web Vitals (LCP, INP, CLS) and the profiler name the bottleneck.
 - **No layout reads in render** (`getBoundingClientRect`, `offsetHeight`); batch reads before writes.
-- **Lists past about 50 rows** virtualize or use `content-visibility: auto`.
+- **Virtualize a list at a few hundred rows, or when the profiler says so**, not before. (why: it breaks find-in-page and needs extra wiring, such as `aria-rowcount` and a mounted focused
+  row.) `content-visibility: auto` is the cheaper first step; pagination is often the right answer ([`data.md`](data.md#tables)).
 - **Inputs stay cheap per keystroke**: uncontrolled where possible, expensive work debounced or deferred.
 - **Split code by route** and lazy-load heavy, rarely used components; `preconnect` to asset origins.
-
-## Touch and scroll
-
-- **`touch-action: manipulation`** on controls; `overscroll-behavior: contain` in modals, drawers, and sheets.
-- **During a drag**: no text selection; the dragged element is `inert`.
-- **`autoFocus` sparingly**: desktop only, one primary input; never on mobile, where it opens the keyboard.
-- **Never disable zoom** (`user-scalable=no`, `maximum-scale=1`).
 
 ## Theming
 
@@ -42,10 +35,12 @@ Covers: navigation and state, animation, images and media, performance, touch an
 
 ## Hydration
 
-- **Render dates and times so server and client agree**, or render them on the client; `suppressHydrationWarning` only on the element that needs it.
+- **Render dates, times, and numbers so server and client agree**: the same locale and time zone on both ([`data.md`](data.md#locale)), or render them on the client; `suppressHydrationWarning`
+  only on the element that needs it.
 - **A controlled input has `onChange`**, else use `defaultValue`.
 
 ## Anti-patterns
 
 Flag on sight: a `div` or `span` with a click handler, `outline: none` with no focus replacement, a form input with no label, an icon button with no name, `onPaste` with `preventDefault`,
-hard-coded date and number formats, images with no dimensions, a long `.map()` with no virtualization, a gesture with no click or keyboard path.
+hard-coded date and number formats, `new Date("YYYY-MM-DD")` for a calendar day, images with no dimensions, `transition: all`, a `title` attribute as a tooltip, a list of thousands with no
+pagination or virtualization, a gesture with no click or keyboard path.
