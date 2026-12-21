@@ -29,3 +29,4 @@ gost = "gost"       # the GO Simple Tunnel binary (github.com/go-gost/gost)
 # Accept specific identifiers (variable / function names) verbatim.
 [default.extend-identifiers]
 # myFnNotATypo = "myFnNotATypo"
+RGBa = "RGBa" # Pillow image mode: RGB with premultiplied alpha
