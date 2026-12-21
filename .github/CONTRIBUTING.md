@@ -20,7 +20,7 @@ Other install methods: [installation docs](https://mise.jdx.dev/installing-mise.
 </details>
 
 ```bash
-mise trust && mise run setup   # once per clone: tools and git hooks
+mise run setup   # once per clone and worktree: tools, Python deps and git hooks
 ```
 
 ## Everyday commands

@@ -1,18 +1,17 @@
 # Minimum `mise` version. If not matched, mise guides the user to update.
 # -> Bump when relying on a newly introduced setting.
-min_version = "2026.11.10"
+min_version = "2026.12.14" # oldest mise that supports everything in this file and .config/mise/tasks/shared.toml
 
 # ── 🛠️ tools ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 [tools]
 
 # linters & formatters
-jactionlint = "2"              # GitHub Actions linter (maintained actionlint fork)
-shellcheck = "0.11"            # jactionlint uses it to lint workflow run: blocks — 0.x, pin minor
-zizmor = "1"                   # GitHub Actions security
-pinact = "5"                   # pin GitHub Actions to SHAs
+arbitre = "3"                  # GitHub Actions: syntax, security and SHA pins
+shellcheck = "0.11"            # arbitre lints workflow run: blocks with it; 0.x, pin minor
+shfmt = "3"                    # shell formatter
 lychee = "0.24"                # dead-link checker (offline; see .config/lychee.toml) — 0.x, pin minor
 ruff = "0.15"                  # python lint + format (skills/git/scripts/*.py); native binary, no python — 0.x, pin minor
-betterleaks = "1"              # secret scanning (allowlist in .config/betterleaks.toml)
+betterleaks = "2"              # secret scanning (exceptions in .config/betterleaks.toml)
 typos = "1"                    # source-code spell checker (excludes/words in .config/typos.toml)
 pkl = "0.31"                   # pkl lint + format (.config/hk.pkl) — 0.x, pin minor
 rumdl = "0.2"                  # markdown lint + format; table cell-alignment (MD060) — config in .config/rumdl.toml — 0.x, pin minor
@@ -33,9 +32,14 @@ hk = "2"
 
 # ── 📏 vars ───────────────────────────────────────────────────────────────────────────────────────────────────────────
 [vars]
-setup_version = "2" # increment when setup steps change / users must re-run setup
+setup_version = "3" # increment when setup steps change / users must re-run setup
 
 # ── ▶️ tasks ──────────────────────────────────────────────────────────────────────────────────────────────────────────
+# The tasks that are the same in every repo are in .config/mise/tasks/shared.toml: dev, dev:*, doctor, doctor:*, setup:*.
+# `mise tasks` lists them all.
+[task_config]
+includes = [".config/mise/tasks"]
+
 [tasks.check]
 description = "Run all checks the repo enforces on the working tree (uncommitted changes) — the same suite CI runs"
 alias = ["lint"]
@@ -170,29 +174,42 @@ run = [
 tools.python = "3.9" # the oldest python the hooks support
 
 [tasks.setup] # one-time, idempotent bootstrap; re-run when `enter` warns it's stale
-description = "One-time, idempotent project bootstrap: check prerequisites, install tools, then runtime deps"
-depends_post = ["setup:stamp"] # stamp the version only after a successful setup
+description = "One-time, idempotent project bootstrap: install tools and runtime deps, then check the result"
+# in order; a failed step stops the rest, so a broken setup gets no stamp
 run = [
-  "mise doctor project",   # stop early on a missing prerequisite (see [doctor.checks])
   "mise install",
-  "uv sync --locked",
-  "mise run tokens:setup",
+  { task = "deps" },
+  { task = "tokens:setup" },
+  "mise doctor project",     # the slow checks (see [doctor.checks])
+  { task = "setup:stamp" },
 ]
 
-[tasks."setup:stamp"] # write the version of the last run setup to .config/mise/setup
-hide = true
-quiet = true
-run = 'printf %s "{{vars.setup_version}}" > .config/mise/setup && echo "✅ Setup v{{vars.setup_version}} stamped"'
+[tasks.deps]
+description = "Install the Python dependencies of the tooling in .config/ (cached; skipped when the lockfile is unchanged)"
+sources = ["pyproject.toml", "uv.lock"]
+# uv may reuse a .venv that exists already, so a stamp written last marks the install
+outputs = [".venv/.deps"]
+run = "uv sync --locked && touch .venv/.deps"
+
+# replaces the shared dev, which starts [daemons]: this repo has none, so dev only checks the setup
+[tasks.dev]
+description = "Check that this checkout is set up (this repo runs no local services)"
+depends = ["doctor"]
+run = 'echo "✅ Set up. This repo runs no local services."'
+
+# ── 🧩 daemons (local services) ───────────────────────────────────────────────────────────────────────────────────────
+# None: this repo runs no local services.
 
 # ── 🪝 hooks ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 [hooks]
 # plain shell: a `mise run` here installs missing tools on every `cd`
-enter = '[ "$(cat "{{config_root}}/.config/mise/setup" 2>/dev/null)" = "{{vars.setup_version}}" ] || echo "⚠️  Your setup is stale, run: mise run setup" >&2'
+enter = '[ "$(cat "{{config_root}}/.config/mise/setup" 2>/dev/null)" = "$(mise config get -f "{{config_root}}" vars.setup_version)" ] || echo "⚠️  Your setup is stale, run: mise run setup" >&2'
 # canonical hook install: runs after every `mise install`, idempotent
 postinstall = "hk install --mise"
 
 # ── 🩺 doctor checks ──────────────────────────────────────────────────────────────────────────────────────────────────
-# Prerequisites mise can't install. `mise doctor project` runs them; setup runs it first.
+# The slow checks: what mise can't install or repair, and what proves the setup. `mise doctor project` runs them, and
+# setup runs it before the stamp. A fast check that every `dev` needs is a `doctor:<name>` task.
 # [doctor.checks.docker]
 # description = "Docker engine is running"
 # run = "docker info >/dev/null 2>&1"
@@ -205,7 +222,6 @@ lockfile_platforms = [
   "macos-arm64",
   "linux-x64",
   "linux-arm64",
-  "windows-x64",
 ] # where contributors and CI run
 minimum_release_age = "7d" # ignore releases <7d old (supply-chain cooldown)
 disable_backends = [
