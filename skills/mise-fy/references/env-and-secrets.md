@@ -138,7 +138,7 @@ experimental = true
   `run = "exec fnox exec --only STRIPE_KEY -- node src/server.js --port $PORT"`.
 - **Every secret has a level, `if_missing`, and a `description` of what stops without it.** `"error"`: a must-have. `"warn"`: work goes on, with one line. `"ignore"`: optional, silent. The
   level also applies when the provider fails (no login, no network). Set it on each secret: the default is `warn`. The local stack must start with every `warn` and `ignore` secret missing.
-- **`doctor:secrets` stops `dev` before a service starts** when a must-have is missing: copy [the task file](../assets/secrets/.config/mise/tasks/doctor/secrets) as it is
+- **`doctor:secrets` stops `dev` before a service starts** when a must-have is missing: copy [`secrets.toml`](../assets/secrets/.config/mise/tasks/secrets.toml) as it is
   ([shared task files](reference-setup-and-patterns.md#shared-task-files)). It runs `fnox --non-interactive exec -- true`, which reads the cache, prints no value and never asks: when it fails, it
   names the command that offers the provider's login. A value that is missing is not cached, so each `dev` asks the provider again for a `warn` or `ignore` secret that a person has no access to. The
   slow check, with every provider asked again, is a `[doctor.checks]` entry: `run = "fnox check --all && fnox doctor"`.

@@ -7,7 +7,8 @@
    ([`hk.md`](hk.md)); a `dev` that starts services follows [`dev.md`](dev.md).
 2. **Namespace with colons** (`test:unit`); the bare group name runs the common, fast case.
 3. **Mind the lane** ([lane map](reference-setup-and-patterns.md#fast-path-vs-slow-path)): a fast-path task never `depends` on the slow path.
-4. **TOML only up to 5 lines of script; longer logic is an executable file task** in `.config/mise/tasks/` (not `.mise/`, to keep the root small), unless the repo already has a scripts dir.
+4. **TOML only up to 5 lines of script; longer logic is an executable file task** in `.config/mise/tasks/` (not `.mise/`, to keep the root small), unless the repo already has a scripts dir. The
+   [shared task file](reference-setup-and-patterns.md#shared-task-files) is the exception: its tasks stay in one TOML file, so a reader has one place to look.
 5. **Every task has a `description`.** Internal helpers get `hide = true`.
 6. **`depends` for order, `sources` for skip-if-unchanged.** Add explicit `outputs` when the artifact's existence matters: the internal marker tracks inputs only, so a deleted `dist/` still skips.
 7. **Scope `env` and `tools` to the task** when only it needs them (`env.FOO = "1"`, `tools = { rust = "1" }`, both tables). A task's `env` and `tools` are **not** passed to its `depends`. To run

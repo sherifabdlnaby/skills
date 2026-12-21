@@ -36,8 +36,11 @@ test_args = "--test-reporter=dot"
 setup_version = "1"
 
 # ── ▶️ tasks ──────────────────────────────────────────────────────────────────────────────────────────────────────────
-# The tasks that are the same in every repo are files in .config/mise/tasks/: dev, dev:down, dev:logs, dev:reset,
+# The tasks that are the same in every repo are in .config/mise/tasks/shared.toml: dev, dev:down, dev:logs, dev:reset,
 # doctor, doctor:setup, setup:proxy, setup:stamp. `mise tasks` lists them all.
+[task_config]
+includes = [".config/mise/tasks"]
+
 [tasks.check]
 description = "Run all checks the repo enforces on the working tree (uncommitted changes), the same suite CI runs"
 alias = ["lint"]

@@ -61,7 +61,7 @@ services:
 - **A task that calls `docker compose` needs every variable the file requires.** One that exists only inside the daemon (`$PORT` of an `expect`/`bump` daemon) gets a placeholder:
   `PORT=0 docker compose ps`.
 - **`dev:status`** adds `docker compose ps --format 'table {% raw %}{{.Service}}\t{{.Status}}\t{{.Ports}}{% endraw %}'` for labelled ports.
-- **A compose repo has its own `dev:reset <name>`**, a task in `mise.toml` in place of the shared file (which it does not copy), with a branch for the compose daemon ahead of the
+- **A compose repo has its own `dev:reset <name>`**, a task in `mise.toml`, which replaces the shared one, with a branch for the compose daemon ahead of the
   asset's `data_dir` lookup: `mise daemons stop <name>`, then `docker compose down --volumes` (its data is in compose
   volumes). Where several daemons share the compose project: `docker compose rm -sf db`, then `docker volume rm "${COMPOSE_PROJECT_NAME}_db-data"`.
 

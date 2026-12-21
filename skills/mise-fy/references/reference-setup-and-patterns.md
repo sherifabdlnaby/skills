@@ -10,7 +10,7 @@ The canonical files are in [../assets](../assets).
 │   ├── hk.pkl                 # git hooks and linters (linter configs beside it)
 │   └── mise/
 │       ├── .gitignore         # ignores the local setup stamp
-│       └── tasks/             # file tasks: the shared ones, copied unchanged
+│       └── tasks/             # shared.toml (the shared tasks, copied unchanged) and the repo's file tasks
 ├── .github/workflows/
 │   ├── check.yml              # report-only lint on PRs
 │   └── check.autofix.yml      # opt-in variant that pushes fixes
@@ -56,24 +56,26 @@ a fast `doctor:<name>` task ([`dev.md`](dev.md#the-doctor-checks)).
 #### Setup stamp
 
 A hidden `setup:stamp` task writes `vars.setup_version` to `.config/mise/setup` (git-ignored by [.config/mise/.gitignore](../assets/.config/mise/.gitignore), in a committed folder; its line is
-`/setup`, since a bare `setup` also ignores the `setup:*` task files). When it differs, the `enter` hook nags, as plain shell ([`hooks.md`](hooks.md)), and `doctor:setup` stops `dev`. Both read the
-version with `mise config get -f <the project's mise.toml>`, not from a template. (why: in a monorepo, a template in a root task run from an app folder gets the app's `[vars]`.) Bump the counter by
-hand only for what nothing reconciles itself: a new manual step, a new or changed prerequisite check, a one-time migration. Tools and dependencies don't need a bump. The stamp is a step of setup's
-`run` list, after every step that can fail, so a failed step leaves no stamp and the nag stays. (why: `depends_post` tasks run also after a failed task, its own `run` included, so a setup built on
-them stamps a broken setup.)
+`/setup`, since a bare `setup` also ignores a `setup` file or folder under `tasks/`). When it differs, the `enter` hook nags, as plain shell ([`hooks.md`](hooks.md)), and `doctor:setup` stops `dev`.
+Both read the version with `mise config get -f <the project's mise.toml>`, not from a template. (why: in a monorepo, a template in a root task run from an app folder gets the app's `[vars]`.) Bump the
+counter by hand only for what nothing reconciles itself: a new manual step, a new or changed prerequisite check, a one-time migration. Tools and dependencies don't need a bump. The stamp is a step of
+setup's `run` list, after every step that can fail, so a failed step leaves no stamp and the nag stays. (why: `depends_post` tasks run also after a failed task, its own `run` included, so a setup
+built on them stamps a broken setup.)
 
 ### Shared task files
 
-The tasks that are the same in every repo are files in `.config/mise/tasks/`, copied from [the asset](../assets/.config/mise/tasks) as they are: `setup:proxy`, `setup:stamp`, `doctor`,
-`doctor:setup`, `dev`, `dev:down`, `dev:logs`, `dev:reset`. Two more come with a level: `doctor:repos` for a repo that calls another repo ([assets/connect](../assets/connect)), and
-`doctor:secrets` with fnox ([assets/secrets](../assets/secrets)). `mise.toml` keeps what names this repo:
-`setup`, `deps`, `dev:setup`, `dev:status`, its services, its own `doctor:<name>` tasks and `[doctor.checks]`.
+The tasks that are the same in every repo are in one TOML file, `.config/mise/tasks/shared.toml`, copied from [the asset](../assets/.config/mise/tasks/shared.toml) as it is: `setup:proxy`,
+`setup:stamp`, `doctor`, `doctor:setup`, `dev`, `dev:down`, `dev:logs`, `dev:reset`. `mise.toml` links to it with `[task_config] includes = [".config/mise/tasks"]`, ahead of its own tasks, and
+keeps what names this repo: `[settings]`, `[hooks]`, `[doctor.checks]`, `setup`, `deps`, `dev:setup`, `dev:status`, its services and its own `doctor:<name>` tasks. (why: a reader sees every
+setting in the main file, and finds the shared tasks by a key, not by knowing a folder.)
 
-- **Never edit a shared file, and never put a repo's service, path or port in one.** A repo that needs other behavior adds a task in `mise.toml`. (why: an edited copy no longer takes the next
-  version, and two repos then fail in two ways.)
-- **Take only the files the repo uses:** with no `[daemons]`, only `setup:stamp`, `doctor` and `doctor:setup`; with no HTTP service, no `setup:proxy`.
+- **Never edit a shared file, and never put a repo's service, path or port in one.** A repo that needs other behavior defines the task in `mise.toml`: it replaces the shared one of the same
+  name. (why: an edited copy no longer takes the next version, and two repos then fail in two ways.)
+- **Two more files come with a level:** `connect.toml` (`doctor:repos`) for a repo that calls another repo ([assets/connect](../assets/connect)), and `secrets.toml` (`doctor:secrets`) with fnox
+  ([assets/secrets](../assets/secrets)), in the same folder.
 - **Each file holds a version line.** An audit compares each shared file that the repo has with the asset's copy (`diff`): a difference is a defect, fixed by a new copy; a higher version in
   the asset is an update to offer.
+- **No config file in `conf.d`, and no `include` of a config file, for this.** (why: nothing in `mise.toml` points to `conf.d`, and an included file cannot hold tasks, settings or checks.)
 
 ### Monorepo
 
@@ -81,7 +83,7 @@ Each app folder has its own `mise.toml`, for its tools, tasks and setup stamp; t
 [assets/monorepo](../assets/monorepo/mise.toml), checked on mise 2026.12.14.
 
 - **The root sets `monorepo_root = true` and lists the app folders in `[monorepo] config_roots`.** `[task_config] cascade = true` with `includes = [".config/mise/tasks"]` gives each app folder
-  every shared task file as its own task, run with that folder as the project.
+  every shared task as its own, run with that folder as the project.
 - **`mise run setup` works at the root and in an app folder.** The root's step list is the task `setup:root`; the root's `setup` depends on it and on `//apps/*:setup`, so it sets up the repo and
   every app. The README gives that one command.
 - **Each app has its own `setup_version` and stamp.** Its `setup` depends on `//:setup:root` and ends with `setup:stamp`. Its `dev` is a task in its own `mise.toml`: it depends on its own `doctor`

@@ -37,7 +37,7 @@ another repo.
   ([where a key goes](../env-and-secrets.md#where-a-key-goes)).
 - **No path to another repo in any committed file.** A git-ignored `.env` can hold one: read it in the [audit](../env-and-secrets.md#audit).
 - **The other repo runs once on the machine before it has a name** (`mise run setup` or `mise run dev` in it). Until then `depends` on its ID fails, its address answers "Unknown project", and
-  `doctor:repos` names it, at each `mise run dev`: copy [the task file](../../assets/connect/.config/mise/tasks/doctor/repos) as it is
+  `doctor:repos` names it, at each `mise run dev`: copy [`connect.toml`](../../assets/connect/.config/mise/tasks/connect.toml) as it is
   ([shared task files](../reference-setup-and-patterns.md#shared-task-files)). It reads the namespace in front of `.localhost:8443`, so it does not see a service that has only a port.
 - **A plain TCP or UDP service has a port, not a name** (a datastore, a broker). It belongs to one repo, which keeps the port block on it with the well-known port as its base, and whose README gives
   callers the port and the ID. A caller lists the ID in `depends` and writes `127.0.0.1` and the port in `[env]` under the app's own variable.

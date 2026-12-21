@@ -34,7 +34,7 @@ What the README covers, plus how to work in and extend the setup, in one dense b
   disabling steps. Setup installs them; on Git 2.54+ they live in git config, so an empty `.git/hooks/` doesn't mean none.
 - **One step at a time:** `mise run check --step <name>` / `--skip-step <name>` for a shorter loop.
 - **Local services** (only with `[daemons]`): `mise run dev` first, and as the repair command; each service's address and connection through env, never a port or an address in code; `dev:status`,
-  `dev:logs <name> -n 50`, `dev:down`; how schema changes land; a new service is one `[daemons.<name>]` block ([`dev.md`](dev.md)) and the `dev:*` tasks need no change; the files in
-  `.config/mise/tasks/` are shared with other repos and are never edited.
+  `dev:logs <name> -n 50`, `dev:down`; how schema changes land; a new service is one `[daemons.<name>]` block ([`dev.md`](dev.md)) and the `dev:*` tasks need no change;
+  `.config/mise/tasks/shared.toml` is shared with other repos and is never edited.
 - **Extending:** where tools, tasks, hooks and linter configs live, and how to add one; where a setting that is no secret goes, and how to add a dependency.
 - **`mise fmt`** after each edit of `mise.toml`, when the `mise` lint step is on.

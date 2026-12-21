@@ -7,7 +7,7 @@ config_roots = ["apps/*"]
 lockfile = true           # one mise.lock at the root
 
 [task_config]
-cascade = true                    # each app folder gets the shared task files as its own tasks
+cascade = true                    # each app folder gets the shared tasks as its own
 includes = [".config/mise/tasks"]
 
 [tasks.setup]

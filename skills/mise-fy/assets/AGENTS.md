@@ -51,6 +51,6 @@ Changing tools, tasks, env, mise hooks, or pre-commit hooks? This is where thing
 - **`mise.toml`**: the source of truth for `[tools]`, `[tasks]`, `[daemons]`, `[env]`/`[vars]`, `[settings]`, and `[hooks]`.
 - **`mise.lock`**: resolved versions plus checksums, the services' binaries included. Commit it; regenerate with `mise lock` after a `[tools]` or service version change (the commit hook fails until
   you do).
-- **`.config/mise/`**: project-local state, like the gitignored setup stamp that `setup`, the `enter` hook and `mise run doctor` read. The task files in `.config/mise/tasks/` are the same in
-  every repo: do not edit them. A new task, or a check that `mise run dev` must pass first (`doctor:<name>`), goes in `mise.toml`.
+- **`.config/mise/`**: project-local state, like the gitignored setup stamp that `setup`, the `enter` hook and `mise run doctor` read. `.config/mise/tasks/shared.toml` holds the tasks that are the
+  same in every repo (`mise.toml` links to it): do not edit it. A new task, or a check that `mise run dev` must pass first (`doctor:<name>`), goes in `mise.toml`.
 - **`.config/hk.pkl`**: the pre-commit and `check` pipeline (linters and formatters, in Pkl). Add or edit a lint step here; linter configs live beside it in `.config/`.
