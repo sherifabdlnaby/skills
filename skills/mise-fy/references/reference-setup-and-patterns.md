@@ -66,8 +66,8 @@ built on them stamps a broken setup.)
 ### Shared task files
 
 The tasks that are the same in every repo are in one TOML file, `.config/mise/tasks/shared.toml`, copied from [the asset](../assets/.config/mise/tasks/shared.toml) as it is: `setup:proxy`,
-`setup:stamp`, `doctor`, `doctor:setup`, `dev`, `dev:down`, `dev:logs`, `dev:reset`. `mise.toml` links to it with `[task_config] includes = [".config/mise/tasks"]`, ahead of its own tasks, and
-keeps what names this repo: `[settings]`, `[hooks]`, `[doctor.checks]`, `setup`, `deps`, `dev:setup`, `dev:status`, its services and its own `doctor:<name>` tasks. (why: a reader sees every
+`setup:stamp`, `doctor`, `doctor:setup`, `dev`, `dev:down`, `dev:logs`, `dev:open`, `dev:reset`. `mise.toml` links to it with `[task_config] includes = [".config/mise/tasks"]`, ahead of its own tasks,
+and keeps what names this repo: `[settings]`, `[hooks]`, `[doctor.checks]`, `setup`, `deps`, `dev:setup`, `dev:status`, its services and its own `doctor:<name>` tasks. (why: a reader sees every
 setting in the main file, and finds the shared tasks by a key, not by knowing a folder.)
 
 - **Never edit a shared file, and never put a repo's service, path or port in one.** A repo that needs other behavior defines the task in `mise.toml`: it replaces the shared one of the same
