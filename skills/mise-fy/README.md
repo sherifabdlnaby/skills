@@ -17,6 +17,20 @@ Your project's tools, tasks, local services, and hooks, all in [mise](https://mi
 - **A move at your pace.** Switch the whole project at once, or run mise beside your old version managers for a while.
 - **An audit** of an existing setup against a checklist.
 
+## The doctrine
+
+A fresh clone reaches green with one command, and every command is safe to run again.
+
+1. **Declare, don't script.** What the project needs is in `mise.toml`, not in scripts.
+2. **Idempotent everywhere.** A second run changes nothing, so `setup` and `dev` are also the repair commands.
+3. **One name per intent.** `setup`, `check`, `test`, `build`, `dev` run the same on your laptop, in git hooks, and in CI.
+4. **The fast path reports, the slow path repairs.** Daily commands are quick and offline, and name the fix. Only `setup` changes your machine.
+5. **Env is the contract.** Code reads addresses from env, never a port or a host.
+6. **Each checkout is its own world.** Every worktree has its own names, ports, and data.
+7. **Pinned, locked, verified.** Every tool has one version for everyone and comes from the most verified source.
+8. **Hands off your machine.** Setup never uses `sudo` or changes your global config, and nothing prints a secret.
+9. **Adopt in levels.** Start with tools and tasks; add services, containers, and cross-repo calls when you need them.
+
 ## Use it
 
 It loads itself when the agent changes mise, hk, or their CI setup. Ask to "mise-fy this project" to move a whole dev setup to mise. Other asks:
