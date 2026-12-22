@@ -8,7 +8,7 @@ license: MIT
 argument-hint: "[audit | finish | states | data | keyboard | copy | visual | motion | widgets | a11y | frontend] [target]"
 metadata:
   author: sherifabdlnaby
-  version: "0.2.1"
+  version: "0.2.2"
 ---
 
 # ui

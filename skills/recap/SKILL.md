@@ -6,7 +6,7 @@ argument-hint: "[goals]"
 disable-model-invocation: true
 metadata:
   author: sherifabdlnaby
-  version: "0.2.0"
+  version: "0.2.1"
 ---
 
 # recap
@@ -26,9 +26,9 @@ With `goals` in `$ARGUMENTS`: only restate, in your own words, what you think th
 ## Write
 
 1. **One sentence**: the user's goal in your own words, and what waits on them, or that nothing does.
-2. **What happened**, under 100 words: one line per thing the user asked for, with what came of it and whether it is done, running, failed, or not checked. Say what changed for them, not how
+2. **What happened**: one short line per thing the user asked for, with what came of it and whether it is done, running, failed, or not checked. Say what changed for them, not how
    ("the tests pass", not "CI is green"). No hashes, paths, or commands they do not need to act. Never mark done what still waits on them.
-3. **Action items**, about 30 words each: the call, your pick, what it changes for users, the evidence, and the risk. Name each PR, issue, or agent by number or link. Never merge or count items to
+3. **Action items**: the call, your pick, what it changes for users, the evidence, and the risk. Name each PR, issue, or agent by number or link. Never merge or count items to
    save words.
 
 ## Visuals

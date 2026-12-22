@@ -7,7 +7,7 @@ license: MIT
 argument-hint: "[loose|balanced|strict] [PR number or URL]"
 metadata:
   author: sherifabdlnaby
-  version: "0.11.1"
+  version: "0.11.2"
 ---
 
 # review
@@ -73,7 +73,8 @@ Scope: the files you were given, else the branch diff from its merge-base, worki
 The **git** skill fetches the round and posts. Triage each comment, by merit and cost, as a finding at the level. A bot and a person get the same test.
 
 - **You would raise it**: fix it. A right nit costs less to fix than to argue.
-- **You would not**: push back once, with the cost; when it asks to break a coding rule, name the rule. On a loose rule, or on taste no rule covers, follow the reviewer if they insist.
+- **You would not**: push back once, with the cost; when it asks to break a coding rule, name the rule. On a loose rule, or on taste no rule covers, follow a human reviewer who insists; a bot that
+  repeats its point is not insisting.
 - **"Handle this corner case"**: name the input that reaches it. Reachable: fix it, with a test. Not reachable: push back per `M9`, and offer a follow-up.
 - **It asks for a decision** (a design choice, or a skip of a firm rule): the user decides, unless they told you to decide (e.g. watch-pr's `humans`); a skip of a firm rule always goes to the user.
   Change no code for it.

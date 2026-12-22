@@ -22,6 +22,7 @@ These are the defaults that make a UI look generated. Rewrite the element instea
 - A grid of identical icon, heading, and text cards as the page structure; cards inside cards.
 - A big-number hero with small labels; a small label (kicker) above every heading; section numbers (01, 02) that carry no sequence.
 - Gradient text; glass or blur as decoration; a colored bar down one side of a rounded box; a purple or blue-to-purple gradient theme.
+- A cream or off-white page background; italic accent words in a headline; pill-shaped buttons.
 - Emoji or Unicode glyphs as icons (use the project's icon set); monospace as a "technical" look for text that is not code or data.
 - A modal for a task that needs neither interruption nor protected focus.
 - The same fade-in on every section; motion on every hover.

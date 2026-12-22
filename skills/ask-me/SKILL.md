@@ -4,7 +4,7 @@ description: Load before you ask the user a question or give them choices.
 license: MIT
 metadata:
   author: sherifabdlnaby
-  version: "0.1.0"
+  version: "0.1.1"
 ---
 
 # ask-me
@@ -15,8 +15,8 @@ metadata:
 pick first, marked `(Recommended)`. More questions than the tool takes: send calls back to back, still one round. The user can always answer in their own words; Cursor takes only the options you give,
 so add one for that. With no such tool, number the questions in your reply, put your pick under each, and end your turn.
 
-**Write no text between tool calls.** Text after a tool result and before another tool call can come back as thinking, reworded, and the user sees a summary or nothing (verified on Claude Opus 5.5,
-2026-11). Two places reliably reach the user: the tool call, and the last text of the turn.
+**Put nothing the user must read between tool calls.** Text after a tool result and before another tool call can come back as thinking, reworded, and the user sees a summary or nothing (verified on
+Claude Opus 5.5, 2026-11). Two places reliably reach the user: the tool call, and the last text of the turn.
 
 - **Short context goes in the call.** The question text carries what the last answer changed and the name of the thing it asks about; the option descriptions carry the tradeoffs. Some harnesses hide
   previews.

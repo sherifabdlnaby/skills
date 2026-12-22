@@ -6,7 +6,7 @@ description: >
 license: MIT
 metadata:
   author: sherifabdlnaby
-  version: "0.12.1"
+  version: "0.12.2"
 ---
 
 
@@ -22,8 +22,8 @@ The rules below are all you need when writing or changing code. Do not open any 
   the skills:** never write a rule ID in commits, PR bodies or comments, code, code comments, docs, or ordinary chat replies (not even in parentheses like `(M2)` or `(C0)`). Always state what the
   rule asks in plain words; only a structured **review** skill report rendered in chat may append `(<ID>)` after the plain-word explanation.
 - **Levels and skips:** Breaking a rule on purpose is a **skip**, and an agent never approves its own. Rules marked `(firm)` protect against costly post-merge bugs and need the owner's (or a human
-  reviewer's) explicit OK to skip. Unmarked rules also need the owner's OK unless the user started the **afk-yolo** skill or left every decision to you.
-- **Human-review-ready:** The moment the owner gets work to review: opening a PR (a draft too), marking a draft ready, or saying the work is finished ([Human-review-ready](#human-review-ready)).
+  reviewer's) explicit OK to skip. Rules marked `(loose)` need only a stated cost. Unmarked rules need the owner's OK unless the user started the **afk-yolo** skill or left every decision to you.
+- **Human-review-ready:** The moment the owner gets work to review: opening a PR (a draft too), marking a draft ready, or saying you finished the work ([Human-review-ready](#human-review-ready)).
 
 ## Making changes
 
@@ -43,17 +43,18 @@ The rules below are all you need when writing or changing code. Do not open any 
 - `M12` **Duplication over the wrong abstraction**: one home is for facts, not for code that only looks alike. Two similar blocks may stay two, and a helper that needs a `mode` flag for its callers is
   the wrong one.
 - `M13` **Extend along the promised axis**: at the third case of a variant the code switches on (a format, a provider), shape the code so the fourth is one more row.
-- `M14` **Don't name a general structure after its first occupant.**
-- `M15` **Minimize reader load**: inline a wrapper with one caller and a layer that only forwards; early returns over nesting.
-- `M16` **A refactor is its own commit**, apart from the feature.
+- `M14` **Don't name a general structure after its first occupant** (loose).
+- `M15` **Minimize reader load** (loose): inline a wrapper with one caller and a layer that only forwards; early returns over nesting.
+- `M16` **A refactor is its own commit** (loose), apart from the feature.
 
 ## Debugging and verifying
 
 - `V1` **Fix the root cause**, in the layer that owns the behavior, not in the caller that noticed it. **Look for other instances of the pattern**, list them in the reply, and ask before you fix them.
-- `V2` **Attack the premise**: when two fixes that share an assumption fail the same check, test the assumption before a third.
+- `V2` **Attack the premise** (loose): when two fixes that share an assumption fail the same check, test the assumption before a third.
 - `V3` **Prove it on the real artifact** (firm): run the feature or the command and read the value. When a check passes too easily, suspect the check.
-- `V6` **Explain the number**: name what limits a measured number and rule out errors, skipped or cached work, and noise. Report run count and spread.
-- `V5` **Suggest an automated check on a repeated correction**: a type, lint or check whose error names the fix; build it on the user's go.
+- `V6` **Explain the number** you report: name what limits it and rule out errors, skipped or cached work, and noise; give the run count and spread. Run a benchmark only when the user asks for
+  one or the change is about performance.
+- `V5` **Suggest an automated check on a repeated correction** (loose): a type, lint or check whose error names the fix; build it on the user's go.
 
 ## Tests
 
@@ -63,7 +64,7 @@ The rules below are all you need when writing or changing code. Do not open any 
   **A bug fix gets a regression test you saw fail without the fix.**
 - `T3` **Deterministic** (firm): the test sets every input, the clock too.
 - `T4` **Lowest layer that shows it, few mocks**: mock only what is slow or not yours, shaped like the real thing.
-- `T5` **No change detectors**: no constant asserted to its value, exact copy, source grep, or check that deleted code stays deleted. Exact output is tested when it is the contract.
+- `T5` **No change detectors**: no constant asserted to its value, exact copy, source grep, or check that deleted code stays deleted. Test exact output when it is the contract.
 - `T6` **One owner per contract**: add a row to the existing table in place of a near duplicate.
 - `T7` **No test-only seams** in production code.
 
@@ -75,11 +76,11 @@ The rules below are all you need when writing or changing code. Do not open any 
   - a coupling, a lock or an ownership rule the code cannot express: `// guarded by mu`
   - a warning against a "fix" that names what breaks: `// not HTTP/2: the proxy drops long-lived streams`
   - a link to the past bug on its regression test, a `TODO` with the ticket, date or limit that ends it, a short hint beside a line of a config file
-- It says how things are now, in at most 4 lines: no history, no "now", no words for a person.
+- It says how things are now, in at most 4 lines (loose): no history, no "now", no words for a person.
 
 ## Text people and agents read
 
-Docs, `README.md`, CLI help, errors, UI text:
+Docs, `README.md`, CLI help, errors, UI text. Every rule here is loose:
 
 - `W1` **Write for the stranger**, who has the file and the project, not this session. Present tense; history belongs in the commit message.
 - `D2` **Write what the reader would get wrong without it**: a limit, a side effect, an irreversible step. Not how it works below.
@@ -92,8 +93,8 @@ Docs, `README.md`, CLI help, errors, UI text:
 
 Work is **human-review-ready** when its owner gets it to review: a PR opens (a draft too), or you say the work is finished.
 
-- `H2` **Between edits, run only the tests for the code you changed** and for its callers. When a test fails, run only that test until it passes, then the tests for the changed code once more. Do
-  not run the full suite between commits. The commit hook runs the linters: read its output.
+- `H2` **Between edits, run only the tests for the code you changed** and for its callers (loose). When a test fails, run only that test until it passes, then the tests for the changed code once more.
+  Do not run the full suite between commits. The commit hook runs the linters: read its output.
 - `H3` **Run the full suite before a reviewer sees the work**: all tests and checks pass before you open a PR (a draft too), mark a PR ready, or push to an open PR (bot reviewers start on each push).
   A push hook that runs them counts. In a repo with no hooks, run them yourself and suggest the **mise-fy** skill to add hooks. A passing run stays valid until a file it tests changes: after a change
   to docs, comments or a commit message, or a clean rebase, do not run them again. (why: a second run on the same code costs minutes and shows nothing new.)

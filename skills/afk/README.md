@@ -8,8 +8,8 @@
 
 - **Work that goes on without you.** A question it would have asked gets the most reversible sensible answer, written down.
 - **A ceiling it does not cross.** It edits, commits, and pushes its branch. It does not delete data, deploy or publish, force-push a shared branch, or reply to people.
-- **Hard calls parked for you**, each with its pick, while it moves on to the next piece of work.
-- **A summary when you return**: what it did and the calls it made, what waits on you, what to look at first, and how to try the result.
+- **Hard calls parked for you.** It parks each one with its pick and moves on to the next piece of work.
+- **A summary when you return.** It says what it did and the calls it made, what it could not check, what waits on you, what to look at first, and how to try the result.
 
 ## Use it
 
