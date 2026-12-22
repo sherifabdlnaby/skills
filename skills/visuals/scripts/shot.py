@@ -245,7 +245,7 @@ def frame(
     max_width: int | None,
 ):
     tile = img.crop(box)
-    k = min(1.0, max_width / tile.width) if max_width else 1.0
+    k = 1.0 if max_width is None else min(1.0, max_width / tile.width)
     if k < 1:
         tile = tile.resize(
             (round(tile.width * k), round(tile.height * k)), Image.Resampling.LANCZOS
