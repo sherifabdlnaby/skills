@@ -41,8 +41,9 @@ Prefer `mise run <task>` over calling the tool directly, so local, hooks, and CI
 
 ## Git hooks (hk)
 
-Commits run [hk](https://hk.jdx.dev) commit gates on staged files, and a push runs the push gates and the tests; CI runs the gates as `mise run check`. Leave lint and
-full test runs to the hooks. Fix failures with `mise run check --fix`. Don't disable steps to push a commit through; `git commit --no-verify` skips hooks for a WIP commit the user asked for.
+Commits run [hk](https://hk.jdx.dev) commit gates on staged files, and a push runs every gate on the whole branch (`mise run check --pr`, as CI does) and the tests. Leave lint and full test runs to
+the hooks. Fix a failed commit with `mise run check --fix`, and a failed push with `mise run check --fix --pr`. Don't disable steps to push a commit through; `git commit --no-verify` skips hooks for a
+WIP commit the user asked for.
 
 ## Extending the setup
 
@@ -51,6 +52,6 @@ Changing tools, tasks, env, mise hooks, or pre-commit hooks? This is where thing
 - **`mise.toml`**: the source of truth for `[tools]`, `[tasks]`, `[daemons]`, `[env]`/`[vars]`, `[settings]`, and `[hooks]`.
 - **`mise.lock`**: resolved versions plus checksums, the services' binaries included. Commit it; regenerate with `mise lock` after a `[tools]` or service version change (the commit hook fails until
   you do).
-- **`.config/mise/`**: project-local state, like the gitignored setup stamp that `setup`, the `enter` hook and `mise run doctor` read. `.config/mise/tasks/shared.toml` holds the tasks that are the
-  same in every repo (`mise.toml` links to it): do not edit it. A new task, or a check that `mise run dev` must pass first (`doctor:<name>`), goes in `mise.toml`.
+- **`.config/mise/`**: project-local state, like the gitignored setup stamp that `setup`, the `enter` hook and `mise run doctor` read. `.config/mise/tasks/shared.toml` holds tasks shared with
+  other repos (`mise.toml` links to it): do not edit it. A new task, or a check that `mise run dev` must pass first (`doctor:<name>`), goes in `mise.toml`.
 - **`.config/hk.pkl`**: the pre-commit and `check` pipeline (linters and formatters, in Pkl). Add or edit a lint step here; linter configs live beside it in `.config/`.

@@ -30,8 +30,9 @@ What the README covers, plus how to work in and extend the setup, in one dense b
 
 - **Setup:** `mise run setup`. Never install a tool by hand or add an ad-hoc script; add a mise tool or task.
 - **Run via mise:** `mise run check` / `mise run test` outside the hooks; discovery as above.
-- **Hooks** (hk only): commits run the commit gates, pushes the push gates and tests, CI runs the gates as `check`, so a green commit is not yet a green CI. Fix with `mise run check --fix`, never by
-  disabling steps. Setup installs them; on Git 2.54+ they live in git config, so an empty `.git/hooks/` doesn't mean none.
+- **Hooks** (hk only): commits run the commit gates on staged files, a push runs every gate on the whole branch (`check --pr`, the scope CI runs) and the tests, so a green commit is not yet a green
+  push. Fix a commit with `mise run check --fix` and a push with `mise run check --fix --pr`, never by disabling steps. Setup installs them; on Git 2.54+ they live in git config, so an empty
+  `.git/hooks/` doesn't mean none.
 - **One step at a time:** `mise run check --step <name>` / `--skip-step <name>` for a shorter loop.
 - **Local services** (only with `[daemons]`): `mise run dev` first, and as the repair command; each service's address and connection through env, never a port or an address in code; `dev:status`,
   `dev:logs <name> -n 50`, `dev:down`; how schema changes land; a new service is one `[daemons.<name>]` block ([`dev.md`](dev.md)) and the `dev:*` tasks need no change;

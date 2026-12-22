@@ -101,7 +101,8 @@ local commitGates: Mapping<String, Step> = new Mapping<String, Step> {
   }
 }
 
-// Push gates — run before a push: slower or branch-scoped checks that would drag the commit loop.
+// Push gates: slower or branch-scoped checks that would drag the commit loop. They run in `check`, so the
+// pre-push hook and CI run them on the whole branch.
 // Logic lives in mise tasks (runnable standalone, identical in CI); steps here only route to them.
 local pushGates: Mapping<String, Step> = new Mapping<String, Step> {
   // Stale-marketplace guard: shipped plugin content must ride a manifest version bump.
@@ -118,6 +119,9 @@ exclude = commonIgnores
 
 // pre-commit fix steps run in parallel: re-run a check whose file a later fixer rewrote.
 recheck_after_fix = true
+
+// Run every step and report every failure; `mise run check --fail-fast` stops at the first.
+fail_fast = false
 
 // Test gates: tests are not lint, so they stay out of `check`; pre-push and CI run them.
 local testGates: Mapping<String, Step> = new Mapping<String, Step> {
@@ -149,11 +153,13 @@ hooks {
     steps = commitGates
   }
 
-  // `git push`: push gates and tests (every commit already passed the commit gates). Best-effort
-  // locally (`--no-verify` skips); CI is the authoritative gate.
+  // `git push`: every lint gate on every file the branch changed vs the default branch, as CI runs
+  // them, then the tests. hk's own pre-push range holds only the commits new to the remote branch,
+  // so a commit that skipped its hooks would pass every later push. Best-effort locally
+  // (`--no-verify` skips); CI is the authoritative gate.
   ["pre-push"] {
     steps {
-      ...pushGates
+      ["check"] { check = "mise run check --pr" }
       ...testGates
       // Scan pushed commit history to catch a secret a later commit removed (requires a ref range,
       // so `check` keeps the file scan).

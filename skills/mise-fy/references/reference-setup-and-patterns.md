@@ -1,6 +1,7 @@
 # Reference layout and standard tasks
 
-The canonical files are in [../assets](../assets).
+The canonical files are in [../assets](../assets). **Copy only what this project uses.** Leave out each tool, task, comment and docs part that does nothing here: a repo with no services takes no
+daemon, no `pitchfork`, no `dev:*` task and no "Local services" docs. (why: a task that cannot run here still shows in `mise tasks`, and fails.)
 
 ```text
 .
@@ -10,7 +11,7 @@ The canonical files are in [../assets](../assets).
 │   ├── hk.pkl                 # git hooks and linters (linter configs beside it)
 │   └── mise/
 │       ├── .gitignore         # ignores the local setup stamp
-│       └── tasks/             # shared.toml (the shared tasks, copied unchanged) and the repo's file tasks
+│       └── tasks/             # shared.toml (the shared tasks this repo uses) and the repo's file tasks
 ├── .github/workflows/
 │   ├── check.yml              # report-only lint on PRs
 │   └── check.autofix.yml      # opt-in variant that pushes fixes
@@ -18,8 +19,8 @@ The canonical files are in [../assets](../assets).
 └── README.md
 ```
 
-`mise.toml` gets every top-level section of the [asset](../assets/mise.toml), with its comment banners, in the order of [SKILL.md](../SKILL.md#always-applies). Take only the content that fits
-the project. Replace the workflows' mise `version:` with the current one.
+`mise.toml` gets every top-level section of the [asset](../assets/mise.toml), also one that stays empty, with its comment banner, in the order of [SKILL.md](../SKILL.md#always-applies). Replace the
+workflows' mise `version:` with the current one.
 
 ## Standard tasks
 
@@ -65,17 +66,25 @@ built on them stamps a broken setup.)
 
 ### Shared task files
 
-The tasks that are the same in every repo are in one TOML file, `.config/mise/tasks/shared.toml`, copied from [the asset](../assets/.config/mise/tasks/shared.toml) as it is: `setup:proxy`,
-`setup:stamp`, `doctor`, `doctor:setup`, `dev`, `dev:down`, `dev:logs`, `dev:reset`. `mise.toml` links to it with `[task_config] includes = [".config/mise/tasks"]`, ahead of its own tasks, and
-keeps what names this repo: `[settings]`, `[hooks]`, `[doctor.checks]`, `setup`, `deps`, `dev:setup`, `dev:status`, its services and its own `doctor:<name>` tasks. (why: a reader sees every
-setting in the main file, and finds the shared tasks by a key, not by knowing a folder.)
+Tasks that do not differ between repos are in one TOML file, `.config/mise/tasks/shared.toml`. Copy from [the asset](../assets/.config/mise/tasks/shared.toml) its version line and the tasks this repo
+uses, each one whole and unchanged:
 
-- **Never edit a shared file, and never put a repo's service, path or port in one.** A repo that needs other behavior defines the task in `mise.toml`: it replaces the shared one of the same
-  name. (why: an edited copy no longer takes the next version, and two repos then fail in two ways.)
+- **Every repo:** `setup:stamp`, `doctor`, `doctor:setup`.
+- **With `[daemons]`:** also `dev`, `dev:down`, `dev:logs`, `dev:reset`.
+- **With an HTTP service:** also `setup:proxy`, `dev:open`.
+
+A `dev` that starts no daemon is the repo's own task in `mise.toml`, with `depends = ["doctor"]`.
+
+`mise.toml` links to the shared file with `[task_config] includes = [".config/mise/tasks"]`, ahead of its own tasks, and keeps what names this repo: `[settings]`, `[hooks]`, `[doctor.checks]`,
+`setup`, `deps`, `dev:setup`, `dev:status`, its services and its own `doctor:<name>` tasks. (why: a reader sees every setting in the main file, and finds the shared tasks by a key, not by knowing a
+folder.)
+
+- **Never edit a shared task, and never put a repo's service, path or port in a shared file.** A repo that needs other behavior leaves the task out of its copy and defines it in `mise.toml`, which
+  wins over a shared task of the same name. (why: an edited copy no longer takes the next version, and two repos then fail in two ways.)
 - **Two more files come with a level:** `connect.toml` (`doctor:repos`) for a repo that calls another repo ([assets/connect](../assets/connect)), and `secrets.toml` (`doctor:secrets`) with fnox
   ([assets/secrets](../assets/secrets)), in the same folder.
-- **Each file holds a version line.** An audit compares each shared file that the repo has with the asset's copy (`diff`): a difference is a defect, fixed by a new copy; a higher version in
-  the asset is an update to offer.
+- **Each file holds a version line.** At the same version, `diff <asset> <copy>` in an audit shows only whole tasks left out: any other difference is an edit, a defect fixed by a new copy of that
+  task. A higher version in the asset is an update to offer. The audit also removes a task the repo cannot use, and adds one it needs and lacks.
 - **No config file in `conf.d`, and no `include` of a config file, for this.** (why: nothing in `mise.toml` points to `conf.d`, and an included file cannot hold tasks, settings or checks.)
 
 ### Monorepo
@@ -114,9 +123,10 @@ and does nothing: commit the lockfile first.
 
 ### Check (lint)
 
-Every linter, formatter and static validator; never tests. It is the one command CI runs, and the git hooks run subsets of it, so a lint step outside it is invisible to CI. With hk, the task
-forwards to `hk check` (the asset's `check` task): opt-in `--fix`, `--all`/`--pr`, variadic `--step`/`--skip-step` completed from `hk check --plan --json`, no branching on subcommand
-([`hk.md`](hk.md)). CI wiring: [check.yml](../assets/.github/workflows/check.yml).
+Every linter, formatter and static validator; never tests. It is the one command CI runs, and the git hooks run subsets of it, so a lint step outside it is invisible to CI. With hk, the task forwards
+to `hk check` (the asset's `check` task): opt-in `--fix`, `--all`/`--pr`, variadic `--step`/`--skip-step` completed from `hk check --plan --json`, no branching on subcommand ([`hk.md`](hk.md)). With
+no scope flag it checks the last commit plus uncommitted and untracked files, so a clean tree still checks something; `--pr` is the scope of CI and the pre-push hook. CI wiring:
+[check.yml](../assets/.github/workflows/check.yml).
 
 ### Test, build, dev
 

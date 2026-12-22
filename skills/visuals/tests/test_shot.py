@@ -107,6 +107,27 @@ class Still(ShotCase):
         result = self.made("still", shot, "--scale", 2, "--crop", "100,50,200,100")
         self.assertEqual(result.size, (400, 200))
 
+    def test_a_2x_window_keeps_its_resolution(self) -> None:
+        shot = self.shot("shot.png", {}, size=(2560, 1600))
+        plain = self.made("still", shot, "--scale", 2, "--frame", "none")
+        self.assertEqual(plain.size, (2560, 1600))
+        self.assertGreater(self.made("still", shot, "--scale", 2).width, 2560)
+        pair = self.made("pair", shot, shot, "--scale", 2)
+        self.assertGreater(pair.width, 2 * 2560)
+
+    def test_a_picture_under_2x_is_written_with_a_warning(self) -> None:
+        shot = self.shot("shot.png", {}, size=(800, 600))
+        out = self.dir / "out.png"
+        for name, args, warns in (
+            ("a 2x shot", ("--scale", 2), False),
+            ("a 1x shot", (), True),
+            ("a 2x shot made smaller", ("--scale", 2, "--width", 500), True),
+        ):
+            with self.subTest(name):
+                done = self.run_shot("still", shot, "--frame", "none", "-o", out, *args)
+                self.assertEqual(done.returncode, 0, done.stderr)
+                self.assertEqual("blurry" in done.stdout + done.stderr, warns)
+
     def test_redaction_removes_the_pixels_under_it(self) -> None:
         shot = self.shot("shot.png", {(50, 50, 100, 40): RED, (250, 200, 60, 40): BLUE})
         result = self.made("still", shot, "--frame", "none", "--redact", "50,50,100,40")

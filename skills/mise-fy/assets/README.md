@@ -84,6 +84,7 @@ so it is also the repair command. The services keep running after you close the 
 | `mise run dev:status`       | Show the state of the local services: each one's status and port    |
 | `mise run dev:logs [name…]` | Follow the logs (add `-n 50` to skip old lines); Ctrl+C closes them |
 | `mise run dev:down [name…]` | Stop everything, or one service; the data is kept                   |
+| `mise run dev:open <name>`  | Open a service's address in the browser                             |
 | `mise run dev:reset <name>` | Delete a service's data, e.g. a broken local database (asks first)  |
 | `mise run doctor`           | Run the checks that `mise run dev` runs first                       |
 
@@ -136,7 +137,7 @@ Run `mise run <task> --help` to see a task's options.
 ## Git hooks
 
 `mise run setup` runs `mise install`, which self-installs git hooks (via [hk](https://hk.jdx.dev))
-through a postinstall step. On **commit**, your staged files are formatted and linted; a **push** runs the slower gates and the tests. CI
-runs the gates as `mise run check`, so problems surface before review.
+through a postinstall step. On **commit**, your staged files are formatted and linted; a **push** checks every file your branch changed, as CI
+does, and runs the tests, so problems surface before review.
 
 Need to skip them for a work-in-progress commit? `git commit --no-verify`.

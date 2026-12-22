@@ -19,6 +19,26 @@ training. `--help` and the current docs win over a page.
 **Versions.** Checked against mise 2026.12.14, hk 2.18.0, pitchfork 2.39.0 and fnox 1.54.0 on 2026-12-20. To update this line, read the newer release notes for the changes in
 [`references/dev/upstream.md`](references/dev/upstream.md).
 
+## Doctrine
+
+A fresh clone reaches green with one command, and every command but `dev:reset`, which deletes data, is safe to run again. Each rule on these pages serves one of the lines below; where no page covers
+a case, decide by them.
+
+1. **Declare, don't script.** The project states what it needs as keys in `mise.toml`: tools, env, services, checks, a task's `sources` and `outputs`. Use a script only for what no key can say.
+2. **Idempotent everywhere.** Each step reads the state and changes only what differs, so a second run changes nothing. This is what makes `setup` and `dev` the repair commands. `dev` starts what is
+   down and leaves a running service as it is: a change to a service's own block needs `dev:down` first ([`dev.md`](references/dev.md#the-dev-tasks)).
+3. **One name per intent.** `setup`, `check`, `test`, `build`, `dev` run the same on a laptop, in git hooks and in CI ([`tasks.md`](references/tasks.md)).
+4. **The fast path reports, the slow path repairs.** The **fast path** runs many times a day (`check`, `test`, `build`, `dev`, hooks): cheap, offline-safe, non-interactive. The **slow path** is
+   one-time or on-demand setup (`setup`), and may be slow, online and interactive. A fast-path task never depends on the slow path: it nags, or stops with the command to run. The
+   [lane map](references/reference-setup-and-patterns.md#fast-path-vs-slow-path) lists every member.
+5. **Env is the contract.** Code reads addresses and settings from env, never a port or a host, and each key has one home
+   ([where a key goes](references/env-and-secrets.md#where-a-key-goes)).
+6. **Each checkout is its own world.** A worktree gets its own names, ports and data ([`dev.md`](references/dev.md#worktrees)).
+7. **Pinned, locked, verified.** Each tool is pinned by policy, locked for every platform, and taken from the most verified backend ([`tools.md`](references/tools.md)).
+8. **No `sudo`, no hidden changes.** Only `setup` changes the user's global config: it turns on the local proxy, and says that this stops the running services of every project
+   ([the machine step](references/dev.md#the-machine-step)). Never change it in any other way, and never print or ask for a secret value.
+9. **Adopt in levels.** Each level adds lines and changes none of the level before ([`mise-fy.md`](references/mise-fy.md#2-plan)).
+
 ## Router
 
 - **Install mise on a machine** -> [`install.md`](references/install.md)
@@ -41,7 +61,7 @@ training. `--help` and the current docs win over a page.
 
 ## Always applies
 
-The floor for every change, a one-tool edit included:
+The floor for every change, on top of the doctrine, a one-tool edit included:
 
 1. **Trust.** A `mise.toml` with `[env]`, hooks, templates or task logic errors as a whole until trusted, and an untrusted file's `[settings]` (e.g. `disable_backends`,
    `minimum_release_age`) are silently ignored. Outside CI, `mise run`/`install`/`exec` record trust themselves (from 2026.12.9 dry runs and `--help` do not, and `mise use`/`set` trust only the
@@ -52,11 +72,8 @@ The floor for every change, a one-tool edit included:
    on every change.
 4. **`[settings] github.use_git_credentials = true`** in every project config you touch, against GitHub rate limits on installs (`github.gh_cli_tokens` is already on by default). In CI a
    `GITHUB_TOKEN` works too.
-5. **Fast path vs slow path.** **Fast path** is work that runs many times a day (`check`, `test`, `build`, `dev`, hooks): cheap, offline-safe, non-interactive. **Slow path** is one-time or on-demand
-   setup (`setup`). Never make fast-path tasks depend on slow-path work: nag, or stop with the command to run. The [lane map](references/reference-setup-and-patterns.md#fast-path-vs-slow-path) lists
-   every member.
-6. **Never print an env file** (`.env`, `.env.*`), also not in the first read of a repo: list key names only ([`env-and-secrets.md`](references/env-and-secrets.md#safety)).
-7. **Top-level order in `mise.toml`**, also when adding a section: `min_version` → `[tools]` → `[env]` → `[vars]` → `[tasks]` → `[daemons]` → `[hooks]` → `[doctor]` → `[settings]`. An unlisted
+5. **Never print an env file** (`.env`, `.env.*`), also not in the first read of a repo: list key names only ([`env-and-secrets.md`](references/env-and-secrets.md#safety)).
+6. **Top-level order in `mise.toml`**, also when adding a section: `min_version` → `[tools]` → `[env]` → `[vars]` → `[tasks]` → `[daemons]` → `[hooks]` → `[doctor]` → `[settings]`. An unlisted
    section goes before `[settings]`, next to the one it works with. Root keys such as `redactions` sit above the first table.
 
 ## Unattended
