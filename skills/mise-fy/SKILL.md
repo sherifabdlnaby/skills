@@ -21,7 +21,8 @@ training. `--help` and the current docs win over a page.
 
 ## Doctrine
 
-A fresh clone reaches green with one command, and every command is safe to run again. Each rule on these pages serves one of the lines below; where no page covers a case, decide by them.
+A fresh clone reaches green with one command, and every command but `dev:reset`, which deletes data, is safe to run again. Each rule on these pages serves one of the lines below; where no page covers
+a case, decide by them.
 
 1. **Declare, don't script.** The project states what it needs as keys in `mise.toml`: tools, env, services, checks, a task's `sources` and `outputs`. Use a script only for what no key can say.
 2. **Idempotent everywhere.** Each step reads the state and changes only what differs, so a second run changes nothing. This is what makes `setup` and `dev` the repair commands. `dev` starts what is

@@ -59,7 +59,7 @@ usage = '''
 # An untracked path that ends in / is a nested git repo (a worktree under the checkout): skip it.
 run = '''
 [ -n "${usage_all}${usage_pr}" ] || scope=--files0-from=-
-{ [ -z "$scope" ] || { git diff -z --name-only --diff-filter=d "$(git rev-parse -q --verify HEAD~1 || echo HEAD)"; git -c core.quotePath=false ls-files -o --exclude-standard | grep -v '/$' | tr '\n' '\0'; }; } |
+{ [ -z "$scope" ] || { git diff -z --name-only --diff-filter=d "$(git rev-parse -q --verify HEAD~1 || echo HEAD)"; git ls-files -zo --exclude-standard | grep -zv '/$'; }; } |
   hk check ${scope:-} ${usage_fail_fast:+--fail-fast} ${usage_fix:+--fix} ${usage_all:+--all} ${usage_pr:+--pr} \
   ${usage_step:+$(printf -- '--step %s ' $usage_step)} ${usage_skip_step:+$(printf -- '--skip-step %s ' $usage_skip_step)} \
   ${usage_sarif:+--sarif "$usage_sarif"} ${usage_github_annotations:+--github-annotations}

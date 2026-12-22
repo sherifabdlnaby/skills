@@ -19,7 +19,7 @@ Your project's tools, tasks, local services, and hooks, all in [mise](https://mi
 
 ## The doctrine
 
-A fresh clone reaches green with one command, and every command is safe to run again.
+A fresh clone reaches green with one command, and every command but `dev:reset`, which deletes data, is safe to run again.
 
 1. **Declare, don't script.** What the project needs is in `mise.toml`, not in scripts.
 2. **Idempotent everywhere.** A second run changes nothing, so `setup` and `dev` are also the repair commands. After you change a service's config, stop it with `dev:down` before you run `dev`.
