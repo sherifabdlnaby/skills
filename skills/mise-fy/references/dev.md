@@ -135,9 +135,9 @@ Names need pitchfork's proxy on the machine and each repo registered once. Both 
 ## The `dev:*` tasks
 
 Every project with daemons has them. The ones that are the same in every repo are in the [shared task file](reference-setup-and-patterns.md#shared-task-files): `dev [names…]` (alias `dev:up`: the fast
-checks, `dev:setup`, start, then status; safe to rerun, the repair command), `dev:logs [names…]` (follows only in a terminal), `dev:down [names…]` (data kept), `dev:reset <name>` (deletes
-data, behind `confirm`; nobody to ask: `mise run --yes dev:reset <name>`). Two stay in `mise.toml`, since the repo fills them: `dev:setup` (also one with no step) and `dev:status` (the whole
-dev environment, compose services included, via each tool's own view).
+checks, `dev:setup`, start, then status; safe to rerun, the repair command), `dev:logs [names…]` (follows only in a terminal), `dev:down [names…]` (data kept), `dev:open <name>` (opens its address in
+the browser), `dev:reset <name>` (deletes data, behind `confirm`; nobody to ask: `mise run --yes dev:reset <name>`). Two stay in `mise.toml`, since the repo fills them: `dev:setup` (also one with no
+step) and `dev:status` (the whole dev environment, compose services included, via each tool's own view).
 
 - **A new service is one `[daemons.<name>]` block**; no task changes. No daemon takes a `dev:` verb as its name.
 - **`dev:setup` depends on `deps`**, the one fast-path crossing; mise installs pitchfork and preset binaries on first run.
