@@ -109,7 +109,7 @@ mise x -- pitchfork list                                  # every repo's service
 ## The machine step
 
 Names need pitchfork's proxy on the machine and each repo registered once. Both are steps of `setup` (slow path). No step needs root, and none asks for a password. Copy the `setup` list of
-[the asset](../assets/mise.toml) and its [shared task file](reference-setup-and-patterns.md#shared-task-files). A repo that already has a setup stamp raises `setup_version`.
+[the asset](../assets/mise.toml) and the [shared tasks](reference-setup-and-patterns.md#shared-task-files) of a repo with services. A repo that already has a setup stamp raises `setup_version`.
 
 - **`mise daemons register`** tells the machine about the repo's services without starting them; a request to the name of a stopped service then starts it.
 - **`setup:proxy`** turns the proxy on, on port 8443, once per machine. The supervisor loads proxy settings at start, so the task restarts it once, which stops every project's services
@@ -135,9 +135,9 @@ Names need pitchfork's proxy on the machine and each repo registered once. Both 
 ## The `dev:*` tasks
 
 Every project with daemons has them. The ones that are the same in every repo are in the [shared task file](reference-setup-and-patterns.md#shared-task-files): `dev [names…]` (alias `dev:up`: the fast
-checks, `dev:setup`, start, then status; safe to rerun, the repair command), `dev:logs [names…]` (follows only in a terminal), `dev:down [names…]` (data kept), `dev:open <name>` (opens its address in
-the browser), `dev:reset <name>` (deletes data, behind `confirm`; nobody to ask: `mise run --yes dev:reset <name>`). Two stay in `mise.toml`, since the repo fills them: `dev:setup` (also one with no
-step) and `dev:status` (the whole dev environment, compose services included, via each tool's own view).
+checks, `dev:setup`, start, then status; safe to rerun, the repair command), `dev:logs [names…]` (follows only in a terminal), `dev:down [names…]` (data kept), `dev:open <name>` (with an HTTP service:
+opens its address in the browser), `dev:reset <name>` (deletes data, behind `confirm`; nobody to ask: `mise run --yes dev:reset <name>`). Two stay in `mise.toml`, since the repo fills them:
+`dev:setup` (also one with no step) and `dev:status` (the whole dev environment, compose services included, via each tool's own view).
 
 - **A new service is one `[daemons.<name>]` block**; no task changes. No daemon takes a `dev:` verb as its name.
 - **`dev:setup` depends on `deps`**, the one fast-path crossing; mise installs pitchfork and preset binaries on first run.
@@ -173,7 +173,7 @@ exported as its `<NAME>_URL`. Name the folder after its branch, never after a se
 - [ ] Each service with no HTTP: the port block, `stride = 10` everywhere, named in a comment, `proxy = false` on a custom one
 - [ ] Custom daemons: `exec`, `watch`, `ready_cmd` and `health_cmd` with timeouts (a worker: `ready_output`), `depends`; `retry = 3` on all but oneshots
 - [ ] Setup in tasks under `dev:setup`, safe to repeat; what a daemon cannot run without also on the daemon (rule 9)
-- [ ] `setup` registers the services and runs `setup:proxy`, with no `sudo` and no trust step; the shared task file is the asset's, unchanged, and `mise.toml` links to it
+- [ ] `setup` registers the services and runs `setup:proxy`, with no `sudo` and no trust step; the shared tasks are the asset's, unchanged, and `mise.toml` links to their file
 - [ ] `dev` stops on a stale stamp; each must-have of the repo is a `doctor:<name>` task, each slow check a `[doctor.checks]` entry
 - [ ] App code reads connection env: no port and no address in code, none of these keys in a `.env` file
 - [ ] The checklist of each next level the repo took; README and AGENTS.md cover the stack ([`docs.md`](docs.md))

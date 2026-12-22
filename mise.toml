@@ -35,8 +35,7 @@ hk = "2"
 setup_version = "3" # increment when setup steps change / users must re-run setup
 
 # ── ▶️ tasks ──────────────────────────────────────────────────────────────────────────────────────────────────────────
-# The tasks that are the same in every repo are in .config/mise/tasks/shared.toml: dev, dev:*, doctor, doctor:*, setup:*.
-# `mise tasks` lists them all.
+# Tasks shared with other repos are in .config/mise/tasks/shared.toml. `mise tasks` lists them all.
 [task_config]
 includes = [".config/mise/tasks"]
 
@@ -195,7 +194,6 @@ sources = ["pyproject.toml", "uv.lock"]
 outputs = [".venv/.deps"]
 run = "uv sync --locked && touch .venv/.deps"
 
-# replaces the shared dev, which starts [daemons]: this repo has none, so dev only checks the setup
 [tasks.dev]
 description = "Check that this checkout is set up (this repo runs no local services)"
 depends = ["doctor"]
