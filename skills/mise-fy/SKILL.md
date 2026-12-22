@@ -24,7 +24,8 @@ training. `--help` and the current docs win over a page.
 A fresh clone reaches green with one command, and every command is safe to run again. Each rule on these pages serves one of the lines below; where no page covers a case, decide by them.
 
 1. **Declare, don't script.** The project states what it needs as keys in `mise.toml`: tools, env, services, checks, a task's `sources` and `outputs`. Use a script only for what no key can say.
-2. **Idempotent everywhere.** Each step reads the state and changes only what differs, so a second run changes nothing. This is what makes `setup` and `dev` the repair commands.
+2. **Idempotent everywhere.** Each step reads the state and changes only what differs, so a second run changes nothing. This is what makes `setup` and `dev` the repair commands. `dev` starts what is
+   down and leaves a running service as it is: a change to a service's own block needs `dev:down` first ([`dev.md`](references/dev.md#the-dev-tasks)).
 3. **One name per intent.** `setup`, `check`, `test`, `build`, `dev` run the same on a laptop, in git hooks and in CI ([`tasks.md`](references/tasks.md)).
 4. **The fast path reports, the slow path repairs.** The **fast path** runs many times a day (`check`, `test`, `build`, `dev`, hooks): cheap, offline-safe, non-interactive. The **slow path** is
    one-time or on-demand setup (`setup`), and may be slow, online and interactive. A fast-path task never depends on the slow path: it nags, or stops with the command to run. The
@@ -33,7 +34,8 @@ A fresh clone reaches green with one command, and every command is safe to run a
    ([where a key goes](references/env-and-secrets.md#where-a-key-goes)).
 6. **Each checkout is its own world.** A worktree gets its own names, ports and data ([`dev.md`](references/dev.md#worktrees)).
 7. **Pinned, locked, verified.** Each tool is pinned by policy, locked for every platform, and taken from the most verified backend ([`tools.md`](references/tools.md)).
-8. **Hands off the machine.** Never use `sudo`, never change the user's global config, and never print or ask for a secret value.
+8. **No `sudo`, no hidden changes.** Only `setup` changes the user's global config: it turns on the local proxy, and says that this stops the running services of every project
+   ([the machine step](references/dev.md#the-machine-step)). Never change it in any other way, and never print or ask for a secret value.
 9. **Adopt in levels.** Each level adds lines and changes none of the level before ([`mise-fy.md`](references/mise-fy.md#2-plan)).
 
 ## Router
