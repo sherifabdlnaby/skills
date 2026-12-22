@@ -48,7 +48,7 @@ For a state that a URL does not show: signed in, a dialog open, a simulator.
   (s => { const r = document.querySelector(s).getBoundingClientRect(); return `${r.x},${r.y},${r.width},${r.height} scale=${devicePixelRatio}` })("<selector>")
   ```
 
-- **Pass `--scale`** with the ratio that the snippet printed.
+- **Pass `--scale`** with the ratio that the snippet printed. Under 2, set the device pixel ratio of your tool to 2 and take the shot again: a larger `--scale` adds no detail.
 - **A list of regions that you did not read yourself may not match the shot.** A box that sits off its target means that the list is from another state of the page.
 - **Two shots and no regions?** `shot compare before.png after.png -o compare.html` prints the regions that changed.
 
@@ -78,9 +78,10 @@ Repeat a flag for more marks.
 | --------------- | ----------------------------------------------------------------------------------------------------- |
 | `--crop marks`  | Cuts to the marks plus a margin, and never smaller than a readable piece of the page. The quick crop. |
 | `--crop REGION` | Cuts to a region you choose: the container of the change. A selector crop keeps a small margin.       |
-| `--width PX`    | The largest output width. Lower it when the file is over the size target.                             |
+| `--width PX`    | The largest output width. No limit by default. Only for a place that needs a smaller picture.         |
 
-- **The output is at most 1600 pixels wide** unless `--width` says otherwise: a wide crop makes small text.
+- **The picture keeps every pixel of the shot, and 2x is the minimum.** The script warns when the page shows at less than 2x, from a 1x shot or from `--width`. Fix the shot; do not ship the file.
+- **A page wider than about 900 CSS pixels shows with small text in a PR,** at any resolution: crop to the subject.
 - **`.png` or `.webp`.** Pick `.webp` for a framed shot: a backdrop needs full color, and the PNG is about twice the size.
 - **No JPEG.** It smears text.
 
@@ -122,8 +123,8 @@ it the check sheet that `clip` printed.
 ## What the script prints
 
 ```text
-out.png  1600x1176  backdrop #2f54bc,#6f2fbc  77 KB  145 ms
-warning: out.png is 720 KB. Target: 500 KB. Crop to the subject (--crop marks), or lower --width.
+out.png  2918x2014  backdrop #2f54bc,#6f2fbc  77 KB  145 ms
+warning: out.png is 720 KB. Target: 500 KB. Crop to the subject (--crop marks), or write a .webp.
 ```
 
 - **One line for the file:** path, pixel size, what it chose, file size, time.

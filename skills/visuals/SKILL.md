@@ -73,7 +73,8 @@ shot sheet out.png pair.png -o check.png
 - **`capture` keeps a shot for later:** take the before shot, change the code, then give that `.png` and the URL to `pair` or `compare`.
 - **A state that a URL does not show** (signed in, a dialog open, a simulator): take the `.png` with your own tool and give regions as numbers:
   [a shot from your own tool](references/shot-flags.md#a-shot-from-your-own-tool).
-- **A `warning:` line means the script wrote the file and something is off.** Follow its advice, or keep the file when the case needs it.
+- **2x is the minimum for every shot,** also one from your own tool. The script takes a URL at 2x and keeps every pixel. On a warning about text that looks blurry, take the shot again.
+- **Another `warning:` line means the script wrote the file and something is off.** Follow its advice, or keep the file when the case needs it.
 - **Look before you use it.** Open the output, and check that each mark sits on its target and covers nothing. Several outputs? `shot sheet` puts them in one picture. Wrong? Change the call and
   run it again.
 - **The script cannot make the picture that the case needs?** Keep the shot from `capture`, and draw that one picture with your own code.

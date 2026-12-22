@@ -85,6 +85,7 @@ CHROMES = (
 )
 PAGE_SIZE = (1280, 800)
 PAGE_SCALE = 2
+LEAST_SCALE = 2
 PAGE_WAIT = 30
 STILL_PAGE = "new Promise(r => document.readyState === 'complete' ? r() : addEventListener('load', r)).then(() => document.fonts.ready).then(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))))"
 ELEMENT_SHOWS = "new Promise(done => (function look() { document.querySelector(%s) ? done() : setTimeout(look, 50) })())"
@@ -238,10 +239,13 @@ def crop_box(
 
 
 def frame(
-    img: Image.Image, marks: list[Mark], box: tuple[int, int, int, int], max_width: int
+    img: Image.Image,
+    marks: list[Mark],
+    box: tuple[int, int, int, int],
+    max_width: int | None,
 ):
     tile = img.crop(box)
-    k = min(1.0, max_width / tile.width)
+    k = min(1.0, max_width / tile.width) if max_width else 1.0
     if k < 1:
         tile = tile.resize(
             (round(tile.width * k), round(tile.height * k)), Image.Resampling.LANCZOS
@@ -676,7 +680,18 @@ def save_image(img: Image.Image, out: Path, gradient: bool = False) -> None:
     os.replace(tmp, out)
     if kb(out) > STILL_TARGET_KB:
         warn(
-            f"{out.name} is {kb(out):.0f} KB. Target: {STILL_TARGET_KB} KB. Crop to the subject (--crop marks), or lower --width."
+            f"{out.name} is {kb(out):.0f} KB. Target: {STILL_TARGET_KB} KB. Crop to the subject (--crop marks), or write a .webp."
+        )
+
+
+def warn_if_blurry(out: Path, source_scale: float, scale: float) -> None:
+    if source_scale < LEAST_SCALE:
+        warn(
+            f"{out.name} comes from a shot at {source_scale:g}x, and text looks blurry under {LEAST_SCALE}x. Take the shot at a device pixel ratio of {LEAST_SCALE}, and pass --scale {LEAST_SCALE}."
+        )
+    elif scale < LEAST_SCALE:
+        warn(
+            f"{out.name} shows the page at {scale:.1f}x, and text looks blurry under {LEAST_SCALE}x. Remove --width, and crop to the subject to make the file smaller."
         )
 
 
@@ -871,8 +886,11 @@ def still(args: argparse.Namespace) -> None:
         img,
         marks,
         box,
-        args.width if style == "none" else round(args.width / (1 + 2 * FRAME_SHARE)),
+        round(args.width / (1 + 2 * FRAME_SHARE))
+        if args.width and style != "none"
+        else args.width,
     )
+    scale = args.scale * tile.width / (box[2] - box[0])
     beside = args.step_text == "beside"
     shot, spilled = draw(tile, placed, DISPLAY_WIDTH, beside)
     items = legend(args.caption, placed, beside) + [(None, text) for text in spilled]
@@ -882,7 +900,7 @@ def still(args: argparse.Namespace) -> None:
         tones = backdrop(args.backdrop, tile)
         result = mount(
             shot,
-            args.scale * tile.width / (box[2] - box[0]),
+            scale,
             style == "mac",
             tones,
             items,
@@ -891,6 +909,7 @@ def still(args: argparse.Namespace) -> None:
             "clear" if tones is None else ",".join("#%02x%02x%02x" % t for t in tones)
         )
     save_image(result, args.out, gradient=style != "none")
+    warn_if_blurry(args.out, args.scale, scale)
     report(
         args.out,
         f"{result.width}x{result.height}"
@@ -915,13 +934,11 @@ def pair(args: argparse.Namespace) -> None:
         else "horizontal"
     )
     stacked = layout == "vertical"
-    u = (
-        max(1.0, min(box[2] - box[0], args.width) / DISPLAY_WIDTH)
-        if stacked
-        else max(1.0, args.width / DISPLAY_WIDTH)
-    )
+    natural = (box[2] - box[0]) * (1 if stacked else 2)
+    width = min(args.width or natural, natural)
+    u = max(1.0, width / DISPLAY_WIDTH)
     gap, head = round(12 * u), round(34 * u)
-    tile_width = args.width if stacked else (args.width - gap) // 2
+    tile_width = args.width and (args.width if stacked else (args.width - gap) // 2)
     display = DISPLAY_WIDTH if stacked else DISPLAY_WIDTH / 2
     left, _ = frame(before, [], box, tile_width)
     right, placed = frame(after, marks, box, tile_width)
@@ -945,6 +962,7 @@ def pair(args: argparse.Namespace) -> None:
         sheet, legend(args.caption, placed, beside) + [(None, text) for text in spilled]
     )
     save_image(result, args.out)
+    warn_if_blurry(args.out, args.scale, args.scale * right.width / (box[2] - box[0]))
     report(args.out, f"{result.width}x{result.height} {layout}", started)
 
 
@@ -1105,6 +1123,7 @@ def compare(args: argparse.Namespace) -> None:
     tmp = staging(args.out)
     tmp.write_text(page, encoding="utf-8")
     os.replace(tmp, args.out)
+    warn_if_blurry(args.out, args.scale, args.scale)
     report(args.out, f"{after.width}x{after.height}  {share:.1%} changed", started)
     print(
         "changed regions (X,Y,W,H): "
@@ -1126,6 +1145,7 @@ def capture(args: argparse.Namespace) -> None:
     tmp = staging(args.out)
     shot.save(tmp)
     os.replace(tmp, args.out)
+    warn_if_blurry(args.out, args.scale, args.scale)
     report(
         args.out,
         f"{args.size[0]}x{args.size[1]} CSS pixels at --scale {args.scale:g}",
@@ -1467,8 +1487,7 @@ def main() -> None:
     marks.add_argument(
         "--width",
         type=lambda text: round(positive(text)),
-        default=1600,
-        help="largest output width in pixels (default 1600)",
+        help="largest output width in pixels (default: the full size of the shot)",
     )
 
     p = commands.add_parser(
