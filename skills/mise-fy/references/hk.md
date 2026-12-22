@@ -2,8 +2,9 @@
 
 Start from [assets/.config/hk.pkl](../assets/.config/hk.pkl) and the hk parts of [assets/mise.toml](../assets/mise.toml) (`hk` in `[tools]`, `[hooks] postinstall = "hk install --mise"`).
 
-**Tier model:** steps belong to one of three named tier mappings by when they run: `commitGates` (fast linters at commit), `pushGates` (slower checks at push, stubbed empty by default), and
-`testGates` (only `mise run test`, at push). Hooks only compose tiers (`check` = `commitGates` + `pushGates`; `pre-commit` = `commitGates`; `pre-push` = `pushGates` + `testGates`). A step placed
+**Tier model:** steps belong to one of three named tier mappings by when they run: `commitGates` (fast linters at commit), `pushGates` (slower or branch-scoped checks, stubbed empty by default), and
+`testGates` (only `mise run test`, at push). Hooks only compose tiers (`check` = `commitGates` + `pushGates`; `pre-commit` = `commitGates`; `pre-push` = one step that runs
+`mise run check --pr`, then `testGates`). A step placed
 outside those tiers is invisible to CI.
 
 ## Rules
@@ -35,7 +36,13 @@ outside those tiers is invisible to CI.
   `mise x pkl -- pkl eval --external-module-reader 'hk=hk read' -f json .config/hk.pkl | jq '.hooks.check.steps | map_values(.diagnostic_format)'` (`null` = none). Your own step can set one
   (`"gcc"` for `file:line:col: message`). Use `--no-fail-fast`: a cancelled step reports nothing. For existing debt, `hk check --all --update-baseline` (hk 2.18.0+) records current findings from
   `diagnostic_format` steps in `hk-baseline.json` (put it in `.config/` via root `baseline = ".config/hk-baseline.json"`) so only new findings fail.
-- **`cache = true`** (hk 2.13.0+) skips a check that passed on the same file contents. The key covers only the step's files: a step that reads more lists it in `cache_inputs`, plus `mise.toml`.
+- **Pre-push runs `mise run check --pr`, not the push gates on hk's range.** hk's pre-push range holds only the commits new to the remote branch (the whole branch only on its first push), so a
+  commit that skipped its hooks passes every later push. A hook cannot set its own range: `--from-ref` is a flag of the command that `hk install` writes, and `HK_FROM_REF` does nothing. `--pr`
+  needs the default branch: hk reads `origin/HEAD`, or the root `default_branch` (`"origin/main"`) where a clone has none.
+- **Leave `cache` off** (hk 2.13.0+, checked on 2.18.0). The key holds the step's rendered command and the contents of its files, not its config file or the tool's version, so a changed linter
+  config or a new linter release keeps an old pass. `cache_inputs` replaces the files' contents in the key, it does not add to it: listing only the config passes a file whose content changed.
+  The key also holds the file list, so a pre-push on a growing branch misses it on every push. Turn it on only for a slow step, with `cache_inputs` = the step's own globs, its config files and
+  `mise.lock`.
 - **`Builtins.hk_validate`** (hk 2.14.0+) lints `hk.pkl` itself; the asset mounts it. A misspelled property or a glob that never matches otherwise checks nothing, green.
 - **`arbitre`** (hk 2.18.0+) covers workflow correctness (with `shellcheck` pinned for `run:` blocks), security audits, and SHA-pinning policy offline (`--online` for GitHub API checks;
   `arbitre update` refreshes pins). Replaces `jactionlint`, `zizmor`, and `pinact`.

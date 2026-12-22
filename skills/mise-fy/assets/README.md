@@ -136,7 +136,7 @@ Run `mise run <task> --help` to see a task's options.
 ## Git hooks
 
 `mise run setup` runs `mise install`, which self-installs git hooks (via [hk](https://hk.jdx.dev))
-through a postinstall step. On **commit**, your staged files are formatted and linted; a **push** runs the slower gates and the tests. CI
-runs the gates as `mise run check`, so problems surface before review.
+through a postinstall step. On **commit**, your staged files are formatted and linted; a **push** checks every file your branch changed, as CI
+does, and runs the tests, so problems surface before review.
 
 Need to skip them for a work-in-progress commit? `git commit --no-verify`.

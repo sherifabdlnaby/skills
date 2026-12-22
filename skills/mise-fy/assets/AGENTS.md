@@ -41,7 +41,7 @@ Prefer `mise run <task>` over calling the tool directly, so local, hooks, and CI
 
 ## Git hooks (hk)
 
-Commits run [hk](https://hk.jdx.dev) commit gates on staged files, and a push runs the push gates and the tests; CI runs the gates as `mise run check`. Leave lint and
+Commits run [hk](https://hk.jdx.dev) commit gates on staged files, and a push runs every gate on the whole branch (`mise run check --pr`, as CI does) and the tests. Leave lint and
 full test runs to the hooks. Fix failures with `mise run check --fix`. Don't disable steps to push a commit through; `git commit --no-verify` skips hooks for a WIP commit the user asked for.
 
 ## Extending the setup

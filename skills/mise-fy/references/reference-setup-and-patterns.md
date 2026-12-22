@@ -114,9 +114,10 @@ and does nothing: commit the lockfile first.
 
 ### Check (lint)
 
-Every linter, formatter and static validator; never tests. It is the one command CI runs, and the git hooks run subsets of it, so a lint step outside it is invisible to CI. With hk, the task
-forwards to `hk check` (the asset's `check` task): opt-in `--fix`, `--all`/`--pr`, variadic `--step`/`--skip-step` completed from `hk check --plan --json`, no branching on subcommand
-([`hk.md`](hk.md)). CI wiring: [check.yml](../assets/.github/workflows/check.yml).
+Every linter, formatter and static validator; never tests. It is the one command CI runs, and the git hooks run subsets of it, so a lint step outside it is invisible to CI. With hk, the task forwards
+to `hk check` (the asset's `check` task): opt-in `--fix`, `--all`/`--pr`, variadic `--step`/`--skip-step` completed from `hk check --plan --json`, no branching on subcommand ([`hk.md`](hk.md)). With
+no scope flag it checks the last commit plus uncommitted and untracked files, so a clean tree still checks something; `--pr` is the scope of CI and the pre-push hook. CI wiring:
+[check.yml](../assets/.github/workflows/check.yml).
 
 ### Test, build, dev
 
