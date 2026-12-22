@@ -41,12 +41,12 @@ setup_version = "3" # increment when setup steps change / users must re-run setu
 includes = [".config/mise/tasks"]
 
 [tasks.check]
-description = "Run all checks the repo enforces on the working tree (uncommitted changes) — the same suite CI runs"
+description = "Run all checks the repo enforces on the last commit and uncommitted changes; CI runs the same suite with --pr"
 alias = ["lint"]
 usage = '''
     flag "--fix"              help="apply fixes instead of only reporting"
-    flag "--all"              help="run on all files (default: uncommitted changes)"
-    flag "--pr"               help="only files changed vs the default branch (conflicts with --all)"
+    flag "--all"              help="run on all files (default: the last commit and uncommitted changes)"
+    flag "--pr"               help="every file the branch changed vs the default branch, as CI and the pre-push hook do (conflicts with --all)"
     flag "--fail-fast"        help="stop at the first failing step (default: run all, report every failure)"
     flag "--step <step>"      var=#true help="run only these step(s)"
     flag "--skip-step <step>" var=#true help="skip these step(s)"
@@ -54,11 +54,13 @@ usage = '''
     flag "--github-annotations" help="print each finding as a GitHub Actions annotation (CI)"
     complete "step" run="hk check --plan --all --json --no-progress 2>/dev/null | jq -r '.steps[].name'"
 '''
+# default scope: the last commit plus uncommitted and untracked files, so a clean tree still checks something.
+# An untracked path that ends in / is a nested git repo (a worktree under the checkout): skip it.
 run = '''
-ff=${usage_fail_fast:+--fail-fast}; ff=${ff:---no-fail-fast}   # default to running every step
-hk check $ff ${usage_fix:+--fix} ${usage_all:+--all} ${usage_pr:+--pr} \
-  ${usage_step:+$(printf -- '--step %s ' $usage_step)} \
-  ${usage_skip_step:+$(printf -- '--skip-step %s ' $usage_skip_step)} \
+[ -n "${usage_all}${usage_pr}" ] || scope=--files0-from=-
+{ [ -z "$scope" ] || { git diff -z --name-only --diff-filter=d HEAD~1 2>/dev/null; git -c core.quotePath=false ls-files -o --exclude-standard | grep -v '/$' | tr '\n' '\0'; }; } |
+  hk check ${scope:-} ${usage_fail_fast:+--fail-fast} ${usage_fix:+--fix} ${usage_all:+--all} ${usage_pr:+--pr} \
+  ${usage_step:+$(printf -- '--step %s ' $usage_step)} ${usage_skip_step:+$(printf -- '--skip-step %s ' $usage_skip_step)} \
   ${usage_sarif:+--sarif "$usage_sarif"} ${usage_github_annotations:+--github-annotations}
 '''
 

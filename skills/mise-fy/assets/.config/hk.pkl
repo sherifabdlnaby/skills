@@ -30,7 +30,8 @@ local commitGates: Mapping<String, Step> = new Mapping<String, Step> {
   // ["rumdl"] = Builtins.rumdl // markdown lint/format (needs `rumdl` in [tools] plus a .config/rumdl.toml)
 }
 
-// Push gates: run before a push. Slower or branch-scoped checks that would drag the commit loop.
+// Push gates: slower or branch-scoped checks that would drag the commit loop. They run in `check`, so the
+// pre-push hook and CI run them on the whole branch.
 // Logic lives in mise tasks (runnable standalone, identical in CI); steps here only route to them.
 local pushGates: Mapping<String, Step> = new Mapping<String, Step> {}
 
@@ -43,6 +44,9 @@ exclude = commonIgnores
 
 // pre-commit fix steps run in parallel: re-run a check whose file a later fixer rewrote.
 recheck_after_fix = true
+
+// Run every step and report every failure; `mise run check --fail-fast` stops at the first.
+fail_fast = false
 
 hooks {
   // `hk check` / `mise run check`: the lint union, every lint gate, and the only
@@ -65,11 +69,13 @@ hooks {
     steps = commitGates
   }
 
-  // `git push`: push gates and tests (every commit already passed the commit gates). Best-effort
-  // locally (`--no-verify` skips); CI is the authoritative gate.
+  // `git push`: every lint gate on every file the branch changed vs the default branch, as CI runs
+  // them, then the tests. hk's own pre-push range holds only the commits new to the remote branch,
+  // so a commit that skipped its hooks would pass every later push. Best-effort locally
+  // (`--no-verify` skips); CI is the authoritative gate.
   ["pre-push"] {
     steps {
-      ...pushGates
+      ["check"] { check = "mise run check --pr" }
       ...testGates
     }
   }
