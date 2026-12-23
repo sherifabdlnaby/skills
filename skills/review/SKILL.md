@@ -36,6 +36,8 @@ Every use ends with a report: read [`references/report.md`](references/report.md
 
 One pass by you, over the same steps as [Every review](#every-review). It is short in effort, not in findings.
 
+- **Open a to-do list first**, with your harness's to-do or task tool: the five steps of [Every review](#every-review), all created in one turn. Close each with its proof as you finish it, in the same
+  turn as other work.
 - **Start no subagent**, and load no other skill for a step: check tests and text against the coding page you have. Only own work that changes UI also runs **no-ui-slop**.
 - **Read the diff once**, then only the callers of a changed signature, return shape, or precondition.
 - **Report every finding**, unless the user named a level: the small ones and the ones you are not sure of too, and say when you are not sure. In own work, fix them. On someone else's PR, the small
