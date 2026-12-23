@@ -32,8 +32,8 @@ the names still work: services get the CA file from pitchfork, a task or a test 
 
 ## Limits
 
-- **One namespace per repo, and one per monorepo:** the second repo, or the second app folder, that registers one fails ("external configuration conflicts with namespace"), and a
-  namespace of its own in an app folder gives addresses that answer 404. A monorepo keeps its services in the root `mise.toml`.
+- **One directory per namespace:** the second repo, or the second app folder, that registers the same one fails ("external configuration conflicts with namespace"). A monorepo keeps its services
+  in the root `mise.toml`. An app folder with a namespace of its own answers at `<service>.<that namespace>.localhost` from pitchfork 2.41.0; an older one answers 404.
 - **The address holds `:8443`**, and the port is part of the origin.
 - **A first request to a stopped service waits 30 s** (`proxy.auto_start_timeout`), then answers 502 while the start goes on. For a slow start (a first build, an image pull), `mise run dev` in its
   repo.

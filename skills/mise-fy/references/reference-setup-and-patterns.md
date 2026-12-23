@@ -100,8 +100,8 @@ Each app folder has its own `mise.toml`, for its tools, tasks and setup stamp; t
   `mise.toml`: it depends on its own `doctor` and on `//:doctor:setup`, then runs its `dev:setup` and starts its service by name. So a raised version at the root or in the app stops that app's `dev`,
   and another app's does not.
 - **`mise run dev` at the root starts every service, so a root `doctor:apps` task depends on `//apps/*:doctor:setup`:** it stops while an app is not set up.
-- **Every service is in the root `mise.toml`, each with its own name** (`billing`, `billing-worker`), under the repo's one namespace: `https://billing.acme-app.localhost:8443`. A namespace or a
-  `[daemons]` block in an app folder gives addresses that answer 404, or a second app that does not start ([`dev/upstream.md`](dev/upstream.md)).
+- **Every service is in the root `mise.toml`, each with its own name** (`billing`, `billing-worker`), under the repo's one namespace: `https://billing.acme-app.localhost:8443`. A `[daemons]`
+  block in an app folder takes the root's namespace, and then the second app does not start ([`dev/upstream.md`](dev/upstream.md)).
 - **A workspace with one install at the root (pnpm, npm workspaces) keeps one `deps`, at the root:** an app's tasks depend on `//:deps`.
 - **An app's setup step is a task of that app**, listed in that app's `dev:setup`; the root's `dev:setup` depends on each app's (`//apps/billing:dev:setup`), and a oneshot daemon at the root
   runs what a service cannot start without (`task = "//apps/billing:db:migrate"`, [`dev.md`](dev.md#rules) rule 9).
