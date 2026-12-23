@@ -6,9 +6,6 @@ edit their text or write them up: each skill's own `SKILL.md` is its documentati
 names the frontmatter keys that [`skills-overrides.json`](../../skills-overrides.json) changes, so the
 agent loads the skill when we want it to.
 
-The [`comment-sicko`](../../agents/vendor/comment-sicko.md) subagent comes unchanged from
-[pstack](https://github.com/cursor/plugins/tree/main/pstack) by [poteto](https://github.com/poteto) (Lauren Tan).
-
 <p>
   <img src="https://img.shields.io/badge/All%20SKILL.md-18%2C197%20tokens-2f80ed?style=flat-square" alt="All SKILL.md: 18,197 tokens" />
   <img src="https://img.shields.io/badge/All%20Markdown-40%2C289%20tokens-2ea44f?style=flat-square" alt="All Markdown: 40,289 tokens" />

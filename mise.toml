@@ -89,27 +89,6 @@ run = 'uv run --locked python -c "import tiktoken; tiktoken.get_encoding(\"o200k
 description = "Check our skills' layout: README beside each SKILL.md with its links, root README lists it, name matches folder, no orphan references, marketplaces agree"
 run = "python .config/skill_structure.py"
 
-[tasks."agents:sync"]
-# The skills CLI vendors skills only, so subagents come from this list instead. Like the skills
-# lock, each entry names a source and no version: a sync fetches the default branch, so read
-# `git diff agents/vendor` before committing it.
-description = "Refetch vendored subagents from upstream"
-run = '''
-set -eu
-for link in agents/*.md; do
-  [ -L "$link" ] && case "$(readlink "$link")" in vendor/*) rm -f "$link" ;; esac
-done
-rm -rf agents/vendor && mkdir -p agents/vendor
-for src in \
-  cursor/plugins/main/pstack/agents/comment-sicko.md \
-; do
-  name="${src##*/}"
-  curl -fsSL "https://raw.githubusercontent.com/$src" -o "agents/vendor/$name"
-  # Antigravity discovers plugin subagents one level deep in agents/*.md.
-  ln -sfn "vendor/$name" "agents/$name"
-done
-'''
-
 [tasks."skills:update"]
 description = "Refetch vendored skills from upstream"
 usage = '''

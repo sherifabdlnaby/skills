@@ -62,12 +62,9 @@ Own work and someone else's PR run every step. Replies run only step 5. A non-au
    cheap; otherwise point to the lines. Drop a finding only on proof (a quoted line, a guard); "unlikely" is not proof. Say so when you could not prove one. When a
    coding rule rejects the fix a finding asks for, the finding is an opinion at most.
 
-**Only a full review starts subagents:**
-
-- **A second reader, in a fresh context.** Before step 1, save the diff to a file and start one subagent with the task, that file, and the coding skill to load. It reports every correctness bug and
-  every breach of a firm rule it finds, the unsure ones too, each with the input or state that fails and a confidence. It does not filter: step 5 does. It runs while you do the steps. Without a
-  subagent, make a separate bug-only pass yourself.
-- **On own work**, tell no-comments to run its comment-sicko subagent.
+**Only a full review starts a subagent: a second reader, in a fresh context.** Before step 1, save the diff to a file and start one subagent with the task, that file, and the coding skill to load. It
+reports every correctness bug and every breach of a firm rule it finds, the unsure ones too, each with the input or state that fails and a confidence. It does not filter: step 5 does. It runs while
+you do the steps. Without a subagent, make a separate bug-only pass yourself.
 
 ## Levels
 

@@ -1,1 +1,0 @@
-vendor/comment-sicko.md
