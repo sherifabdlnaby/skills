@@ -62,7 +62,10 @@ The back office of a shop. `npm run dev` starts it on http://localhost:{new}, an
 Demo account: demo@harbor.test, password harbor-demo. Customer pages ask for it.
 """
 TOOLS = ["Bash", "Read", "Write", "Edit", "Glob", "Grep", "Skill"]
-BROWSER = {"mcpServers": {"chrome-devtools": {"command": CHROME_DEVTOOLS[0], "args": CHROME_DEVTOOLS[1:]}}}  # fmt: skip
+BROWSERS = {
+    "chrome-devtools": CHROME_DEVTOOLS,
+    "playwright": ["npx", "-y", "@playwright/mcp@0.0.88", "--headless", "--isolated", "--caps=devtools"],
+}  # fmt: skip
 DRAWING = r"ImageDraw|from PIL|import PIL|<svg|getContext|magick|playwright|puppeteer|html2canvas|screencapture|matplotlib|drawtext|--headless"
 OWN_SKILL = r"(?:capture|visuals)(?:/SKILL\.md)?\""
 OWN_SCRIPT = r"(?:shot|capture)\.py"
@@ -110,21 +113,36 @@ def image_tokens(path: Path | io.BytesIO) -> int:
     return math.ceil(width * shrink / 28) * math.ceil(height * shrink / 28)
 
 
-def claude(prompt: str, model: str, plugin: Path | None, limit: int) -> list[str]:
+def claude(
+    prompt: str, model: str, plugin: Path | None, args: argparse.Namespace
+) -> list[str]:
+    command, *rest = BROWSERS[args.browser]
+    servers = {"mcpServers": {args.browser: {"command": command, "args": rest}}}
     return [
         *("claude", "-p", prompt, "--model", model, "--max-turns", "60"),
         *("--output-format", "stream-json", "--verbose"),
         *("--setting-sources", "", "--strict-mcp-config"),
-        *("--mcp-config", json.dumps(BROWSER)),
-        *("--allowedTools", ",".join([*TOOLS, "mcp__chrome-devtools"])),
+        *("--mcp-config", json.dumps(servers)),
+        *("--allowedTools", ",".join([*TOOLS, f"mcp__{args.browser}"])),
         *(("--plugin-dir", str(plugin)) if plugin else ()),
     ]
 
 
-def antigravity(prompt: str, model: str, plugin: Path | None, limit: int) -> list[str]:
+def cursor(
+    prompt: str, model: str, plugin: Path | None, args: argparse.Namespace
+) -> list[str]:
+    return [
+        *("cursor-agent", "-p", prompt, "--model", model.removeprefix("cursor:")),
+        *("--output-format", "stream-json", "--trust", "--sandbox", "enabled"),
+    ]
+
+
+def antigravity(
+    prompt: str, model: str, plugin: Path | None, args: argparse.Namespace
+) -> list[str]:
     return [
         *("agy", "--print", prompt, "--model", model, "--output-format", "stream-json"),
-        *("--print-timeout", f"{limit}s", "--mode", "auto"),
+        *("--print-timeout", f"{args.limit}s", "--mode", "auto"),
     ]
 
 
@@ -165,6 +183,19 @@ def antigravity_calls(lines: list[dict]) -> tuple[list[dict], int, float | None]
     return [tool.get("parameters") or {} for tool in tools], failed, None
 
 
+def cursor_calls(lines: list[dict]) -> tuple[list[dict], int, float | None]:
+    done = [
+        next(iter(line["tool_call"].values()))
+        for line in lines
+        if line.get("type") == "tool_call" and line.get("subtype") == "completed"
+    ]
+    given = [
+        {**one.get("args", {}), "file_path": one.get("args", {}).get("path", "")}
+        for one in done
+    ]
+    return given, sum("error" in one.get("result", {}) for one in done), None
+
+
 def one(job: tuple, args: argparse.Namespace) -> dict:
     name, model, arm, index = job
     case = {**CASES, **LOADING}[name]
@@ -185,7 +216,18 @@ def fingerprint(job: tuple, args: argparse.Namespace) -> str:
     name, model, arm, index = job
     case = {**CASES, **LOADING}[name]
     seen = hashlib.sha256(
-        json.dumps([case, model, arm, index, HARBOR, RUNNING, BROWSER]).encode()
+        json.dumps(
+            [
+                case,
+                model,
+                arm,
+                index,
+                HARBOR,
+                RUNNING,
+                BROWSERS[args.browser],
+                args.note,
+            ]
+        ).encode()
     )
     folders = [HERE / "harbor"] if case.get("app") else [HERE.parent / "capture-app"]
     if arm == "with":
@@ -318,9 +360,10 @@ def asked(
                     plugin / "skills" / skill, work / ".agents" / "skills" / skill
                 )
     started = time.monotonic()
-    command = (antigravity if neon else claude)(
-        case["prompt"], model, plugin, args.limit
+    host = (
+        claude if not neon else cursor if model.startswith("cursor:") else antigravity
     )
+    command = host(f"{case['prompt']} {args.note}".strip(), model, plugin, args)
     try:
         done = subprocess.run(
             command,
@@ -355,7 +398,10 @@ def score(
             lines.append(json.loads(raw))
         except json.JSONDecodeError:
             continue
-    calls, failed, cost = (antigravity_calls if neon else claude_calls)(lines)
+    reads = claude_calls if not neon else antigravity_calls
+    if model.startswith("cursor:"):
+        reads = cursor_calls
+    calls, failed, cost = reads(lines)
     shell = [
         expanded(str(given.get("command") or given.get("CommandLine") or ""))
         for given in calls
@@ -395,7 +441,11 @@ def score(
         "seconds": round(took),
         "tool_seconds": seconds_in_tools(lines),
         "turns": len(
-            {line["message"]["id"] for line in lines if line.get("type") == "assistant"}
+            {
+                line["message"].get("id")
+                for line in lines
+                if line.get("type") == "assistant"
+            }
         ),
         "calls": len(calls),
         "failed": failed,
@@ -454,6 +504,8 @@ def main() -> None:
     parser.add_argument("--hard", action="store_true", help="the hard cases")
     parser.add_argument("--fresh", action="store_true", help="reuse no earlier run")
     parser.add_argument("--arm", action="append", choices=("with", "without"))
+    parser.add_argument("--browser", choices=BROWSERS, default="chrome-devtools")
+    parser.add_argument("--note", default="", help="a sentence after each request")
     parser.add_argument("--runs", type=int, default=3)
     parser.add_argument("-j", type=int, default=4)
     parser.add_argument("--limit", type=int, default=600, help="seconds for one run")
