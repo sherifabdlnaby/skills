@@ -14,6 +14,7 @@ e.g. Recharts, ECharts, Chart.js, visx.
 - **The whole plot is the hit area**: the tooltip snaps to the nearest point by x (Chart.js `interaction: { mode: "index", intersect: false }`, ECharts `trigger: "axis"`).
 - **Color follows the series, never its position**, so a legend toggle does not repaint the others. A series is never told apart by color alone
   ([`accessibility.md`](accessibility.md#contrast-and-color)).
+- **A lone point is always drawn.** A reading with a gap on both sides has no line to show it, so give it a mark, also when the other points have none.
 - **Bars and areas start at zero.** A line alone may start elsewhere.
 - **A "View as table" holds the same numbers**, formatted per [`data.md`](data.md).
 - **Reduced motion turns the library's animation off** through its own option ([`motion.md`](motion.md#reduced-motion)).
@@ -81,6 +82,7 @@ e.g. Streamdown for streamed markdown.
 
 - [ ] The widget comes from a library, or the report names why not.
 - [ ] A data change does not remount the chart, and the same numbers exist as a table.
+- [ ] A reading with a gap on both sides is visible.
 - [ ] A splitter works with the arrow keys and its sizes return after a reload.
 - [ ] Pasted HTML in an editor is sanitized, and IME input does not trigger shortcuts.
 - [ ] A custom player works with the keyboard and still plays without script.

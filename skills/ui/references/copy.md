@@ -19,30 +19,32 @@ the one line that matters.
 
 Find and fix these on sight:
 
-| Tell                                                                                                                                                              | Instead                                                               |
-| ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| A subtitle that restates its heading: "Notifications" / "Manage how you receive notifications"                                                                    | "Notifications" alone                                                 |
-| A section or page intro: "Here you can manage your team", "This page lets you…"                                                                                   | Delete it; the heading and controls say it                            |
-| Helper text that repeats the label: Email / "Enter your email address"                                                                                            | No helper; or one that answers a question: "We send receipts here"    |
-| A placeholder that repeats the label                                                                                                                              | An example value, or nothing                                          |
-| A description under every card or settings row                                                                                                                    | A description only where the label is ambiguous                       |
-| A tooltip that repeats the visible label                                                                                                                          | No tooltip; tooltips name icon-only controls or add a fact            |
-| Happy talk: "Welcome back, Sam! 👋", "Let's get started!", "You're all set!"                                                                                      | The content itself; greet in onboarding only                          |
-| Marketing voice in the app: "Unlock the power of…", "Seamlessly manage…"                                                                                          | The plain verb: "Manage billing"                                      |
-| Filler words: "easily", "simply", "just", "quickly", "powerful", "seamless"                                                                                       | Delete them                                                           |
-| Explaining the obvious: "Click the button below to save your changes"                                                                                             | A button labelled "Save changes"                                      |
-| Restating what the person just did: "You have successfully updated your profile settings."                                                                        | "Profile saved", or no message when the change is visible             |
-| A toast for every success                                                                                                                                         | A toast only when the result is out of view or delayed                |
-| Three signals for one state: a spinner, a skeleton, and "Loading…"                                                                                                | One indicator                                                         |
-| A dialog that says it four times: title "Delete project", body "Are you sure you want to delete this project?", a "Warning" badge, "This action cannot be undone" | Title "Delete 'Q3 report'?", one line of consequence, button "Delete" |
-| A label that repeats its column: "Status: Active" under a "Status" header                                                                                         | "Active"                                                              |
-| Badges and chips on everything: "New", "Beta", "AI-powered", counts                                                                                               | Only a badge that changes what the person does                        |
-| "Oops!", "Uh oh", exclamation marks, emoji                                                                                                                        | Plain words, a period                                                 |
-| Hedging and apology: "Sorry, it seems something may have gone wrong"                                                                                              | "Couldn't save. Check your connection and try again."                 |
-| Long button labels: "Click here to continue to the next step"                                                                                                     | "Continue"                                                            |
-| An empty state with a paragraph and an illustration for a filter that matched nothing                                                                             | "No results for 'xyz'" and "Clear filters"                            |
-| Invented content: fake stats, testimonials, sample names left in, lorem ipsum                                                                                     | Real data, or a designed empty state                                  |
-| Title Case Or ALL CAPS on headings, labels, and buttons                                                                                                           | Sentence case, unless the product already uses another case           |
+| Tell                                                                                                                                                              | Instead                                                                                                    |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| A subtitle that restates its heading: "Notifications" / "Manage how you receive notifications"                                                                    | "Notifications" alone                                                                                      |
+| A section or page intro: "Here you can manage your team", "This page lets you…"                                                                                   | Delete it; the heading and controls say it                                                                 |
+| Helper text that repeats the label: Email / "Enter your email address"                                                                                            | No helper; or the requirement the label cannot carry: "8 or more characters"                               |
+| A placeholder that repeats the label                                                                                                                              | An example value, or nothing                                                                               |
+| A description under every card or settings row                                                                                                                    | A description only where the label is ambiguous                                                            |
+| A tooltip that repeats the visible label                                                                                                                          | No tooltip; tooltips name icon-only controls or add a fact                                                 |
+| Happy talk: "Welcome back, Sam! 👋", "Let's get started!", "You're all set!"                                                                                      | The content itself; greet in onboarding only                                                               |
+| Marketing voice in the app: "Unlock the power of…", "Seamlessly manage…"                                                                                          | The plain verb: "Manage billing"                                                                           |
+| Filler words: "easily", "simply", "just", "quickly", "powerful", "seamless"                                                                                       | Delete them                                                                                                |
+| Explaining the obvious: "Click the button below to save your changes"                                                                                             | A button labelled "Save changes"                                                                           |
+| Restating what the person just did: "You have successfully updated your profile settings."                                                                        | "Profile saved", or no message when the change is visible                                                  |
+| A toast for every success                                                                                                                                         | A toast only when the result is out of view or delayed                                                     |
+| Three signals for one state: a spinner, a skeleton, and "Loading…"                                                                                                | One indicator                                                                                              |
+| A dialog that says it four times: title "Delete project", body "Are you sure you want to delete this project?", a "Warning" badge, "This action cannot be undone" | Title "Delete 'Q3 report'?", one line of consequence, button "Delete"                                      |
+| A label that repeats its column: "Status: Active" under a "Status" header                                                                                         | "Active"                                                                                                   |
+| Badges and chips on everything: "New", "Beta", "AI-powered", counts                                                                                               | Only a badge for an exception to act on ("Past due"); the default case ("Active") is plain text or nothing |
+| "Oops!", "Uh oh", exclamation marks, emoji                                                                                                                        | Plain words, a period                                                                                      |
+| Facts joined by a separator character: "Admin · Active · Mar 4", "3 files \| 2 MB"                                                                                | Columns, lines, or space between them; what `Intl` prints stays                                            |
+| "X, not Y" copy: "Built for teams, not tickets"                                                                                                                   | Say what it does                                                                                           |
+| Hedging and apology: "Sorry, it seems something may have gone wrong"                                                                                              | "Couldn't save. Check your connection and try again."                                                      |
+| Long button labels: "Click here to continue to the next step"                                                                                                     | "Continue"                                                                                                 |
+| An empty state with a paragraph and an illustration for a filter that matched nothing                                                                             | "No results for 'xyz'" and "Clear filters"                                                                 |
+| Invented content: fake stats, testimonials, sample names left in, lorem ipsum                                                                                     | Real data, or a designed empty state                                                                       |
+| Title Case Or ALL CAPS on headings, labels, and buttons                                                                                                           | Sentence case, unless the product already uses another case. No new uppercase through CSS either           |
 
 ## Headings
 
@@ -53,7 +55,7 @@ Find and fix these on sight:
 
 - **Read the whole path** the person walks (trigger, dialog, result, error), then rewrite. A string fixed alone repeats or contradicts its neighbors.
 - **Per state, one fact and one action.** Decide the one thing the person must know now and the next action available; supporting text stays only when it changes their decision.
-- **Say it once.** Title, body, badge, and button never say the same thing.
+- **Say it once.** Title, body, badge, and button never say the same thing, and a fact shows in one place on the page.
 - **One word per concept**, the same noun and verb everywhere in the product. Interface text never varies words for style.
 
 ## Actions
@@ -68,7 +70,8 @@ Find and fix these on sight:
 ## Forms
 
 - **Persistent labels.** A placeholder is an example (`name@example.com`), never the label.
-- **Requirements before submit**: format, length, and eligibility next to the field, not only as an error after.
+- **Requirements before submit**: format, length, and eligibility stay visible next to the field, not only as an error after, and never only in a tooltip.
+- **Background goes in a tooltip** on an info button beside the label: a reason or a side effect the person can fill the field without ("We send receipts here").
 - **Validation says what to fix**, beside the field, without blame: "Use 8 or more characters", not "Invalid password".
 - **Mark the minority**: when most fields are required, mark the optional ones, and the reverse.
 
@@ -89,6 +92,7 @@ An error answers three questions: what failed, why (when known and useful), and 
   progress when it exists; never invent it. A wait under about a second needs no text.
 - **Empty states differ by cause**: first use (what goes here and the action to start, in one or two lines), cleared by the person (light, easy to refill), no results (change the query, clear
   filters), no permission (why, and how to get access), failed to load (what happened, retry).
+- **An empty section the person cannot fill keeps its heading and one plain line** ("No incidents yet"), with no illustration and no button.
 - **Success confirms the outcome** in past tense ("Project deleted"), not the interface action. When the screen already shows the result, say nothing. A toast leads with the thing: "Ada Lin
   removed from Design".
 
@@ -96,7 +100,8 @@ An error answers three questions: what failed, why (when known and useful), and 
 
 - **Casing is set per role** (button, title, tab, label, badge). Match three or four nearby strings of the same role; a written product rule wins over the code's current mix. Where the
   nearby strings disagree, say so and do not pick in silence.
-- **Uppercase is a style, not a string**: write sentence case and apply `text-transform: uppercase`. Never `text-transform: capitalize`, which capitalizes every word.
+- **Never add uppercase**, as a string or through CSS. Where the product already has it, write the string in sentence case and leave the case to `text-transform: uppercase`. Never
+  `text-transform: capitalize`, which capitalizes every word.
 - **In locale files, fix the source language only.** Other languages follow their own grammar.
 
 ## Tone
