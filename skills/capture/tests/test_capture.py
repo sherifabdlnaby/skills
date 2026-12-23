@@ -401,10 +401,10 @@ class Change(Case):
         )
         self.assertRegex(said, r"warning: 1 more change with no mark: li")
 
-    def test_a_secret_is_covered_where_it_stands_on_each_side(self) -> None:
-        secret = "<b id=key style='position:absolute;left:400px;top:{}px;width:90px;height:40px;background:rgb(220,30,30)'></b>"
-        old = self.write("a.html", page(more=secret.format(300)))
-        new = self.write("b.html", page(save="Store", more=secret.format(420)))
+    def test_a_redaction_covers_the_part_where_it_stands_on_each_side(self) -> None:
+        red = "<b id=key style='position:absolute;left:400px;top:{}px;width:90px;height:40px;background:rgb(220,30,30)'></b>"
+        old = self.write("a.html", page(more=red.format(300)))
+        new = self.write("b.html", page(save="Store", more=red.format(420)))
         image, _ = self.made(
             "change",
             old,
