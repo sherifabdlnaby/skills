@@ -12,6 +12,7 @@ Use it for pull requests, bug reports, docs and changelogs.
 > [!NOTE]
 > **Features**
 >
+> - **Fewer tokens:** agents read 83% fewer image tokens than without the skill, and use 19% fewer tokens in total.[^tokens]
 > - **Marks:** labels with arrows, braces, brackets, underlines and close-ups. The script looks for empty parts of the page to put them in, and warns when one covers text.
 > - **Before and after:** it finds what changed between two screenshots and marks each change. It can also make a web page with a slider.
 > - **Clips:** it turns the screenshots of a flow into a video with a moving pointer, clicks, typing, zoom and captions. It can also cut the pauses from a recording.
@@ -97,3 +98,5 @@ You need:
 - `ffmpeg` for clips. If you don't have it, `uv` downloads it.
 
 To add pictures to a pull request, the agent uses the [`git`](../git/README.md) skill and the vendored `gh-pr-artifact` skill. The [`sheriff` plugin](../../README.md#install) includes all three.
+
+[^tokens]: Average of 12 kinds of request, twice each on Claude Sonnet 5.6 and Claude Opus 5.6, in December 2026. Both sides had the same browser tool. The total includes the text of the skill.
