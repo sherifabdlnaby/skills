@@ -9,8 +9,10 @@ from urllib.parse import urlsplit
 
 from PIL import Image, ImageDraw, UnidentifiedImageError
 
+import listed
 from draw import Box
 from find import Finder, Element
+from look import Seen, recall
 from output import Fail
 
 TALLEST = 2000
@@ -34,6 +36,8 @@ class Page:
     notes: list[str] = field(default_factory=list)
     strict: bool = True
     row: Box | None = None
+    sheet: Path | None = None
+    top: float = 0
 
     @property
     def size(self) -> tuple[float, float]:
@@ -53,12 +57,16 @@ class Page:
         self.row = None
         numbers = re.match(r"(-?[\d.]+(?:,-?[\d.]+){3})(?::(.*))?$", spec, re.S)
         if numbers:
-            box = Box(*(float(v) / self.scale for v in numbers[1].split(",")))
-            return box, numbers[2] or ""
+            box = Box(*map(float, numbers[1].split(",")))
+            if self.sheet:
+                seen = Seen.on(self.sheet, self.source, self.image.width)
+                box = seen.in_file(numbers[1], box)
+            box = Box(box.x, box.y - self.top, box.w, box.h)
+            return Box(*(v / self.scale for v in box)), numbers[2] or ""
         if not self.finder:
             raise Fail(
-                f"'{spec}' needs the saved page, and there is no {Path(self.source).with_suffix('.json').name} beside {self.source}. "
-                "Save it with page.js, or write the region as X,Y,W,H in pixels of the image. `look --ruler` shows them."
+                f"'{spec}' is a name, and there is no {Path(self.source).with_suffix('.json').name} beside {self.source} to look it up in. "
+                "Write the region as X,Y,W,H in pixels of the image, or save the page or the list of elements there."
             )
         found = self.finder.region(spec, labelled, every, typing)
         if not found:
@@ -185,8 +193,8 @@ def guessed_scale(image: Image.Image) -> int:
     return 2 if image.width >= (700 if phone else 1600) else 1
 
 
-def saved(path: Path) -> dict | None:
-    """The page that page.js wrote. Tools wrap it in quotes, in a code fence, or in a message."""
+def saved(path: Path) -> dict | list | None:
+    """The page that page.js wrote, or the elements that another tool listed. Tools wrap it in quotes, in a code fence, or in a message."""
     if not path.is_file():
         return None
     text = path.read_text(encoding="utf-8")
@@ -194,35 +202,58 @@ def saved(path: Path) -> dict | None:
         text = json.loads(text)
     start = text.find('{"capture"')
     if start < 0:
-        start = text.find("{")
+        start = min((at for c in "[{" if (at := text.find(c)) >= 0), default=0)
     try:
-        data = json.JSONDecoder().raw_decode(text[max(0, start) :])[0]
+        return json.JSONDecoder().raw_decode(text[start:])[0]
     except json.JSONDecodeError:
-        data = None
-    if not isinstance(data, dict) or "capture" not in data:
-        raise Fail(f"{path} is not a page that page.js saved. {AGAIN}")
-    return data
+        raise Fail(f"{path} holds no JSON. {AGAIN}") from None
 
 
 def open_page(
-    source: str, scale: float | None = None, address: str | None = None
+    source: str,
+    scale: float | None = None,
+    address: str | None = None,
+    sheet: Path | None = None,
 ) -> Page:
+    page = opened(source, scale, address)
+    page.sheet = sheet
+    return page
+
+
+def opened(source: str, scale: float | None, address: str | None) -> Page:
     try:
-        image = Image.open(source).convert("RGB")
+        file = Image.open(source)
+        finished = recall(file) is not None
+        image = file.convert("RGB")
     except (UnidentifiedImageError, IsADirectoryError):
         raise Fail(f"{source} is not an image. Give a .png or a .webp.") from None
-    data = saved(Path(source).with_suffix(".json"))
-    if not data:
-        return Page(source, image, scale or guessed_scale(image), address=address or "")
+    beside = Path(source).with_suffix(".json")
+    data = saved(beside)
+    if data is None:
+        page = Page(source, image, scale or guessed_scale(image), address=address or "")
+        if finished:
+            page.note(
+                f"{source} is a finished picture with its own frame and padding. Mark the shot that it was made from."
+            )
+        return page
+    if not isinstance(data, dict) or "capture" not in data:
+        found = listed.elements(data)
+        if not found:
+            raise Fail(
+                f"{beside} is no page that page.js saved, and lists no element with a name, x, y, width and height."
+            )
+        root, scale = listed.screen(found, image, scale)
+        return Page(source, image, scale, Finder(root), address=address or "")
     wide, tall = data["view"]
     ratio = image.width / wide
     height = image.height / ratio
     left, top = data["scroll"]
     if abs(height - tall) < 4:
-        shift, tall = (0, 0), 0
+        shift, tall, skipped = (0, 0), 0, 0
     elif height > tall and abs(height - data["whole"][1]) < max(24, 0.1 * height):
         shift = (left, 0)
-        image = image.crop((0, round(top * ratio), image.width, image.height))
+        skipped = round(top * ratio)
+        image = image.crop((0, skipped, image.width, image.height))
     else:
         raise Fail(
             f"{source} is {image.width}x{image.height}, and the page beside it had a window of {wide}x{tall}. {AGAIN}"
@@ -238,6 +269,7 @@ def open_page(
         icon=data["icon"],
         theme=data["theme"],
         banner=data["banner"],
+        top=skipped,
     )
     if page.banner:
         page.note("the cookie banner is not in the picture.")

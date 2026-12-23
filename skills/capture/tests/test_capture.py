@@ -448,7 +448,20 @@ class Shot(Case):
         said = self.refused(
             "shot", shot, "--style", "ink", "--point", "#save:Text", name="no.png"
         )
-        self.assertIn("--ruler", said)
+        self.assertIn("X,Y,W,H", said)
+
+    def test_pixels_count_from_the_top_of_the_file_when_the_page_was_scrolled(
+        self,
+    ) -> None:
+        low = node("button", (200, 900, 120, 40), "Low", color=BLUE)
+        source = self.shot("a.png", [low], tall=1600, scroll=[0, 500])
+        image, _ = self.made("shot", source, "--bare", "--redact", "400,1800,240,80")
+        self.assertFalse(holds(image, BLUE))
+
+    def test_a_finished_picture_is_not_taken_for_a_shot(self) -> None:
+        self.made("shot", self.shot("a.png", team()), "--bare", name="done.png")
+        _, said = self.made("shot", self.dir / "done.png", "--bare", name="again.png")
+        self.assertIn("Mark the shot that it was made from", said)
 
 
 class Approved(Case):
@@ -828,15 +841,147 @@ class Look(Case):
             whole = check.crop((0, 0, 388, 270))
             self.assertGreater(count(check, BLUE), 3 * count(whole, BLUE))
 
-    def test_the_ruler_says_its_step_in_file_pixels(self) -> None:
-        done = self.run_it(
-            "look",
-            "--ruler",
-            self.image("a.png", {}, size=(2080, 1280)),
-            "-o",
-            self.dir / "ruler.png",
+    def test_a_region_read_from_the_sheet_covers_that_spot_of_the_shot(self) -> None:
+        spot = {(1400, 800, 240, 80): BLUE}
+        shots = [
+            self.image("wide.png", {}, size=(2080, 1280)),
+            self.image("tall.png", {}, size=(780, 1688)),
+            self.image("mine.png", spot, size=(2080, 1280)),
+        ]
+        sheet = self.dir / "sheet.png"
+        for given in (shots, shots[-1:]):
+            with self.subTest(pictures=len(given)):
+                self.assertEqual(self.run_it("look", *given, "-o", sheet).returncode, 0)
+                with Image.open(sheet) as seen:
+                    apart = ImageChops.difference(
+                        seen.convert("RGB"), Image.new("RGB", seen.size, BLUE)
+                    )
+                left, top, right, bottom = (
+                    apart.convert("L").point(lambda v: 255 if v < 8 else 0).getbbox()
+                )
+                where = f"{left - 1},{top - 1},{right - left + 2},{bottom - top + 2}"
+                image, _ = self.made(
+                    *("shot", shots[-1], "--bare"),
+                    *("--sheet", sheet, "--redact", where),
+                )
+                self.assertFalse(holds(image, BLUE))
+                self.assertTrue(holds(image, (28, 32, 36)))
+
+    def test_a_region_on_another_picture_of_the_sheet_is_refused(self) -> None:
+        one, other = (self.image(f"{n}.png", {}, size=(2080, 1280)) for n in "ab")
+        sheet = self.dir / "sheet.png"
+        self.run_it("look", one, other, "-o", sheet)
+        said = self.refused(
+            *("shot", other, "--bare", "--sheet", sheet, "--redact", "40,60,20,20")
         )
-        self.assertIn("every 100 px", done.stdout)
+        self.assertIn("is not on b.png", said)
+
+    def test_a_sheet_never_grows_to_where_a_model_shrinks_it(self) -> None:
+        many = [self.image(f"{n}.png", {}, size=(1300, 800)) for n in range(20)]
+        sheet = self.dir / "sheet.png"
+        done = self.run_it("look", *many, "-o", sheet)
+        with Image.open(sheet) as image:
+            self.assertLessEqual(max(image.size), 2576)
+        self.assertLessEqual(int(re.search(r"about (\d+)", done.stdout)[1]), 4784)
+        self.assertRegex(done.stdout, r"second `look`: .*19\.png")
+
+
+class Batch(Case):
+    def batch(self, *args, lines: str) -> subprocess.CompletedProcess:
+        command = [sys.executable, SCRIPT, "batch", *args]
+        return subprocess.run(
+            command, input=lines, capture_output=True, text=True, cwd=self.dir
+        )
+
+    def test_every_good_line_makes_its_picture_and_one_sheet_shows_them(self) -> None:
+        self.shot("a.png", team())
+        self.shot("b.png", team("Store"))
+        done = self.batch(
+            *("--style", "ink", "--look", "all.png"),
+            lines="""
+                # the feature
+                shot a.png -o 1.png --point 'li:has-text("Ada"):Joined today'
+                shot a.png -o 2.png --point 'text=Nobody:Not here'
+                shot b.png -o 3.png --bare
+            """,
+        )
+        self.assertEqual(done.returncode, 1)
+        self.assertIn("line 4", done.stdout)
+        made = {p.name for p in self.dir.glob("*.png")}
+        self.assertEqual(made, {"a.png", "b.png", "1.png", "3.png", "all.png"})
+        self.assertIn("check: ok. 1 mark", done.stdout)
+
+    def test_a_line_is_read_as_a_shell_reads_it(self) -> None:
+        self.shot("a.png", team())
+        done = self.batch(
+            *("--style", "ink"),
+            lines="shot a.png -o 1.png --point text=Ada:Isn't\nshot a.png -o 2.png --point #save:Saves",
+        )
+        self.assertRegex(done.stdout, "line 1.*quot")
+        self.assertIn("check: ok. 1 mark", done.stdout)
+
+    def test_a_sheet_is_only_for_the_pictures_that_need_it(self) -> None:
+        self.shot("named.png", team())
+        plain = self.image("plain.png", {}, size=(2080, 1280))
+        self.run_it("look", plain, "-o", "sheet.png")
+        done = self.batch(
+            *("--style", "ink", "--sheet", "sheet.png"),
+            lines="shot named.png -o 1.png --point 'text=Save:Saves'\nshot plain.png -o 2.png --point '300,200,60,20:Here'",
+        )
+        self.assertEqual(done.returncode, 0, done.stdout)
+
+
+class Listed(Case):
+    """What simulator tools print, as in agent-device 0.22, idb and mobile-mcp 1.0."""
+
+    SIZE = (1179, 2556)
+    SPOT = (60, 600, 300, 120)
+
+    def listing(self, ratio: float) -> dict[str, object]:
+        x, y, w, h = (v / ratio for v in self.SPOT)
+        wide, tall = (v / ratio for v in self.SIZE)
+        area = {"x": x, "y": y, "width": w, "height": h}
+        screen = {"x": 0, "y": 0, "width": wide, "height": tall}
+        return {
+            "nodes with a rect": {
+                "success": True,
+                "data": {
+                    "nodes": [
+                        {"index": 0, "type": "Application", "label": "Bank", "rect": screen},
+                        {"index": 1, "type": "Button", "label": "Pay", "rect": area, "enabled": True},
+                    ]
+                },
+            },
+            "nested with a frame": [
+                {
+                    "type": "Application", "AXLabel": "Bank", "AXFrame": "{{0, 0}, {393, 852}}", "frame": screen,
+                    "children": [{"type": "Button", "AXLabel": "Pay", "AXValue": None, "frame": area, "children": []}],
+                }
+            ],
+            "coordinates and no screen": [
+                {"type": "Button", "text": "", "label": "Pay", "coordinates": area},
+                {"type": "Other", "label": "Row", "coordinates": {**area, "x": 0, "y": tall - h, "width": wide * 0.95}},
+            ],
+        }  # fmt: skip
+
+    def test_an_element_is_found_by_its_name_in_points_and_in_pixels(self) -> None:
+        x, y, w, h = self.SPOT
+        for unit, ratio in (("points", 3), ("pixels", 1)):
+            for name, listed in self.listing(ratio).items():
+                with self.subTest(name, unit=unit):
+                    shot = self.image("a.png", {self.SPOT: BLUE}, size=self.SIZE)
+                    text = json.dumps(listed)
+                    shot.with_suffix(".json").write_text(f"Found: {text}")
+                    image, said = self.made("shot", shot, "--bare", "--redact", "text=Pay")  # fmt: skip
+                    self.assertFalse(holds(image, BLUE))
+                    self.assertTrue(holds(image, (28, 32, 36)))
+                    self.assertIn("phone", said)
+
+    def test_json_without_elements_is_named(self) -> None:
+        shot = self.image("a.png", {})
+        shot.with_suffix(".json").write_text('{"name": "a package"}')
+        said = self.refused("shot", shot, "--bare")
+        self.assertIn("lists no element", said)
 
 
 @unittest.skipUnless(CHROME, "needs Chrome")

@@ -9,6 +9,7 @@ import argparse
 import html
 import io
 import re
+import shlex
 import sys
 import time
 import xml.etree.ElementTree as ET
@@ -96,9 +97,7 @@ def report(
             f"the arrow of {quoted(crossing)} crosses text or a control. Keep it, or use a shorter text to move it."
         )
     if kb(out) > STILL_TARGET_KB:
-        warn(
-            f"{out.name} is over {STILL_TARGET_KB} KB. Write a .webp, or use a smaller --size."
-        )
+        warn(f"{out.name} is over {STILL_TARGET_KB} KB. Write a .webp.")
     if notes and not (lost or hiding or touching or crossing):
         print(
             f"check: ok. {len(notes)} mark{'s' if len(notes) > 1 else ''}, no overlap, no text hidden."
@@ -211,7 +210,7 @@ def shot(args: argparse.Namespace) -> None:
     must_look(args)
     picture_out(args)
     leave_out([args.title, args.subtitle])
-    page = open_page(args.source, args.scale, args.address)
+    page = open_page(args.source, args.scale, args.address, args.sheet)
     phone = args.phone or (bool(page.finder) and page.size[0] <= 500)
     if phone and (args.title or args.subtitle):
         raise Fail("--title stands above a page, not above a phone. Use --point.")
@@ -398,8 +397,8 @@ def change(args: argparse.Namespace) -> None:
 
 
 def both(args: argparse.Namespace) -> tuple[Page, Page]:
-    before = open_page(args.before, args.scale, args.address)
-    after = open_page(args.after, args.scale, args.address)
+    before = open_page(args.before, args.scale, args.address, args.sheet)
+    after = open_page(args.after, args.scale, args.address, args.sheet)
     after.strict = False
     return before, after
 
@@ -433,7 +432,7 @@ def secrets(page: Page, specs: list[str]) -> list[Box]:
 def same_size(before: Page, after: Page) -> None:
     if before.image.size != after.image.size:
         raise Fail(
-            f"Before is {before.image.width}x{before.image.height} and after is {after.image.width}x{after.image.height}. Take both at the same --size, and pass --scale with the pixel ratio of a .png."
+            f"Before is {before.image.width}x{before.image.height} and after is {after.image.width}x{after.image.height}. Take both in the same window, and pass --scale with the pixel ratio of a .png."
         )
 
 
@@ -596,12 +595,41 @@ def compare(args: argparse.Namespace) -> None:
 
 
 def look_at(args: argparse.Namespace) -> None:
-    if not args.ruler:
-        print(look.look(args.files, args.look))
-    elif len(args.files) == 1:
-        print(look.ruler(args.files[0], args.look))
-    else:
-        raise Fail("--ruler takes one picture.")
+    print(look.look(args.files, args.look))
+
+
+def batch(args: argparse.Namespace) -> None:
+    commands, made, failed = parser(), [], 0
+    for number, line in enumerate(sys.stdin, 1):
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        try:
+            words = shlex.split(line)
+            if words[0] == "batch":
+                raise Fail("a batch can't hold a batch.")
+            one = commands.parse_args(words)
+            if args.style and "style" in one and not getattr(one, "bare", False):
+                one.style = one.style or args.style
+            if "sheet" in one:
+                one.sheet = one.sheet or args.sheet
+            one.run(one)
+            if "out" in one and one.out.suffix in look.SHOWN:
+                made.append(one.out)
+        except ValueError:
+            failed += 1
+            print(
+                f"error: line {number} has a quote that nothing closes. Put a text with ' in double quotes."
+            )
+        except (Fail, SystemExit) as problem:
+            failed += 1
+            why = f": {problem}" if isinstance(problem, Fail) else ""
+            print(f"error: line {number} made no file{why}")
+    if args.look and made:
+        print(f"look: {look.look(made, args.look)}")
+    if failed:
+        raise Fail(
+            f"{failed} of the lines failed. The others are done: run only the failed ones again."
+        )
 
 
 def positive(text: str) -> float:
@@ -651,7 +679,12 @@ def color(text: str) -> str:
     return text
 
 
-def parse() -> argparse.Namespace:
+class Commands(argparse.ArgumentParser):
+    def error(self, message: str) -> None:
+        self.exit(2, f"error: {message}. `{self.prog} --help` lists every flag.\n")
+
+
+def parser() -> argparse.ArgumentParser:
     page = argparse.ArgumentParser(add_help=False)
     page.add_argument(
         "--scale",
@@ -660,6 +693,13 @@ def parse() -> argparse.Namespace:
     )
     page.add_argument(
         "--address", help="text of the address bar, in place of the one of the page"
+    )
+    seen = argparse.ArgumentParser(add_help=False)
+    seen.add_argument(
+        "--sheet",
+        type=existing,
+        metavar="FILE",
+        help="a picture that `look` made: every X,Y,W,H is in the pixels of it, not of the image",
     )
     window = argparse.ArgumentParser(add_help=False)
     window.add_argument(
@@ -748,12 +788,12 @@ def parse() -> argparse.Namespace:
         "--at", metavar="REGION", help="look only at this part of the page"
     )
 
-    parser = argparse.ArgumentParser(description=__doc__)
-    commands = parser.add_subparsers(required=True, metavar="COMMAND")
+    whole = Commands(prog="capture", description=__doc__)
+    commands = whole.add_subparsers(required=True, metavar="COMMAND")
 
     p = commands.add_parser(
         "shot",
-        parents=[page, window, look, marks, out, check],
+        parents=[page, seen, window, look, marks, out, check],
         help="one page, with marks, a close-up or a title",
     )
     p.add_argument("source", type=picture, metavar="IMAGE")
@@ -777,7 +817,7 @@ def parse() -> argparse.Namespace:
 
     p = commands.add_parser(
         "change",
-        parents=[page, window, look, marks, sides, out, check],
+        parents=[page, seen, window, look, marks, sides, out, check],
         help="before and after in one picture, laid out for the change it finds",
     )
     p.add_argument(
@@ -793,7 +833,7 @@ def parse() -> argparse.Namespace:
 
     p = commands.add_parser(
         "compare",
-        parents=[page, sides, out],
+        parents=[page, seen, sides, out],
         help="before and after as a web page with a slider and a pixel difference view",
     )
     p.add_argument("--title", default="Before and after")
@@ -804,7 +844,7 @@ def parse() -> argparse.Namespace:
 
     p = commands.add_parser(
         "film",
-        parents=[page, look, out, check],
+        parents=[page, seen, look, out, check],
         help="an .mp4 of a flow, from one screenshot before the first step and one after each step",
     )
     p.add_argument("stills", type=picture, nargs="+", metavar="IMAGE")
@@ -843,7 +883,7 @@ def parse() -> argparse.Namespace:
 
     p = commands.add_parser(
         "look",
-        help="one small picture to check pictures and clips with, for few tokens",
+        help="one small picture of many pictures and clips, to check them or to read regions from, for few tokens",
     )
     p.add_argument("files", type=existing, nargs="+", metavar="FILE")
     p.add_argument(
@@ -853,18 +893,25 @@ def parse() -> argparse.Namespace:
         metavar="FILE",
         help="where the picture goes, to read it in the same turn",
     )
-    p.add_argument(
-        "--ruler",
-        action="store_true",
-        help="the picture under a grid of its pixels, to read regions from",
-    )
     p.set_defaults(run=look_at)
 
-    return parser.parse_args()
+    p = commands.add_parser(
+        "batch",
+        parents=[seen, check],
+        help="many commands from standard input, one on each line, and one check picture of them all",
+    )
+    p.add_argument(
+        "--style",
+        choices=STYLES,
+        help="for each line that names no style and no --bare",
+    )
+    p.set_defaults(run=batch)
+
+    return whole
 
 
 def main() -> None:
-    args = parse()
+    args = parser().parse_args()
     try:
         args.run(args)
     except Fail as problem:

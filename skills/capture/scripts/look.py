@@ -1,10 +1,13 @@
 import json
+import math
 import re
+from dataclasses import dataclass
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont, UnidentifiedImageError
 
 import clips
+from draw import Box
 from output import Fail
 
 WIDTH = 760
@@ -17,20 +20,58 @@ GROUND = "#8b8f96"
 NOTE = 0x010E
 FRAME = 366
 FRAMES = 6
-RULER = 1100
+PATCH = 28
+CLIPS = (".mp4", ".gif", ".webm", ".mov")
+SHOWN = (".png", ".webp", *CLIPS)
+TITLE = 20
+COLUMNS = 4
 
 
-def remember(spots: list[list[float]]) -> bytes:
+@dataclass
+class Board:
+    image: Image.Image
+    places: list[Box]
+
+
+@dataclass(frozen=True)
+class Reader:
+    """The largest picture that a model reads without shrinking it.
+
+    https://platform.claude.com/docs/en/build-with-claude/vision#evaluate-image-size
+    """
+
+    edge: int
+    tokens: int
+
+    def share(self, width: int, height: int) -> float:
+        room = (self.tokens / tokens(width, height)) ** 0.5
+        return min(1, self.edge / max(width, height), room)
+
+
+SHARP, COARSE = Reader(2576, 4784), Reader(1568, 1568)
+
+
+def tokens(width: int, height: int) -> int:
+    return math.ceil(width / PATCH) * math.ceil(height / PATCH)
+
+
+def noted(kind: str, told: list | dict) -> bytes:
     exif = Image.Exif()
-    exif[NOTE] = "capture " + json.dumps(
-        [[round(v, 4) for v in spot] for spot in spots], separators=(",", ":")
-    )
+    exif[NOTE] = f"{kind} {json.dumps(told, separators=(',', ':'))}"
     return exif.tobytes()
 
 
-def recall(image: Image.Image) -> list[list[float]] | None:
+def remember(spots: list[list[float]]) -> bytes:
+    return noted("capture", [[round(v, 4) for v in spot] for spot in spots])
+
+
+def note_of(image: Image.Image, kind: str) -> list | dict | None:
     note = str(image.getexif().get(NOTE, ""))
-    return json.loads(note[8:]) if note.startswith("capture ") else None
+    return json.loads(note[len(kind) + 1 :]) if note.startswith(f"{kind} ") else None
+
+
+def recall(image: Image.Image) -> list[list[float]] | None:
+    return note_of(image, "capture")
 
 
 def merged(spots: list[list[float]]) -> list[list[float]]:
@@ -68,7 +109,7 @@ def scaled(image: Image.Image, width: float) -> Image.Image:
 
 
 def tiles_of(path: Path) -> list[Image.Image]:
-    if path.suffix in (".mp4", ".gif", ".webm", ".mov"):
+    if path.suffix in CLIPS:
         return frames_of(path)
     try:
         with Image.open(path) as opened:
@@ -102,88 +143,115 @@ def frames_of(path: Path) -> list[Image.Image]:
     return [clips.frame(path, min(at, seconds - 0.1), FRAME) for at in times]
 
 
-def packed(tiles: list[Image.Image]) -> Image.Image:
-    placed: list[tuple[int, int, Image.Image]] = []
-    first, rest = tiles[0], sorted(tiles[1:], key=lambda t: -t.height)
+def packed(tiles: list[Image.Image], width: int = WIDTH) -> Board:
+    order = [0, *sorted(range(1, len(tiles)), key=lambda i: -tiles[i].height)]
+    placed: dict[int, Box] = {}
 
     def free(x: int, y: int, w: int, h: int) -> bool:
-        return x + w + GAP <= WIDTH and all(
-            x + w + GAP <= px
-            or px + p.width + GAP <= x
-            or y + h + GAP <= py
-            or py + p.height + GAP <= y
-            for px, py, p in placed
+        return x + w + GAP <= width and all(
+            x + w + GAP <= p.x
+            or p.right + GAP <= x
+            or y + h + GAP <= p.y
+            or p.bottom + GAP <= y
+            for p in placed.values()
         )
 
-    for tile in (first, *rest):
+    for i in order:
+        w, h = tiles[i].size
         corners = [(GAP, GAP)] + [
             spot
-            for px, py, p in placed
+            for p in placed.values()
             for spot in (
-                (px + p.width + GAP, py),
-                (px, py + p.height + GAP),
-                (GAP, py + p.height + GAP),
+                (p.right + GAP, p.y),
+                (p.x, p.bottom + GAP),
+                (GAP, p.bottom + GAP),
             )
         ]
-        fits = [(y, x) for x, y in corners if free(x, y, tile.width, tile.height)]
-        y, x = min(fits)
-        placed.append((x, y, tile))
+        y, x = min((y, x) for x, y in corners if free(x, y, w, h))
+        placed[i] = Box(x, y, w, h)
     size = (
-        max(x + t.width for x, _, t in placed) + GAP,
-        max(y + t.height for _, y, t in placed) + GAP,
+        max(p.right for p in placed.values()) + GAP,
+        max(p.bottom for p in placed.values()) + GAP,
     )
-    board = Image.new("RGB", size, GROUND)
-    for x, y, tile in placed:
-        board.paste(tile, (x, y))
-    return board
+    image = Image.new("RGB", size, GROUND)
+    for i, p in placed.items():
+        image.paste(tiles[i], (p.x, p.y))
+    return Board(image, [placed[i] for i in range(len(tiles))])
 
 
-def save(board: Image.Image, to: Path) -> str:
-    board.save(to)
-    return f"{to}  {board.width}x{board.height}, about {board.width * board.height // 750} tokens"
+def titled(board: Image.Image, title: str) -> Image.Image:
+    font = ImageFont.load_default(15)
+    width = max(board.width, round(font.getlength(title)) + 2 * GAP)
+    made = Image.new("RGB", (width, board.height + TITLE), "#17191e")
+    ImageDraw.Draw(made).text((GAP, 1), title, font=font, fill="white")
+    made.paste(board, (0, TITLE))
+    return made
+
+
+def least_shrunk(boards: list[Image.Image]) -> Board:
+    widest = max(b.width for b in boards) + 2 * GAP
+    shapes = [packed(boards, widest * n) for n in range(1, COLUMNS + 1)]
+    return max(
+        shapes, key=lambda s: (COARSE.share(*s.image.size), -tokens(*s.image.size))
+    )
 
 
 def look(paths: list[Path], to: Path) -> str:
-    boards = [packed(tiles_of(path)) for path in paths]
-    if len(boards) == 1:
-        return save(boards[0], to)
-    font = ImageFont.load_default(15)
-    named = []
-    for path, board in zip(paths, boards):
-        head = Image.new("RGB", (board.width, board.height + 20), GROUND)
-        ImageDraw.Draw(head).text((GAP, 4), path.name, font=font, fill="white")
-        head.paste(board, (0, 20))
-        named.append(head)
-    whole = Image.new(
-        "RGB", (max(b.width for b in named), sum(b.height for b in named)), GROUND
-    )
-    y = 0
-    for board in named:
-        whole.paste(board, (0, y))
-        y += board.height
-    return save(whole, to)
+    own = [packed(tiles_of(path)) for path in paths]
+    several = len(paths) > 1
+    same = len({path.name for path in paths}) < len(paths)
+    names = [str(path) if same else path.name for path in paths]
+    count = len(paths)
+    head = TITLE if several else 0
+    if several:
+        boards = [titled(board.image, name) for board, name in zip(own, names)]
+        while (
+            SHARP.share(*(made := least_shrunk(boards[:count])).image.size) < 1 < count
+        ):
+            count -= 1
+    else:
+        made = Board(own[0].image, [Box(0, 0, *own[0].image.size)])
+    places = {
+        name: [at.x + board.places[0].x, at.y + head + board.places[0].y, board.places[0].w, board.places[0].h]
+        for name, at, board in zip(names, made.places, own)
+    }  # fmt: skip
+    made.image.save(to, exif=noted("sheet", places))
+    size = made.image.size
+    said = f"{to}  {size[0]}x{size[1]}, about {tokens(*size)} tokens"
+    if left := " ".join(map(str, paths[count:])):
+        said += f"\nwarning: a model reads no more than these {count} on one sheet without shrinking them. Give the others to a second `look`: {left}"
+    return said
 
 
-def ruler(path: Path, to: Path) -> str:
-    try:
-        with Image.open(path) as opened:
-            image = flat(opened)
-    except UnidentifiedImageError:
-        raise Fail(f"{path} is not a picture.") from None
-    small = scaled(image, RULER)
-    share = small.width / image.width
-    step = next(s for s in (20, 50, 100, 200, 500, 1000) if s * share >= 44)
-    edge = 34
-    board = Image.new("RGB", (small.width + edge, small.height + edge // 2), "#17191e")
-    board.paste(small, (edge, edge // 2))
-    draw = ImageDraw.Draw(board, "RGBA")
-    font = ImageFont.load_default(11)
-    for value in range(0, image.width, step):
-        x = edge + value * share
-        draw.line((x, edge // 2, x, board.height), fill=(255, 0, 90, 90))
-        draw.text((x + 2, 1), str(value), font=font, fill="white")
-    for value in range(0, image.height, step):
-        y = edge // 2 + value * share
-        draw.line((edge, y, board.width, y), fill=(255, 0, 90, 90))
-        draw.text((2, y + 1), str(value), font=font, fill="white")
-    return save(board, to) + f". A line every {step} px of the file"
+@dataclass(frozen=True)
+class Seen:
+    sheet: Path
+    name: str
+    place: Box
+    share: float
+
+    @classmethod
+    def on(cls, sheet: Path, source: str, width: int) -> "Seen":
+        with Image.open(sheet) as opened:
+            places = note_of(opened, "sheet")
+        if places is None:
+            raise Fail(f"{sheet} is not a picture that `look` made.")
+        name = source if source in places else Path(source).name
+        if name not in places:
+            raise Fail(f"{source} is not on {sheet}. It shows: {', '.join(places)}.")
+        place = Box(*places[name])
+        return cls(sheet, name, place, place.w / width)
+
+    def in_file(self, spec: str, seen: Box) -> Box:
+        x, y = seen.x + seen.w / 2, seen.y + seen.h / 2
+        at = self.place
+        if not (at.x <= x <= at.right and at.y <= y <= at.bottom):
+            raise Fail(
+                f"{spec} is not on {self.name}, which stands at {at.x:.0f},{at.y:.0f},{at.w:.0f},{at.h:.0f} on {self.sheet}."
+            )
+        return Box(
+            (seen.x - at.x) / self.share,
+            (seen.y - at.y) / self.share,
+            seen.w / self.share,
+            seen.h / self.share,
+        )

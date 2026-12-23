@@ -35,7 +35,12 @@ Two phones side by side, with the label next to them.
 
 <img src="../../assets/capture/phone.webp" alt="A budget app on two phones, before and after. A label points at the row that is over budget." width="720" />
 
-It also marks up a screenshot you already have. When you want something that no option covers, the agent adds its own shapes on top, in the same look.
+### "Here is my screenshot, mark the total"
+
+It works on any screenshot: one you hand over, or one from a browser, a simulator or a desktop app. A browser or a simulator also tells the skill what each thing is called, so the agent points at it
+by name. With several pictures, the agent looks at one small sheet of them all.
+
+When you want something that no option covers, the agent adds its own shapes on top, in the same look.
 
 ## Pick a look
 
@@ -72,7 +77,7 @@ It loads itself when the agent is about to show someone a UI, for example in a p
 npx skills add sherifabdlnaby/skills --skill capture
 ```
 
-It needs [`uv`](https://docs.astral.sh/uv/) and an agent with a browser tool, such as Chrome DevTools MCP. It installs no browser. Clips use `ffmpeg`, and `uv` fetches it when you have none. It runs
-on macOS and Linux.
+It needs [`uv`](https://docs.astral.sh/uv/). To take the screenshots itself, the agent needs a browser or simulator tool, such as Chrome DevTools MCP. The skill installs none. Clips use `ffmpeg`, and
+`uv` fetches it when you have none. It runs on macOS and Linux.
 
 To put pictures on a pull request, it uses the [`git`](../git/README.md) skill and the vendored `gh-pr-artifact` skill. The [`sheriff` plugin](../../README.md#install) has all three.

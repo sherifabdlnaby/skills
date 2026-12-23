@@ -1,30 +1,21 @@
-# Your own shots and drawings
+# Shots without names, and your own drawings
 
-For what the saved page can't reach. `capture` stands for `uv run <capture-skill-dir>/scripts/capture.py`, written in full in each call.
+`capture` stands for `uv run <capture-skill-dir>/scripts/capture.py`, written in full in each call.
 
-## Shots without a saved page
+## Shots without names
 
-A screenshot that you were given, a simulator, a desktop app, or a browser tool that can't run a file in the page. Every flag of `shot`, `change` and `film` works, and a region is `X,Y,W,H` in pixels
-of the file.
+Every flag of `shot`, `change` and `film` works, with regions from a sheet:
 
 ```sh
-capture look --ruler shot.png -o ruler.png
-capture shot shot.png -o out.png --style ink --point "1790,40,140,70:New button" --address "app.example.com/members"
-capture change old.png new.png -o out.png --style ink
+capture look old.png new.png -o sheet.png
+capture change old.png new.png -o out.png --style ink --sheet sheet.png --point "812,40,96,30:New button"
 ```
 
-- **Your tool can run a line of JavaScript:** ask the page for the region, in the same message as the screenshot. It takes the smallest element with that text, and prints `X,Y,W,H`:
-
-  ```js
-  (t => { const e = [...document.querySelectorAll("body *")].filter(e => e.textContent.includes(t) && e.offsetWidth).pop(), r = e.getBoundingClientRect(), k = devicePixelRatio; return [r.x, r.y, r.width, r.height].map(v => Math.round(v * k)).join() })("Save changes")
-  ```
-
-- **Otherwise read regions from the ruler picture, never from the plain image.** Your view of an image is scaled down, so a position read from it is off. The ruler shows lines with the pixel numbers
-  of the file.
-- **Take the box of the whole control**, not a point in it. The arrow stops at its edge.
-- **`--address`** adds the browser bar with that text, and `--phone` a phone frame. Without them the image gets neither.
+- **`--address "app.example.com/members"`** adds the browser bar with that text, and `--phone` a phone frame. Without them the image gets neither.
 - **Two images from `change`** must have the same size. It finds the changed areas, but can't name them: give a `--point` for each.
-- **A soft picture:** the shot was taken at a pixel ratio of 1. Take it at 2. `--scale 1` or `--scale 2` corrects the ratio that the script reads from the size.
+- **Mark the shot, never a finished picture.** An output has its own frame and padding, and marking it again frames it twice.
+- **A soft picture:** the shot was taken at a pixel ratio of 1. Take it at 2 or 3. `--scale 1` or `--scale 2` corrects the ratio that the script reads from the size.
+- **A desktop app:** the screenshot tool of the system, e.g. `screencapture -l <window-id> a.png` on macOS.
 
 ## Draw your own marks
 

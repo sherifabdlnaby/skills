@@ -169,7 +169,9 @@ def film(args) -> None:
             f"{len(args.stills)} screenshots and {len(args.do)} steps. Give one screenshot before the first step and one after each step: "
             f"film 0.png 1.png 2.png --do 'click text=New:Click New' --do 'type text=Name:Type a name'. Steps: {STEPS}."
         )
-    pages = [open_page(path, args.scale, args.address) for path in args.stills]
+    pages = [
+        open_page(path, args.scale, args.address, args.sheet) for path in args.stills
+    ]
     for page in pages:
         page.cut([])
         page.strict = False
