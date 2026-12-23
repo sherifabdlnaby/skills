@@ -775,33 +775,36 @@ class Clip(Case):
         self.assertGreater(clips.frame(out, 0, 640).height, 360)
 
 
-class Kit(Case):
-    def test_each_kit_is_a_folder_of_its_own_that_git_does_not_see(self) -> None:
-        subprocess.run(["git", "init", "-q"], cwd=self.dir, check=True)
-        kits = [
-            self.run_it("kit").stdout.split("\n")[0].removeprefix("KIT is ")
-            for _ in range(2)
-        ]
-        self.assertNotEqual(*kits)
-        for kit in kits:
-            self.assertTrue((self.dir / kit / "page.js").is_file())
-        status = ["git", "status", "--porcelain"]
-        seen = subprocess.run(
-            status, cwd=self.dir, capture_output=True, text=True, check=True
-        )
-        self.assertEqual(seen.stdout, "")
-
-    def test_a_kit_removes_the_ones_of_the_day_before(self) -> None:
-        self.run_it("kit")
-        old = next(p for p in (self.dir / ".capture").iterdir() if p.is_dir())
-        os.utime(old, (0, 0))
-        self.run_it("kit")
-        self.assertFalse(old.exists())
+class Writes(Case):
+    def test_a_command_writes_only_the_files_that_it_is_told_to(self) -> None:
+        one, other = self.shot("a.png", team()), self.shot("b.png", team("Store"))
+        clip = ("film", one, other, "--style", "ink", "--do", "click #save:Save")
+        for args, names in (
+            (("shot", one, "--bare", "-o", "1.png"), {"1.png"}),
+            (
+                ("shot", one, "--bare", "-o", "2.png", "--look", "2l.png"),
+                {"2.png", "2l.png"},
+            ),
+            (("change", one, other, "--style", "ink", "-o", "3.png"), {"3.png"}),
+            (("compare", one, other, "-o", "4.html"), {"4.html"}),
+            ((*clip, "-o", "5.mp4"), {"5.mp4"}),
+            (("clip", "5.mp4", "-o", "6.gif", "--caption", "Saved"), {"6.gif"}),
+            (("look", "1.png", "-o", "7.png"), {"7.png"}),
+            (
+                ("shot", one, "--style", "ink", "--point", "#none:X", "-o", "8.png"),
+                set(),
+            ),
+        ):
+            with self.subTest(args[0]):
+                before = set(self.dir.rglob("*"))
+                self.run_it(*args)
+                new = {p.name for p in set(self.dir.rglob("*")) - before}
+                self.assertEqual(new, names)
 
 
 class Look(Case):
     def tokens(self, *args) -> int:
-        done = self.run_it("look", *args)
+        done = self.run_it("look", *args, "-o", self.dir / "look.png")
         self.assertEqual(done.returncode, 0, done.stderr)
         return int(re.search(r"about (\d+) tokens", done.stdout)[1])
 
@@ -810,16 +813,28 @@ class Look(Case):
 
     def test_a_marked_spot_is_shown_apart_and_sharp(self) -> None:
         source = self.shot("a.png", team())
-        _, said = self.made(
-            "shot", source, "--style", "ink", "--point", "#save:Now saves"
+        small = self.dir / "look.png"
+        self.made(
+            "shot",
+            source,
+            "--style",
+            "ink",
+            "--point",
+            "#save:Now saves",
+            "--look",
+            small,
         )
-        with Image.open(re.search(r"look: (\S+)", said)[1]) as check:
+        with Image.open(small) as check:
             whole = check.crop((0, 0, 388, 270))
             self.assertGreater(count(check, BLUE), 3 * count(whole, BLUE))
 
     def test_the_ruler_says_its_step_in_file_pixels(self) -> None:
         done = self.run_it(
-            "look", "--ruler", self.image("a.png", {}, size=(2080, 1280))
+            "look",
+            "--ruler",
+            self.image("a.png", {}, size=(2080, 1280)),
+            "-o",
+            self.dir / "ruler.png",
         )
         self.assertIn("every 100 px", done.stdout)
 

@@ -1,7 +1,5 @@
 import json
-import os
 import re
-import tempfile
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont, UnidentifiedImageError
@@ -69,12 +67,12 @@ def scaled(image: Image.Image, width: float) -> Image.Image:
     return image.resize((round(width), height), Image.Resampling.LANCZOS)
 
 
-def tiles_of(path: Path, spots: list | None = None) -> list[Image.Image]:
+def tiles_of(path: Path) -> list[Image.Image]:
     if path.suffix in (".mp4", ".gif", ".webm", ".mov"):
         return frames_of(path)
     try:
         with Image.open(path) as opened:
-            spots = recall(opened) if spots is None else spots
+            spots = recall(opened)
             image = flat(opened)
     except UnidentifiedImageError:
         raise Fail(f"{path} is not a picture or a clip.") from None
@@ -140,19 +138,15 @@ def packed(tiles: list[Image.Image]) -> Image.Image:
     return board
 
 
-def save(board: Image.Image, stem: str, to: Path | None = None) -> str:
-    name = to
-    if to is None:
-        handle, name = tempfile.mkstemp(prefix=f"{stem}.", suffix=".look.png")
-        os.close(handle)
-    board.save(name)
-    return f"{name}  {board.width}x{board.height}, about {board.width * board.height // 750} tokens"
+def save(board: Image.Image, to: Path) -> str:
+    board.save(to)
+    return f"{to}  {board.width}x{board.height}, about {board.width * board.height // 750} tokens"
 
 
-def look(paths: list[Path], spots: list | None = None, to: Path | None = None) -> str:
-    boards = [packed(tiles_of(path, spots)) for path in paths]
+def look(paths: list[Path], to: Path) -> str:
+    boards = [packed(tiles_of(path)) for path in paths]
     if len(boards) == 1:
-        return save(boards[0], paths[0].stem, to)
+        return save(boards[0], to)
     font = ImageFont.load_default(15)
     named = []
     for path, board in zip(paths, boards):
@@ -167,10 +161,10 @@ def look(paths: list[Path], spots: list | None = None, to: Path | None = None) -
     for board in named:
         whole.paste(board, (0, y))
         y += board.height
-    return save(whole, "all", to)
+    return save(whole, to)
 
 
-def ruler(path: Path) -> str:
+def ruler(path: Path, to: Path) -> str:
     try:
         with Image.open(path) as opened:
             image = flat(opened)
@@ -192,4 +186,4 @@ def ruler(path: Path) -> str:
         y = edge // 2 + value * share
         draw.line((edge, y, board.width, y), fill=(255, 0, 90, 90))
         draw.text((2, y + 1), str(value), font=font, fill="white")
-    return save(board, path.stem) + f". A line every {step} px of the file"
+    return save(board, to) + f". A line every {step} px of the file"

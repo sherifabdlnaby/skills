@@ -8,11 +8,8 @@
 import argparse
 import html
 import io
-import os
 import re
-import shutil
 import sys
-import tempfile
 import time
 import xml.etree.ElementTree as ET
 from base64 import b64encode
@@ -25,7 +22,7 @@ import changes
 import look
 import video
 from draw import Box, circle, flattened, undrawable
-from output import Fail, kb, staging, warn
+from output import Fail, kb, warn, writing
 from page import Page, open_page
 from stage import (
     BACKDROPS,
@@ -52,19 +49,18 @@ LAYOUTS = ("stack", "side", "zoom", "grid")
 FEW, MANY = 2, 4
 STILL_TARGET_KB = 700
 REGIONS_LISTED = 6
-KEPT_SECONDS = 24 * 3600
 
 
 def save_image(image: Image.Image, out: Path, spots: list[list[float]]) -> None:
     clear = image.mode == "RGBA" and image.getextrema()[3][0] < 255
     image = image.convert("RGBA" if clear else "RGB")
-    tmp = staging(out)
-    note = look.remember(spots)
-    if out.suffix == ".webp":
-        image.save(tmp, lossless=True, method=3, exif=note)
-    else:
-        image.save(tmp, compress_level=7, exif=note)
-    os.replace(tmp, out)
+    how = (
+        {"lossless": True, "method": 3}
+        if out.suffix == ".webp"
+        else {"compress_level": 7}
+    )
+    with writing(out) as tmp:
+        image.save(tmp, exif=look.remember(spots), **how)
 
 
 def report(
@@ -108,7 +104,8 @@ def report(
             f"check: ok. {len(notes)} mark{'s' if len(notes) > 1 else ''}, no overlap, no text hidden."
         )
     tell([text for page in pages for text in page.notes])
-    print(f"look: {look.look([out], to=to)}")
+    if to:
+        print(f"look: {look.look([out], to)}")
 
 
 def leave_out(texts: list[str | None]) -> None:
@@ -581,9 +578,8 @@ def compare(args: argparse.Namespace) -> None:
         after_label=html.escape(args.after_label),
         width=round(mask.width / after.scale),
     )
-    tmp = staging(args.out)
-    tmp.write_text(page, encoding="utf-8")
-    os.replace(tmp, args.out)
+    with writing(args.out) as tmp:
+        tmp.write_text(page, encoding="utf-8")
     print(
         f"{args.out}  {mask.width}x{mask.height}  {share:.1%} changed  {kb(args.out):.0f} KB  {time.perf_counter() - since:.1f} s"
     )
@@ -599,28 +595,13 @@ def compare(args: argparse.Namespace) -> None:
     )
 
 
-def kit(args: argparse.Namespace) -> None:
-    """A folder in the project, because many browser tools may write only there. Git ignores it, and old ones go away."""
-    home = Path(".capture")
-    home.mkdir(exist_ok=True)
-    (home / ".gitignore").write_text("*\n")
-    for old in home.iterdir():
-        if old.is_dir() and time.time() - old.stat().st_mtime > KEPT_SECONDS:
-            shutil.rmtree(old)
-    folder = Path(tempfile.mkdtemp(prefix="", dir=home))
-    short = home / folder.name[:3]
-    if not short.exists():
-        folder = folder.rename(short)
-    shutil.copy(HERE / "page.js", folder)
-    print(f"KIT is {folder}")
-
-
 def look_at(args: argparse.Namespace) -> None:
-    if args.ruler:
-        for path in args.files:
-            print(look.ruler(path))
-        return
-    print(look.look(args.files, to=args.look))
+    if not args.ruler:
+        print(look.look(args.files, args.look))
+    elif len(args.files) == 1:
+        print(look.ruler(args.files[0], args.look))
+    else:
+        raise Fail("--ruler takes one picture.")
 
 
 def positive(text: str) -> float:
@@ -758,7 +739,7 @@ def parse() -> argparse.Namespace:
         "--look",
         type=output,
         metavar="FILE",
-        help="where the small check picture goes, to read it in the same turn",
+        help="also write a small check picture here",
     )
     sides = argparse.ArgumentParser(add_help=False)
     sides.add_argument("before", type=picture, metavar="BEFORE")
@@ -861,11 +842,6 @@ def parse() -> argparse.Namespace:
     p.set_defaults(run=video.clip)
 
     p = commands.add_parser(
-        "kit", help="a new folder with page.js, which saves what a page says and where"
-    )
-    p.set_defaults(run=kit)
-
-    p = commands.add_parser(
         "look",
         help="one small picture to check pictures and clips with, for few tokens",
     )
@@ -873,6 +849,7 @@ def parse() -> argparse.Namespace:
     p.add_argument(
         *("-o", "--look"),
         type=output,
+        required=True,
         metavar="FILE",
         help="where the picture goes, to read it in the same turn",
     )

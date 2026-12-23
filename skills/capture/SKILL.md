@@ -5,7 +5,7 @@ description: >
   when nobody says "screenshot". It turns a screenshot from your own browser, or one you already have, into a marked picture or a clip in a finished look, with one command. Not for checking your
   own UI work, a diagram, or a chart.
 license: MIT
-argument-hint: "[kit|shot|change|film|compare|clip|look]"
+argument-hint: "[shot|change|film|compare|clip|look]"
 metadata:
   author: sherifabdlnaby
   version: "1.0.0"
@@ -19,6 +19,8 @@ it, and never open the scripts.
 `capture` below stands for `uv run <this-skill-dir>/scripts/capture.py`. Write it in full in each call: a shell variable that holds the whole command does not split in zsh.
 
 **Versions.** Checked against uv 0.13.17, Pillow 13.0.0, ffmpeg 9.0, chrome-devtools-mcp 1.17.0 and gh-pr-artifact 0.5.1 on 2026-12-23.
+
+The script reads the files that you give it and writes the files that you name with `-o` and `--look`, and nothing else. Your shots are yours to keep or delete.
 
 ## Concepts
 
@@ -37,8 +39,8 @@ it, and never open the scripts.
 
 Use the browser you have, with its session. Start the app when it does not run. Read its source only to learn the steps of a flow.
 
-1. **In one message:** run `capture kit` in the project folder, load your browser tools, and read what you need of the project. `kit` makes a small folder with `page.js` in it, which git ignores, and
-   prints its short path (`KIT` below, e.g. `.capture/x7f`). Use that path as it is, in the browser tool too. Then open the page.
+1. **In one message:** choose a folder for the shots (`DIR` below) and copy `page.js` into it, load your browser tools, and read what you need of the project. Then open the page.
+   `DIR=$(mktemp -d); cp <this-skill-dir>/scripts/page.js "$DIR"; echo "$DIR"` works for most browser tools: many may write only to the project and to the folder for temporary files.
 2. **In one message, in this order:** set the window, act on the page, save the page, take the screenshot, run the command and read its `--look` file. The calls run one after the other, so nothing
    here needs a turn of its own.
 
@@ -46,14 +48,14 @@ Use the browser you have, with its session. Start the app when it does not run. 
 | ------------------- | ------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------- |
 | Set the window once | `emulate` with `viewport: "1040x640x2"`, `colorScheme: "light"`. A phone: `"390x844x2"`                            | 1040 x 640 at a pixel ratio of 2, in light colors                 |
 | Act on the page     | `evaluate_script` with `() => [...document.querySelectorAll("button")].find(b => b.innerText == "Refund").click()` | The same, or its click tool                                       |
-| Save the page       | `evaluate_script` with `sourcePath: "KIT/page.js"`, `filePath: "KIT/a.json"`                                       | Run the file `page.js` in the page and write the result to a file |
-| Take the screenshot | `take_screenshot` with `filePath: "KIT/a.png"`, `fullPage: true`                                                   | The whole page, as a `.png`                                       |
+| Save the page       | `evaluate_script` with `sourcePath: "DIR/page.js"`, `filePath: "DIR/a.json"`                                       | Run the file `page.js` in the page and write the result to a file |
+| Take the screenshot | `take_screenshot` with `filePath: "DIR/a.png"`, `fullPage: true`                                                   | The whole page, as a `.png`                                       |
 
 - **A browser that you drive from the shell** (`playwright-cli`, `agent-browser` and others): chain all of it in one call, up to the `capture` command.
 - **`page.js` waits by itself** for data, fonts and animations, and hides a cookie banner. Save the page first and take the screenshot right after it, each time the page changed.
 - **Write no wait loop of your own:** one that never ends blocks the browser for minutes. To act on a page that still loads, run `page.js` once before the first action.
-- **A message that goes away after seconds:** stop its timer in the call that clicks, with `const t = setTimeout; window.setTimeout = (f, ms, ...a) => (ms > 1000 ? 0 : t(f, ms, ...a))` before the
-  click.
+- **A message that goes away after seconds:** make it stay 9 seconds longer, with this before the click, in the same call:
+  `window.tick ??= setTimeout; window.setTimeout = (f, ms, ...a) => tick(f, ms > 1000 ? ms + 9000 : ms, ...a)`. Then save the page and take the screenshot in the same message, without a wait.
 - **`fullPage` always.** The script cuts it to one window, or to where the lowest mark ends.
 - **A thing in a panel that scrolls:** `scrollIntoView({ block: "center" })` on it first.
 - **A tool that can't run a file, or a simulator or a desktop app** -> [`custom.md`](references/custom.md#shots-without-a-saved-page). Never type `page.js` out or print its result: it costs thousands
@@ -61,7 +63,7 @@ Use the browser you have, with its session. Start the app when it does not run. 
 
 ## Pick the command
 
-`a.png` stands for `KIT/a.png`.
+`a.png` stands for `DIR/a.png`.
 
 | You want to show                              | Run                                                                                                                                            |
 | --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -103,9 +105,9 @@ The user names a style: use it. **One or two pictures that lead** a PR, a post o
 - **`check: ok`** means that the script measured it: no mark hides text, and no two overlap. Taste is done: do not try other placements, styles or wordings. It can't know that you named the wrong
   element or wrote the wrong text.
 - **Done is the first picture that is right.** Add nothing that nobody asked for, and do not read the output again.
-- **Add `--look` with a new, literal path** (`--look /tmp/capture-save-3f7.png`, no variable) **and read that file in the same message as the command**: it saves a turn. Without the flag, the `look:`
-  line names the file.
-- **Read the `look` file once, and never the output as well.** It has the whole picture small and each marked spot sharp, for a fraction of the tokens: what is right in it is right in the output.
+- **Add `--look` with a new, literal path** (`--look /tmp/capture-save-3f7.png`, no variable) **and read that file in the same message as the command**: it saves a turn. Without the flag there is no
+  check picture.
+- **Read the `--look` file once, and never the output as well.** It has the whole picture small and each marked spot sharp, for a fraction of the tokens: what is right in it is right in the output.
   Check that each arrow points at the right thing.
 - **Several outputs?** End the same call with `capture look a.png b.png c.mp4 --look /tmp/capture-all-3f7.png`: one picture of them all. Read only that one, in the same message.
 - **A `warning`** names the text and the fix. The file is written either way.
@@ -125,7 +127,7 @@ The user names a style: use it. **One or two pictures that lead** a PR, a post o
 ## On failure
 
 - **An `error:` line** names the bad value and the fix. `capture <command> --help` lists every flag.
-- **The browser tool can't find or write a file:** it runs in another folder. Put the full path of the project before `KIT`.
+- **The browser tool can't find or write a file:** it runs in another folder. Give it full paths, in a folder that it may write to.
 - **No browser tool at all:** ask the user for a screenshot, or use a browser on this machine from the shell (e.g. `google-chrome --headless --screenshot`), and mark that file by pixels.
 - **`uv: command not found`** -> `brew install uv`, or `mise use -g uv`.
 

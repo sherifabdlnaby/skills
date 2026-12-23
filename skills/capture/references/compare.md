@@ -4,7 +4,7 @@
 each call.
 
 ```sh
-capture compare KIT/before.png KIT/after.png -o compare.html --title "Billing: usage meter" --caption "The plan card shows usage." \
+capture compare DIR/before.png DIR/after.png -o compare.html --title "Billing: usage meter" --caption "The plan card shows usage." \
   --before-label "Before, main 1a2b3c4" --after-label "After, 5d6e7f8"
 ```
 

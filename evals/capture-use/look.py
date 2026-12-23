@@ -5,7 +5,7 @@
 # ///
 """Do agents find a planted mistake in the small check picture as well as in the full one, and for how many tokens?
 
-Makes each picture with the capture script, shows a model either the output or its `look:` file, and asks what is wrong.
+Makes each picture with the capture script, shows a model either the output or its `--look` file, and asks what is wrong.
 """
 
 import argparse
@@ -117,10 +117,10 @@ def make(folder: Path) -> dict[str, dict[str, Path]]:
             cover.write_text(COVER.format(*command[-1]))
             command[-1] = cover
         out = folder / f"{name}.png"
-        done = subprocess.run(["uv", "run", "-q", script, *command, "-o", out], capture_output=True, text=True, check=True)  # fmt: skip
+        subprocess.run(["uv", "run", "-q", script, *command, "-o", out, "--look", out.with_suffix(".look.png")], capture_output=True, text=True, check=True)  # fmt: skip
         return name, {
             "full": out,
-            "look": Path(re.search(r"^look: (\S+)", done.stdout, re.M)[1]),
+            "look": out.with_suffix(".look.png"),
         }
 
     with ThreadPoolExecutor(4) as pool:

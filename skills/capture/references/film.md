@@ -1,10 +1,10 @@
 # Clips
 
 `film` makes a clip from still shots: one before the first step, and one after each step. It moves the pointer, shows the clicks, fills the typed field, moves the camera to each action, and lists the
-steps below. `capture` stands for `uv run <capture-skill-dir>/scripts/capture.py`, written in full in each call, and `KIT` for the folder of `capture kit`.
+steps below. `capture` stands for `uv run <capture-skill-dir>/scripts/capture.py`, written in full in each call, and `DIR` for the folder of your shots.
 
 ```sh
-capture film KIT/0.png KIT/1.png KIT/2.png KIT/3.png -o invite.mp4 --style ink \
+capture film DIR/0.png DIR/1.png DIR/2.png DIR/3.png -o invite.mp4 --style ink \
   --do "click text=Invite:Click Invite" --do "type text=Work email:Type an email" --do "click text=Send:They show up at once"
 ```
 

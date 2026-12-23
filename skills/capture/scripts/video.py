@@ -17,7 +17,7 @@ import changes
 import clips
 import look
 from draw import Box, Canvas, Color, Type, circle, color, corner_mask, faded, flattened
-from output import Fail, kb, staging, warn
+from output import Fail, kb, warn, writing
 from page import Page, open_page
 from place import clamp
 from stage import (
@@ -217,7 +217,8 @@ def film(args) -> None:
         if not moments or at - moments[-1] > 0.6:
             moments.append(round(at, 1))
     made = Film(pages, reel, args)
-    made.write(args.out, moments)
+    with writing(args.out) as tmp:
+        made.write(tmp, moments)
     print(
         f"{args.out}  {made.size[0]}x{made.size[1]}  {args.style}, {'marks' if marked else 'follow'}  {reel.now:.1f} s  {kb(args.out):.0f} KB  made in {time.perf_counter() - since:.1f} s"
     )
@@ -226,7 +227,8 @@ def film(args) -> None:
         warn(f"the text of a step is cut: '{text}'. Shorten it.")
     for text in dict.fromkeys(n for page in pages for n in page.notes):
         print(f"note: {text}")
-    print(f"look: {look.look([args.out], to=args.look)}")
+    if args.look:
+        print(f"look: {look.look([args.out], args.look)}")
 
 
 def ease(t: float) -> float:
@@ -449,15 +451,13 @@ class Film:
         on.image.paste(small, spot, small.getchannel("A"))
 
     def write(self, out: Path, moments: list[float]) -> None:
-        handle, name = tempfile.mkstemp(suffix=".mp4")
-        os.close(handle)
         command = [
             *(clips.ffmpeg(), "-v", "error", "-y", "-f", "rawvideo"),
             *("-pix_fmt", "rgb24", "-s", "x".join(map(str, self.size))),
             *("-r", str(FPS), "-i", "-", "-c:v", "libx264", "-crf", "20"),
             *("-preset", "veryfast", "-pix_fmt", "yuv420p"),
             *("-metadata", "comment=capture " + ",".join(map(str, moments))),
-            *("-movflags", "+faststart", name),
+            *("-movflags", "+faststart", str(out)),
         ]
         times = [i / FPS for i in range(round(self.reel.now * FPS))]
         with subprocess.Popen(command, stdin=subprocess.PIPE) as encoder:
@@ -467,10 +467,6 @@ class Film:
                         encoder.stdin.write(frame)
         if encoder.returncode:
             raise Fail("ffmpeg could not write the film.")
-        tmp = staging(out)
-        shutil.copyfile(name, tmp)
-        os.unlink(name)
-        os.replace(tmp, out)
 
 
 def too_long(out: Path, seconds: float) -> None:
@@ -567,11 +563,11 @@ def clip(args) -> None:
             encode = "-an -c:v libx264 -preset veryfast -crf 24 -pix_fmt yuv420p -movflags +faststart"
             clips.run([*base, graph, *encode.split(), str(made)])
         seconds = clips.facts(made)[0]
-        tmp = staging(args.out)
-        shutil.move(made, tmp)
-        os.replace(tmp, args.out)
+        with writing(args.out) as tmp:
+            shutil.copyfile(made, tmp)
     print(
         f"{args.out}  {width}x{height + bar}  {seconds:.1f} s (recording: {source_seconds:.1f} s)  {kb(args.out):.0f} KB  made in {time.perf_counter() - since:.1f} s"
     )
     too_long(args.out, seconds)
-    print(f"look: {look.look([args.out], to=args.look)}")
+    if args.look:
+        print(f"look: {look.look([args.out], args.look)}")

@@ -8,7 +8,7 @@ A screenshot that you were given, a simulator, a desktop app, or a browser tool 
 of the file.
 
 ```sh
-capture look --ruler shot.png
+capture look --ruler shot.png -o ruler.png
 capture shot shot.png -o out.png --style ink --point "1790,40,140,70:New button" --address "app.example.com/members"
 capture change old.png new.png -o out.png --style ink
 ```
@@ -42,4 +42,4 @@ capture change old.png new.png -o out.png --style ink
 - **Coordinates are CSS pixels of the page.**
 - **`data-at="REGION"`** lays a rect or an ellipse over that region, and `data-pad` grows it. Prefer it to numbers.
 - **`var(--accent)`** matches the style, light and dark. A `filter` gives the shape the shadow of the other marks.
-- **The script does not check your drawing** for overlap. Read the `look:` file.
+- **The script does not check your drawing** for overlap. Read the `--look` file.

@@ -56,6 +56,7 @@ For a plain screen, or many in a row, ask for `bare`: rounded corners and a shad
 - **A close-up keeps its page**, so you know where it is.
 - **It shows the real app, in the browser your agent already uses.** So it works on pages that need your sign-in. It waits for the data, leaves out the cookie banner, and can cover private data.
 - **The look is settled.** The agent chooses what to show, and the script does the drawing. Pictures from different agents match.
+- **It leaves nothing behind.** It reads the pictures it gets and writes only the files it is asked for.
 
 ## Use it
 
