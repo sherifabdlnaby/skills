@@ -88,6 +88,7 @@ class Look:
     shadows: tuple[Shadow, ...] = HARD
     pin_corner: float = 99
     fixed: bool = False
+    shine: bool = False
 
     def radius(self, size: float) -> float:
         return self.corner if self.corner == 3 else self.corner * size
@@ -132,7 +133,7 @@ LOOKS = {
         "beam", "sans", "blur",
         ("#14161b", "#ffffffeb", "#14161b", ("#14161b", "#fff"), ("#fff", "#14161b")),
         ("#ffffff", "#ffffffe6", "#14161b", ("#14161b", "#fff"), ("#fff", "#14161b")),
-        corner=99, weight=620, pad=(0.48, 1), shadows=SOFT,
+        corner=99, weight=620, pad=(0.48, 1), shadows=SOFT, shine=True,
     ),
 }  # fmt: skip
 
@@ -201,6 +202,7 @@ class Mark:
     w: float = 0
     h: float = 0
     target: Box = Box(0, 0, 0, 0)
+    least: float = 34
 
 
 @dataclass
@@ -349,6 +351,7 @@ class Stage:
                     size=size,
                     number=number,
                     target=m.view.at(m.region),
+                    least=LEAST.get(look.arrow, 34),
                     w=w,
                     h=h,
                 )
@@ -780,6 +783,7 @@ def in_order(items: list, at: Callable) -> list:
     return [i for one in rows for i in sorted(one, key=lambda i: at(i).x)]
 
 
+LEAST = {"beam": 62}
 SPARE = (("#c8154b", 345), ("#1f49c9", 226), ("#0f766e", 175), ("#b45309", 26))
 
 
@@ -808,6 +812,8 @@ def label(look: Look, box: Box, text: str, size: float, number: int = 0) -> Part
         radius = min(look.radius(size), box.h / 2)
         on.shadows(box, radius, look.shadows)
         on.rect(box, look.back, radius)
+        if look.shine:
+            on.shine(box, radius)
         x = box.x + look.pad[1] * size
         if number:
             wide = 1.26 * size

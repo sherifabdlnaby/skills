@@ -10,7 +10,7 @@ from PIL import Image, ImageChops
 from draw import Box, Point
 
 CELL = 6
-FINE = 10
+FINE = 12
 GAP = 8
 STEP = 10
 
@@ -36,7 +36,7 @@ def clamp(v: float, low: float, high: float) -> float:
 
 def _pooled(image: Image.Image, pick) -> Image.Image:
     """The lightest or darkest of each FINE x FINE square, at its top left corner."""
-    for by in (1, 2, 4, 2):
+    for by in (1, 2, 4, 4):
         for across, down in ((-by, 0), (0, -by)):
             image = pick(image, ImageChops.offset(image, across, down))
     return image
@@ -212,7 +212,7 @@ def best(
                 else:
                     start = (box.x - 8 if ex < box.x else box.right + 8, middle[1])
                 length = math.hypot(ex - start[0], ey - start[1])
-                if length < 34 * k or box.grown(18 * k).holds((ex, ey)):
+                if length < mark.least * k or box.grown(18 * k).holds((ex, ey)):
                     continue
                 total = (
                     cost

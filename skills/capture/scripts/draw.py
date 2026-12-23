@@ -261,6 +261,13 @@ class Canvas:
         left, top, w, h = self.frame(box)
         self.lay(corner_mask(w, h, radius * self.density), (left, top), paint)
 
+    def shine(self, box: Box, radius: float) -> None:
+        """A thin light along the top edge, inside of the box."""
+        left, top, w, h = self.frame(box)
+        mask = corner_mask(w, h, radius * self.density)
+        below = moved(mask, max(1, round(self.density)))
+        self.lay(ImageChops.subtract(mask, below), (left, top), (255, 255, 255, 1))
+
     def shadows(self, box: Box, radius: float, layers: Iterable[Shadow]) -> None:
         """What `box-shadow` draws: only outside of the box."""
         left, top, w, h = self.frame(box)

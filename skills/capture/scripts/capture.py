@@ -19,7 +19,7 @@ from base64 import b64encode
 from pathlib import Path
 from string import Template
 
-from PIL import Image, ImageChops, ImageStat
+from PIL import Image, ImageChops
 
 import changes
 import look
@@ -51,7 +51,6 @@ KINDS = {
 LAYOUTS = ("stack", "side", "zoom", "grid")
 FEW, MANY = 2, 4
 STILL_TARGET_KB = 700
-PALETTE_LOSS = 6
 REGIONS_LISTED = 6
 KEPT_SECONDS = 24 * 3600
 
@@ -63,15 +62,8 @@ def save_image(image: Image.Image, out: Path, spots: list[list[float]]) -> None:
     note = look.remember(spots)
     if out.suffix == ".webp":
         image.save(tmp, lossless=True, method=3, exif=note)
-    elif clear:
-        image.save(tmp, compress_level=7, exif=note)
     else:
-        flat = image.quantize(
-            256, method=Image.Quantize.MAXCOVERAGE, dither=Image.Dither.NONE
-        )
-        apart = ImageChops.difference(image, flat.convert("RGB"))
-        loss = max(worst for _, worst in ImageStat.Stat(apart).extrema)
-        (flat if loss <= PALETTE_LOSS else image).save(tmp, compress_level=7, exif=note)
+        image.save(tmp, compress_level=7, exif=note)
     os.replace(tmp, out)
 
 

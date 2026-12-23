@@ -17,6 +17,7 @@ from PIL import Image, ImageChops, ImageDraw
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
 SCRIPT = SCRIPTS / "capture.py"
+APPROVED = Path(__file__).resolve().parent / "approved"
 sys.path.insert(0, str(SCRIPTS))
 import clips  # noqa: E402
 
@@ -429,6 +430,47 @@ class Shot(Case):
             "shot", shot, "--style", "ink", "--point", "#save:Text", name="no.png"
         )
         self.assertIn("--ruler", said)
+
+
+class Approved(Case):
+    """The look that a person approved. APPROVE=1 writes the pictures again: look at each one before you commit it."""
+
+    def test_every_style_draws_what_was_approved(self) -> None:
+        for ground, tone in (("light", (248, 250, 252)), ("dark", (13, 18, 32))):
+            parts = [
+                node("i", (40, 30, 150, 18), "", color=(125, 140, 165)),
+                node("i", (40, 70, 620, 110), "", color=(29, 78, 216)),
+                node("i", (860, 120, 120, 36), "", color=(29, 78, 216), id="save"),
+            ]
+            source = self.shot("a.png", parts, view=(1040, 220), ground=tone)
+            for style in ("ink", "paper", "blueprint", "frost"):
+                with self.subTest(f"{style}, {ground}"):
+                    image, _ = self.made(
+                        "shot",
+                        source,
+                        "--style",
+                        style,
+                        "--point",
+                        "#save:Now saves",
+                        "--bracket",
+                        "i >> nth=0:Title",
+                    )
+                    image = image.convert("RGB").reduce(2)
+                    approved = APPROVED / f"{style}-{ground}.webp"
+                    if os.environ.get("APPROVE"):
+                        image.save(approved, lossless=True, method=6)
+                    with Image.open(approved) as wanted:
+                        self.assertEqual(image.size, wanted.size)
+                        apart = ImageChops.difference(image, wanted.convert("RGB"))
+                    levels = apart.convert("L").histogram()
+                    self.assertLess(sum(levels[24:]) / sum(levels), 0.002)
+
+    def test_the_colors_of_the_page_stay_exact(self) -> None:
+        tone = (248, 250, 252)
+        source = self.shot("a.png", team(), ground=tone)
+        image, _ = self.made("shot", source, "--style", "ink")
+        most = max(image.convert("RGB").getcolors(1 << 24))[1]
+        self.assertEqual(most, tone)
 
 
 class Change(Case):
