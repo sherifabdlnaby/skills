@@ -155,7 +155,7 @@ class Case(unittest.TestCase):
         return subprocess.run(
             [sys.executable, str(SCRIPT), *map(str, args)],
             capture_output=True,
-            text=True,
+            encoding="utf-8",
             check=False,
             env={**os.environ, "TMPDIR": str(self.dir)},
             cwd=self.dir,
@@ -1003,7 +1003,7 @@ class Batch(Case):
     def batch(self, *args, lines: str) -> subprocess.CompletedProcess:
         command = [sys.executable, SCRIPT, "batch", *args]
         return subprocess.run(
-            command, input=lines, capture_output=True, text=True, cwd=self.dir
+            command, input=lines, capture_output=True, encoding="utf-8", cwd=self.dir
         )
 
     def test_every_good_line_makes_its_picture_and_one_sheet_shows_them(self) -> None:

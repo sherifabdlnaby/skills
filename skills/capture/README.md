@@ -100,7 +100,7 @@ The agent uses the browser it already has, so pages behind a sign-in work too. T
 npx skills add sherifabdlnaby/skills --skill capture
 ```
 
-It runs on macOS and Linux, with these tools:
+It runs on macOS, Linux and Windows, with these tools:
 
 | Tool                                                                                                                                                                                                                                          | What for                                                                       | You install it             |
 | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ | -------------------------- |

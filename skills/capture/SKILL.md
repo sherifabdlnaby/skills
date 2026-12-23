@@ -165,4 +165,4 @@ The user names a style: use it. **One or two pictures that lead** a PR, a post o
 ## Compatibility
 
 Needs: `uv`, and the network on the first run (PyPI). Screenshots as files. For clips, `ffmpeg`; without one, `uv` fetches it.
-Hosts: Claude Code on macOS yes. Linux: the script yes. A host whose tools only show a screenshot and can't save it: no.
+Hosts: Claude Code, Cursor and Antigravity on macOS yes. Linux and Windows: the script yes. A host whose tools only show a screenshot and can't save it: no.
