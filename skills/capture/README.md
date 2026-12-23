@@ -6,8 +6,23 @@
 
 <img src="../../assets/capture/ink.webp" alt="A members page in a browser frame on a soft green backdrop. Three numbered labels point at the invite button, the menu count and the seats text." />
 
-An agent changed a page, and you want to see it. A raw screenshot leaves you to find the change yourself. With this skill, the agent takes that screenshot in its own browser and turns it into a
-finished picture like the one above: framed, labeled, and checked.
+An agent changed a page, and you want to see it. A raw screenshot leaves you to find the change yourself. This skill teaches agents to annotate screenshots, with presets that are already designed: the
+styles, the labels and arrows, and a layout for each kind of picture. The agent picks one, says what to point at, and gets a finished picture like the one above.
+
+## What it is, and what it is not
+
+It is:
+
+- **A set of presets for annotation:** four styles, and a layout for one page, a close-up, a before and after, a phone and a clip.
+- **A guide for the agent:** which preset fits what you want to show, and how to check the result for few tokens.
+- **One command:** screenshots in, finished pictures or a clip out.
+
+It is not:
+
+- **A browser or a screenshot tool.** Your agent takes the screenshot with the tools it has, or you hand it one.
+- **An image generator, or a tool for diagrams and charts.** It works on screenshots of real screens.
+- **A test of your UI.** It shows a page to people, and does not judge it.
+- **A drawing program.** When no preset fits, the agent adds its own shapes on top, in the same look.
 
 ## What to ask for
 
@@ -22,6 +37,12 @@ It compares the old page with the new one and finds the changes itself. Many sma
 The agent clicks through the real app and takes a screenshot after each step. The skill turns them into a clip: the pointer moves, the view zooms in on each action, and the steps stand below.
 
 <img src="../../assets/capture/film.webp" alt="A clip: the pointer clicks Invite member, types an email address and sends it, and the new member appears in the table. The three steps fill in below." width="720" />
+
+### "Show the new refund in four pictures"
+
+The agent walks through the feature, and marks all its screenshots in one go. They share one look.
+
+<img src="../../assets/capture/tour.webp" alt="Four screens of a refund: the button, the open dialog, the reason, and the message at the end. Each has one label with an arrow." width="720" />
 
 ### "Point out the latency number"
 
@@ -39,8 +60,6 @@ Two phones side by side, with the label next to them.
 
 It works on any screenshot: one you hand over, or one from a browser, a simulator or a desktop app. A browser or a simulator also tells the skill what each thing is called, so the agent points at it
 by name. With several pictures, the agent looks at one small sheet of them all.
-
-When you want something that no option covers, the agent adds its own shapes on top, in the same look.
 
 ## Pick a look
 
