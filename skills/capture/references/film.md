@@ -46,11 +46,12 @@ For what stills can't show, or a recording that you were given. `clip` puts it i
      --caption "0-1.8:Open the order" --caption "1.9-7:Say why" --point "0-1.8:338,37,28,10:Start here" --zoom "2-7:491,90,148,102"
    ```
 
+- **The `--look` file shows each mark and step at its moment.** Extract no frames yourself.
 - **`START-END:` in front of a mark** limits it to these seconds. Without it, the mark stays for the whole clip. `--redact REGION` always covers the whole clip.
+- **`--part 0.9-3.2`** keeps only these seconds. Write all other seconds as before.
 - **Seconds count in the recording**, not in the clip. The script moves them when it cuts pauses, and gives each text time to be read.
 - **A sharp recording from Chrome:** it records one pixel for each CSS pixel. Set the window to twice the size (`2080x1280x1`) and run `() => { document.documentElement.style.zoom = 2 }` first.
 - **`--bare`** leaves the frame and the backdrop out. `--keep-pauses` is for a clip that shows a wait.
-- **Never frame a clip twice:** what `film` and `clip` wrote is finished.
 - **The sheet shows some frames, not all.** Privacy comes from the recording: fake data, never a real account.
 
 ## The file

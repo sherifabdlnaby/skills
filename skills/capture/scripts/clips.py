@@ -18,6 +18,7 @@ SMALL = 320
 STIRRED = [255 if v > 12 else 0 for v in range(256)]
 STIRS = 24
 STILL = 0.25
+NOTE_WITHIN = 400
 
 
 DITHERS = ("sierra2_4a", "bayer", "none")
@@ -123,6 +124,21 @@ def size(told: str) -> tuple[int, int]:
     return int(found[1]), int(found[2])
 
 
+def noted(path: Path, told: str) -> list[float]:
+    """The moments worth a look in a clip that this script wrote."""
+    if path.suffix == ".gif":
+        told = path.read_bytes()[-NOTE_WITHIN:].decode("latin-1")
+    found = re.search(r"capture ([\d., ]+)", told)
+    return [float(t) for t in found[1].split(",") if t.strip()] if found else []
+
+
+def add_note(gif: Path, note: str) -> None:
+    """ffmpeg writes no comment into a GIF, so this puts one before its last byte."""
+    data = gif.read_bytes()
+    comment = b"\x21\xfe" + bytes([len(note)]) + note.encode("ascii") + b"\x00"
+    gif.write_bytes(data[:-1] + comment + data[-1:])
+
+
 def stills(path: Path, times: list[float], to: tuple[int, int]) -> list[Image.Image]:
     """What the screen shows at these seconds. A browser writes a frame only when something changes, so a seek would find the next one."""
     fps = 20
@@ -187,11 +203,12 @@ def encoder(
     out: Path, how: Encoding, wide: int, tall: int, moments: list[float]
 ) -> Iterator[IO]:
     """Takes raw frames, and writes them with the settings for the kind of file."""
+    note = "capture " + ",".join(map(str, moments))
     command = [
         *(ffmpeg(), "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24"),
         *("-s", f"{wide}x{tall}", "-r", str(how.fps), "-i", "-"),
         *(how.gif() if out.suffix == ".gif" else how.mp4()),
-        *("-metadata", "comment=capture " + ",".join(map(str, moments)), str(out)),
+        *("-metadata", f"comment={note}", str(out)),
     ]
     with subprocess.Popen(
         command, stdin=subprocess.PIPE, stderr=subprocess.PIPE
@@ -204,3 +221,5 @@ def encoder(
         problem = made.stderr.read().decode().strip()
     if made.returncode:
         raise Fail(f"ffmpeg could not write {out.suffix}: {problem[-200:]}")
+    if out.suffix == ".gif":
+        add_note(out, note[: NOTE_WITHIN // 2])

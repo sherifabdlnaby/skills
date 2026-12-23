@@ -1,6 +1,5 @@
 import json
 import math
-import re
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -152,11 +151,8 @@ def tiles_of(path: Path) -> Tiles:
 def frames_of(path: Path) -> Tiles:
     """The moments that a clip of ours noted, or the ones where a recording stands still, each with its seconds."""
     seconds, told = clips.facts(path)
-    noted = re.search(r"capture ([\d., ]+)", told)
-    if noted:
-        times = [float(t) for t in noted[1].split(",") if t.strip()]
-        moments = [(at, f"{at:.1f} s") for at in times]
-    else:
+    moments = [(at, f"{at:.1f} s") for at in clips.noted(path, told)]
+    if not moments:
         moments = [
             (
                 (begin + end) / 2,

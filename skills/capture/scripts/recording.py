@@ -9,14 +9,14 @@ from dataclasses import dataclass
 from PIL import Image
 
 import clips
-from output import Fail
+from output import Fail, warn
 from page import Page, read
 from stage import KINDS, must_look, read_mark
 from video import LAST_HOLD, MOVE, Callout, Film, Reel, encoding, finish, reading
 
 PAUSE_KEPT = 0.4
 WIDEST = 2000
-SPAN = re.compile(r"([\d.]+)-([\d.]+):(.+)", re.S)
+SPAN = re.compile(r"([\d.]+)-([\d.]+):(.*)", re.S)
 
 
 @dataclass
@@ -48,10 +48,10 @@ class Span:
 class Timeline:
     """Which frame of the recording each frame of the clip shows."""
 
-    def __init__(self, moved: list[bool], fps: float, keep: bool) -> None:
+    def __init__(self, moved: list[bool], fps: float, part: Span, keep: bool) -> None:
         self.fps, self.order, still = fps, [], 0
-        for i, now in enumerate(moved):
-            still = 0 if now else still + 1
+        for i in range(round(part.begin * fps), min(len(moved), round(part.end * fps))):
+            still = 0 if moved[i] or not self.order else still + 1
             if keep or still <= PAUSE_KEPT * fps:
                 self.order.append(i)
 
@@ -94,6 +94,11 @@ def clip(args) -> None:
         page.sheet, page.strict = args.sheet, False
         return page
 
+    part = Span(0, seconds, "")
+    if args.part:
+        part = Span.read(f"{args.part}:", seconds)
+        if part.what:
+            raise Fail(f"--part {args.part} is no time. Write it as START-END.")
     args.phone = args.phone or (tall > 1.6 * wide)
     marks = [
         (name, Span.read(spec, seconds))
@@ -103,7 +108,11 @@ def clip(args) -> None:
     steps = [Span.read(spec, seconds) for spec in args.caption]
     zooms = [Span.read(spec, seconds) for spec in args.zoom]
     placed = [*(span for _, span in marks), *zooms]
-    times = [0.0, *(span.middle for span in placed)]
+    times = [part.begin, *(span.middle for span in placed)]
+    if clips.noted(args.recording, told) and not args.bare:
+        warn(
+            f"{args.recording} is a finished clip with its own frame. Use the recording that it was made from, or --bare."
+        )
     first, *others = map(page_of, clips.stills(args.recording, times, size))
     pages, drawn = [first, *others[: len(marks)]], []
     for (name, span), page in zip(marks, others):
@@ -113,9 +122,11 @@ def clip(args) -> None:
         span.least = reading(span.what)
     for span in zooms:
         span.least = 2 * MOVE + 0.6
-    line = Timeline(clips.moving(args.recording, fps, told), fps, args.keep_pauses)
+    line = Timeline(
+        clips.moving(args.recording, fps, told), fps, part, args.keep_pauses
+    )
     line.make_room([*steps, *zooms, *(span for _, span in marks)])
-    line.hold(seconds, LAST_HOLD)
+    line.hold(part.end, LAST_HOLD)
 
     reel = Reel(first.size, now=len(line.order) / fps)
     reel.camera.append((0, reel.whole()))

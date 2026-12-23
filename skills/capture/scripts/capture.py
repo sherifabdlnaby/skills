@@ -889,6 +889,11 @@ def parser() -> argparse.ArgumentParser:
         metavar="START-END:REGION",
         help="move the camera to this part, and back",
     )
+    p.add_argument(
+        "--part",
+        metavar="START-END",
+        help="only these seconds of the recording. All other seconds stay as they are",
+    )
     p.add_argument("--bare", action="store_true", help="no frame and no backdrop")
     p.add_argument("--phone", action="store_true", help="a phone frame around it")
     p.add_argument(

@@ -826,6 +826,27 @@ class Clip(Case):
         red = [near(shown_at(out, at, 1440), RED) for at in (0.5, 1.5)]
         self.assertEqual(red, [True, True])
 
+    def test_a_part_leaves_out_the_rest_and_keeps_the_seconds(self) -> None:
+        source, out = self.recording(), self.dir / "out.mp4"
+        self.run_it(
+            *("clip", source, "-o", out, "--style", "ink", "--part", "3.5-5"),
+            *("--point", "4.2-5:300,120,80,60:Blue"),
+        )
+        self.assertLess(seconds(out), 3.8)
+        self.assertTrue(near(shown_at(out, 0.2, 1440), RED))
+        self.assertLess(count(shown_at(out, 0.2, 1440), INK), 100)
+        self.assertGreater(count(shown_at(out, 1.6, 1440), INK), 300)
+
+    def test_the_check_picture_of_a_gif_shows_its_marks(self) -> None:
+        source = self.recording()
+        point = ("--point", "0-3.9:300,120,80,60:Red", "--style", "ink")
+        self.run_it("clip", source, "-o", "a.gif", *point)
+        done = self.run_it("look", "a.gif", "-o", "look.png")
+        with Image.open(self.dir / "look.png") as check:
+            self.assertLess(check.height, 320)
+            self.assertGreater(count(check, INK), 100)
+        self.assertEqual(done.returncode, 0)
+
     def test_the_sheet_shows_when_a_recording_stands_still_and_places_the_marks(
         self,
     ) -> None:
