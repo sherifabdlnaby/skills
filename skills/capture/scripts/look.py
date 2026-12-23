@@ -170,17 +170,19 @@ def packed(tiles: list[Image.Image]) -> Image.Image:
     return board
 
 
-def save(board: Image.Image, stem: str) -> str:
-    handle, name = tempfile.mkstemp(prefix=f"{stem}.", suffix=".look.png")
-    os.close(handle)
+def save(board: Image.Image, stem: str, to: Path | None = None) -> str:
+    name = to
+    if to is None:
+        handle, name = tempfile.mkstemp(prefix=f"{stem}.", suffix=".look.png")
+        os.close(handle)
     board.save(name)
     return f"{name}  {board.width}x{board.height}, about {board.width * board.height // 750} tokens"
 
 
-def look(paths: list[Path], spots: list | None = None) -> str:
+def look(paths: list[Path], spots: list | None = None, to: Path | None = None) -> str:
     boards = [packed(tiles_of(path, spots)) for path in paths]
     if len(boards) == 1:
-        return save(boards[0], paths[0].stem)
+        return save(boards[0], paths[0].stem, to)
     font = ImageFont.load_default(15)
     named = []
     for path, board in zip(paths, boards):
@@ -195,7 +197,7 @@ def look(paths: list[Path], spots: list | None = None) -> str:
     for board in named:
         whole.paste(board, (0, y))
         y += board.height
-    return save(whole, "all")
+    return save(whole, "all", to)
 
 
 def ruler(path: Path) -> str:

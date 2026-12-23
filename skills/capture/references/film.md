@@ -5,7 +5,7 @@ written in full in each call.
 
 ```sh
 capture film <page> -o invite.mp4 --style ink \
-  --do "click #invite:Click Invite" --do "type #mail=gus@acme.test:Type an email" --do "click #send:They show up at once"
+  --do "click text=Invite:Click Invite" --do "type text=Work email=gus@acme.test:Type an email" --do "click text=Send:They show up at once"
 ```
 
 | Step                        | Does                                                        |
@@ -15,14 +15,15 @@ capture film <page> -o invite.mp4 --style ink \
 | `press KEY[:TEXT]`          | Enter, Escape, Tab, an arrow                                |
 | `hover SELECTOR[:TEXT]`     | Moves the pointer there                                     |
 | `scroll SELECTOR[:TEXT]`    | Brings it to the middle of the window                       |
-| `wait SELECTOR`, `wait 1.5` | Waits for an element or for seconds, with no step shown     |
+| `wait SELECTOR`, `wait 1.5` | Holds until an element is there, or for seconds             |
 
 - **The text after the last colon is the step** that stands below. Say what the person does, and in the last step what they get. A step with no text joins the next one, so give a text to two to four
   steps.
-- **`--result REGION:TEXT`** keeps the camera still, puts the text of the first step at its target as a label, and points at the result at the end. For one action with a result that is easy to miss.
-- **Read the page's code for selectors first.** A step that finds nothing stops the film before it is made.
+- **`--result REGION:TEXT`** points at what the flow leads to. With one step that has a text, the camera stays still and both texts are labels: for one action with a result that is easy to miss.
+- **Each step waits for its element**, and for the data that the last step loads. A step that finds nothing stops the film before it is made, and lists what is on the page.
+- **`type` on a select** picks the option with that text.
 - **One flow in one clip, 15 seconds or less.** Longer: film fewer steps, or one clip for each part.
-- **`film` starts with a new browser profile**, not signed in. For a page behind a login, record with your own tool and use `clip`.
+- **`film` starts with a new browser profile**, not signed in. Sign in with the first steps, without a text. Where steps can't sign in (SSO, a passkey), record with your own tool and use `clip`.
 
 ## A recording from another tool
 

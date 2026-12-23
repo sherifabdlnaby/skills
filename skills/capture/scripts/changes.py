@@ -1,4 +1,5 @@
 import json
+import re
 from dataclasses import dataclass
 
 from PIL import ImageChops, ImageStat
@@ -9,11 +10,16 @@ CELL = 8
 SEEN = 24
 SAME = 1.5
 NEAR = 24
+CLOCK = re.compile(
+    r"\b(just now|now|\d+ ?(s|secs?|seconds?|m|mins?|minutes?|h|hours?|days?) ago|\d{1,2}:\d\d(:\d\d)?)\b",
+    re.I,
+)
 THIN = 9
+LARGE = 0.25
 SAYS = "e => ([...e.childNodes].filter(n => n.nodeType === 3).map(n => n.data).join(' ').trim() || e.placeholder || e.alt || (/^(IMG|SVG|CANVAS|VIDEO|INPUT)$/i.test(e.tagName) ? e.tagName : '')).replace(/\\s+/g, ' ')"
 KIND = "e => e.tagName.toLowerCase() + [...e.classList].slice(0, 1).map(c => '.' + CSS.escape(c)).join('')"
 LOOK = "e => { const s = getComputedStyle(e); return [s.color, s.backgroundColor, s.borderRadius, s.fontSize, s.fontWeight, s.borderColor].join() + '|' + s.textAlign }"
-ALL = "[...document.body.querySelectorAll('*')].map(e => [e, e.getBoundingClientRect()]).filter(([, r]) => r.width && r.height)"
+ALL = "[...document.body.querySelectorAll('*')].map(e => [e, e.getBoundingClientRect()]).filter(([e, r]) => r.width && r.height && !capture.covered(e))"
 NAME = f"""(areas => {{
   const says = {SAYS}, kind = {KIND}, look = {LOOK}, all = {ALL}
   const told = (e, r) => {{
@@ -21,8 +27,9 @@ NAME = f"""(areas => {{
     const column = e.closest('td, th'), up = e.parentElement, home = up && up.getBoundingClientRect()
     const kin = column ? `column ${{column.cellIndex}}` : (up ? kind(up) : '') + '>' + kind(e)
     return {{
-      rect: [r.left, r.top, r.width, r.height], kind: kind(e), text: says(e), look: look(e), selector: e.id ? '#' + CSS.escape(e.id) : kind(e),
+      rect: [r.left, r.top, r.width, r.height], kind: kind(e), text: says(e), look: look(e), selector: e.id ? '#' + CSS.escape(e.id) : says(e) && says(e).length <= 30 ? 'text=' + says(e) : kind(e),
       key: column ? `column ${{column.cellIndex}}` : e.id || kin, kin, head: !!column && column.tagName === 'TH',
+      title: column ? (column.closest('table')?.rows[0]?.cells[column.cellIndex]?.innerText || '').trim() : '',
       home: !column && home && r.width < 60 && home.width <= 240 && home.height <= 80 ? [home.left, home.top, home.width, home.height] : null,
     }}
   }}
@@ -32,6 +39,7 @@ NAME = f"""(areas => {{
     return {{ says: hit.filter(([e]) => says(e)).map(([e, r]) => told(e, r)), best: best ? told(best[1], best[2]) : null }}
   }})
 }})(%s)"""
+COLUMNS = "[...document.querySelectorAll('th')].map(e => e.innerText.trim())"
 TWIN = f"""(asked => {{
   const says = {SAYS}, kind = {KIND}, look = {LOOK}, all = {ALL}
   return asked.map(({{ kind: k, text, rect: [x, y, w, h] }}) => {{
@@ -112,6 +120,9 @@ def meets(a: list[float], b: list[float]) -> bool:
 
 
 def shifted(before: Page, after: Page, region: list[float]) -> bool:
+    across, down = after.size
+    if region[2] * region[3] > across * down * LARGE:
+        return False
     s = after.scale
     x, y, w, h = (round(v * s) for v in region)
     now = after.image.crop((x, y, x + w, y + h)).convert("L")
@@ -127,7 +138,7 @@ def shifted(before: Page, after: Page, region: list[float]) -> bool:
 def kin_at(page: Page, regions: list[list[float]]) -> set[str]:
     if page.tab is None:
         return set()
-    named = page.tab.evaluate(NAME % json.dumps(regions))
+    named = page.asks(NAME % json.dumps(regions))
     return {name["best"]["kin"] for name in named if name["best"]}
 
 
@@ -147,15 +158,16 @@ def grouped(
 ) -> tuple[list[Change], list[Change]]:
     if after.tab is None:
         return [Change(area, [area]) for area in found], []
-    named = after.tab.evaluate(NAME % json.dumps(found))
+    named = after.asks(NAME % json.dumps(found))
     pairs = [
         (area, e)
         for area, name in zip(found, named)
         for e in (name["says"] if before.tab else closest(area, name["says"]))
     ]
-    twins = [None] * len(pairs)
+    twins, columns = [None] * len(pairs), []
     if before.tab:
-        twins = before.tab.evaluate(TWIN % json.dumps([e for _, e in pairs]))
+        twins = before.asks(TWIN % json.dumps([e for _, e in pairs]))
+        columns = before.tab.evaluate(COLUMNS)
     groups: dict[str, list] = {}
     told, minor = set(), []
 
@@ -163,6 +175,12 @@ def grouped(
         minor.append(Change(area, [area], element["selector"], element["text"][:40]))
 
     for (area, element), other in zip(pairs, twins):
+        if other and ticks(other["was"], element["text"]):
+            told.add(id(area))
+            after.note(
+                f"'{element['text']}' is a clock, so it does not count as a change."
+            )
+            continue
         if other is None:
             same = not meets(area, element["rect"]) or shifted(
                 before, after, element["rect"]
@@ -191,7 +209,7 @@ def grouped(
                 element["rect"],
                 [e["rect"] for _, e, _ in members],
                 element["selector"],
-                caption(other, element),
+                caption(other, element, columns),
                 element["kin"],
                 element["home"],
             )
@@ -199,7 +217,14 @@ def grouped(
     return changes, minor
 
 
-def caption(other: dict | None, element: dict) -> str:
+def ticks(was: str, now: str) -> bool:
+    return bool(CLOCK.search(was)) and CLOCK.sub("", was) == CLOCK.sub("", now)
+
+
+def caption(other: dict | None, element: dict, columns: list[str]) -> str:
+    title = element["title"]
+    if title and columns:
+        return f"{'New look' if title in columns else 'New column'}: {title}"
     now = element["text"]
     short = now if len(now) <= 24 else ""
     if other is None:

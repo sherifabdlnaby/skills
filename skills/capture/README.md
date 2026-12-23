@@ -54,7 +54,7 @@ For a plain screen, or many in a row, ask for `bare`: rounded corners and a shad
 - **One picture, one point.** A label says what to see, in a few words.
 - **The page stays readable.** Labels and arrows go where the page is empty. The script measures the result and warns when a label hides text.
 - **A close-up keeps its page**, so you know where it is.
-- **It shows the real app.** The pictures come from the running page, and private data can be covered before anyone sees it.
+- **It shows the real app.** The script signs in, clicks and types like a person, waits for the data, and leaves out the cookie banner. It can cover private data before anyone sees it.
 - **The look is settled.** The agent chooses what to show, and the script does the drawing. Pictures from different agents match.
 
 ## Use it

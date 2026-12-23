@@ -21,8 +21,8 @@ capture change old.png new.png -o out.png --style ink
 
 ## A page the script can't open
 
-Signed in, a desktop app, a simulator: take the shot with your browser or device tool at 1040 x 640 and ratio 2, and mark that file. In a browser tool, read each region in the same step as the shot,
-and multiply by the ratio:
+A sign-in that `--do` steps can't do (SSO, a passkey), a desktop app, a simulator: take the shot with your browser or device tool at 1040 x 640 and ratio 2, and mark that file. In a browser tool, read
+each region in the same step as the shot, and multiply by the ratio:
 
 ```js
 (s => { const r = document.querySelector(s).getBoundingClientRect(), k = devicePixelRatio; return [r.x, r.y, r.width, r.height].map(v => Math.round(v * k)).join() })("<selector>")

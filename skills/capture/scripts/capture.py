@@ -22,16 +22,21 @@ import look
 import video
 from chrome import Browser, Fail
 from output import kb, staging, warn
-from page import DENSITY, STEPS, Page, data_url, grow, is_url, open_page
+from page import DENSITY, STEPS, Page, data_url, grow, is_url, open_page, start
 from stage import BACKDROPS, MARK_SIZES, STYLES, WIDTH, Stage, looks, must_look
 
 HERE = Path(__file__).resolve().parent
-KINDS = ("point", "brace", "underline")
+KINDS = {
+    "point": "arrow",
+    "brace": "brace",
+    "bracket": "brackets",
+    "underline": "underline",
+}
 PAGE_SIZE = (1040, 640)
 PHONE_SIZE = (390, 844)
 PAD, BARE = 34, 18
 LAYOUTS = ("stack", "side", "zoom", "grid")
-MANY = 4
+FEW, MANY = 2, 4
 STILL_TARGET_KB = 700
 PALETTE_LOSS = 6
 REGIONS_LISTED = 6
@@ -57,7 +62,13 @@ def save_image(image: Image.Image, out: Path, spots: list[list[float]]) -> None:
 
 
 def report(
-    out: Path, image: Image.Image, what: str, notes: list[dict], since: float
+    out: Path,
+    image: Image.Image,
+    what: str,
+    notes: list[dict],
+    since: float,
+    to: Path | None,
+    *pages: Page,
 ) -> None:
     print(
         f"{out}  {image.width}x{image.height}  {what}  {kb(out):.0f} KB  {time.perf_counter() - since:.1f} s"
@@ -90,7 +101,13 @@ def report(
         print(
             f"check: ok. {len(notes)} mark{'s' if len(notes) > 1 else ''}, no overlap, no text hidden."
         )
-    print(f"look: {look.look([out])}")
+    tell([text for page in pages for text in page.notes])
+    print(f"look: {look.look([out], to=to)}")
+
+
+def tell(notes: list[str]) -> None:
+    for text in dict.fromkeys(notes):
+        print(f"note: {text}")
 
 
 def quoted(texts: list[str]) -> str:
@@ -106,14 +123,14 @@ def read_marks(page: Page, args: argparse.Namespace) -> list[dict]:
     marks = []
     for kind in KINDS:
         for spec in getattr(args, kind):
-            region, text = page.region(spec, labelled=True, every=kind == "brace")
+            region, text = page.spot(spec, labelled=True, every=kind == "brace")
             if not text:
                 raise Fail(
                     f"--{kind} '{spec}' has no text. Write it as SELECTOR:TEXT, in four words or less."
                 )
             marks.append(
                 {
-                    "kind": "arrow" if kind == "point" else kind,
+                    "kind": KINDS[kind],
                     "region": region,
                     "text": text,
                 }
@@ -167,7 +184,7 @@ def clean(crop: list[float], keep: list[float], *pages: Page) -> list[float]:
 
 
 def read_zoom(page: Page, spec: str, phone: bool) -> dict:
-    focus, text = page.region(spec, labelled=True)
+    focus, text = page.spot(spec, labelled=True)
     tiny = focus[2] <= 150 and focus[3] <= 60 and not phone
     if phone:
         region = around(focus, page, 8, (page.size[0] * 0.92, 90))
@@ -196,7 +213,7 @@ def shot(args: argparse.Namespace) -> None:
     if args.phone and (args.title or args.subtitle):
         raise Fail("--title stands above a page, not above a phone. Use --point.")
     with Browser() as browser:
-        page = open_page(browser, args.source, args)
+        page = open_page(args.source, start(browser, args.source, args), args)
 
         def places() -> tuple:
             return (
@@ -207,7 +224,7 @@ def shot(args: argparse.Namespace) -> None:
 
         marks, zoom, hidden = places()
         inside = [m["region"] for m in marks] + ([zoom["region"]] if zoom else [])
-        if grow(page, inside, args.size_given):
+        if grow(page, inside):
             marks, zoom, hidden = places()
         if page.tab:
             page.take()
@@ -242,7 +259,15 @@ def shot(args: argparse.Namespace) -> None:
         layout += " + loupe" if zoom["round"] else " + inset"
     elif len(marks) >= MANY and not args.phone:
         layout += " + legend"
-    report(args.out, image, f"{args.style or 'bare'}, {layout}", made["notes"], since)
+    report(
+        args.out,
+        image,
+        f"{args.style or 'bare'}, {layout}",
+        made["notes"],
+        since,
+        args.look,
+        page,
+    )
 
 
 def own_drawing(page: Page, path: Path | None) -> dict | None:
@@ -263,13 +288,16 @@ def change(args: argparse.Namespace) -> None:
     with Browser() as browser:
         before, after = both(browser, args)
         marks = read_marks(after, args)
-        at = [after.region(args.at)[0]] if args.at else []
-        if grow(after, [m["region"] for m in marks] + at, args.size_given):
+        at = [after.spot(args.at)[0]] if args.at else []
+        if grow(after, [m["region"] for m in marks] + at):
             if before.tab:
                 before.tab.resize(*after.tab.size, DENSITY)
                 before.tab.settle()
             marks = read_marks(after, args)
-            at = [after.region(args.at)[0]] if args.at else []
+            at = [after.spot(args.at)[0]] if args.at else []
+        if not at and after.tab and (dialog := after.ask("dialog()")):
+            if all(changes.meets(m["region"], dialog) for m in marks):
+                at = [dialog]
         for page in (before, after):
             if page.tab:
                 page.take()
@@ -287,6 +315,8 @@ def change(args: argparse.Namespace) -> None:
         for spec in args.redact:
             after.region(spec)
         hidden = [r for side in (before, after) for r in secrets(side, args.redact)]
+        if args.after_dark and not at:
+            at = [[0, 0, *after.size]]
         told = changes.kin_at(after, [m["region"] for m in marks])
         layout = args.layout or best_layout(args, after, marks, groups, at)
         spec = SIDES[layout](before, after, marks, groups, at, found)
@@ -306,18 +336,40 @@ def change(args: argparse.Namespace) -> None:
         for page in (before, after):
             stage.read(page)
         image, made = stage.draw(
-            {**spec, "before": before.spec(), "after": after.spec(), **looks(args)}
+            {
+                **spec,
+                "before": before.spec(),
+                "after": after.spec(),
+                "names": args.names or (["Light", "Dark"] if args.after_dark else None),
+                **looks(args),
+            }
         )
     save_image(image, args.out, made["spots"])
-    report(args.out, image, f"{args.style}, {layout}", made["notes"], since)
-    unnamed(marks, groups, told, layout)
+    report(
+        args.out,
+        image,
+        f"{args.style}, {layout}",
+        made["notes"],
+        since,
+        args.look,
+        before,
+        after,
+    )
+    if not args.after_dark:
+        unnamed(marks, groups, told, layout)
 
 
 def both(browser: Browser, args: argparse.Namespace) -> tuple[Page, Page]:
     if args.scale is None and (is_url(args.before) or is_url(args.after)):
         args.scale = DENSITY
-    before = open_page(browser, args.before, args, act=args.do_before)
-    return before, open_page(browser, args.after, args)
+    tabs = [
+        start(browser, args.before, args),
+        start(browser, args.after, args, dark=getattr(args, "after_dark", False)),
+    ]
+    before = open_page(args.before, tabs[0], args, older=True)
+    after = open_page(args.after, tabs[1], args)
+    after.strict = False
+    return before, after
 
 
 def secrets(page: Page, specs: list[str]) -> list[list[float]]:
@@ -340,9 +392,14 @@ def same_size(before: Page, after: Page) -> None:
 def best_layout(args, after: Page, marks: list, groups: list, at: list) -> str:
     if args.phone:
         return "phone"
-    if len(marks) >= MANY or (not marks and not at and len(groups) >= MANY):
+    if len(marks) >= MANY:
         return "grid"
+    if args.after_dark:
+        return "stack"
     region = at[0] if at else subject(marks, groups)
+    apart = region[2] > after.size[0] / 3 or region[3] > after.size[1] / 3
+    if not marks and not at and len(groups) >= (FEW if apart else MANY):
+        return "grid"
     if region[2] <= 320 and region[3] <= 170:
         return "zoom"
     return "stack" if region[2] / region[3] >= 2 else "side"
@@ -464,7 +521,7 @@ def compare(args: argparse.Namespace) -> None:
         raise Fail(f"{args.out.name}: write a .html file.")
     with Browser() as browser:
         before, after = both(browser, args)
-        at = after.region(args.at)[0] if args.at else None
+        at = after.spot(args.at)[0] if args.at else None
         for page in (before, after):
             if page.tab:
                 page.take()
@@ -507,6 +564,7 @@ def compare(args: argparse.Namespace) -> None:
     print(
         f"{args.out}  {mask.width}x{mask.height}  {share:.1%} changed  {kb(args.out):.0f} KB  {time.perf_counter() - since:.1f} s"
     )
+    tell(before.notes + after.notes)
     print(
         "changed areas (X,Y,W,H): "
         + "  ".join(where(a) for a in found[:REGIONS_LISTED])
@@ -523,7 +581,7 @@ def raw(args: argparse.Namespace) -> None:
     if args.out.suffix != ".png":
         raise Fail(f"{args.out.name}: write a .png. The shot stays untouched.")
     with Browser() as browser:
-        page = open_page(browser, args.source, args)
+        page = open_page(args.source, start(browser, args.source, args), args)
         page.take()
         regions = [(spec, page.region(spec)[0]) for spec in args.region]
     tmp = staging(args.out)
@@ -541,7 +599,7 @@ def look_at(args: argparse.Namespace) -> None:
         for path in args.files:
             print(look.ruler(path))
         return
-    print(look.look(args.files))
+    print(look.look(args.files, to=args.look))
 
 
 def positive(text: str) -> float:
@@ -598,6 +656,13 @@ def size(text: str) -> tuple[int, int]:
     return int(found[1]), int(found[2])
 
 
+def two_names(text: str) -> list[str]:
+    names = [name.strip() for name in text.split(",")]
+    if len(names) != 2 or not all(names):
+        raise argparse.ArgumentTypeError(f"{text} is not two names. Write it as A,B")
+    return names
+
+
 def color(text: str) -> str:
     if not re.fullmatch(r"#[0-9a-fA-F]{6}", text):
         raise argparse.ArgumentTypeError(
@@ -620,6 +685,9 @@ def parse() -> argparse.Namespace:
         type=size,
         metavar="WxH",
         help=f"window in CSS pixels (default {PAGE_SIZE[0]}x{PAGE_SIZE[1]}; with --phone {PHONE_SIZE[0]}x{PHONE_SIZE[1]})",
+    )
+    page.add_argument(
+        "--full", action="store_true", help="the window as tall as the whole page"
     )
     page.add_argument(
         "--phone", action="store_true", help="a phone screen, in a phone frame"
@@ -677,6 +745,13 @@ def parse() -> argparse.Namespace:
         help="a brace beside a group: every element the selector matches",
     )
     marks.add_argument(
+        "--bracket",
+        action="append",
+        default=[],
+        metavar="REGION:TEXT",
+        help="corners around an area, such as some bars of a chart",
+    )
+    marks.add_argument(
         "--underline",
         action="append",
         default=[],
@@ -693,16 +768,18 @@ def parse() -> argparse.Namespace:
 
     out = argparse.ArgumentParser(add_help=False)
     out.add_argument("-o", "--out", type=output, required=True)
+    check = argparse.ArgumentParser(add_help=False)
+    check.add_argument(
+        "--look",
+        type=output,
+        metavar="FILE",
+        help="where the small check picture goes, to read it in the same turn",
+    )
     sides = argparse.ArgumentParser(add_help=False)
     sides.add_argument("before", type=source, metavar="BEFORE")
     sides.add_argument("after", type=source, metavar="AFTER")
     sides.add_argument(
         "--at", metavar="REGION", help="look only at this part of the page"
-    )
-    sides.add_argument(
-        "--do-before",
-        action="store_true",
-        help="run the --do steps on the before side too",
     )
 
     parser = argparse.ArgumentParser(description=__doc__)
@@ -710,7 +787,7 @@ def parse() -> argparse.Namespace:
 
     p = commands.add_parser(
         "shot",
-        parents=[page, look, marks, out],
+        parents=[page, look, marks, out, check],
         help="one page, with marks, a close-up or a title",
     )
     p.add_argument("source", type=source, metavar="URL|IMAGE")
@@ -734,11 +811,22 @@ def parse() -> argparse.Namespace:
 
     p = commands.add_parser(
         "change",
-        parents=[page, look, marks, sides, out],
+        parents=[page, look, marks, sides, out, check],
         help="before and after in one picture, laid out for the change it finds",
     )
     p.add_argument(
         "--layout", choices=LAYOUTS, help="replace the layout that the command picks"
+    )
+    p.add_argument(
+        "--names",
+        type=two_names,
+        metavar="A,B",
+        help="what the two sides are called, in place of Before and After",
+    )
+    p.add_argument(
+        "--after-dark",
+        action="store_true",
+        help="the second side in its dark mode: one page, twice, as Light and Dark",
     )
     p.set_defaults(run=change)
 
@@ -754,7 +842,9 @@ def parse() -> argparse.Namespace:
     p.set_defaults(run=compare)
 
     p = commands.add_parser(
-        "film", parents=[page, look, out], help="act on a page and record it as an .mp4"
+        "film",
+        parents=[page, look, out, check],
+        help="act on a page and record it as an .mp4",
     )
     p.add_argument("source", type=url, metavar="URL")
     p.add_argument(
@@ -764,7 +854,7 @@ def parse() -> argparse.Namespace:
 
     p = commands.add_parser(
         "clip",
-        parents=[out],
+        parents=[out, check],
         help="cut the pauses from a recording of another tool, and caption it",
     )
     p.add_argument("recording", type=existing)
@@ -804,6 +894,12 @@ def parse() -> argparse.Namespace:
     )
     p.add_argument("files", type=existing, nargs="+", metavar="FILE")
     p.add_argument(
+        *("-o", "--look"),
+        type=output,
+        metavar="FILE",
+        help="where the picture goes, to read it in the same turn",
+    )
+    p.add_argument(
         "--ruler",
         action="store_true",
         help="the picture under a grid of its pixels, to read regions from",
@@ -812,7 +908,6 @@ def parse() -> argparse.Namespace:
 
     args = parser.parse_args()
     if hasattr(args, "size"):
-        args.size_given = args.size is not None
         args.size = args.size or (PHONE_SIZE if args.phone else PAGE_SIZE)
     return args
 

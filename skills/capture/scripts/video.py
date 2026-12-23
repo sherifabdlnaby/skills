@@ -1,3 +1,4 @@
+import base64
 import json
 import os
 import re
@@ -5,26 +6,27 @@ import shutil
 import subprocess
 import tempfile
 import time
-from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
 
 import imageio_ffmpeg
-from PIL import Image, ImageChops, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont
 
+import changes
 import look
 import page as pages
-from chrome import Browser, Fail
+from chrome import BUSY, Browser, Fail
 from output import kb, staging, warn
 from stage import Stage, looks, must_look
 
 FPS = 30
-WORKERS = 3
+BATCH = 10
 FILM_DENSITY = 1.5
 ZOOM = 1.65
 SETTLE = 1.6
 MOVE = 0.7
 READ = 0.32
+MINOR, NOTHING = 0.05, 0.004
 LAST_HOLD = 1.6
 CLIP_TARGET_KB = 3000
 CLIP_TARGET_SECONDS = 15
@@ -72,16 +74,20 @@ class Reel:
 
 
 def changed(before: bytes, after: bytes, scale: float) -> list[float] | None:
-    apart = ImageChops.difference(pages.opened(before), pages.opened(after))
-    box = apart.convert("L").point(lambda v: 255 if v > 20 else 0).getbbox()
-    return box and [
-        v / scale for v in (box[0], box[1], box[2] - box[0], box[3] - box[1])
-    ]
+    """Where the step changed the page. A clock that ticks is small beside it, and alone it is nothing."""
+    sides = [pages.Page("", pages.opened(shot), scale) for shot in (before, after)]
+    areas = changes.areas(*sides)
+    most = max((w * h for _, _, w, h in areas), default=0)
+    across, down = sides[0].size
+    large = [a for a in areas if a[2] * a[3] >= most * MINOR]
+    return changes.union(large) if most > across * down * NOTHING else None
 
 
 def settle(reel: Reel, tab, at: float) -> float:
     start, still = time.monotonic(), 0
-    while time.monotonic() - start < SETTLE and still < 3:
+    while (tab.loads() and time.monotonic() - start < BUSY) or (
+        time.monotonic() - start < SETTLE and still < 3
+    ):
         had = len(reel.states)
         reel.show(tab.picture(kind="jpeg"), at + time.monotonic() - start)
         still = 0 if len(reel.states) > had else still + 1
@@ -105,6 +111,8 @@ def act(page: pages.Page, lines: list[str], zoomed: bool) -> Reel:
     began = 0.0
     for line in lines:
         step = pages.parse_step(page, line)
+        if not pages.ready(page, step):
+            continue
         if step.verb == "wait":
             pages.hold(page, step.text)
             reel.now = max(reel.now, settle(reel, tab, reel.now)) + 0.2
@@ -115,6 +123,9 @@ def act(page: pages.Page, lines: list[str], zoomed: bool) -> Reel:
             reel.pointer += [[reel.now, spot], [reel.now + MOVE, aim]]
             if zoomed:
                 near = min(ZOOM, 0.82 * width / w, 0.8 * height / h)
+                if row := page.found.get("row"):
+                    x, y, w, h = row
+                    near = min(near, 0.96 * width / w)
                 reel.look(x + w / 2, y + h / 2, max(1, near))
             spot = aim
             reel.now += MOVE + 0.12
@@ -123,9 +134,12 @@ def act(page: pages.Page, lines: list[str], zoomed: bool) -> Reel:
         before = reel.states[-1]
         if step.verb in ("click", "type"):
             reel.clicks.append([reel.now, *spot])
-            tab.click(*spot)
+            if step.picks:
+                pages.choose(page, step)
+            else:
+                tab.click(*spot)
             reel.now = settle(reel, tab, reel.now + 0.06) + 0.1
-        if step.verb == "type":
+        if step.verb == "type" and not step.picks:
             for letter in step.text:
                 tab.text(letter)
                 reel.now += 0.075
@@ -165,9 +179,15 @@ def film(args) -> None:
             f"Nothing to film. Add a --do for each action, with its text: --do 'click #save:Save it'. Steps: {pages.STEPS}."
         )
     lines, args.do = args.do, []
+    told = [line for line in lines if says(line)]
+    if args.result and len(told) > 1:
+        lines.append(f"hover {args.result}")
+        args.result = None
     marked = bool(args.result)
     with Browser() as browser:
-        page = pages.open_page(browser, args.source, args)
+        page = pages.open_page(
+            args.source, pages.start(browser, args.source, args), args
+        )
         page.take()
         reel = act(page, lines, zoomed=not marked)
         if marked:
@@ -206,6 +226,15 @@ def film(args) -> None:
             warn(
                 "no step has a text. Add one after a colon: --do 'click #save:Save it'."
             )
+        if not marked:
+            reel.look(*reel.whole(), take=0.8)
+            reel.now += 1.3
+        ends = [s["to"] - 0.1 for s in reel.steps]
+        ends = ends or [*(c[0] - 0.1 for c in reel.clicks[:1]), reel.now]
+        moments = []
+        for at in sorted([*(c[0] - 0.1 for c in reel.clicks[:4]), *ends]):
+            if not moments or at - moments[-1] > 0.6:
+                moments.append(round(at, 1))
         stage = Stage(browser, FILM_DENSITY)
         stage.read(page)
         style = {k: v for k, v in looks(args).items() if k in ("style", "backdrop")}
@@ -226,24 +255,26 @@ def film(args) -> None:
                 )
             },
         }
-    if not marked:
-        reel.look(*reel.whole(), take=0.8)
-        reel.now += 1.3
-    ends = [s["to"] - 0.1 for s in reel.steps] or [reel.clicks[0][0] - 0.1, reel.now]
-    moments = []
-    for at in sorted([*(c[0] - 0.1 for c in reel.clicks[:4]), *ends]):
-        if not moments or at - moments[-1] > 0.6:
-            moments.append(round(at, 1))
-    made, notes, size = render(spec, reel.now, moments)
+        made, drawn = render(stage, spec, reel.now, moments)
     tmp = staging(args.out)
     shutil.copyfile(made, tmp)
     made.unlink()
     os.replace(tmp, args.out)
     print(
-        f"{args.out}  {size[0]}x{size[1]}  {args.style}, {'marks' if marked else 'follow'}  {reel.now:.1f} s  {kb(args.out):.0f} KB  made in {time.perf_counter() - since:.0f} s"
+        f"{args.out}  {round(drawn['width'] * FILM_DENSITY)}x{round(drawn['height'] * FILM_DENSITY)}  {args.style}, {'marks' if marked else 'follow'}  {reel.now:.1f} s  {kb(args.out):.0f} KB  made in {time.perf_counter() - since:.0f} s"
     )
     too_long(args.out, reel.now)
-    print(f"look: {look.look([args.out])}")
+    for text in drawn["cut"]:
+        warn(f"the text of a step is cut: '{text}'. Shorten it.")
+    for text in page.notes:
+        print(f"note: {text}")
+    print(f"look: {look.look([args.out], to=args.look)}")
+
+
+def says(line: str) -> bool:
+    """Whether a step shows a text. The page is not open yet, so a selector with a colon can look like one."""
+    verb, _, rest = line.strip().partition(" ")
+    return verb != "wait" and bool(re.search(r":(?![\w-]+\()[^:\"'\]]+$", rest))
 
 
 def targets(page: pages.Page, line: str) -> list[float] | None:
@@ -258,54 +289,36 @@ def jpeg_url(data: bytes) -> str:
 
 
 def render(
-    spec: dict, seconds: float, moments: list[float]
-) -> tuple[Path, list, tuple]:
-    total = round(seconds * FPS)
-    cuts = [round(total * i / WORKERS) for i in range(WORKERS + 1)]
-    folder = Path(tempfile.mkdtemp(prefix="film-"))
-
-    def stretch(index: int) -> tuple[list, tuple]:
-        with Browser() as browser:
-            stage = Stage(browser, FILM_DENSITY)
-            made = stage.tab.evaluate(f"stage.film({json.dumps(spec)})")
-            box = (0, 0, made["width"], made["height"])
-            stage.tab.resize(made["width"], made["height"], FILM_DENSITY)
-            with subprocess.Popen(
-                [
-                    *(ffmpeg(), "-v", "error", "-y", "-f", "image2pipe"),
-                    *("-c:v", "mjpeg", "-r", str(FPS), "-i", "-", "-c:v", "libx264"),
-                    *("-crf", "20", "-preset", "fast", "-pix_fmt", "yuv420p"),
-                    str(folder / f"{index}.mp4"),
-                ],
-                stdin=subprocess.PIPE,
-            ) as encoder:
-                for number in range(cuts[index], cuts[index + 1]):
-                    stage.tab.evaluate(f"stage.frame({number / FPS})")
-                    encoder.stdin.write(stage.tab.picture(box, kind="jpeg"))
-            return made["notes"], (made["width"], made["height"])
-
-    try:
-        with ThreadPoolExecutor(WORKERS) as pool:
-            done = list(pool.map(stretch, range(WORKERS)))
-        parts = folder / "parts.txt"
-        parts.write_text("".join(f"file '{i}.mp4'\n" for i in range(WORKERS)))
-        handle, name = tempfile.mkstemp(suffix=".mp4")
-        os.close(handle)
-        run(
-            [
-                *(ffmpeg(), "-v", "error", "-y", "-f", "concat", "-i", str(parts)),
-                *("-metadata", "comment=capture " + ",".join(map(str, moments))),
-                *("-c", "copy", "-movflags", "+faststart", name),
-            ]
-        )
-    finally:
-        shutil.rmtree(folder)
-    notes, (width, height) = done[0]
-    return (
-        Path(name),
-        notes,
-        (round(width * FILM_DENSITY), round(height * FILM_DENSITY)),
-    )
+    stage: Stage, spec: dict, seconds: float, moments: list[float]
+) -> tuple[Path, dict]:
+    made = stage.tab.evaluate(f"stage.film({json.dumps(spec)})")
+    size = (made["width"], made["height"])
+    stage.tab.resize(*size, FILM_DENSITY)
+    plates = []
+    for index in range(made["plates"]):
+        stage.tab.evaluate(f"stage.plate({index})")
+        plates.append(pages.data_url(stage.tab.picture((0, 0, *size))))
+    stage.tab.evaluate(f"stage.plates({json.dumps(plates)})")
+    handle, name = tempfile.mkstemp(suffix=".mp4")
+    os.close(handle)
+    with subprocess.Popen(
+        [
+            *(ffmpeg(), "-v", "error", "-y", "-f", "image2pipe", "-c:v", "mjpeg"),
+            *("-r", str(FPS), "-i", "-", "-c:v", "libx264", "-crf", "20"),
+            *("-preset", "fast", "-pix_fmt", "yuv420p"),
+            *("-metadata", "comment=capture " + ",".join(map(str, moments))),
+            *("-movflags", "+faststart", name),
+        ],
+        stdin=subprocess.PIPE,
+    ) as encoder:
+        total = round(seconds * FPS)
+        for first in range(0, total, BATCH):
+            times = [i / FPS for i in range(first, min(total, first + BATCH))]
+            for frame in stage.tab.evaluate(f"stage.frames({json.dumps(times)})"):
+                encoder.stdin.write(base64.b64decode(frame))
+    if encoder.returncode:
+        raise Fail("ffmpeg could not write the film.")
+    return Path(name), made
 
 
 def ffmpeg() -> str:
@@ -429,4 +442,4 @@ def clip(args) -> None:
         f"{args.out}  {width}x{height + bar}  {seconds:.1f} s (recording: {source_seconds:.1f} s)  {kb(args.out):.0f} KB  made in {time.perf_counter() - since:.1f} s"
     )
     too_long(args.out, seconds)
-    print(f"look: {look.look([args.out])}")
+    print(f"look: {look.look([args.out], to=args.look)}")

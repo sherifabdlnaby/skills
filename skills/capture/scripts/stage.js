@@ -411,12 +411,13 @@ const stage = (() => {
                 ? { x: clamp(end.x, x + w * 0.3, x + w * 0.7), y: end.y < y ? y - 5 : y + h + 5 }
                 : { x: end.x < x ? x - 8 : x + w + 8, y: from.y }
             const length = Math.hypot(end.x - start.x, end.y - start.y)
-            if (length < 34 * mark.k || within(end, box)) continue
+            if (length < 34 * mark.k || within(end, grown(box, 18 * mark.k))) continue
             for (const bend of [0.2, -0.2]) {
               const { at } = bow(start, end, bend),
                 points = Array.from({ length: 19 }, (_, i) => at((i + 1) / 20))
               let crossing = 0,
                 bad = 0
+              if (points.slice(8).some((p) => within(p, grown(box, 6)))) continue
               for (const p of points) {
                 crossing += map.at(p) === 1 ? 1 : 0
                 if (
@@ -513,8 +514,9 @@ const stage = (() => {
         .map((side) => {
           const b = brace(t, L.accent, m.k, side),
             box = { x: side === 'l' ? b.tip.x - 6 - m.w : b.tip.x + 6, y: b.tip.y - m.h / 2, w: m.w, h: m.h },
-            lost = box.x < bounds.x || box.x + box.w > bounds.x + bounds.w || room(m).some((r) => meet(box, r))
-          return { ...b, box, covers: map.under(box), cost: map.under(box) + (lost ? 999 : 0) }
+            beyond = box.x < bounds.x || box.x + box.w > bounds.x + bounds.w,
+            lost = room(m).some((r) => meet(box, r))
+          return { ...b, box, covers: map.under(box), cost: map.under(box) + (lost ? 999 : beyond ? 6 : 0) }
         })
         .filter((p) => p.cost < 999)
         .sort((p, q) => p.cost - q.cost)[0]
@@ -694,14 +696,14 @@ const stage = (() => {
           x = marks.length ? [34, 340] : [128, 482],
           a = device(before, x[0], 78, w),
           b = device(after, x[1], 78, w)
-        parts.push(a.html, b.html, chip(x[0] + w / 2 - 34, 30, 'Before', 0, 17), chip(x[1] + w / 2 - 28, 30, 'After', 1, 17))
+        parts.push(a.html, b.html, chip(x[0] + w / 2 - 34, 30, names[0], 0, 17), chip(x[1] + w / 2 - 28, 30, names[1], 1, 17))
         views.push(b)
         var H = Math.max(a.bottom, b.bottom) + 40
       } else if (stacked) {
         const w = W - 2 * PAD,
           a = view(before, { x: PAD, y: PAD, w, crop }),
           b = view(after, { x: PAD, y: a.bottom + 30, w, crop })
-        parts.push(a.html, b.html, chip(PAD + 14, a.y - 13, 'Before', 0), chip(PAD + 14, b.y - 13, 'After', 1))
+        parts.push(a.html, b.html, chip(PAD + 14, a.y - 13, names[0], 0), chip(PAD + 14, b.y - 13, names[1], 1))
         views.push(b)
         taken.push({ x: a.x, y: a.y - 13, w: a.w, h: a.h + 13 }, { x: PAD + 14, y: b.y - 13, w: 70, h: 28 })
         H = b.bottom + PAD
@@ -710,7 +712,7 @@ const stage = (() => {
           y = PAD + 30,
           a = view(before, { x: PAD, y, w, crop }),
           b = view(after, { x: PAD + w + gap, y, w, crop })
-        parts.push(a.html, b.html, chip(PAD, PAD - 10, 'Before', 0, 15), chip(b.x, PAD - 10, 'After', 1, 15))
+        parts.push(a.html, b.html, chip(PAD, PAD - 10, names[0], 0, 15), chip(b.x, PAD - 10, names[1], 1, 15))
         views.push(b)
         H = b.bottom + PAD
       }
@@ -748,8 +750,8 @@ const stage = (() => {
           layer(W, v.bottom, outline(inset(v.at(crop, 3), v.inside), L.accent)),
           a.html,
           b.html,
-          chip(PAD + 12, y - 13, 'Before', 0, 15),
-          chip(b.x + 12, y - 13, 'After', 1, 15),
+          chip(PAD + 12, y - 13, names[0], 0, 15),
+          chip(b.x + 12, y - 13, names[1], 1, 15),
         ],
         notes: [],
       }
@@ -798,8 +800,8 @@ const stage = (() => {
           words(x + 42, y + 13, w - 50, c.text, { size: 15, weight: 620 }),
           a.html,
           b.html,
-          side(a, 'Before', 0),
-          side(b, 'After', 1),
+          side(a, names[0], 0),
+          side(b, names[1], 1),
         )
       })
       return { W, H: y + tall + PAD, parts, notes, cards }
@@ -999,6 +1001,7 @@ const stage = (() => {
     return { x, y, width, height }
   }
 
+  let names = ['Before', 'After']
   let reel = null
   const ease = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2)
   function along(keys, t) {
@@ -1011,12 +1014,38 @@ const stage = (() => {
       }
     return keys.at(-1)[1]
   }
-  const pointer = (x, y, k, press) =>
-    `<svg width="${n(30 * k)}" height="${n(30 * k)}" viewBox="0 0 24 24" style="position:absolute;left:${n(x - 4 * k)}px;top:${n(y - 3 * k)}px;transform:scale(${n(1 - 0.14 * press)});transform-origin:15% 10%;filter:drop-shadow(0 1px 1px rgb(0 0 0/.35))"><path d="M4 2.5v17l4.6-4.2 2.9 6.5 3-1.3-2.9-6.4 6.3-.4Z" fill="#111" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>`
-  const ring = (x, y, k, t) =>
-    t < 0 || t > 0.6
-      ? ''
-      : `<i style="position:absolute;left:${n(x - 28 * k)}px;top:${n(y - 28 * k)}px;width:${n(56 * k)}px;height:${n(56 * k)}px;border-radius:50%;border:${n(3.4 * k)}px solid #17191e;box-shadow:0 0 0 1.5px #fff;transform:scale(${n(0.25 + 0.75 * ease(t / 0.6))});opacity:${n(1 - t / 0.6)}"></i>`
+  const POINTER = `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 24 24"><path d="M4 2.5v17l4.6-4.2 2.9 6.5 3-1.3-2.9-6.4 6.3-.4Z" fill="#111" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>`
+  const STEP = { gap: 14, badge: 1.24, space: 9 }
+  function pointed(g, image, x, y, k, press) {
+    const size = 30 * k,
+      by = 1 - 0.14 * press
+    g.save()
+    g.translate(x + 0.5 * k, y)
+    g.scale(by, by)
+    g.shadowColor = 'rgb(0 0 0/.35)'
+    g.shadowBlur = 1.5 * reel.density
+    g.shadowOffsetY = reel.density
+    g.drawImage(image, -4.5 * k, -3 * k, size, size)
+    g.restore()
+  }
+  function ringed(g, x, y, k, t) {
+    if (t < 0 || t > 0.6) return
+    const by = 0.25 + 0.75 * ease(t / 0.6),
+      wide = 3.4 * k * by
+    g.save()
+    g.globalAlpha = 1 - t / 0.6
+    for (const [radius, width, color] of [
+      [28 * k * by - wide / 2, wide, '#17191e'],
+      [28 * k * by + 0.75 * by, 1.5 * by, '#fff'],
+    ]) {
+      g.beginPath()
+      g.arc(x, y, radius, 0, 2 * Math.PI)
+      g.lineWidth = width
+      g.strokeStyle = color
+      g.stroke()
+    }
+    g.restore()
+  }
   async function film(spec) {
     stage.density = spec.density
     await Promise.all(['16px Inter', '16px "Plex Mono"'].map((font) => document.fonts.load(font)))
@@ -1029,9 +1058,14 @@ const stage = (() => {
       tall = page.h * s,
       top = 34,
       bar = page.address ? BAR : 0,
-      foot = spec.steps.length ? 78 : 34,
+      across = spec.steps.length,
+      size = across > 3 ? 15 : 18,
+      wide = (w - (across - 1) * STEP.gap) / across,
+      lines = spec.steps.map((step) => written(step.text, `650 ${size}px Inter`, wide - STEP.badge * size - STEP.space)),
+      foot = !across ? 34 : Math.max(...lines) > 1 ? 78 + size : 78,
       H = Math.ceil((top + bar + tall + foot) / 4) * 4
     const states = await Promise.all(spec.states.map(load)),
+      cut = spec.steps.filter((_, i) => lines[i] > 2).map((step) => step.text),
       shell = view(page, { x: side, y: top, w, bar: !!bar }),
       notes = [],
       overlays = []
@@ -1043,16 +1077,15 @@ const stage = (() => {
     }
     document.getElementById('stage').style.cssText = `width:${W}px;height:${H}px`
     document.getElementById('stage').innerHTML =
-      `${backdrop(spec.backdrop || L.backdrop, page)}${shell.html}<div id="screen" style="position:absolute;overflow:hidden;left:${side}px;top:${top + bar}px;width:${w}px;height:${n(tall)}px;border-radius:${bar ? '0 0 11px 11px' : '11px'}"><canvas style="position:absolute;left:0;top:0;width:100%;height:100%"></canvas><div id="over"></div></div><div id="calls"></div><div id="steps"></div>`
-    const canvas = document.querySelector('#screen canvas')
-    canvas.width = Math.round(w * spec.density)
-    canvas.height = Math.round(tall * spec.density)
-    const g = canvas.getContext('2d')
-    g.imageSmoothingQuality = 'high'
+      `<div>${backdrop(spec.backdrop || L.backdrop, page)}${shell.html}</div>` +
+      [1, 0, 2]
+        .map((state) => `<div>${steps(spec.steps, state, { x: side, y: top + bar + tall + 20, wide, size, ...inks(page, L) })}</div>`)
+        .join('') +
+      overlays.map((o) => `<div>${o.html}</div>`).join('')
     await Promise.all([...document.querySelectorAll('#stage img')].map((i) => i.decode()))
-    const dark = page.dark && L.backdrop !== 'tint' && L.backdrop !== 'blur'
     reel = {
       ...spec,
+      path: spec.pointer,
       W,
       H,
       w,
@@ -1060,68 +1093,118 @@ const stage = (() => {
       s,
       side,
       top: top + bar,
+      foot,
+      wide,
+      round: bar ? [0, 0, 11, 11] : 11,
       states,
       overlays,
-      canvas,
-      g,
-      ink: dark ? '#f3f4f6' : '#17191e',
-      paper: dark ? '#17191e' : '#ffffff',
+      ...inks(page, L),
+      pointer: await load('data:image/svg+xml,' + encodeURIComponent(POINTER)),
     }
-    return { width: W, height: H, notes }
+    return { width: W, height: H, notes, cut, plates: 4 + overlays.length }
   }
-  function frame(t) {
+  function inks(page, L) {
+    const dark = page.dark && L.backdrop !== 'tint' && L.backdrop !== 'blur'
+    return { ink: dark ? '#f3f4f6' : '#17191e', paper: dark ? '#17191e' : '#ffffff' }
+  }
+  function written(text, font, room) {
+    const g = new OffscreenCanvas(1, 1).getContext('2d')
+    g.font = font
+    let lines = 1,
+      line = ''
+    for (const word of text.split(' ')) {
+      const longer = line ? `${line} ${word}` : word
+      if (line && g.measureText(longer).width > room) {
+        lines++
+        line = word
+      } else line = longer
+    }
+    return lines
+  }
+  const steps = (list, state, { x, y, wide, size, ink, paper }) =>
+    list
+      .map(
+        (step, i) =>
+          `<div style="position:absolute;left:${n(x + i * (wide + STEP.gap))}px;top:${n(y)}px;width:${n(wide)}px;opacity:${[0.45, 1, 0.75][state]};color:${ink}"><div style="height:4px;border-radius:9px;background:${mix(ink, 18, 'transparent')}"></div><div style="margin-top:11px;display:flex;gap:${STEP.space}px;align-items:flex-start;font:${state === 1 ? 650 : 560} ${size}px/1.2 Inter;letter-spacing:-.01em"><b style="flex:none;display:grid;place-items:center;width:1.45em;height:1.45em;border-radius:50%;font-weight:700;font-size:.84em;${state === 1 ? `background:${ink};color:${paper}` : `border:1.5px solid ${ink}`}">${i + 1}</b><span style="overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2">${esc(step.text)}</span></div></div>`,
+      )
+      .join('')
+  function plate(index) {
+    ;[...document.getElementById('stage').children].forEach((part, i) => (part.style.display = i === index ? '' : 'none'))
+  }
+  async function plates(shots) {
+    reel.plates = await Promise.all(shots.map(load))
+  }
+
+  function paint(g, t) {
     const r = reel,
+      d = r.density,
       [cx, cy, z] = along(r.camera, t),
       scale = r.s * z,
       ox = clamp(r.w / 2 - cx * scale, r.w - r.page.w * scale, 0),
       oy = clamp(r.tall / 2 - cy * scale, r.tall - r.page.h * scale, 0),
-      at = ([x, y]) => [ox + x * scale, oy + y * scale]
+      at = ([x, y]) => [ox + x * scale, oy + y * scale],
+      whole = (image) => g.drawImage(image, 0, 0, r.W, r.H)
     let shown = 0
     for (const [from, state] of r.shows) if (t >= from) shown = state
     const image = r.states[shown],
-      d = r.density,
-      grown = image.width / r.page.w
-    r.g.drawImage(
-      image,
-      (-ox / scale) * grown,
-      (-oy / scale) * grown,
-      (r.w / scale) * grown,
-      (r.tall / scale) * grown,
-      0,
-      0,
-      r.canvas.width,
-      r.canvas.height,
-    )
+      grown = image.width / r.page.w / scale
+    g.setTransform(d, 0, 0, d, 0, 0)
+    whole(r.plates[0])
+    g.save()
+    g.beginPath()
+    g.roundRect(r.side, r.top, r.w, r.tall, r.round)
+    g.clip()
+    g.translate(r.side, r.top)
+    g.drawImage(image, -ox * grown, -oy * grown, r.w * grown, r.tall * grown, 0, 0, r.w, r.tall)
     const k = Math.sqrt(z),
-      [px, py] = at(along(r.pointer, t)),
       press = Math.max(0, ...r.clicks.map((c) => 1 - Math.abs(t - c[0]) / 0.12))
-    document.getElementById('over').innerHTML =
-      r.clicks.map((c) => ring(...at([c[1], c[2]]), k, t - c[0])).join('') + pointer(px, py, 0.95 * k, press)
-    document.getElementById('calls').innerHTML = r.overlays
-      .map((o) => {
-        const v = clamp(Math.min((t - o.from) / 0.25, (o.to - t) / 0.25), 0, 1)
-        return v ? `<div style="opacity:${n(v)}">${o.html}</div>` : ''
+    for (const c of r.clicks) ringed(g, ...at([c[1], c[2]]), k, t - c[0])
+    pointed(g, r.pointer, ...at(along(r.path, t)), 0.95 * k, press)
+    g.restore()
+    r.overlays.forEach((o, i) => {
+      g.globalAlpha = clamp(Math.min((t - o.from) / 0.25, (o.to - t) / 0.25), 0, 1)
+      if (g.globalAlpha) whole(r.plates[4 + i])
+    })
+    r.steps.forEach((step, i) => {
+      const state = t >= step.to ? 2 : t >= step.from ? 1 : 0,
+        x = r.side + i * (r.wide + STEP.gap),
+        y = r.top + r.tall + 20,
+        part = [x - STEP.gap / 2, y - 4, r.wide + STEP.gap, r.foot - 20]
+      g.globalAlpha = 1
+      g.drawImage(r.plates[[2, 1, 3][state]], ...part.map((v) => v * d), ...part)
+      if (!state) return
+      g.globalAlpha = state === 1 ? 1 : 0.75
+      g.fillStyle = r.ink
+      g.beginPath()
+      g.roundRect(x, y, r.wide * clamp((t - step.from) / (step.to - step.from), 0, 1), 4, 2)
+      g.fill()
+    })
+    g.globalAlpha = 1
+  }
+  let board = null
+  function frames(times) {
+    if (!board) {
+      const canvas = Object.assign(document.createElement('canvas'), {
+        width: Math.round(reel.W * reel.density),
+        height: Math.round(reel.H * reel.density),
       })
-      .join('')
-    const across = r.steps.length,
-      gap = 14,
-      w = (r.w - (across - 1) * gap) / across,
-      size = across > 3 ? 15 : 18
-    document.getElementById('steps').innerHTML = r.steps
-      .map((step, i) => {
-        const on = t >= step.from && t < step.to,
-          done = t >= step.to,
-          x = r.side + i * (w + gap)
-        return `<div style="position:absolute;left:${n(x)}px;top:${n(r.top + r.tall + 20)}px;width:${n(w)}px;opacity:${on ? 1 : done ? 0.75 : 0.45};color:${r.ink}"><div style="height:4px;border-radius:9px;background:${mix(r.ink, 18, 'transparent')};overflow:hidden"><i style="display:block;height:100%;width:${n(clamp((t - step.from) / (step.to - step.from), 0, 1) * 100)}%;background:${r.ink}"></i></div><div style="margin-top:11px;display:flex;gap:9px;align-items:center;font:${on ? 650 : 560} ${size}px/1.2 Inter;letter-spacing:-.01em"><b style="flex:none;display:grid;place-items:center;width:1.45em;height:1.45em;border-radius:50%;font-weight:700;font-size:.84em;${on ? `background:${r.ink};color:${r.paper}` : `border:1.5px solid ${r.ink}`}">${i + 1}</b><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(step.text)}</span></div></div>`
-      })
-      .join('')
+      board = canvas.getContext('2d', { alpha: false, willReadFrequently: true })
+      board.imageSmoothingQuality = 'high'
+    }
+    return times.map((t) => {
+      paint(board, t)
+      return board.canvas.toDataURL('image/jpeg', 0.94).split(',')[1]
+    })
   }
   return {
     density: 2,
     read,
     film,
-    frame,
+    plate,
+    plates,
+    frames,
     async draw(spec) {
+      names = spec.names || names
       stage.density = spec.density
       await Promise.all(['16px Inter', '16px "Plex Mono"'].map((font) => document.fonts.load(font)))
       const page = spec.page || spec.after,

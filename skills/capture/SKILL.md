@@ -15,6 +15,9 @@ metadata:
 
 One command makes one finished picture or clip. Pick the row and the style, run it, read the lines it prints. Assume `uv` and Chrome are installed; do not probe for them, and never open the scripts.
 
+**Go straight to the command.** All you need is the URL, from the README or `package.json`, and the text that a person sees. Start the app when it does not run. Read its source only to learn the steps
+of a flow: a wrong name costs one second, and the error lists what is on the page.
+
 `capture` below stands for `uv run <this-skill-dir>/scripts/capture.py`. Write it in full in each call: a shell variable that holds the whole command does not split in zsh. A page is a URL or an
 `.html` file.
 
@@ -22,32 +25,42 @@ One command makes one finished picture or clip. Pick the row and the style, run 
 
 ## Concepts
 
-- **Region:** where a mark goes. A CSS selector, or `X,Y,W,H` in CSS pixels. The first element that matches counts.
-- **Mark:** `REGION:TEXT`, for example `--point "#save:Saves at once"`. The text says what is new or what to see, in four words or less, not the name of the control.
+- **Region:** where a mark or a step goes. The first match counts, also inside a web component, a frame or a panel that scrolls:
+  - `text=Roll back`: the element with that text or label. An exact match wins.
+  - `tr:has-text("10476")`: the row that holds a text. `text=Deck shoes >> b` is the `b` in that element or next to it.
+  - `text=Rope & text=Deck shoes`: everything from the one to the other.
+  - Any CSS selector, or `X,Y,W,H` in CSS pixels, for a canvas or an image.
+- **Mark:** `REGION:TEXT`, for example `--point "text=Save:Saves at once"`. The text says what is new or what to see, in four words or less, not the name of the control.
+- **Step:** `--do "click text=Refund"`, `"type text=Email=ada@acme.test"` (it also picks from a select), `"hover text=?"`, `"press Escape"`, `"scroll text=Billing"`. Repeat it for each step, sign-in
+  included.
 - **Style:** the finished look. There is no default: choose it.
 - **Bare:** round corners and a shadow, with no backdrop.
 
 ## Pick the command
 
-| You want to show                                   | Run                                                                                                        |
-| -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| One page, and one to three things on it            | `capture shot <page> -o a.png --style ink --point "#save:Saves at once"`                                   |
-| Four or more things on one page                    | The same with more `--point`. The texts move below the page.                                               |
-| A number, an icon or a part too small to read      | `capture shot <page> -o a.png --style ink --zoom "#p95:Up 61%"`                                            |
-| A new screen or feature, to announce it            | `capture shot <page> -o a.png --style frost --title "Undo a deploy" --point "#undo:One click"`             |
-| What changed, one thing or many                    | `capture change <old> <new> -o a.png --style ink`                                                          |
-| One part of what changed                           | `capture change <old> <new> -o a.png --style ink --at "header" --point "#save:New label"`                  |
-| How to do something, in two or more actions        | `capture film <page> -o a.mp4 --style ink --do "click #new:Click New" --do "type #name=Ada:Type a name"`   |
-| One action with a result that is easy to miss      | `capture film <page> -o a.mp4 --style ink --do "click #save:Save" --result "#toast:Saved"`                 |
-| A plain screen, or many screens in a row           | `capture shot <page> -o a.png --bare`                                                                      |
-| Text output, or a change that nobody can see       | No picture. Paste the text. `change` prints that both sides are identical: quote that line.                |
+| You want to show                              | Run                                                                                                              |
+| --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| One page, and one to three things on it       | `capture shot <page> -o a.png --style ink --point "text=Save:Saves at once"`                                     |
+| Four or more things on one page               | The same with more `--point`. The texts move below the page.                                                     |
+| A number, an icon or a part too small to read | `capture shot <page> -o a.png --style ink --zoom "#p95:Up 61%"`                                                  |
+| A new screen or feature, to announce it       | `capture shot <page> -o a.png --style frost --title "Undo a deploy" --point "text=Undo:One click"`               |
+| What changed, one thing or many               | `capture change <old> <new> -o a.png --style ink`                                                                |
+| One part of what changed                      | `capture change <old> <new> -o a.png --style ink --at "[role=dialog]" --point "text=Reason:New field"`           |
+| One page in light and in dark                 | `capture change <page> <page> -o a.png --style ink --after-dark`                                                 |
+| How to do something, in two or more actions   | `capture film <page> -o a.mp4 --style ink --do "click text=New:Click New" --do "type text=Name=Ada:Type a name"` |
+| One action with a result that is easy to miss | `capture film <page> -o a.mp4 --style ink --do "click text=Save:Save" --result "[role=status]:Saved"`            |
+| A plain screen, or many screens in a row      | `capture shot <page> -o a.png --bare`                                                                            |
+| Text output, or a change that nobody can see  | No picture. Paste the text. `change` prints that both sides are identical: quote that line.                      |
 
-- **`change` finds the changes and picks the layout itself**, also the grid of numbered close-ups for many small changes. It prints a `--point` for each: when its own texts are vague, run it once more
-  with better ones. A `warning` about changes with no mark names what the picture leaves out.
+- **It waits by itself** for data, fonts and animations, makes the window taller for a mark further down, and leaves out a cookie banner.
+- **`change` finds the changes, names them, and picks the layout itself**, also the grid of numbered close-ups for many small changes. Steps run on both sides, and a dialog they open is shown whole.
+  When one of its texts is vague, run it once more with a `--point` for each. A `warning` about changes with no mark names what the picture leaves out.
 - **The old side** is the old build, a second server, or a `.png` you saved with `capture raw <page> -o before.png` before you changed the code.
-- **More than one picture for one place:** make the one that carries the point first. Extra screens are `--bare`.
-- **Other flags for a page:** `--phone` (390x844 in a phone frame), `--size 1280x800`, `--dark`, `--wait-for SELECTOR`, and `--do` before a shot, for a state such as an open dialog.
-- **Real app, fake data.** Never a mock shown as the real page. Cover private data with `--redact REGION`.
+- **More than one picture for one place:** make the one that carries the point first. Extra screens are `--bare`. Make them all in one call, chained with `;`.
+- **Every other flag:** `--phone` (390x844 in a phone frame), `--size 1280x800` (default 1040x640), `--full` (the whole page), `--dark`, `--wait-for REGION` (rarely needed), `--redact REGION` (private
+  data, one flag for each), `--brace REGION:TEXT` (a group), `--bracket REGION:TEXT` (an area, such as two bars of a chart), `--underline REGION:TEXT` (a word), `--subtitle`, `--address`, `--marks S`.
+  For `change`: `--names "Free,Pro"` in place of Before and After.
+- **Real app, fake data.** Never a mock shown as the real page.
 
 ## Pick the style
 
@@ -63,11 +76,14 @@ The user names a style: use it. **One or two pictures that lead** a PR, a post o
 
 ## Check it
 
-- **`check: ok`** means that the script measured it: no mark hides text, and no two overlap. Taste is done: do not try other placements. It can't know that you named the wrong element or wrote the
-  wrong text.
-- **Read the `look:` file once, and never the output as well.** It has the whole picture small and each marked spot sharp, for a fraction of the tokens: what is right in it is right in the output.
+- **`check: ok`** means that the script measured it: no mark hides text, and no two overlap. Taste is done: do not try other placements, styles or wordings. It can't know that you named the wrong
+  element or wrote the wrong text.
+- **Done is the first picture that is right.** Add nothing that nobody asked for, and do not read the output again.
+- **Add `--look` with a new, literal path** (`--look /tmp/capture-save-3f7.png`, no variable) **and read that file in the same message as the command**: it saves a turn. Without the flag, the `look:`
+  line names the file.
+- **Read the `look` file once, and never the output as well.** It has the whole picture small and each marked spot sharp, for a fraction of the tokens: what is right in it is right in the output.
   Check that each arrow points at the right thing.
-- **Several outputs?** `capture look a.png b.png c.mp4` makes one picture of them all: read only that one.
+- **Several outputs?** End the same call with `capture look a.png b.png c.mp4 --look /tmp/capture-all-3f7.png`: one picture of them all. Read only that one, in the same message.
 - **A `warning`** names the text and the fix. The file is written either way.
 
 ## Deliver it
@@ -78,7 +94,7 @@ The user names a style: use it. **One or two pictures that lead** a PR, a post o
 
 ## Router
 
-- **Mark up a screenshot you have, reach a signed-in page or a simulator, or draw something the flags can't** -> [`custom.md`](references/custom.md)
+- **Mark up a screenshot you have, reach a simulator or a page behind SSO, or draw something the flags can't** -> [`custom.md`](references/custom.md)
 - **Every step and choice for a clip, or a recording from another tool** -> [`film.md`](references/film.md)
 - **A page with a slider and a pixel difference view** -> [`compare.md`](references/compare.md)
 

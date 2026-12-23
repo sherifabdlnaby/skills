@@ -21,8 +21,16 @@ CHROMES = (
     "microsoft-edge",
 )
 WAIT = 30
-STILL = "new Promise(r => document.readyState === 'complete' ? r() : addEventListener('load', r)).then(() => document.fonts.ready).then(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))))"
-SHOWS = "new Promise(done => (function look() { document.querySelector(%s) ? done() : setTimeout(look, 50) })())"
+BUSY = 6
+MOVING = 1000
+STILL = f"""(async () => {{
+  if (document.readyState !== 'complete') await new Promise(r => addEventListener('load', r))
+  await document.fonts.ready
+  const ends = document.getAnimations().filter(a => a.playState === 'running' && Number.isFinite(a.effect?.getComputedTiming().endTime)).map(a => a.finished.catch(() => {{}}))
+  await Promise.race([Promise.all(ends), new Promise(r => setTimeout(r, {MOVING}))])
+  await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))
+}})()"""
+LONG_LIVED = ("EventSource", "WebSocket", "Ping", "Media")
 KEYS = {
     "Enter": (13, "\r"),
     "Tab": (9, ""),
@@ -33,11 +41,22 @@ KEYS = {
     "ArrowLeft": (37, ""),
     "ArrowRight": (39, ""),
     "Space": (32, " "),
+    "PageDown": (34, ""),
+    "PageUp": (33, ""),
+    "Home": (36, ""),
+    "End": (35, ""),
+    "Delete": (46, ""),
 }
 
 
 class Fail(Exception):
     pass
+
+
+class Missing(Fail):
+    def __init__(self, spec: str, told: str) -> None:
+        super().__init__(told)
+        self.spec = spec
 
 
 class Browser:
@@ -60,6 +79,7 @@ class Browser:
             fcntl.fcntl(fd, fcntl.F_DUPFD, 10) for fd in (commands_in, replies_out)
         ]
         self.unread = bytearray()
+        self.loading: dict[str, dict[str, float]] = {}
         self.sent = 0
         with self.log.open("wb") as errors:
             self.process = subprocess.Popen(
@@ -106,6 +126,7 @@ class Browser:
             while (end := self.unread.find(b"\0")) >= 0:
                 reply = json.loads(self.unread[:end])
                 del self.unread[: end + 1]
+                self.heard(reply)
                 if reply.get("id") == self.sent:
                     if "error" in reply:
                         raise Fail(
@@ -122,6 +143,15 @@ class Browser:
                     f"{Path(self.path).name} stopped{': ' + said[-1] if said else ''}."
                 )
             self.unread += chunk
+
+    def heard(self, event: dict) -> None:
+        method, params = event.get("method", ""), event.get("params", {})
+        loading = self.loading.setdefault(event.get("sessionId", ""), {})
+        if method == "Network.requestWillBeSent":
+            if params.get("type") not in LONG_LIVED:
+                loading[params["requestId"]] = time.monotonic()
+        elif method in ("Network.loadingFinished", "Network.loadingFailed"):
+            loading.pop(params["requestId"], None)
 
     def tab(self, width: int, height: int, scale: float, dark: bool = False) -> "Tab":
         target = self.call("Target.createTarget", None, {"url": "about:blank"})
@@ -177,23 +207,23 @@ class Tab:
             )
         return result["result"].get("value")
 
-    def open(self, url: str, wait_for: str | None = None) -> None:
+    def open(self, url: str) -> None:
+        self.call("Network.enable")
         refused = self.call("Page.navigate", url=url).get("errorText")
         if refused:
             raise Fail(f"Can't open {url}: {refused}. Check that the app runs.")
-        if wait_for:
-            self.wait(wait_for)
-        self.settle()
-
-    def wait(self, selector: str) -> None:
-        self.evaluate(
-            SHOWS % json.dumps(selector),
-            f"'{selector}' did not appear in {WAIT} s. Check the selector, and that the app runs.",
-        )
 
     def settle(self) -> None:
         self.call("Page.bringToFront")
-        self.evaluate(STILL, f"The page was not ready in {WAIT} s.")
+        calm = 0
+        until = time.monotonic() + BUSY
+        while calm < 2 and time.monotonic() < until:
+            self.evaluate(STILL, f"The page was not ready in {WAIT} s.")
+            calm = 0 if self.loads() else calm + 1
+
+    def loads(self) -> bool:
+        started = self.browser.loading.get(self.session, {}).values()
+        return any(time.monotonic() - at < BUSY for at in started)
 
     def picture(
         self, region: tuple | None = None, scale: float = 1, kind: str = "png"

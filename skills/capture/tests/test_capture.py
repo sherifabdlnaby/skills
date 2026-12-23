@@ -2,12 +2,16 @@
 
 from __future__ import annotations
 
+import html
+import http.server
 import os
 import re
 import shutil
 import subprocess
 import sys
 import tempfile
+import threading
+import time
 import unittest
 from pathlib import Path
 
@@ -113,8 +117,155 @@ class Case(unittest.TestCase):
         return done.stderr
 
 
+BOX = "position:absolute;left:{}px;top:{}px;width:{}px;height:{}px;margin:0"
+
+
+def block(x: int, y: int, w: int, h: int, inside="", tag="div", more="") -> str:
+    return f"<{tag} style='{BOX.format(x, y, w, h)};{more}'>{inside}</{tag}>"
+
+
+class Slow(http.server.BaseHTTPRequestHandler):
+    """A page whose content comes from a request that takes half a second."""
+
+    def do_GET(self) -> None:
+        data = self.path == "/data"
+        if data:
+            time.sleep(0.5)
+        body = (
+            "Loaded"
+            if data
+            else "<body>Loading<script>fetch('/data').then(r=>r.text()).then(t=>document.body.innerHTML=`<b id=late style='position:absolute;left:300px;top:200px;width:80px;height:30px'>${t}</b>`)</script>"
+        )
+        self.send_response(200)
+        self.send_header("content-type", "text/html")
+        self.end_headers()
+        self.wfile.write(body.encode())
+
+    def log_message(self, *_) -> None:
+        pass
+
+
+@unittest.skipUnless(CHROME, "needs Chrome")
+class Find(Case):
+    def regions(self, source, *specs, args=()) -> list[list[int]]:
+        asked = [a for spec in specs for a in ("--region", spec)]
+        _, said = self.made("raw", source, *asked, *args)
+        return [
+            [int(v) for v in line.rsplit(": ", 1)[1].split(",")]
+            for line in said.splitlines()[1 : 1 + len(specs)]
+        ]
+
+    def test_an_element_is_found_by_what_a_person_sees(self) -> None:
+        shadow = "<x-tag></x-tag><script>customElements.define('x-tag',class extends HTMLElement{connectedCallback(){this.attachShadow({mode:'open'}).innerHTML=`%s`}})</script>"
+        body = [
+            block(10, 10, 90, 20, "Save all", "button"),
+            block(10, 40, 91, 20, "Save", "button"),
+            block(10, 70, 92, 20, "", "button aria-label='Close it'"),
+            block(200, 10, 300, 40, block(5, 5, 93, 20, "Edit", "button") + "Row 7"),
+            block(200, 60, 300, 40, block(5, 5, 94, 20, "Edit", "button") + "Row 8"),
+            "".join(
+                block(200, 100 + 40 * i, 97 + i, 30, f"<i>{n}</i><b>x</b>")
+                for i, n in enumerate(("Rope", "Cleat"))
+            ),  # fmt: skip
+            "<dl style='position:absolute;left:600px;top:0;margin:0'><dt>Mail</dt><dd style='margin:0;width:95px;height:20px'>x</dd></dl>",
+            shadow % block(10, 300, 96, 20, "In a part"),
+        ]
+        source = self.write("a.html", "<!doctype html>" + "".join(body))
+        wanted = {
+            "text=Save": 91,
+            "text=save a": 90,
+            "text=Close it": 92,
+            "div:has-text('Row 8') >> button": 94,
+            'dt:has-text("Mail") + dd': 95,
+            "text=In a part": 96,
+            "tr:has-text('Cleat')": 98,
+            "text=Save & text=Close it": 92,
+        }
+        found = self.regions(source, *wanted)
+        self.assertEqual([r[2] for r in found], list(wanted.values()))
+        self.assertEqual(found[-1][3], 50)
+
+    def test_an_element_in_a_frame_is_where_it_shows(self) -> None:
+        inner = html.escape(block(20, 30, 70, 20, "Code", "button"), quote=True)
+        frame = block(100, 200, 300, 150, "", f'iframe srcdoc="{inner}"', "border:0")
+        source = self.write("a.html", "<!doctype html>" + frame)
+        self.assertEqual(self.regions(source, "text=Code"), [[120, 230, 70, 20]])
+
+    def test_a_panel_scrolls_to_the_element_in_it(self) -> None:
+        rows = "".join(f"<p style='height:40px;margin:0'>Row {i}</p>" for i in range(50))  # fmt: skip
+        panel = block(50, 60, 300, 200, rows, more="overflow:auto")
+        source = self.write("a.html", "<!doctype html>" + panel)
+        (_, y, _, h), = self.regions(source, "text=Row 40")  # fmt: skip
+        self.assertTrue(60 <= y and y + h <= 260, y)
+
+    def test_a_page_is_ready_when_its_data_is_there(self) -> None:
+        server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Slow)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.shutdown)
+        url = f"http://127.0.0.1:{server.server_port}/"
+        self.assertEqual(self.regions(url, "text=Loaded"), [[300, 200, 80, 30]])
+
+    def test_a_miss_lists_what_is_on_the_page(self) -> None:
+        said = self.refused("raw", self.write("a.html", page()), "--region", "text=Sve")
+        self.assertIn("'Save'", said)
+
+    def test_type_fills_the_field_that_its_whole_selector_names(self) -> None:
+        fields = "<input name=one><input name=two oninput=\"this.after(Object.assign(document.createElement('b'),{id:'told',textContent:this.value}))\">"
+        source = self.write("a.html", "<!doctype html>" + fields)
+        typed = ("--do", "type input[name=two]=a=b")
+        self.assertTrue(self.regions(source, "text=a=b", args=typed)[0][2])
+
+    def test_type_on_the_text_of_a_label_fills_its_field(self) -> None:
+        fields = "<label for=a>Name</label><br><input id=a><div><label>Work email</label><input id=b></div><script>document.oninput=e=>told.textContent=e.target.id+e.target.value</script><b id=told></b>"
+        source = self.write("a.html", "<!doctype html>" + fields)
+        for label, told in (("Name", "aGus"), ("Work email", "bGus")):
+            typed = ("--do", f"type text={label}=Gus")
+            self.assertTrue(self.regions(source, f"text={told}", args=typed)[0][2])
+
+    def test_type_on_a_select_picks_the_option(self) -> None:
+        fields = "<select onchange='told.textContent=value'><option>Red<option>Blue sky</select><b id=told></b>"
+        source = self.write("a.html", "<!doctype html>" + fields)
+        self.assertTrue(self.regions(source, "b:has-text('Blue sky')", args=("--do", "type select=blue"))[0][2])  # fmt: skip
+        said = self.refused("raw", source, "--do", "type select=Green", name="no.png")
+        self.assertIn("Blue sky", said)
+
+
 @unittest.skipUnless(CHROME, "needs Chrome")
 class Shot(Case):
+    def test_a_cookie_banner_is_left_out_unless_a_step_uses_it(self) -> None:
+        banner = "<div style='position:fixed;left:0;right:0;bottom:0;height:200px;background:rgb(220,30,30)'>We use cookies <button id=ok style='width:200px;height:90px;background:rgb(30,60,220)' onclick='this.parentNode.textContent=1'>Accept</button></div>"
+        source = self.write("a.html", page(more=banner))
+        image, said = self.made("shot", source, "--style", "ink")
+        self.assertFalse(holds(image, RED))
+        self.assertIn("cookie", said)
+        for args in (("--do", "click #ok"), ("--point", "#ok:New word")):
+            image, said = self.made("shot", source, "--style", "ink", *args)
+            self.assertTrue(holds(image, RED), args)
+            self.assertNotIn("cookie", said)
+
+    def test_a_menu_that_names_cookies_is_no_banner(self) -> None:
+        menu = "<nav style='position:fixed;left:0;top:0;bottom:0;width:200px;background:rgb(220,30,30)'><a href=#>Members</a> <a href=#>Consent forms</a></nav>"
+        image, _ = self.made("shot", self.write("a.html", page(more=menu)), "--bare")
+        self.assertTrue(holds(image, RED))
+
+    def test_full_shows_the_whole_page(self) -> None:
+        source = self.write("a.html", page(more=block(0, 1200, 300, 100, more="background:rgb(220,30,30)")))  # fmt: skip
+        image, _ = self.made("shot", source, "--bare", "--full")
+        self.assertTrue(holds(image, RED))
+
+    def test_a_close_up_on_a_scrolled_page_shows_its_target(self) -> None:
+        far = block(300, 1500, 140, 40, "Buy", "button", "border:0;background:rgb(220,30,30)")  # fmt: skip
+        source = self.write("a.html", page(more=far))
+        there = ("--do", "scroll text=Buy", "--style", "ink")
+        plain, _ = self.made("shot", source, *there)
+        zoomed, _ = self.made("shot", source, *there, "--zoom", "text=Buy")
+        self.assertGreater(count(zoomed, RED), 2 * count(plain, RED))
+
+    def test_the_check_picture_goes_where_it_is_asked_to(self) -> None:
+        there = self.dir / "check.png"
+        self.made("shot", self.write("a.html", page()), "--bare", "--look", there)
+        self.assertTrue(there.is_file())
+
     def test_no_look_named_lists_every_look_with_its_use(self) -> None:
         said = self.refused("shot", self.write("a.html", page()))
         for look in ("ink", "paper", "blueprint", "frost", "--bare"):
@@ -189,18 +340,11 @@ class Shot(Case):
             "shot", source, "--style", "ink", "--point", "#far:Down here"
         )
         self.assertGreater(grown.height, plain.height)
-        said = self.refused(
-            "shot",
-            source,
-            "--style",
-            "ink",
-            "--size",
-            "1040x640",
-            "--point",
-            "#far:x",
-            name="no.png",
-        )
-        self.assertRegex(said, r"--size 1040x\d+")
+        sized, _ = self.made(
+            "shot", source, "--style", "ink", "--size", "1040x640",
+            "--point", "#far:Down here",
+        )  # fmt: skip
+        self.assertEqual(sized.size, grown.size)
 
     def test_steps_run_before_the_shot(self) -> None:
         more = "<div id=red hidden style='position:absolute;left:300px;top:300px;width:200px;height:200px;background:rgb(220,30,30)'></div><script>save.onclick=()=>red.hidden=false</script>"
@@ -379,6 +523,41 @@ class Change(Case):
         old, new = page(more="<p id=far>Old</p>"), page(more="<p id=far>New</p>")
         self.assertIn("ink, zoom", self.change(old, new, "--point", "#far:New text"))
 
+    def test_a_clock_is_not_a_change(self) -> None:
+        clock = block(60, 400, 300, 20, "Updated {} s ago")
+        said = self.change(
+            page(more=clock.format(2)), page(save="Store", more=clock.format(9))
+        )
+        self.assertIn("ink, zoom", said)
+        self.assertIn("is a clock", said)
+
+    def test_a_step_that_only_the_new_side_has_runs_there(self) -> None:
+        red = block(400, 300, 300, 200, more="background:rgb(220,30,30)")
+        new = page(save="Open", more=f"<div id=red hidden>{red}</div><script>save.onclick=()=>red.hidden=false</script>")  # fmt: skip
+        one, other = self.write("a.html", page()), self.write("b.html", new)
+        image, said = self.made("change", one, other, "--style", "ink", "--do", "click text=Open")  # fmt: skip
+        self.assertTrue(holds(image, RED))
+        self.assertIn("the before side has no 'text=Open'", said)
+
+    def test_an_open_dialog_is_shown_whole(self) -> None:
+        def side(field: str) -> str:
+            edges = block(0, 0, 400, 20, more="background:rgb(220,30,30)") + block(0, 280, 400, 20, more="background:rgb(30,60,220)")  # fmt: skip
+            return page(more=block(300, 150, 400, 300, edges + block(20, 100, 200, 30, field), more="background:#fff", tag="div role=dialog"))  # fmt: skip
+
+        one, other = self.write("a.html", side("")), self.write("b.html", side("Reason"))  # fmt: skip
+        image, _ = self.made("change", one, other, "--style", "ink", "--point", "text=Reason:New")  # fmt: skip
+        half = image.crop((image.width // 2, 0, image.width, image.height))
+        self.assertTrue(holds(half, RED) and holds(half, BLUE))
+
+    def test_one_page_in_light_and_dark(self) -> None:
+        source = self.write("a.html", page())
+        image, _ = self.made("change", source, source, "--style", "ink", "--after-dark")
+        top, bottom = (
+            image.crop((0, y, image.width, y + image.height // 2))
+            for y in (0, image.height // 2)
+        )
+        self.assertTrue(holds(top, WHITE) and holds(bottom, (16, 16, 16)))
+
     def test_a_part_that_only_moved_is_not_a_change(self) -> None:
         more = "<b style='position:absolute;left:{}px;top:300px'>Beside</b>{}"
         said = self.change(
@@ -399,7 +578,7 @@ class Change(Case):
             "--point",
             "#save:New word",
         )
-        self.assertRegex(said, r"warning: 1 more change with no mark: li")
+        self.assertRegex(said, r"warning: 1 more change with no mark: text=Bea")
 
     def test_a_redaction_covers_the_part_where_it_stands_on_each_side(self) -> None:
         red = "<b id=key style='position:absolute;left:400px;top:{}px;width:90px;height:40px;background:rgb(220,30,30)'></b>"

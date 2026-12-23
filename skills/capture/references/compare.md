@@ -15,7 +15,7 @@ Color in the Difference view where the change does not reach means that one side
 
 - **Same machine and same build mode.** Text renders differently on another machine.
 - **Same data and clock:** the same seed data, a frozen time, the same locale and time zone.
-- **`--do` acts on the new side only.** `--do-before` runs the same steps on the old side too.
+- **`--do` runs on both sides.** The old side stops at a step that it does not have, and a `note` says so.
 - **A `.png` from your own tool:** the same size and scroll position, the text cursor hidden, the pointer away.
 - **Two identical sides write no page.** For a change with no visible effect, quote the line that `compare` prints. It proves only that state, that size and that theme.
 
