@@ -10,6 +10,8 @@ from typing import NamedTuple
 
 from PIL import Image, ImageChops, ImageColor, ImageDraw, ImageFilter, ImageFont
 
+# The other engine needs a library that some machines lack, and spaces letters differently.
+EVERYWHERE = ImageFont.Layout.BASIC
 FONTS = Path(__file__).resolve().parent / "fonts"
 FINE = 4
 OTHER_SCRIPTS = (
@@ -115,8 +117,10 @@ class Shadow(NamedTuple):
 @lru_cache(maxsize=64)
 def _face(family: str, weight: int, size: int) -> ImageFont.FreeTypeFont:
     if family == "mono":
-        return ImageFont.truetype(FONTS / "plex-mono.woff2", size)
-    face = ImageFont.truetype(FONTS / "inter.woff2", size)
+        return ImageFont.truetype(
+            FONTS / "plex-mono.woff2", size, layout_engine=EVERYWHERE
+        )
+    face = ImageFont.truetype(FONTS / "inter.woff2", size, layout_engine=EVERYWHERE)
     face.set_variation_by_axes([weight])
     return face
 
@@ -129,7 +133,11 @@ def _shows(face: ImageFont.FreeTypeFont, char: str) -> bool:
 
 @lru_cache(maxsize=16)
 def _other(size: int) -> list[ImageFont.FreeTypeFont]:
-    return [ImageFont.truetype(p, size) for p in OTHER_SCRIPTS if Path(p).is_file()]
+    return [
+        ImageFont.truetype(p, size, layout_engine=EVERYWHERE)
+        for p in OTHER_SCRIPTS
+        if Path(p).is_file()
+    ]
 
 
 def undrawable(text: str) -> str:
