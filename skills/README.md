@@ -23,7 +23,7 @@ than read, so they are left out.
 | [`git`](git/)                                               |  `2,090` |  `7,115` |
 | [`grill-me`](grill-me/)                                     |    `678` |    `678` |
 | [`mise-fy`](mise-fy/)                                       |  `2,147` | `38,304` |
-| [`no-comments`](no-comments/)                               |    `614` |    `614` |
+| [`no-comments`](no-comments/)                               |    `613` |    `613` |
 | [`no-docs`](no-docs/)                                       |    `836` |    `836` |
 | [`no-tests`](no-tests/)                                     |  `1,289` |  `1,289` |
 | [`no-ui-slop`](no-ui-slop/)                                 |    `363` |    `363` |
@@ -99,7 +99,7 @@ than read, so they are left out.
 | `mise-fy`                    | [`references/runtimes/node.md`](mise-fy/references/runtimes/node.md)                               |   `312` |
 | `mise-fy`                    | [`references/tasks.md`](mise-fy/references/tasks.md)                                               | `1,378` |
 | `mise-fy`                    | [`references/tools.md`](mise-fy/references/tools.md)                                               | `1,949` |
-| `no-comments`                | [`SKILL.md`](no-comments/SKILL.md)                                                                 |   `614` |
+| `no-comments`                | [`SKILL.md`](no-comments/SKILL.md)                                                                 |   `613` |
 | `no-docs`                    | [`SKILL.md`](no-docs/SKILL.md)                                                                     |   `836` |
 | `no-tests`                   | [`SKILL.md`](no-tests/SKILL.md)                                                                    | `1,289` |
 | `no-ui-slop`                 | [`SKILL.md`](no-ui-slop/SKILL.md)                                                                  |   `363` |
