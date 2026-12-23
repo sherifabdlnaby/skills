@@ -1,0 +1,76 @@
+# capture
+
+*Your agent shows its work in pictures people understand at a glance.*
+
+[All skills](../) | [SKILL.md](SKILL.md)
+
+<img src="../../assets/capture/ink.webp" alt="A members page in a browser frame on a soft green backdrop. Three numbered labels point at the invite button, the menu count and the seats text." />
+
+An agent changed a page, and you want to see it. A raw screenshot leaves you to find the change yourself. With this skill, the agent runs one command and gets a finished picture like the one above:
+framed, labeled, and checked.
+
+## What to ask for
+
+### "Show me what changed"
+
+It compares the old page with the new one and finds the changes itself. Many small ones get a number on the page, and a before and after below.
+
+<img src="../../assets/capture/change.webp" alt="The members page with six numbered spots, and a card for each with its before and after." width="720" />
+
+### "Record how to invite someone"
+
+It clicks and types in the real app, zooms in on each action, and shows the steps below.
+
+<img src="../../assets/capture/film.webp" alt="A clip: the pointer clicks Invite member, types an email address and sends it, and the new member appears in the table. The three steps fill in below." width="720" />
+
+### "Point out the latency number"
+
+A small detail gets a close-up, on the page it comes from.
+
+<img src="../../assets/capture/zoom.webp" alt="A dark deployments page with an enlarged latency card and the label: Latency is up 61%." width="720" />
+
+### "Do the same on a phone"
+
+Two phones side by side, with the label next to them.
+
+<img src="../../assets/capture/phone.webp" alt="A budget app on two phones, before and after. A label points at the row that is over budget." width="720" />
+
+It also marks up a screenshot you already have. When you want something that no option covers, the agent adds its own drawing on top, in the same look.
+
+## Pick a look
+
+Name one, or let the agent choose by where the picture goes.
+
+| `ink`: most changes, and bugs                                                                                     | `paper`: docs, and pages with many labels                                                                 |
+| ----------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| <img src="../../assets/capture/ink.webp" alt="Black labels and arrows on a plain tint of the app's own color." /> | <img src="../../assets/capture/paper.webp" alt="White labels and thin blue lines on dotted paper." />     |
+| **`blueprint`: how something works**                                                                              | **`frost`: a launch or a changelog**                                                                      |
+| <img src="../../assets/capture/blueprint.webp" alt="Pale blue labels in a technical typeface on a blue grid." />  | <img src="../../assets/capture/frost.webp" alt="A title and one label over a blurred copy of the app." /> |
+
+For a plain screen, or many in a row, ask for `bare`: rounded corners and a shadow, with no backdrop.
+
+## What it stands for
+
+- **One picture, one point.** A label says what to see, in a few words.
+- **The page stays readable.** Labels and arrows go where the page is empty. The script measures the result and warns when a label hides text.
+- **A close-up keeps its page**, so you know where it is.
+- **It shows the real app.** The pictures come from the running page, and private data can be covered before anyone sees it.
+- **The look is settled.** The agent chooses what to show, and the script does the drawing. Pictures from different agents match.
+
+## Use it
+
+It loads itself when the agent is about to show someone a UI, for example in a pull request, a bug report or docs. You can also call it:
+
+```text
+/capture a before and after of the settings page, in blueprint
+```
+
+## Install
+
+```bash
+npx skills add sherifabdlnaby/skills --skill capture
+```
+
+It needs [`uv`](https://docs.astral.sh/uv/), which fetches the rest on the first run, and Chrome, Chromium, Edge or Brave. It is tested on macOS.
+
+To put pictures on a pull request, it uses the [`git`](../git/README.md) skill and the vendored `gh-pr-artifact` skill. The [`sheriff` plugin](../../README.md#install) has all three.

@@ -26,8 +26,8 @@ count you worked out yourself is not stated. A stated count goes into every titl
 
 `--attach <file>` on `gh pr create`, `gh pr edit` and `gh pr comment` uploads a local file
 (`gh pr create --draft --assignee @me --body-file /tmp/pr-body.md --attach ./before.png --attach ./after.png`). Do not commit the file. Write `![alt text](./shot.png)` in the body file where you want
-it, attach the same path, and `gh` swaps in the URL. A failed upload still creates the PR: read the URL before you run create again. The **visuals** skill makes the file: load it before you take a
-screenshot or a recording.
+it, attach the same path, and `gh` swaps in the URL. A failed upload still creates the PR: read the URL before you run create again. Load the **capture** skill before you
+take a screenshot or a recording: it makes the file.
 
 ## Description
 
@@ -171,7 +171,7 @@ _<sub>Copied verbatim from the author's input.</sub>_
 - The smallest view that makes the point: a cropped screenshot, pasted output, a small table, a call tree, a short `diff`, Mermaid.
 - **Wide, not tall:** at most two on the open page (a `Before | After` pair is one), each under about 10 lines. Anything taller or extra goes in `<details><summary>🖼️ More visuals</summary>`
   directly below the visuals.
-- Take a screenshot only when the app starts without trouble. The **visuals** skill picks the kind of picture and makes it.
+- Take a screenshot only when the app starts without trouble. Load the **capture** skill for it: it picks the kind of picture and makes it.
 - More than the body takes (every pair, a slider page, a long clip) goes in a pull request artifact, with the **gh-pr-artifact** skill. The picture that carries the point stays in the body.
 
 ### Linking

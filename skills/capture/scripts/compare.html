@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>$title</title>
+<style>
+:root { color-scheme: light dark; --fg: #1f2328; --muted: #59636e; --line: #d1d9e0; --bg: #ffffff; --panel: #f6f8fa; --accent: #e5484d; }
+@media (prefers-color-scheme: dark) { :root { --fg: #f0f6fc; --muted: #9198a1; --line: #3d444d; --bg: #0d1117; --panel: #151b23; } }
+* { box-sizing: border-box; }
+body { margin: 0; padding: 16px; background: var(--bg); color: var(--fg); font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+h1 { font-size: 16px; margin: 0 0 2px; }
+p { margin: 0; color: var(--muted); }
+.state { position: absolute; opacity: 0; pointer-events: none; }
+.bar { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; margin: 12px 0; }
+.group { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.group label { padding: 5px 12px; cursor: pointer; color: var(--muted); user-select: none; }
+.group label + label { border-left: 1px solid var(--line); }
+#m-slide:checked ~ .bar label[for=m-slide], #m-side:checked ~ .bar label[for=m-side], #m-fade:checked ~ .bar label[for=m-fade], #m-diff:checked ~ .bar label[for=m-diff],
+#z-fit:checked ~ .bar label[for=z-fit], #z-full:checked ~ .bar label[for=z-full] { background: var(--panel); color: var(--fg); font-weight: 600; }
+#m-slide:focus-visible ~ .bar label[for=m-slide], #m-side:focus-visible ~ .bar label[for=m-side], #m-fade:focus-visible ~ .bar label[for=m-fade], #m-diff:focus-visible ~ .bar label[for=m-diff],
+#z-fit:focus-visible ~ .bar label[for=z-fit], #z-full:focus-visible ~ .bar label[for=z-full] { outline: 2px solid var(--accent); outline-offset: -2px; }
+.note { display: none; }
+#m-diff:checked ~ .bar .note { display: inline; }
+.stage { overflow: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+.frame { position: relative; width: 100%; --split: 50%; --mix: 0.5; isolation: isolate; }
+#z-full:checked ~ .stage .frame { width: ${width}px; }
+.frame img { display: block; width: 100%; height: auto; }
+.after { position: absolute; inset: 0; }
+#m-slide:checked ~ .stage .after { clip-path: inset(0 0 0 var(--split)); }
+#m-fade:checked ~ .stage .after { opacity: var(--mix); }
+#m-diff:checked ~ .stage .after { mix-blend-mode: difference; }
+#m-side:checked ~ .stage .frame { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+#m-side:checked ~ .stage .after { position: static; }
+.range { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; }
+.handle { position: absolute; top: 0; bottom: 0; left: var(--split); width: 2px; margin-left: -1px; background: var(--accent); pointer-events: none; }
+.handle::after { content: ""; position: absolute; top: 50%; left: 50%; width: 28px; height: 28px; margin: -14px; border-radius: 50%; background: var(--accent); border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, .35); }
+.range:focus-visible ~ .handle::after { outline: 3px solid var(--fg); outline-offset: 2px; }
+#m-side:checked ~ .stage .range, #m-diff:checked ~ .stage .range, #m-side:checked ~ .stage .handle, #m-diff:checked ~ .stage .handle, #m-fade:checked ~ .stage .handle::before { display: none; }
+#m-fade:checked ~ .stage .handle { background: none; }
+.tag { position: absolute; top: 8px; padding: 2px 8px; border-radius: 6px; background: rgba(17, 19, 24, .78); color: #fff; font-size: 12px; pointer-events: none; }
+.tag.b { left: 8px; }
+.tag.a { right: 8px; }
+#m-diff:checked ~ .stage .tag { display: none; }
+</style>
+</head>
+<body>
+<h1>$title</h1>
+<p>$summary</p>
+<input class="state" type="radio" name="m" id="m-slide" checked>
+<input class="state" type="radio" name="m" id="m-side">
+<input class="state" type="radio" name="m" id="m-fade">
+<input class="state" type="radio" name="m" id="m-diff">
+<input class="state" type="radio" name="z" id="z-fit" checked>
+<input class="state" type="radio" name="z" id="z-full">
+<div class="bar">
+  <span class="group"><label for="m-slide">Slider</label><label for="m-side">Side by side</label><label for="m-fade">Fade</label><label for="m-diff">Difference</label></span>
+  <span class="group"><label for="z-fit">Fit</label><label for="z-full">Actual size</label></span>
+  <span class="note">Black is identical. Any color is a changed pixel.</span>
+</div>
+<div class="stage">
+  <div class="frame">
+    <img src="data:image/webp;base64,$before" alt="$before_label">
+    <img class="after" src="data:image/webp;base64,$after" alt="$after_label">
+    <input class="range" type="range" min="0" max="100" step="0.1" value="50" aria-label="Move between before and after"
+      oninput="this.parentElement.style.setProperty('--split', this.value + '%'); this.parentElement.style.setProperty('--mix', this.value / 100)">
+    <div class="handle"></div>
+    <span class="tag b">$before_label</span>
+    <span class="tag a">$after_label</span>
+  </div>
+</div>
+</body>
+</html>

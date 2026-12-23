@@ -1,7 +1,7 @@
 {
   "name": "sheriff",
   "description": "Opinionated skills plus agents and hooks.",
-  "version": "0.59.5",
+  "version": "0.60.0",
   "author": {
     "name": "Sherif Abdel-Naby",
     "email": "sherifabdlnaby@gmail.com"
