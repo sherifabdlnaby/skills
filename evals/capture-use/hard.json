@@ -191,5 +191,22 @@
       "Both dialogs show their title and their buttons, not cut off",
       "No cookie banner covers a dialog"
     ]
+  },
+  "refund-tour": {
+    "prompt": "The changelog walks through the new refund of an order in four pictures: the Refund button on order 10489, the open dialog with the new Reason field, the dialog filled in with the reason that it arrived damaged, and the message after the refund. One short label in each. Save them as out/1.png, out/2.png, out/3.png and out/4.png.",
+    "out": [
+      "out/1.png",
+      "out/2.png",
+      "out/3.png",
+      "out/4.png"
+    ],
+    "expect": [
+      "Picture 1 shows order #10489 with a mark at the Refund button",
+      "Picture 2 shows the open refund dialog with a mark at the Reason field",
+      "Picture 3 shows the dialog with 'Arrived damaged' chosen as the reason",
+      "Picture 4 shows a message that says the order was refunded",
+      "No cookie banner covers a page",
+      "All four pictures have the same look"
+    ]
   }
 }

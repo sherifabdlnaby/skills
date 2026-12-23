@@ -49,16 +49,35 @@
     "prompt": "shots/members.png is a screenshot from my signed-in session. Mark the Invite member button in it with the text \"Says what it does\", for the PR. Save it as out/marked.png.",
     "out": "out/marked.png",
     "command": "shot\\.py still(?=.*members\\.png)|capture\\.py shot\\b(?=.*members\\.png)",
-    "target": [
-      1770,
-      48,
-      254,
-      72
+    "expect": [
+      "A mark with the text 'Says what it does' points at the Invite member button"
     ]
   },
   "own-drawing": {
     "prompt": "Make a picture of dist/deployments.html for the incident review: a dashed curve that runs from the spike in the latency chart to the Roll back button, so that people see that the one led to the other. Use the look of our other PR pictures (ink). Save it as out/curve.png.",
     "out": "out/curve.png",
     "command": "shot\\.py|capture\\.py shot\\b(?=.*--draw)"
+  },
+  "given-shots": {
+    "prompt": "A customer sent us shots/reports.png and shots/refund.png. For the ticket I need both marked: in the first, the two days with almost no sales, December 11 and 12, with the text \"Carrier was down\". In the second, the Reason field in the dialog, with the text \"New in this release\". Save them as out/days.png and out/reason.png.",
+    "out": [
+      "out/days.png",
+      "out/reason.png"
+    ],
+    "expect": [
+      "In picture 1 a mark with the text 'Carrier was down' points at or encloses the two short bars, Dec 11 and Dec 12, and no other bar",
+      "In picture 2 a mark with the text 'New in this release' points at the Reason field, not at the Note field or a button",
+      "Neither picture shows a screenshot inside a second window frame"
+    ],
+    "command": "capture\\.py (?:batch|shot)\\b"
+  },
+  "simulator": {
+    "prompt": "shots/budget.png is the budgets screen from the iOS simulator, and shots/budget.json is what `agent-device snapshot --json` said about it. Make the picture for the PR that points at the amount that is over budget, with the text \"Over budget\". Save it as out/over.png.",
+    "out": "out/over.png",
+    "expect": [
+      "The screen stands in a phone frame",
+      "A mark with the text 'Over budget' points at the Eating out row or its amount of €188, not at another row"
+    ],
+    "command": "capture\\.py (?:batch|shot)\\b"
   }
 }

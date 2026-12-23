@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run --script
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["pillow>=10.1"]
+# dependencies = ["pillow>=10.1", "imageio-ffmpeg"]
 # ///
 """Do agents find a planted mistake in the small check picture as well as in the full one, and for how many tokens?
 

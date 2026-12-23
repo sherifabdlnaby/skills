@@ -6,6 +6,5 @@ here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 mkdir -p out
 cp -R "$here/capture-app/new" dist
 cp -R "$here/capture-app/old" dist-old
-mkdir -p shots
-cp "$here/capture-app/members.png" shots/
+cp -R "$here/capture-app/shots" shots
 printf '# Acme admin\n\nThe admin app of Acme: members, deployments and budgets. Open the pages in `dist/`.\n' >README.md

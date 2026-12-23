@@ -33,6 +33,14 @@ def commands(shell: str) -> list[list[str]]:
     for name, value in re.findall(r"""(?:^|[;&\s])(\w+)=["']?(/[^"';\s]+)""", shell):
         shell = re.sub(rf"\$(?:{name}\b|\{{{name}\}})", lambda _, v=value: v, shell)
     pieces = re.findall(r"capture\.py[\"']? +([^\n]*)", shell)
+    for given, lines in re.findall(
+        r"capture\.py[\"']? +batch ([^\n]*)<<[^\n]*\n(.*?)\n[A-Z]+(?=\n|$)", shell, re.S
+    ):
+        shared = " ".join(re.findall(r"--(?:style|sheet) \S+", given))
+        pieces += [
+            line if "--bare" in line else f"{line} {shared}"
+            for line in lines.splitlines()
+        ]
     calls = [shlex_split(before_the_end(p)) for p in pieces if "$" not in p]
     return [words for words in calls if words and words[0] in MAKES]
 

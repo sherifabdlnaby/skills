@@ -55,6 +55,7 @@ A skill is a folder with a `SKILL.md` that the `skills` list of a plugin manifes
 - **After a change to the `capture` script**, run `evals/capture-use/replay.py` first. It repeats the commands that agents wrote in earlier runs, on the screenshots that they took, without a model and
   without a browser, and names each one that worked before and fails now. It needs earlier runs on your machine.
 - **`evals/capture-use/look.py`** plants mistakes in pictures, and checks that agents find them in the small `look` picture as in the full one.
+- **`evals/capture-use/locate.py`** checks that agents read the place of a thing as well from the small `look` picture as from the screenshot itself.
 
 ## Vendored skills
 

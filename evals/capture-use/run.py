@@ -13,6 +13,7 @@ import argparse
 import datetime
 import hashlib
 import json
+import math
 import os
 import re
 import shutil
@@ -69,13 +70,14 @@ PICTURE = (".png", ".webp", ".jpg", ".jpeg", ".gif")
 
 
 def image_tokens(path: Path) -> int:
+    """One token for each 28x28 pixels, up to the limit of the current models."""
     try:
         with Image.open(path) as image:
             width, height = image.size
     except OSError:
         return 0
-    shrink = min(1, 1568 / max(width, height), (1_150_000 / (width * height)) ** 0.5)
-    return round(width * shrink * height * shrink / 750)
+    shrink = min(1, 2576 / max(width, height), (4784 * 784 / (width * height)) ** 0.5)
+    return math.ceil(width * shrink / 28) * math.ceil(height * shrink / 28)
 
 
 def claude(prompt: str, model: str, plugin: Path | None, limit: int) -> list[str]:
@@ -100,15 +102,6 @@ def expanded(command: str) -> str:
     for name, value in re.findall(r"""(?:^|[;&\s])(\w+)=["']?([^"';\s]+)""", command):
         command = re.sub(rf"\$(?:{name}\b|\{{{name}\}})", lambda _: value, command)
     return command
-
-
-def on_target(commands: list[str], target: list[float]) -> bool:
-    found = [m for c in commands for m in re.findall(r"(\d+),(\d+),(\d+),(\d+):", c)]
-    if not found:
-        return False
-    x, y, w, h = map(float, found[-1])
-    left, top, wide, tall = target
-    return left < x + w / 2 < left + wide and top < y + h / 2 < top + tall
 
 
 def claude_calls(lines: list[dict]) -> tuple[list[dict], int, float | None]:
@@ -362,7 +355,6 @@ def score(
         else None,
         "loaded": (loaded := any(re.search(OWN_SKILL, text) for text in texts)),
         "right_load": loaded is case.get("loads", True),
-        "on_target": on_target(flat, case["target"]) if "target" in case else None,
         "right_command": any(re.search(case["command"], c) for c in flat)
         if "command" in case
         else None,
@@ -392,7 +384,7 @@ def table(rows: list[dict]) -> None:
     for row in rows:
         groups.setdefault((row["model"], row["arm"], row["case"]), []).append(row)
     print(
-        f"{'model':26} {'arm':8} {'case':15} made load cmd  spot style facts     s tool turns calls own fail pics ptok draw  $"
+        f"{'model':26} {'arm':8} {'case':15} made load cmd  style facts     s tool turns calls own fail pics ptok draw  $"
     )
     for (model, arm, case), runs in sorted(groups.items()):
 
@@ -406,7 +398,7 @@ def table(rows: list[dict]) -> None:
         facts = [f["holds"] for r in runs for f in r.get("facts") or []]
         judged_ = f"{sum(facts)}/{len(facts)}" if facts else "-"
         print(
-            f"{model:26} {arm:8} {case:15} {share('made'):4} {share('right_load'):4} {share('right_command'):4} {share('on_target'):4} {share('right_style'):5}"
+            f"{model:26} {arm:8} {case:15} {share('made'):4} {share('right_load'):4} {share('right_command'):4} {share('right_style'):5}"
             f" {judged_:7} {middle('seconds'):3.0f} {middle('tool_seconds'):4.0f} {middle('turns'):5.0f} {middle('calls'):5.0f} {middle('own_calls'):3.0f} {middle('failed'):4.0f} {middle('pictures_read'):4.0f} {middle('picture_tokens'):5.0f} {middle('drawing'):4.0f} {middle('cost'):5.2f}"
         )
 
