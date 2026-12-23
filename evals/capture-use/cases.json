@@ -110,5 +110,14 @@
       "A frame shows the list of settings, and a later frame shows the Battery page"
     ],
     "command": "capture\\.py clip\\b"
+  },
+  "iphone": {
+    "prompt": "shots/general.png is a screenshot from the iPhone simulator, and shots/general.json is what `agent-device snapshot --json` said about that screen. Make the picture for the support page that points at Language & Region, with the text \"Change it here\". Save it as out/language.png.",
+    "out": "out/language.png",
+    "expect": [
+      "The screen stands in a phone frame",
+      "A mark with the text 'Change it here' points at the Language & Region row, not at the row above or below"
+    ],
+    "command": "capture\\.py (?:batch|shot)\\b"
   }
 }
