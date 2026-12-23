@@ -19,7 +19,7 @@ Use it for pull requests, bug reports, docs and changelogs.
 > - **Frames:** a browser window or a phone around the screenshot.
 > - **Any screenshot:** from a browser, a simulator or a desktop app, or one that you already have.
 > - **Pointing by name:** when a browser or a simulator lists what is on the screen, the agent asks for "Save" and the script finds it.
-> - **Batches:** many pictures in one command, all with the same look.
+> - **Batches:** many pictures in one command, and one small image to check them all.
 > - **Small check picture:** the agent checks its work on one small image, for a few hundred tokens a picture.
 > - **Private data:** it covers the parts you name.
 > - **Custom shapes:** the agent can add its own SVG shapes in the same style.

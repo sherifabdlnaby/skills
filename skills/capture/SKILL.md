@@ -115,7 +115,7 @@ shot $D/3.png -o out/3.png --bare
 END
 ```
 
-- **`--style` and `--sheet` of the batch** count for each line that has none of its own. The first picture sets the backdrop of all.
+- **`--style` and `--sheet` of the batch** count for each line that has none of its own.
 - **A line that fails does not stop the others.** Run only that one again.
 - **Make the picture that carries the point first.** Extra screens are `--bare`.
 

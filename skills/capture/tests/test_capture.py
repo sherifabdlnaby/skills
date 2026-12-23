@@ -920,19 +920,6 @@ class Batch(Case):
         self.assertRegex(done.stdout, "line 1.*quot")
         self.assertIn("check: ok. 1 mark", done.stdout)
 
-    def test_the_pictures_of_a_batch_share_one_backdrop(self) -> None:
-        self.shot("blue.png", [node("p", (100, 100, 800, 300), "", color=BLUE)])
-        self.shot("red.png", [node("p", (100, 100, 800, 300), "", color=RED)])
-
-        def grounds(*batches: str) -> set[tuple]:
-            for lines in batches:
-                self.batch("--style", "ink", lines=lines)
-            return {Image.open(self.dir / f"{n}.png").getpixel((4, 4)) for n in "12"}
-
-        one, other = "shot blue.png -o 1.png", "shot red.png -o 2.png"
-        self.assertEqual(len(grounds(one, other)), 2)
-        self.assertEqual(len(grounds(f"{one}\n{other}")), 1)
-
     def test_a_sheet_is_only_for_the_pictures_that_need_it(self) -> None:
         self.shot("named.png", team())
         plain = self.image("plain.png", {}, size=(2080, 1280))
