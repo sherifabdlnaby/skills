@@ -122,16 +122,24 @@ def _face(family: str, weight: int, size: int) -> ImageFont.FreeTypeFont:
 
 
 @lru_cache(maxsize=2048)
-def _has(face_key: tuple, char: str) -> bool:
-    face = _face(*face_key)
-    blank = face.getmask("\uffff")
-    mask = face.getmask(char)
+def _shows(face: ImageFont.FreeTypeFont, char: str) -> bool:
+    blank, mask = face.getmask("\uffff"), face.getmask(char)
     return (mask.size, bytes(mask)) != (blank.size, bytes(blank))
 
 
 @lru_cache(maxsize=16)
 def _other(size: int) -> list[ImageFont.FreeTypeFont]:
     return [ImageFont.truetype(p, size) for p in OTHER_SCRIPTS if Path(p).is_file()]
+
+
+def undrawable(text: str) -> str:
+    """The characters that no font here has, such as emoji. A picture leaves them out."""
+    faces = [_face("sans", 580, 40), *_other(40)]
+    return "".join(
+        c
+        for c in text
+        if c != ARROW and not c.isspace() and not any(_shows(f, c) for f in faces)
+    )
 
 
 ARROW = "\u2192"
@@ -150,10 +158,13 @@ class Type:
         for char in text:
             if char == ARROW:
                 face = None
-            elif char.isspace() or _has(key, char):
+            elif char.isspace():
                 face = _face(*key)
             else:
-                face = next(iter(_other(fine)), _face(*key))
+                faces = [_face(*key), *_other(fine)]
+                face = next((f for f in faces if _shows(f, char)), None)
+                if face is None:
+                    continue
             if found and found[-1][1] is face and face is not None:
                 found[-1][0] += char
             else:

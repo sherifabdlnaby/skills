@@ -24,7 +24,7 @@ from PIL import Image, ImageChops
 import changes
 import look
 import video
-from draw import Box, circle, flattened
+from draw import Box, circle, flattened, undrawable
 from output import Fail, kb, staging, warn
 from page import Page, open_page
 from stage import (
@@ -111,6 +111,12 @@ def report(
     print(f"look: {look.look([out], to=to)}")
 
 
+def leave_out(texts: list[str | None]) -> None:
+    lost = "".join(undrawable(text) for text in texts if text)
+    if lost:
+        warn(f"the picture leaves out {lost}: no font here has it. Use words.")
+
+
 def tell(notes: list[str]) -> None:
     for text in dict.fromkeys(notes):
         print(f"note: {text}")
@@ -135,6 +141,7 @@ def read_marks(page: Page, args: argparse.Namespace) -> list[Mark]:
                     f"--{name} '{spec}' has no text. Write it as REGION:TEXT, in four words or less."
                 )
             marks.append(Mark(kind, region, text))
+    leave_out([m.text for m in marks])
     return marks
 
 
@@ -206,6 +213,7 @@ def shot(args: argparse.Namespace) -> None:
     since = time.perf_counter()
     must_look(args)
     picture_out(args)
+    leave_out([args.title, args.subtitle])
     page = open_page(args.source, args.scale, args.address)
     phone = args.phone or (bool(page.finder) and page.size[0] <= 500)
     if phone and (args.title or args.subtitle):

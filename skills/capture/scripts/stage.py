@@ -443,7 +443,10 @@ class Stage:
     def page(self, plan: Plan, look: Look) -> Made:
         W, page, marks = WIDTH, plan.page, plan.marks
         side = BARE if plan.bare else PAD
-        head = (78 if plan.subtitle else 50) if plan.title else 0
+        heading = Type(32, 650, spacing=-0.01)
+        more = heading.lines(plan.title, W - 2 * side)[1:] if plan.title else []
+        lower = len(more) * heading.size * 1.3
+        head = (78 if plan.subtitle else 50) + lower if plan.title else 0
         view, shown = self.view(
             page, side, (6 if plan.bare else PAD) + head, W - 2 * side,
             bar=bool(page.address), edge=GRAY_EDGE if plan.bare else EDGE,
@@ -461,14 +464,14 @@ class Stage:
                 PAD - 8,
                 wide,
                 plan.title,
-                Type(32, 650, spacing=-0.01),
+                heading,
                 ink,
                 "center",
             )
             if plan.subtitle:
                 parts += words(
                     side,
-                    PAD + 38,
+                    PAD + 38 + lower,
                     wide,
                     plan.subtitle,
                     Type(18, 450, spacing=-0.01),

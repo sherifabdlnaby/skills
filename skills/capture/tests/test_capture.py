@@ -405,6 +405,25 @@ class Shot(Case):
         )  # fmt: skip
         self.assertEqual(one.tobytes(), other.tobytes())
 
+    def test_a_long_title_moves_the_page_down(self) -> None:
+        source = self.shot("a.png", team())
+        short, _ = self.made("shot", source, "--style", "ink", "--title", "Short")
+        long, _ = self.made(
+            "shot", source, "--style", "ink", "--title", "A long title " * 9
+        )
+        self.assertGreater(long.height, short.height + 60)
+
+    def test_an_emoji_is_left_out_with_a_warning(self) -> None:
+        source = self.shot("a.png", team())
+        plain, _ = self.made(
+            "shot", source, "--style", "ink", "--point", "#save:Now saves"
+        )
+        image, said = self.made(
+            "shot", source, "--style", "ink", "--point", "#save:Now\U0001f389 saves"
+        )
+        self.assertIn("leaves out \U0001f389", said)
+        self.assertEqual(image.tobytes(), plain.tobytes())
+
     def test_own_drawing_lands_on_the_region_it_names(self) -> None:
         source = self.shot("a.png", team())
         drawing = self.write(
