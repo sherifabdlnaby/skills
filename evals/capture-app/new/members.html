@@ -1,0 +1,32 @@
+<!doctype html><meta charset=utf-8><title>Members · Acme</title><style>*{box-sizing:border-box;margin:0}body{font:14px/1.45 system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden;height:100vh}button,input{font:inherit}table{border-collapse:collapse;width:100%}
+body{color:#18181b;background:#fafaf9;display:grid;grid-template-columns:196px 1fr}
+nav{background:#fff;border-right:1px solid #e7e5e4;padding:18px 12px}nav b{display:flex;gap:8px;align-items:center;padding:0 8px 12px;font-size:15px}nav i{width:22px;height:22px;border-radius:6px;background:#0f766e;color:#fff;font:700 13px/22px system-ui;text-align:center}
+nav a{display:flex;padding:7px 10px;border-radius:7px;color:#57534e;margin-top:2px;font-weight:500}nav a.on{background:#f5f5f4;color:#18181b;font-weight:600}nav a span{margin-left:auto;background:#ccfbf1;color:#115e59;border-radius:9px;padding:0 8px;font-size:12px;line-height:20px}
+main{padding:24px 28px}header{display:flex;align-items:center;gap:10px;margin-bottom:16px}h1{font-size:21px;letter-spacing:-.02em;margin-right:8px}header .p{margin-left:auto}
+input{height:36px;border:1px solid #d6d3d1;border-radius:8px;padding:0 12px;width:176px;background:#fff}.p{background:#0f766e;color:#fff;border:0;border-radius:8px;height:36px;padding:0 15px;font-weight:600}
+.card{background:#fff;border:1px solid #e7e5e4;border-radius:12px;overflow:hidden}td,th{text-align:left;padding:10px 16px;border-bottom:1px solid #f5f5f4}tr:last-child td{border:0}th{font-size:12px;color:#78716c;font-weight:500}
+td b{font-weight:600;display:block}small{color:#78716c;font-size:12.5px}.u{display:flex;gap:11px;align-items:center}.av{width:30px;height:30px;border-radius:50%;color:#fff;font:600 12px/30px system-ui;text-align:center}
+.n{text-align:right;font-variant-numeric:tabular-nums}.chip{padding:3px 9px;border-radius:99px;font-size:12px;font-weight:600}
+.Active{background:#dcfce7;color:#166534}.Invited{background:#dbeafe;color:#1e40af}.Suspended{background:#fee2e2;color:#991b1b}
+.g{border:1px solid #e7e5e4;background:#fff;border-radius:7px;height:28px;padding:0 9px;font-size:13px;color:#44403c}.r{text-align:right}
+.seat{margin-top:14px;padding:14px 16px;display:flex;gap:18px;align-items:center;font-weight:500}.bar{height:8px;border-radius:9px;background:#e7e5e4;flex:1}.bar i{display:block;height:8px;border-radius:9px;background:#0f766e;width:60%}
+.veil{position:fixed;inset:0;background:#1c191780;display:grid;place-items:center}.dlg{background:#fff;border-radius:14px;padding:22px;width:380px;box-shadow:0 24px 60px #0005}.dlg h2{font-size:17px;margin-bottom:12px}.dlg label{display:block;font-weight:500;margin-bottom:6px}.dlg input{width:100%;height:40px;outline:2px solid #0f766e;outline-offset:1px}.dlg div{display:flex;gap:8px;justify-content:end;margin-top:16px}.dlg .g{height:36px;padding:0 14px}
+.new{background:#f0fdfa}.toast{position:fixed;right:24px;bottom:22px;background:#1c1917;color:#fff;border-radius:10px;padding:12px 16px;font-weight:500;box-shadow:0 10px 30px #0004}[hidden]{display:none!important}</style><nav><b><i>A</i>Acme</b><a>Overview</a><a class=on>Members<span id=count>6</span></a><a>Billing</a><a>Audit log</a><a>Settings</a></nav>
+<main><header><h1>Members</h1><input id=search placeholder="Search members"><button class=p id=invite>Invite member</button></header>
+<div class=card id=table><table><tr><th>Name<th>Role<th>Status<th class=n>Last seen<th></tr><tr ><td><div class=u><span class=av style="background:#f59e0b">A</span><span><b>Ada Park</b><small>ada@acme.test</small></span></div><td>Owner<td><span class="chip Active">Active</span><td class=n>2 min ago<td class=r><button class=g>•••</button></tr><tr ><td><div class=u><span class=av style="background:#0ea5e9">B</span><span><b>Ben Ortiz</b><small>ben@acme.test</small></span></div><td>Admin<td><span class="chip Active">Active</span><td class=n>1 h ago<td class=r><button class=g>•••</button></tr><tr ><td><div class=u><span class=av style="background:#ec4899">C</span><span><b>Chloe Wu</b><small>chloe@acme.test</small></span></div><td>Member<td><span class="chip Invited">Invited</span><td class=n>never<td class=r><button class=g>•••</button></tr><tr ><td><div class=u><span class=av style="background:#10b981">D</span><span><b>Dev Rao</b><small>dev@acme.test</small></span></div><td>Member<td><span class="chip Active">Active</span><td class=n>3 d ago<td class=r><button class=g>•••</button></tr><tr ><td><div class=u><span class=av style="background:#8b5cf6">E</span><span><b>Ella Kim</b><small>ella@acme.test</small></span></div><td>Viewer<td><span class="chip Suspended">Suspended</span><td class=n>21 d ago<td class=r><button class=g>•••</button></tr><tr ><td><div class=u><span class=av style="background:#ef4444">F</span><span><b>Finn Moss</b><small>finn@acme.test</small></span></div><td>Member<td><span class="chip Active">Active</span><td class=n>5 h ago<td class=r><button class=g>•••</button></tr></table></div>
+<div class="card seat" id=seats><span>Seats</span><span class=bar><i></i></span><span id=seattext>6 of 10 used</span></div></main>
+<div class=veil><div class=dlg id=dlg><h2>Invite a member</h2><label>Work email</label><input id=mail value=""><div><button class=g>Cancel</button><button class=p id=send>Send invite</button></div></div></div>
+<div class=toast id=toast>Invite sent to gus@acme.test</div>
+<script>
+const $ = id => document.getElementById(id), veil = document.querySelector('.veil'), say = document.querySelector('.toast')
+veil.hidden = say.hidden = true
+$('invite').onclick = () => { veil.hidden = false; $('mail').focus() }
+veil.querySelector('.g').onclick = () => { veil.hidden = true }
+$('send').onclick = () => {
+  const mail = $('mail').value, row = document.querySelector('table').rows[3].cloneNode(true)
+  row.querySelector('b').textContent = mail.split('@')[0]; row.querySelector('small').textContent = mail
+  row.querySelector('.av').textContent = mail[0].toUpperCase(); row.className = 'new'
+  document.querySelector('table').rows[2].after(row); $('count').textContent = 7
+  veil.hidden = true; say.hidden = false; say.textContent = 'Invite sent to ' + mail
+}
+</script>

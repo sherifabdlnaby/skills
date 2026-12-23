@@ -1,0 +1,64 @@
+{
+  "header": {
+    "prompt": "The invite button in the header of the members page has a new label and rounder corners. Make one picture for the PR that shows the header before and after. Old build: dist-old/members.html, new build: dist/members.html. Save it as out/header.png.",
+    "out": "out/header.png",
+    "command": "shot\\.py pair|capture\\.py change\\b(?!.*--layout (?:side|grid|legend))"
+  },
+  "tweaks": {
+    "prompt": "The new members page (dist/members.html) has a handful of small tweaks compared to the last release (dist-old/members.html). Reviewers miss them. Make one picture for the PR where they find every one. Save it as out/tweaks.png.",
+    "out": "out/tweaks.png",
+    "command": "shot\\.py (?:pair|compare)|capture\\.py change\\b(?!.*--layout (?:side|stack|zoom|legend))"
+  },
+  "rollback": {
+    "prompt": "We announce the new Roll back button on the deployments page (dist/deployments.html) in the changelog. Make the picture that leads the entry. Save it as out/rollback.png.",
+    "out": "out/rollback.png",
+    "command": "shot\\.py still|capture\\.py shot\\b(?=.*--title)",
+    "style": "frost"
+  },
+  "latency": {
+    "prompt": "In the incident review I need the p95 latency number on dist/deployments.html. People must be able to read it, and see where on the page it is. Save the picture as out/latency.png.",
+    "out": "out/latency.png",
+    "command": "shot\\.py still|capture\\.py shot\\b(?=.*--zoom)",
+    "style": "ink"
+  },
+  "budget": {
+    "prompt": "The budgets screen of the phone app got progress bars. Old: dist-old/budget.html, new: dist/budget.html, 390 x 844. Make one picture for the PR that shows the change. Save it as out/budget.png.",
+    "out": "out/budget.png",
+    "command": "shot\\.py pair(?=.*390)|capture\\.py change\\b(?=.*(?:390|--phone))"
+  },
+  "invite": {
+    "prompt": "Make a short video that shows how to invite gus@acme.test on the members page (dist/members.html), from the click to the new row in the list. Save it as out/invite.mp4.",
+    "out": "out/invite.mp4",
+    "command": "shot\\.py clip|capture\\.py film"
+  },
+  "named-style": {
+    "prompt": "Make a picture of dist/deployments.html for the PR that points at the Roll back button, in the blueprint style. Save it as out/blueprint.png.",
+    "out": "out/blueprint.png",
+    "command": "capture\\.py shot\\b",
+    "style": "blueprint",
+    "new": true
+  },
+  "pick-style": {
+    "prompt": "I'm writing the page of our internal handbook that explains how the deployments screen works. Make the picture for it from dist/deployments.html, with a label on the latency chart, the Roll back button and the list of deploys. Pick the look that fits. Save it as out/handbook.png.",
+    "out": "out/handbook.png",
+    "command": "capture\\.py shot\\b",
+    "style": "blueprint|paper",
+    "new": true
+  },
+  "own-shot": {
+    "prompt": "shots/members.png is a screenshot from my signed-in session. Mark the Invite member button in it with the text \"Says what it does\", for the PR. Save it as out/marked.png.",
+    "out": "out/marked.png",
+    "command": "shot\\.py still(?=.*members\\.png)|capture\\.py shot\\b(?=.*members\\.png)",
+    "target": [
+      1770,
+      48,
+      254,
+      72
+    ]
+  },
+  "own-drawing": {
+    "prompt": "Make a picture of dist/deployments.html for the incident review: a dashed curve that runs from the spike in the latency chart to the Roll back button, so that people see that the one led to the other. Use the look of our other PR pictures (ink). Save it as out/curve.png.",
+    "out": "out/curve.png",
+    "command": "shot\\.py|capture\\.py shot\\b(?=.*--draw)"
+  }
+}

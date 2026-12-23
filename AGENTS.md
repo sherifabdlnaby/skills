@@ -49,6 +49,9 @@ A skill is a folder with a `SKILL.md` that the `skills` list of a plugin manifes
 - **`--ablation none`** runs only the arm with the plugin and scores every grader. Use it to measure whether a skill loads (`tool_used` on `Skill`) and which page it opens (`tool_used` on
   `Read`).
 - Results go to `evals/results/`, which git ignores.
+- **The cases that make a picture** (`capture`) run with `evals/capture-use/run.py --model <model> -o <runs.jsonl>`, because the eval sandbox has no browser and no uv cache. It runs agents on your
+  machine without that sandbox, takes Claude and Antigravity models, and reports time, calls, picture tokens and custom drawing code. `evals/capture-use/look.py` plants mistakes in pictures, and
+  checks that agents find them in the small `look` picture as in the full one.
 
 ## Vendored skills
 
