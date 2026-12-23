@@ -91,5 +91,24 @@
       "The last frame shows the message that the order was refunded"
     ],
     "command": "capture\\.py clip\\b"
+  },
+  "android": {
+    "prompt": "shots/settings.png is a screenshot from the Android emulator, and shots/settings.json is what `agent-device snapshot --json` said about that screen. Make the picture for the support page that points at Battery, with the text \"Tap here\". Save it as out/battery.png.",
+    "out": "out/battery.png",
+    "expect": [
+      "The screen stands in a phone frame",
+      "A mark with the text 'Tap here' points at the Battery row, not at the row above or below"
+    ],
+    "command": "capture\\.py (?:batch|shot)\\b"
+  },
+  "android-recording": {
+    "prompt": "shots/battery.mp4 is a recording from the Android emulator. Make a short video for the support page from it: without the waits, with two steps below it that say what happens. Save it as out/battery.mp4.",
+    "out": "out/battery.mp4",
+    "expect": [
+      "The recording stands in a phone frame on a backdrop",
+      "Two steps stand below the phone",
+      "A frame shows the list of settings, and a later frame shows the Battery page"
+    ],
+    "command": "capture\\.py clip\\b"
   }
 }
