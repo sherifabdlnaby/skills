@@ -1,6 +1,12 @@
 # Someone else's PR
 
+**Versions.** Checked against gh 2.105.0 on 2026-11-28. On a miss, read `--help`.
+
 ## Gather
+
+**Quick review:** read `gh pr view <pr>` and `gh pr diff <pr>`, and take the test results from the PR's CI. Check nothing out. Then go to [Report](#report).
+
+**Full review:**
 
 From the repo root, save the PR to files and check it out in a separate worktree, so the user's checkout stays as it is. Shell variables do not
 carry over between calls: print the folder and use its literal path after.
@@ -12,7 +18,7 @@ d=$(mktemp -d) && echo "$d" &&
   gh pr checkout <pr> --detach --worktree "$d/wt"
 ```
 
-Start the correctness subagent on `pr.diff` now (when the user asked for the review), then:
+Start the second reader on `pr.diff` now, then:
 
 1. **Trace** until each file has a what and a why-here. A file you cannot place is a finding.
 2. **Run it when cheap**: the tests for the changed area, and the changed path itself when the repo makes it one command. Say what you skipped (setup, secrets, a device).
@@ -22,7 +28,7 @@ Start the correctness subagent on `pr.diff` now (when the user asked for the rev
 
 ## Report
 
-[`report.md`](report.md#someone-elses-pr): the verdict, what needs the user's hands, the description against the code, and the draft file.
+[`report.md`](report.md#someone-elses-pr): the verdict, what blocks, what needs the user, and the draft file.
 
 ## Post
 

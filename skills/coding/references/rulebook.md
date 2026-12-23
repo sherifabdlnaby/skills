@@ -1,22 +1,21 @@
 # Rulebook
 
-Extended reference for review and cleanup skills (**no-comments**, **no-docs**, **no-tests**, **review**); normal coding uses [`SKILL.md`](../SKILL.md) alone. It adds the full levels table,
+Extended reference for review and cleanup skills (**no-comments**, **no-docs**, **no-tests**, **review**); normal coding uses [`SKILL.md`](../SKILL.md) alone. It adds the levels table,
 test-checksum criteria, and checkable comment and doc rules to [`SKILL.md#how-rules-work`](../SKILL.md#how-rules-work). Never write a rule ID in code, comments, commits, docs, anything posted to
-GitHub, or ordinary chat replies (not even in parentheses like `(M2)`): state what the rule asks in plain words; only a structured **review** skill report rendered in chat may append `(<ID>)`
-after the plain-word explanation. A retired ID is never reused.
+GitHub, or ordinary chat replies (not even in parentheses like `(M2)`): state what the rule asks in plain words, also in a **review** report. A retired ID is never reused.
 
 ## Levels
 
 **How firm a rule is** follows what a breach costs after merge. A breach kept on purpose is a **skip**, and an agent never approves its own. **Slop** is comments, docs, tests, or code that break
 these rules.
 
-| Level       | Rules                                                                                                                        | A skip needs                                                               | **review** `loose`       | `balanced`                        | `strict`                   |
-| ----------- | ---------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- | ------------------------ | --------------------------------- | -------------------------- |
-| **Firm**    | `M1`-`M5`, `M17`, `M9`, `V3`, `H1`, `T1`, `T3`, `C0`, and any one-way door (stored data, a released API, flag, key or event) | the owner's or a human reviewer's explicit OK                              | raised; blocks           | raised; blocks                    | raised; blocks             |
-| **Default** | Design, Tests, `V1`, `V6`, `H3`                                                                                              | the owner's OK, or a yolo run (**afk-yolo**, or "your call on everything") | raised; own code: fix it | raised; blocks in own code        | raised; blocks in own code |
-| **Loose**   | Readability, `V2`, `V5`, `H2`, `M16`, comments, docs, human-facing text                                                      | a stated cost                                                              | not raised               | raised when it costs every reader | raised; blocks in own code |
+| Level       | Rules                                                                                                                        | A skip needs                                                               |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| **Firm**    | `M1`-`M5`, `M17`, `M9`, `V3`, `H1`, `T1`, `T3`, `C0`, and any one-way door (stored data, a released API, flag, key or event) | the owner's or a human reviewer's explicit OK                              |
+| **Default** | `M6`-`M8`, `M10`-`M13`, Tests, `V1`, `V6`, `H3`                                                                              | the owner's OK, or a yolo run (**afk-yolo**, or "your call on everything") |
+| **Loose**   | `M14`, `M15`, `V2`, `V5`, `H2`, `M16`, comments, docs, human-facing text                                                     | a stated cost                                                              |
 
-On someone else's PR, a `C0` breach is raised at every level and never blocks.
+On someone else's PR, a `C0` breach never blocks.
 
 ## Test review detail
 
@@ -61,7 +60,8 @@ Module and API docs, `AGENTS.md`, developer guides. Skill files keep the **skill
 - `D8` **Plain words**: no `C13` words.
 - `D9` **Real names**: the real symbol, file, flag or command.
 - `D10` **Match the voice** the doc has; headings are in sentence case.
-- `D11` **Nothing that rots**: no hard-coded counts, versions or file lists.
+- `D11` **Nothing that rots**: no count of files or tests, no file list, no version that each release changes. Keep every number the reader acts on: a limit, a default, a timeout, the oldest version
+  that works.
 - `D12` **An emoji draws the eye** to the one or two things the reader must not miss. None when most lines would get one.
 - `D13` **Cut the tells**: a trailing "-ing" phrase that adds no fact, "not just X, but Y", "from X to Y" when X and Y are not two ends of one scale, a forced triad, a vague attribution
   ("experts say"), filler ("in order to"), more than one hedge in a sentence, a generic closing line, a chatbot phrase, a praise opener.

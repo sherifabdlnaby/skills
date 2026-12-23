@@ -21,11 +21,11 @@ PUSH = re.compile(
 
 PR_MESSAGE = (
     "Reminder: a PR, a draft too, is human-review-ready. Load the coding and git skills if not loaded. "
-    "If coding rule H1 (no-comments, no-docs, then review, on the whole diff) did not run before this, run it now and push the fixes."
+    "If coding rule H1 (a quick review of the whole diff) did not run before this, run it now and push the fixes."
 )
 PUSH_MESSAGE = (
     "Reminder: load the coding and git skills if not loaded. If this push makes the work human-review-ready, "
-    "or adds a function, a file, or a command to a PR (a review round too), run coding rule H1 (no-comments, no-docs, then review). "
+    "or adds a function, a file, or a command to a PR (a review round too), run coding rule H1 (a quick review of the whole diff). "
     "A one-line nit or a rebase does not."
 )
 

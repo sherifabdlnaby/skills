@@ -4,7 +4,7 @@ description: Apply the coding skill's comment rules to a diff.
 license: MIT
 metadata:
   author: sherifabdlnaby
-  version: "0.3.1"
+  version: "0.3.2"
 ---
 
 # no-comments
@@ -15,7 +15,7 @@ Scope: the files or diff you were given, else the current diff against the base 
 
 When the caller asks for a report only (e.g. a non-author): make no edits. Tell comment-sicko to report and not edit, and return each deletion and reshape as a finding.
 
-1. Do the pass yourself: every comment off the keep list is deleted. Only when the caller asks for it (the **review** skill does, at `strict`, when the user asked for the review), run the
+1. Do the pass yourself: every comment off the keep list is deleted. Only when the caller asks for it (the **review** skill does, in a full review of own work), run the
    `comment-sicko` subagent on the scope instead, on the Sonnet model (a plugin may prefix its name, e.g. `sheriff:comment-sicko`); without it, do the pass yourself.
 2. When comment-sicko ran, audit its report and diff. Revert any edit to code (not comments) or to files outside the scope. Restore a deleted comment only when a keep item clearly applies
    (comment-sicko's list is narrower than coding's); when in doubt, it stays deleted. On a bad report, revert it and rerun once with the failure named. A second bad report: stop and report it open.
