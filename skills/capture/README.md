@@ -1,69 +1,70 @@
 # capture
 
-*Your agent shows its work in pictures people understand at a glance.*
+*Annotated screenshots and short clips, made by your agent.*
 
 [All skills](../) | [SKILL.md](SKILL.md)
 
 <img src="../../assets/capture/ink.webp" alt="A members page in a browser frame on a soft green backdrop. Three numbered labels point at the invite button, the menu count and the seats text." />
 
-An agent changed a page, and you want to see it. A raw screenshot leaves you to find the change yourself. This skill teaches agents to annotate screenshots, with presets that are already designed: the
-styles, the labels and arrows, and a layout for each kind of picture. The agent picks one, says what to point at, and gets a finished picture like the one above.
+This skill teaches an agent to annotate screenshots of an app. It comes with presets for the style, the labels and the layout. The agent picks a preset, says what to point at, and runs one command.
+Use it for pull requests, bug reports, docs and changelogs.
 
-## What it is, and what it is not
+> [!NOTE]
+> **Features**
+>
+> - **Marks:** labels with arrows, braces, brackets, underlines and close-ups. The script looks for empty parts of the page to put them in, and warns when one covers text.
+> - **Before and after:** it finds what changed between two screenshots and marks each change. It can also make a web page with a slider.
+> - **Clips:** it turns the screenshots of a flow into a video with a moving pointer, clicks, typing, zoom and captions. It can also cut the pauses from a recording.
+> - **Styles:** `ink`, `paper`, `blueprint` and `frost`, for light and dark pages, or no backdrop at all.
+> - **Frames:** a browser window or a phone around the screenshot.
+> - **Any screenshot:** from a browser, a simulator or a desktop app, or one that you already have.
+> - **Pointing by name:** when a browser or a simulator lists what is on the screen, the agent asks for "Save" and the script finds it.
+> - **Batches:** many pictures in one command, all with the same look.
+> - **Small check picture:** the agent checks its work on one small image, for a few hundred tokens a picture.
+> - **Private data:** it covers the parts you name.
+> - **Custom shapes:** the agent can add its own SVG shapes in the same style.
 
-It is:
+## What it is not
 
-- **A set of presets for annotation:** four styles, and a layout for one page, a close-up, a before and after, a phone and a clip.
-- **A guide for the agent:** which preset fits what you want to show, and how to check the result for few tokens.
-- **One command:** screenshots in, finished pictures or a clip out.
+- **A screenshot tool.** Your agent takes the screenshot with its own browser or simulator, or you provide one.
+- **An image generator or a diagram tool.** It works on screenshots of real screens.
+- **A UI test.** It does not check whether the page is correct.
 
-It is not:
+## Examples
 
-- **A browser or a screenshot tool.** Your agent takes the screenshot with the tools it has, or you hand it one.
-- **An image generator, or a tool for diagrams and charts.** It works on screenshots of real screens.
-- **A test of your UI.** It shows a page to people, and does not judge it.
-- **A drawing program.** When no preset fits, the agent adds its own shapes on top, in the same look.
+### Before and after
 
-## What to ask for
-
-### "Show me what changed"
-
-It compares the old page with the new one and finds the changes itself. Many small ones get a number on the page, and a before and after below.
+Ask: "Show me what changed on the members page." When there are many small changes, each one gets a number on the page and a card below it.
 
 <img src="../../assets/capture/change.webp" alt="The members page with six numbered spots, and a card for each with its before and after." width="720" />
 
-### "Record how to invite someone"
+### A clip of a flow
 
-The agent clicks through the real app and takes a screenshot after each step. The skill turns them into a clip: the pointer moves, the view zooms in on each action, and the steps stand below.
+Ask: "Record how to invite someone." The agent goes through the steps in the app and takes a screenshot after each one. The script makes the clip from them.
 
 <img src="../../assets/capture/film.webp" alt="A clip: the pointer clicks Invite member, types an email address and sends it, and the new member appears in the table. The three steps fill in below." width="720" />
 
-### "Show the new refund in four pictures"
+### Several screens of one feature
 
-The agent walks through the feature, and marks all its screenshots in one go. They share one look.
+Ask: "Show the new refund in four pictures."
 
 <img src="../../assets/capture/tour.webp" alt="Four screens of a refund: the button, the open dialog, the reason, and the message at the end. Each has one label with an arrow." width="720" />
 
-### "Point out the latency number"
+### A close-up
 
-A small detail gets a close-up, on the page it comes from.
+Ask: "Point out the latency number." The close-up stays on the page it comes from, so readers see where the number is.
 
 <img src="../../assets/capture/zoom.webp" alt="A dark deployments page with an enlarged latency card and the label: Latency is up 61%." width="720" />
 
-### "Do the same on a phone"
+### A phone screen
 
-Two phones side by side, with the label next to them.
+Ask: "Show the budget screen before and after."
 
 <img src="../../assets/capture/phone.webp" alt="A budget app on two phones, before and after. A label points at the row that is over budget." width="720" />
 
-### "Here is my screenshot, mark the total"
+## Styles
 
-It works on any screenshot: one you hand over, or one from a browser, a simulator or a desktop app. A browser or a simulator also tells the skill what each thing is called, so the agent points at it
-by name. With several pictures, the agent looks at one small sheet of them all.
-
-## Pick a look
-
-Name one, or let the agent choose by where the picture goes.
+Name a style in your request, or let the agent choose one for the place where the picture goes.
 
 | `ink`: most changes, and bugs                                                                                     | `paper`: docs, and pages with many labels                                                                 |
 | ----------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
@@ -73,22 +74,15 @@ Name one, or let the agent choose by where the picture goes.
 
 For a plain screen, or many in a row, ask for `bare`: rounded corners and a shadow, with no backdrop.
 
-## What it stands for
+## Usage
 
-- **One picture, one point.** A label says what to see, in a few words.
-- **The page stays readable.** Labels and arrows go where the page is empty. The script measures the result and warns when a label hides text.
-- **A close-up keeps its page**, so you know where it is.
-- **It shows the real app, in the browser your agent already uses.** So it works on pages that need your sign-in. It waits for the data, leaves out the cookie banner, and can cover private data.
-- **The look is settled.** The agent chooses what to show, and the script does the drawing. Pictures from different agents match.
-- **It leaves nothing behind.** It reads the pictures it gets and writes only the files it is asked for.
-
-## Use it
-
-It loads itself when the agent is about to show someone a UI, for example in a pull request, a bug report or docs. You can also call it:
+The skill loads when the agent is about to show someone a UI. You can also call it:
 
 ```text
 /capture a before and after of the settings page, in blueprint
 ```
+
+The agent uses the browser it already has, so pages behind a sign-in work too. The script writes only the files it is asked for.
 
 ## Install
 
@@ -96,7 +90,10 @@ It loads itself when the agent is about to show someone a UI, for example in a p
 npx skills add sherifabdlnaby/skills --skill capture
 ```
 
-It needs [`uv`](https://docs.astral.sh/uv/). To take the screenshots itself, the agent needs a browser or simulator tool, such as Chrome DevTools MCP. The skill installs none. Clips use `ffmpeg`, and
-`uv` fetches it when you have none. It runs on macOS and Linux.
+You need:
 
-To put pictures on a pull request, it uses the [`git`](../git/README.md) skill and the vendored `gh-pr-artifact` skill. The [`sheriff` plugin](../../README.md#install) has all three.
+- [`uv`](https://docs.astral.sh/uv/), on macOS or Linux.
+- A browser or simulator tool, such as Chrome DevTools MCP, if the agent should take the screenshots itself.
+- `ffmpeg` for clips. If you don't have it, `uv` downloads it.
+
+To add pictures to a pull request, the agent uses the [`git`](../git/README.md) skill and the vendored `gh-pr-artifact` skill. The [`sheriff` plugin](../../README.md#install) includes all three.
