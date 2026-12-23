@@ -4,7 +4,7 @@ What each skill costs an agent's context window. The [project README](../README.
 
 <p>
   <img src="https://img.shields.io/badge/All%20SKILL.md-43%2C350%20tokens-2f80ed?style=flat-square" alt="All SKILL.md: 43,350 tokens" />
-  <img src="https://img.shields.io/badge/All%20Markdown-148%2C457%20tokens-2ea44f?style=flat-square" alt="All Markdown: 148,457 tokens" />
+  <img src="https://img.shields.io/badge/All%20Markdown-148%2C481%20tokens-2ea44f?style=flat-square" alt="All Markdown: 148,481 tokens" />
 </p>
 
 Token estimates use tiktoken's `o200k_base` encoding. `SKILL.md` is the entry prompt; the total adds every
@@ -30,7 +30,7 @@ than read, so they are left out.
 | [`review`](review/)                                         |  `2,209` |  `3,904` |
 | [`skill-fy`](skill-fy/)                                     |  `2,276` |  `5,108` |
 | [`stop-asking`](stop-asking/)                               |    `229` |    `229` |
-| [`ui`](ui/)                                                 |  `1,626` | `17,637` |
+| [`ui`](ui/)                                                 |  `1,626` | `17,661` |
 | [`variants/afk-careful`](variants/afk-careful/)             |     `97` |     `97` |
 | [`variants/afk-soon`](variants/afk-soon/)                   |    `222` |    `222` |
 | [`variants/afk-yolo`](variants/afk-yolo/)                   |    `110` |    `110` |
@@ -117,7 +117,7 @@ than read, so they are left out.
 | `ui`                         | [`references/keyboard.md`](ui/references/keyboard.md)                                              | `1,500` |
 | `ui`                         | [`references/motion.md`](ui/references/motion.md)                                                  | `1,760` |
 | `ui`                         | [`references/states.md`](ui/references/states.md)                                                  | `1,889` |
-| `ui`                         | [`references/visual.md`](ui/references/visual.md)                                                  | `1,933` |
+| `ui`                         | [`references/visual.md`](ui/references/visual.md)                                                  | `1,957` |
 | `ui`                         | [`references/widgets.md`](ui/references/widgets.md)                                                | `1,372` |
 | `variants/afk-careful`       | [`SKILL.md`](variants/afk-careful/SKILL.md)                                                        |    `97` |
 | `variants/afk-soon`          | [`SKILL.md`](variants/afk-soon/SKILL.md)                                                           |   `222` |

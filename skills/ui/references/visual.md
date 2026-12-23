@@ -43,7 +43,8 @@ These are the defaults that make a UI look generated. Rewrite the element instea
 - **A control sits next to the thing it changes**, and sibling controls share one height.
 - **The main content starts above the fold on a 14-inch laptop** (about 1512 by 860 CSS px of page).
 - **Selected looks different without moving anything**: never change the font weight on selection or hover. (why: bolder text is wider, so its neighbors shift.)
-- **A brand, dependency, or integration shows as its logo, not its name**, with the name as the accessible name and in a tooltip. No official logo at hand: write the name, never a drawn stand-in.
+- **A brand, dependency, or integration shows as its logo, not its name**, with the name as the accessible name and in a tooltip. Where there is no hover (`@media (hover: none)`), the name shows next
+  to the logo. No official logo at hand: write the name, never a drawn stand-in.
 - **Nested corners are concentric**: an inner radius is the outer radius minus the padding.
 - **DOM order, focus order, and visual order agree** at every breakpoint.
 
