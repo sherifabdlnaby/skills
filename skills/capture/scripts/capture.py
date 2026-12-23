@@ -939,6 +939,8 @@ def parser() -> argparse.ArgumentParser:
 
 
 def main() -> None:
+    for stream in (sys.stdin, sys.stdout, sys.stderr):
+        stream.reconfigure(encoding="utf-8")
     args = parser().parse_args()
     try:
         args.run(args)

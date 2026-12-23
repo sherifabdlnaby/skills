@@ -437,6 +437,15 @@ class Shot(Case):
         self.assertIn("leaves out \U0001f389", said)
         self.assertEqual(image.tobytes(), plain.tobytes())
 
+    def test_a_console_that_lacks_a_letter_does_not_stop_the_picture(self) -> None:
+        source, out = self.shot("a.png", team()), self.dir / "out.png"
+        done = subprocess.run(
+            [sys.executable, SCRIPT, "shot", source, "-o", out, "--style", "ink", "--title", "Done \U0001f389"],
+            capture_output=True, check=False, env={**os.environ, "PYTHONIOENCODING": "cp1252"},
+        )  # fmt: skip
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertIn("\U0001f389", done.stdout.decode())
+
     def test_own_drawing_lands_on_the_region_it_names(self) -> None:
         source = self.shot("a.png", team())
         drawing = self.write(
