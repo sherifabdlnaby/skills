@@ -207,5 +207,15 @@
       "Picture 4 shows a message that says the order was refunded",
       "No cookie banner covers a page"
     ]
+  },
+  "loading": {
+    "prompt": "The orders page now shows gray bars while the orders load, in place of an empty page. Reviewers want to see the real thing move. Make a short video for the PR that shows the page load, from the bars to the orders. Save it as out/loading.mp4.",
+    "out": "out/loading.mp4",
+    "expect": [
+      "A frame shows gray placeholder bars where the orders will stand",
+      "A later frame shows the table filled with orders",
+      "The page stands in a window frame on a backdrop",
+      "No cookie banner covers the table"
+    ]
   }
 }

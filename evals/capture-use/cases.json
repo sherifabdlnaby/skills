@@ -79,5 +79,17 @@
       "A mark with the text 'Over budget' points at the Eating out row or its amount of €188, not at another row"
     ],
     "command": "capture\\.py (?:batch|shot)\\b"
+  },
+  "given-recording": {
+    "prompt": "shots/refund.mp4 is our tester's recording of a refund, with long waits in it. Make a GIF for the README from it: without the waits, with three short steps below it that say what happens, and with an arrow at the Refund button in the beginning. Save it as out/refund.gif.",
+    "out": "out/refund.gif",
+    "expect": [
+      "The recording stands in a window frame on a backdrop",
+      "Three steps stand below the screen",
+      "In the beginning, a mark points at the Refund button at the top right of the order, before the dialog opens",
+      "A frame shows the open refund dialog",
+      "The last frame shows the message that the order was refunded"
+    ],
+    "command": "capture\\.py clip\\b"
   }
 }

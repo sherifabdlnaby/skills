@@ -53,7 +53,7 @@ def verdicts(
 ) -> list[dict]:
     if not all(path.is_file() for path in outputs):
         return [{"holds": False, "why": NO_FILE} for _ in expect]
-    if outputs[0].suffix == ".mp4":
+    if outputs[0].suffix in (".mp4", ".gif"):
         parts = [part(image, 900) for image in frames(outputs[0])]
         kind = "frames of a video, in order"
     else:
