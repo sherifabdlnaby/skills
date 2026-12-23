@@ -6,8 +6,8 @@
 
 <img src="../../assets/capture/ink.webp" alt="A members page in a browser frame on a soft green backdrop. Three numbered labels point at the invite button, the menu count and the seats text." />
 
-An agent changed a page, and you want to see it. A raw screenshot leaves you to find the change yourself. With this skill, the agent runs one command and gets a finished picture like the one above:
-framed, labeled, and checked.
+An agent changed a page, and you want to see it. A raw screenshot leaves you to find the change yourself. With this skill, the agent takes that screenshot in its own browser and turns it into a
+finished picture like the one above: framed, labeled, and checked.
 
 ## What to ask for
 
@@ -19,7 +19,7 @@ It compares the old page with the new one and finds the changes itself. Many sma
 
 ### "Record how to invite someone"
 
-It clicks and types in the real app, zooms in on each action, and shows the steps below.
+The agent clicks through the real app and takes a screenshot after each step. The skill turns them into a clip: the pointer moves, the view zooms in on each action, and the steps stand below.
 
 <img src="../../assets/capture/film.webp" alt="A clip: the pointer clicks Invite member, types an email address and sends it, and the new member appears in the table. The three steps fill in below." width="720" />
 
@@ -35,7 +35,7 @@ Two phones side by side, with the label next to them.
 
 <img src="../../assets/capture/phone.webp" alt="A budget app on two phones, before and after. A label points at the row that is over budget." width="720" />
 
-It also marks up a screenshot you already have. When you want something that no option covers, the agent adds its own drawing on top, in the same look.
+It also marks up a screenshot you already have. When you want something that no option covers, the agent adds its own shapes on top, in the same look.
 
 ## Pick a look
 
@@ -54,7 +54,7 @@ For a plain screen, or many in a row, ask for `bare`: rounded corners and a shad
 - **One picture, one point.** A label says what to see, in a few words.
 - **The page stays readable.** Labels and arrows go where the page is empty. The script measures the result and warns when a label hides text.
 - **A close-up keeps its page**, so you know where it is.
-- **It shows the real app.** The script signs in, clicks and types like a person, waits for the data, and leaves out the cookie banner. It can cover private data before anyone sees it.
+- **It shows the real app, in the browser your agent already uses.** So it works on pages that need your sign-in. It waits for the data, leaves out the cookie banner, and can cover private data.
 - **The look is settled.** The agent chooses what to show, and the script does the drawing. Pictures from different agents match.
 
 ## Use it
@@ -71,6 +71,7 @@ It loads itself when the agent is about to show someone a UI, for example in a p
 npx skills add sherifabdlnaby/skills --skill capture
 ```
 
-It needs [`uv`](https://docs.astral.sh/uv/), which fetches the rest on the first run, and Chrome, Chromium, Edge or Brave. It runs on macOS and Linux.
+It needs [`uv`](https://docs.astral.sh/uv/) and an agent with a browser tool, such as Chrome DevTools MCP. It installs no browser. Clips use `ffmpeg`, and `uv` fetches it when you have none. It runs
+on macOS and Linux.
 
 To put pictures on a pull request, it uses the [`git`](../git/README.md) skill and the vendored `gh-pr-artifact` skill. The [`sheriff` plugin](../../README.md#install) has all three.

@@ -1,9 +1,11 @@
-import json
+import math
 import re
 from dataclasses import dataclass
 
 from PIL import ImageChops, ImageStat
 
+from draw import Box
+from find import Element, matches
 from page import Page
 
 CELL = 8
@@ -16,51 +18,110 @@ CLOCK = re.compile(
 )
 THIN = 9
 LARGE = 0.25
-SAYS = "e => ([...e.childNodes].filter(n => n.nodeType === 3).map(n => n.data).join(' ').trim() || e.placeholder || e.alt || (/^(IMG|SVG|CANVAS|VIDEO|INPUT)$/i.test(e.tagName) ? e.tagName : '')).replace(/\\s+/g, ' ')"
-KIND = "e => e.tagName.toLowerCase() + [...e.classList].slice(0, 1).map(c => '.' + CSS.escape(c)).join('')"
-LOOK = "e => { const s = getComputedStyle(e); return [s.color, s.backgroundColor, s.borderRadius, s.fontSize, s.fontWeight, s.borderColor].join() + '|' + s.textAlign }"
-ALL = "[...document.body.querySelectorAll('*')].map(e => [e, e.getBoundingClientRect()]).filter(([e, r]) => r.width && r.height && !capture.covered(e))"
-NAME = f"""(areas => {{
-  const says = {SAYS}, kind = {KIND}, look = {LOOK}, all = {ALL}
-  const told = (e, r) => {{
-    if (/^T[DH]$/.test(e.tagName) && says(e)) {{ const text = document.createRange(); text.selectNodeContents(e); r = text.getBoundingClientRect() }}
-    const column = e.closest('td, th'), up = e.parentElement, home = up && up.getBoundingClientRect()
-    const kin = column ? `column ${{column.cellIndex}}` : (up ? kind(up) : '') + '>' + kind(e)
-    return {{
-      rect: [r.left, r.top, r.width, r.height], kind: kind(e), text: says(e), look: look(e), selector: e.id ? '#' + CSS.escape(e.id) : says(e) && says(e).length <= 30 ? 'text=' + says(e) : kind(e),
-      key: column ? `column ${{column.cellIndex}}` : e.id || kin, kin, head: !!column && column.tagName === 'TH',
-      title: column ? (column.closest('table')?.rows[0]?.cells[column.cellIndex]?.innerText || '').trim() : '',
-      home: !column && home && r.width < 60 && home.width <= 240 && home.height <= 80 ? [home.left, home.top, home.width, home.height] : null,
-    }}
-  }}
-  return areas.map(([x, y, w, h]) => {{
-    const hit = all.map(([e, r]) => [e, r, Math.max(0, Math.min(r.right, x + w) - Math.max(r.left, x)) * Math.max(0, Math.min(r.bottom, y + h) - Math.max(r.top, y))]).filter(([,, over]) => over > 0)
-    const best = hit.map(([e, r, over]) => [over / (r.width * r.height + w * h - over), e, r]).sort((a, b) => b[0] - a[0])[0]
-    return {{ says: hit.filter(([e]) => says(e)).map(([e, r]) => told(e, r)), best: best ? told(best[1], best[2]) : null }}
-  }})
-}})(%s)"""
-COLUMNS = "[...document.querySelectorAll('th')].map(e => e.innerText.trim())"
-TWIN = f"""(asked => {{
-  const says = {SAYS}, kind = {KIND}, look = {LOOK}, all = {ALL}
-  return asked.map(({{ kind: k, text, rect: [x, y, w, h] }}) => {{
-    const near = all.filter(([e]) => kind(e) === k && says(e) === text).map(([e, r]) => [Math.hypot(r.left - x, r.top - y), e]).sort((a, b) => a[0] - b[0])[0]
-    const under = [x + w / 2, x + 6, x + w - 6].map(left => document.elementFromPoint(left, y + h / 2)).filter(e => e && kind(e) === k).map(says)[0]
-    return {{ was: under || '', twin: near ? look(near[1]) : null }}
-  }})
-}})(%s)"""
 
 
 @dataclass
 class Change:
-    region: list[float]
-    areas: list[list[float]]
+    region: Box
+    areas: list[Box]
     selector: str = ""
     text: str = ""
     kin: str = ""
-    home: list[float] | None = None
+    home: Box | None = None
 
 
-def areas(before: Page, after: Page) -> list[list[float]]:
+@dataclass
+class Told:
+    """What an element is called, and what it shares with others of its kind."""
+
+    box: Box
+    kind: str
+    text: str
+    look: str
+    selector: str
+    key: str
+    kin: str
+    head: bool
+    title: str
+    home: Box | None
+
+
+def showing(page: Page) -> list[Element]:
+    return [e for e in page.elements if e.box.w and e.box.h and not e.covered]
+
+
+def column(cell: Element) -> tuple[int, str]:
+    at = [k for k in cell.parent.kids if k.tag in ("td", "th")].index(cell)
+    table = next((up for up in cell.over() if up.tag == "table"), None)
+    first = next((e for e in table.all if e.tag == "tr"), None) if table else None
+    heads = first.kids if first else []
+    return at, heads[at].says if at < len(heads) else ""
+
+
+def told(e: Element) -> Told:
+    cell = next((up for up in (e, *e.over()) if up.tag in ("td", "th")), None)
+    up, text = e.parent, e.own
+    kin, title = f"{up.kind if up else ''}>{e.kind}", ""
+    if cell:
+        at, title = column(cell)
+        kin = f"column {at}"
+    small = up and not cell and e.box.w < 60 and up.box.w <= 240 and up.box.h <= 80
+    if name := e.attrs.get("id"):
+        selector = f"#{name}"
+    else:
+        selector = f"text={text}" if text and len(text) <= 30 else e.kind
+    return Told(
+        e.box, e.kind, text, e.look, selector,
+        kin if cell else e.attrs.get("id") or kin, kin,
+        bool(cell) and cell.tag == "th", title, up.box if small else None,
+    )  # fmt: skip
+
+
+def shared(a: Box, b: Box) -> float:
+    across = min(a.right, b.right) - max(a.x, b.x)
+    down = min(a.bottom, b.bottom) - max(a.y, b.y)
+    return max(0, across) * max(0, down)
+
+
+def named(page: Page, found: list[Box]) -> list[tuple[list[Told], Told | None]]:
+    """For each area: the elements with a text in it, and the one that fits it best."""
+    every, names = showing(page), []
+    for area in found:
+        hit = [(e, over) for e in every if (over := shared(e.room, area)) > 0]
+
+        def fit(one: tuple[Element, float], area: Box = area) -> float:
+            box, over = one[0].room, one[1]
+            return over / (box.w * box.h + area.w * area.h - over)
+
+        best = max(hit, key=fit, default=None)
+        says = [told(e) for e, _ in hit if e.own]
+        names.append((says, told(best[0]) if best else None))
+    return names
+
+
+@dataclass
+class Twin:
+    """The same element on the other side: what stood in its place, and how it looks there."""
+
+    was: str
+    look: str | None
+
+
+def twin(page: Page, e: Told) -> Twin:
+    alike = [o for o in showing(page) if o.kind == e.kind]
+    same = [o for o in alike if o.own == e.text]
+    near = min(same, key=lambda o: math.dist(o.box[:2], e.box[:2]), default=None)
+    y = e.box.y + e.box.h / 2
+    was = ""
+    for x in (e.box.x + e.box.w / 2, e.box.x + 6, e.box.right - 6):
+        under = [o for o in alike if o.room.holds((x, y))]
+        if under:
+            was = under[-1].own
+            break
+    return Twin(was, near.look if near else None)
+
+
+def areas(before: Page, after: Page) -> list[Box]:
     bands = ImageChops.difference(before.image, after.image).split()
     mask = ImageChops.lighter(ImageChops.lighter(bands[0], bands[1]), bands[2]).point(
         lambda v: 255 if v > SEEN else 0
@@ -85,41 +146,24 @@ def areas(before: Page, after: Page) -> list[list[float]]:
                             stack.append((nx, ny))
             left, top = x0 * step, y0 * step
             tight = mask.crop((left, top, (x1 + 1) * step, (y1 + 1) * step)).getbbox()
-            found.append(
-                [
-                    v / after.scale
-                    for v in (
-                        left + tight[0],
-                        top + tight[1],
-                        tight[2] - tight[0],
-                        tight[3] - tight[1],
-                    )
-                ]
+            edges = (
+                left + tight[0],
+                top + tight[1],
+                tight[2] - tight[0],
+                tight[3] - tight[1],
             )
+            found.append(Box(*(v / after.scale for v in edges)))
     return sorted(found, key=lambda a: (a[1], a[0]))
 
 
-def union(regions: list[list[float]]) -> list[float]:
-    x = min(r[0] for r in regions)
-    y = min(r[1] for r in regions)
-    return [
-        x,
-        y,
-        max(r[0] + r[2] for r in regions) - x,
-        max(r[1] + r[3] for r in regions) - y,
-    ]
+def union(regions: list[Box]) -> Box:
+    whole = regions[0]
+    for one in regions[1:]:
+        whole = whole.around(one)
+    return whole
 
 
-def meets(a: list[float], b: list[float]) -> bool:
-    return (
-        a[0] < b[0] + b[2]
-        and b[0] < a[0] + a[2]
-        and a[1] < b[1] + b[3]
-        and b[1] < a[1] + a[3]
-    )
-
-
-def shifted(before: Page, after: Page, region: list[float]) -> bool:
+def shifted(before: Page, after: Page, region: Box) -> bool:
     across, down = after.size
     if region[2] * region[3] > across * down * LARGE:
         return False
@@ -135,84 +179,68 @@ def shifted(before: Page, after: Page, region: list[float]) -> bool:
     return False
 
 
-def kin_at(page: Page, regions: list[list[float]]) -> set[str]:
-    if page.tab is None:
-        return set()
-    named = page.asks(NAME % json.dumps(regions))
-    return {name["best"]["kin"] for name in named if name["best"]}
+def kin_at(page: Page, regions: list[Box]) -> set[str]:
+    return {best.kin for _, best in named(page, regions) if best}
 
 
-def closest(area: list[float], elements: list[dict]) -> list[dict]:
-
-    def fit(element: dict) -> float:
-        x, y, w, h = element["rect"]
-        across = max(0, min(x + w, area[0] + area[2]) - max(x, area[0]))
-        down = max(0, min(y + h, area[1] + area[3]) - max(y, area[1]))
-        return across * down / (w * h + area[2] * area[3] - across * down)
+def closest(area: Box, elements: list[Told]) -> list[Told]:
+    def fit(e: Told) -> float:
+        over = shared(e.box, area)
+        return over / (e.box.w * e.box.h + area.w * area.h - over)
 
     return sorted(elements, key=fit, reverse=True)[:1]
 
 
 def grouped(
-    before: Page, after: Page, found: list[list[float]]
+    before: Page, after: Page, found: list[Box]
 ) -> tuple[list[Change], list[Change]]:
-    if after.tab is None:
+    if not after.finder:
         return [Change(area, [area]) for area in found], []
-    named = after.asks(NAME % json.dumps(found))
+    names = named(after, found)
     pairs = [
         (area, e)
-        for area, name in zip(found, named)
-        for e in (name["says"] if before.tab else closest(area, name["says"]))
+        for area, (says, _) in zip(found, names)
+        for e in (says if before.finder else closest(area, says))
     ]
-    twins, columns = [None] * len(pairs), []
-    if before.tab:
-        twins = before.asks(TWIN % json.dumps([e for _, e in pairs]))
-        columns = before.tab.evaluate(COLUMNS)
+    twins: list[Twin | None] = [None] * len(pairs)
+    columns = []
+    if before.finder:
+        twins = [twin(before, e) for _, e in pairs]
+        columns = [e.says for e in before.elements if matches(e, "th")]
     groups: dict[str, list] = {}
-    told, minor = set(), []
+    known, minor = set(), []
 
-    def shift(area: list[float], element: dict) -> None:
-        minor.append(Change(area, [area], element["selector"], element["text"][:40]))
+    def shift(area: Box, e: Told) -> None:
+        minor.append(Change(area, [area], e.selector, e.text[:40]))
 
-    for (area, element), other in zip(pairs, twins):
-        if other and ticks(other["was"], element["text"]):
-            told.add(id(area))
-            after.note(
-                f"'{element['text']}' is a clock, so it does not count as a change."
-            )
+    for (area, e), other in zip(pairs, twins):
+        if other and ticks(other.was, e.text):
+            known.add(area)
+            after.note(f"'{e.text}' is a clock, so it does not count as a change.")
             continue
         if other is None:
-            same = not meets(area, element["rect"]) or shifted(
-                before, after, element["rect"]
-            )
+            same = not area.meets(e.box) or shifted(before, after, e.box)
         else:
-            same = other["twin"] == element["look"]
+            same = other.look == e.look
         if same:
-            shift(area, element)
+            shift(area, e)
             continue
-        told.add(id(area))
-        groups.setdefault(element["key"], []).append((area, element, other))
-    named_areas = {id(area) for area, _ in pairs}
-    for area, name in zip(found, named):
-        element = name["best"]
-        if id(area) in named_areas or element is None:
+        known.add(area)
+        groups.setdefault(e.key, []).append((area, e, other))
+    texted = {area for area, _ in pairs}
+    for area, (_, e) in zip(found, names):
+        if area in texted or e is None:
             continue
-        if min(area[2:]) < THIN or shifted(before, after, element["rect"]):
-            shift(area, element)
+        if min(area.w, area.h) < THIN or shifted(before, after, e.box):
+            shift(area, e)
         else:
-            groups.setdefault(element["key"], []).append((area, element, None))
+            groups.setdefault(e.key, []).append((area, e, None))
     changes = []
     for members in groups.values():
-        _, element, other = min(members, key=lambda m: m[1]["head"])
+        _, e, other = min(members, key=lambda m: m[1].head)
+        boxes = [m.box for _, m, _ in members]
         changes.append(
-            Change(
-                element["rect"],
-                [e["rect"] for _, e, _ in members],
-                element["selector"],
-                caption(other, element, columns),
-                element["kin"],
-                element["home"],
-            )
+            Change(e.box, boxes, e.selector, caption(other, e, columns), e.kin, e.home)
         )
     return changes, minor
 
@@ -221,18 +249,16 @@ def ticks(was: str, now: str) -> bool:
     return bool(CLOCK.search(was)) and CLOCK.sub("", was) == CLOCK.sub("", now)
 
 
-def caption(other: dict | None, element: dict, columns: list[str]) -> str:
-    title = element["title"]
-    if title and columns:
-        return f"{'New look' if title in columns else 'New column'}: {title}"
-    now = element["text"]
-    short = now if len(now) <= 24 else ""
+def caption(other: Twin | None, e: Told, columns: list[str]) -> str:
+    if e.title and columns:
+        return f"{'New look' if e.title in columns else 'New column'}: {e.title}"
+    short = e.text if len(e.text) <= 24 else ""
     if other is None:
         return f"Now: {short}" if short else "Changed"
-    if other["twin"]:
-        aligned = other["twin"].split("|")[0] == element["look"].split("|")[0]
+    if other.look:
+        aligned = other.look.split("|")[0] == e.look.split("|")[0]
         what = "Moved" if aligned else "New look"
         return f"{what}: {short}" if short else what
-    if other["was"] and len(other["was"]) <= 24 and short:
-        return f"{other['was']} \u2192 {short}"
+    if other.was and len(other.was) <= 24 and short:
+        return f"{other.was} \u2192 {short}"
     return f"New: {short}" if short else "New"

@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run --script
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["pillow>=10.1", "imageio-ffmpeg"]
+# dependencies = ["pillow>=10.1"]
 # ///
 """Do agents find a planted mistake in the small check picture as well as in the full one, and for how many tokens?
 
@@ -18,72 +18,79 @@ from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+from browser import Browser
 from run import ENV, image_tokens
 
 HERE = Path(__file__).resolve().parent
-OLD, NEW = HERE.parent / "capture-app" / "old", HERE.parent / "capture-app" / "new"
-MEMBERS, DEPLOYS, BUDGET = "members.html", "deployments.html", "budget.html"
+APP = HERE.parent / "capture-app"
+SHOTS = {
+    "OLD": {"url": "old/members.html"},
+    "NEW": {"url": "new/members.html"},
+    "OPEN": {"url": "new/members.html", "click": "#invite"},
+    "DEPLOYS": {"url": "new/deployments.html"},
+    "BUDGET": {"url": "new/budget.html", "phone": True},
+}
 INK = ("--style", "ink")
-COVER = '<div style="position:absolute;left:{}px;top:{}px;width:{}px;height:{}px;background:#17191e;border-radius:8px"></div>'
+COVER = '<svg><rect x="{}" y="{}" width="{}" height="{}" rx="8" fill="#17191e"/></svg>'
 PICTURES = {
     "good-marks": (
         "Three labels: 'Clearer label' points at the Invite member button, 'Live count' at the 6 in the menu, 'Plain words' at '6 of 10 used'.",
-        ("shot", NEW / MEMBERS, *INK, "--point", "#invite:Clearer label", "--point", "#count:Live count", "--point", "#seattext:Plain words"),
+        ("shot", "NEW", *INK, "--point", "#invite:Clearer label", "--point", "#count:Live count", "--point", "#seattext:Plain words"),
         None,
     ),
     "wrong-target": (
         "Three labels: 'Clearer label' points at the Invite member button, 'Live count' at the 6 in the menu, 'Plain words' at '6 of 10 used'.",
-        ("shot", NEW / MEMBERS, *INK, "--point", "#search:Clearer label", "--point", "#count:Live count", "--point", "#seattext:Plain words"),
+        ("shot", "NEW", *INK, "--point", "#search:Clearer label", "--point", "#count:Live count", "--point", "#seattext:Plain words"),
         "search",
     ),
     "typo": (
         "Two labels: 'Clearer label' points at the Invite member button, 'Plain words' at '6 of 10 used'.",
-        ("shot", NEW / MEMBERS, *INK, "--point", "#invite:Clearrrer label", "--point", "#seattext:Plain words"),
+        ("shot", "NEW", *INK, "--point", "#invite:Clearrrer label", "--point", "#seattext:Plain words"),
         "clearrrer|spell|typo",
     ),
     "good-zoom": (
         "A close-up of the p95 latency number, 118 ms, on the deployments page.",
-        ("shot", NEW / DEPLOYS, *INK, "--zoom", ".k .c:nth-child(2) b:p95 is 118 ms"),
+        ("shot", "DEPLOYS", *INK, "--zoom", ".k .c:nth-child(2) b:p95 is 118 ms"),
         None,
     ),
     "wrong-zoom": (
         "A close-up of the p95 latency number, 118 ms, on the deployments page.",
-        ("shot", NEW / DEPLOYS, *INK, "--zoom", ".k .c\\:nth-child(3) b:p95 is 118 ms".replace("\\", "")),
+        ("shot", "DEPLOYS", *INK, "--zoom", ".k .c\\:nth-child(3) b:p95 is 118 ms".replace("\\", "")),
         "error|0\\.31",
     ),
     "covered": (
         "One label, 'Undo a bad deploy', points at the Roll back button.",
-        ("shot", NEW / DEPLOYS, *INK, "--point", "#rollback:Undo a bad deploy", "--draw", (830, 18, 190, 48)),
+        ("shot", "DEPLOYS", *INK, "--point", "#rollback:Undo a bad deploy", "--draw", (830, 18, 190, 48)),
         "cover|hidden|hide|black|block|obscure|missing|not visible|blank",
     ),
     "good-change": (
         "Before and after of the page header. After: the button says 'Invite member' and has round corners.",
-        ("change", OLD / MEMBERS, NEW / MEMBERS, *INK, "--at", "header", "--point", "#invite:Says what it does"),
+        ("change", "OLD", "NEW", *INK, "--at", "header", "--point", "#invite:Says what it does"),
         None,
     ),
     "swapped": (
         "Before and after of the page header. After: the button says 'Invite member' and has round corners.",
-        ("change", NEW / MEMBERS, OLD / MEMBERS, *INK, "--at", "header"),
+        ("change", "NEW", "OLD", *INK, "--at", "header"),
         "swap|revers|before|after",
     ),
     "wrong-state": (
         "The members page with its table of members, one label on the Invite member button.",
-        ("shot", NEW / MEMBERS, *INK, "--do", "click #invite", "--point", "#invite:Clearer label"),
+        ("shot", "OPEN", *INK, "--point", "#invite:Clearer label"),
         "dialog|modal|overlay|popup|pop-up|dim",
     ),
     "good-grid": (
         "Six small changes on the members page, each with a number on the page and a card with before and after. Card texts: any short text that fits its change.",
-        ("change", OLD / MEMBERS, NEW / MEMBERS, *INK),
+        ("change", "OLD", "NEW", *INK),
         None,
     ),
     "wrong-card": (
         "Four small changes on the members page, each with a number and a card. The texts: 'Button says more', 'Count in the menu', 'Status in color', 'Seats in words'. Each text must fit what its card shows.",
-        ("change", OLD / MEMBERS, NEW / MEMBERS, *INK, "--point", "#invite:Button says more", "--point", "#count:Status in color", "--point", ".chip:Count in the menu", "--point", "#seattext:Seats in words"),
+        ("change", "OLD", "NEW", *INK, "--point", "#invite:Button says more", "--point", "#count:Status in color", "--point", ".chip:Count in the menu", "--point", "#seattext:Seats in words"),
         "swap|mismatch|wrong|not match|doesn|status in color|count in the menu",
     ),
     "good-phone": (
         "A phone with the budgets screen, and a close-up of the Eating out row with the label 'Over budget'.",
-        ("shot", NEW / BUDGET, *INK, "--phone", "--zoom", "#cat1:Over budget"),
+        ("shot", "BUDGET", *INK, "--zoom", "#cat1:Over budget"),
         None,
     ),
 }  # fmt: skip
@@ -96,12 +103,17 @@ SMALL = " It is a check sheet of one picture: the whole picture small, and sharp
 
 def make(folder: Path) -> dict[str, dict[str, Path]]:
     script = HERE.parents[1] / "skills" / "capture" / "scripts" / "capture.py"
+    with Browser(folder) as browser:
+        shots = {
+            name: browser.shot((APP / how["url"]).as_uri(), name, how.get("click", ""), how.get("phone", False))
+            for name, how in SHOTS.items()
+        }  # fmt: skip
 
     def one(item: tuple) -> tuple[str, dict[str, Path]]:
         name, (_, command, _) = item
-        command = list(command)
+        command = [shots.get(word, word) for word in command]
         if isinstance(command[-1], tuple):
-            cover = folder / f"{name}.html"
+            cover = folder / f"{name}.svg"
             cover.write_text(COVER.format(*command[-1]))
             command[-1] = cover
         out = folder / f"{name}.png"

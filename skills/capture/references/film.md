@@ -1,29 +1,29 @@
 # Clips
 
-`film` opens the page, does each step like a person, and records it. The camera moves to each action and the steps stand below. `capture` stands for `uv run <capture-skill-dir>/scripts/capture.py`,
-written in full in each call.
+`film` makes a clip from still shots: one before the first step, and one after each step. It moves the pointer, shows the clicks, fills the typed field, moves the camera to each action, and lists the
+steps below. `capture` stands for `uv run <capture-skill-dir>/scripts/capture.py`, written in full in each call, and `KIT` for the folder of `capture kit`.
 
 ```sh
-capture film <page> -o invite.mp4 --style ink \
-  --do "click text=Invite:Click Invite" --do "type text=Work email=gus@acme.test:Type an email" --do "click text=Send:They show up at once"
+capture film KIT/0.png KIT/1.png KIT/2.png KIT/3.png -o invite.mp4 --style ink \
+  --do "click text=Invite:Click Invite" --do "type text=Work email:Type an email" --do "click text=Send:They show up at once"
 ```
 
-| Step                        | Does                                                        |
-| --------------------------- | ----------------------------------------------------------- |
-| `click SELECTOR[:TEXT]`     | Moves the pointer there and clicks                          |
-| `type SELECTOR=TEXT[:TEXT]` | Clicks the field and types                                  |
-| `press KEY[:TEXT]`          | Enter, Escape, Tab, an arrow                                |
-| `hover SELECTOR[:TEXT]`     | Moves the pointer there                                     |
-| `scroll SELECTOR[:TEXT]`    | Brings it to the middle of the window                       |
-| `wait SELECTOR`, `wait 1.5` | Holds until an element is there, or for seconds             |
+| Step                   | Shows                                              |
+| ---------------------- | -------------------------------------------------- |
+| `click REGION[:TEXT]`  | The pointer goes there and clicks                  |
+| `type REGION[:TEXT]`   | The same, then the field or its label fills        |
+| `hover REGION[:TEXT]`  | The pointer goes there                             |
+| `press KEY[:TEXT]`     | The next screen, with no pointer                   |
+| `scroll REGION[:TEXT]` | The next screen, with no pointer                   |
 
+- **Take all shots in one message:** save and screenshot, act, save and screenshot, act, and so on. `page.js` waits until the page has settled after each action.
+- **A region is looked up in the shot before its step**, and `--result` in the last shot.
 - **The text after the last colon is the step** that stands below. Say what the person does, and in the last step what they get. A step with no text joins the next one, so give a text to two to four
   steps.
 - **`--result REGION:TEXT`** points at what the flow leads to. With one step that has a text, the camera stays still and both texts are labels: for one action with a result that is easy to miss.
-- **Each step waits for its element**, and for the data that the last step loads. A step that finds nothing stops the film before it is made, and lists what is on the page.
-- **`type` on a select** picks the option with that text.
+- **Leave out what is not the point:** sign in before the first shot.
 - **One flow in one clip, 15 seconds or less.** Longer: film fewer steps, or one clip for each part.
-- **`film` starts with a new browser profile**, not signed in. Sign in with the first steps, without a text. Where steps can't sign in (SSO, a passkey), record with your own tool and use `clip`.
+- **An animation is the point:** stills can't show it. Record the page with your browser tool, and use `clip`.
 
 ## A recording from another tool
 

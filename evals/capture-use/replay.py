@@ -1,9 +1,9 @@
 #!/usr/bin/env -S uv run --script
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["pillow>=10.1", "imageio-ffmpeg"]
+# dependencies = ["pillow>=10.1"]
 # ///
-"""Run the capture commands that agents wrote in earlier eval runs again, with the script of today and without a model.
+"""Run the capture commands that agents wrote in earlier eval runs again, on the screenshots that they took, with the script of today and without a model.
 
 It finds a command that worked before and fails now, and how long each kind of command takes. It costs nothing, so run it after every change.
 """
@@ -19,10 +19,10 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from run import HARD, HERE, PAST, app
+from run import HERE, PAST, PICTURE
 
 SCRIPT = HERE.parents[1] / "skills" / "capture" / "scripts" / "capture.py"
-MAKES = ("shot", "change", "film", "raw", "compare")
+MAKES = ("shot", "change", "film", "compare")
 
 
 def commands(shell: str) -> list[list[str]]:
@@ -30,6 +30,8 @@ def commands(shell: str) -> list[list[str]]:
     shell = shell.replace("\\\n", " ")
     for name, value in re.findall(r"(\w+)=(\S*capture\.py)\b", shell):
         shell = shell.replace(f"${name}", value)
+    for name, value in re.findall(r"""(?:^|[;&\s])(\w+)=["']?(/[^"';\s]+)""", shell):
+        shell = re.sub(rf"\$(?:{name}\b|\{{{name}\}})", lambda _, v=value: v, shell)
     pieces = re.findall(r"capture\.py[\"']? +([^\n]*)", shell)
     calls = [shlex_split(before_the_end(p)) for p in pieces if "$" not in p]
     return [words for words in calls if words and words[0] in MAKES]
@@ -89,26 +91,19 @@ def main() -> None:
     args = parser.parse_args()
     rows = [json.loads(line) for line in PAST.read_text().splitlines()][-args.last :]
     jobs, seen = [], set()
-    with tempfile.TemporaryDirectory() as folder, app({"app": "harbor"}, Path(folder)):
+    with tempfile.TemporaryDirectory() as folder:
         here = Path(folder)
-        ports = re.findall(r"localhost:(\d+)", (here / "README.md").read_text())
-        new, old = ports[1], ports[2]
         for row in rows:
-            if row["case"] not in HARD or not row["model"].startswith("claude"):
-                continue
-            readme = Path(row["work"]) / "README.md"
-            if not readme.exists() or HARD[row["case"]].get("server"):
-                continue
-            theirs = re.findall(r"localhost:(\d+)", readme.read_text())[-2:]
             for words, worked in recorded(row):
-                if not any(port in " ".join(words) for port in theirs):
+                work = Path(row["work"])
+                shots = [i for i, w in enumerate(words) if Path(w).suffix in PICTURE and i and not words[i - 1].startswith("-")]  # fmt: skip
+                words = [
+                    str(work / w) if i in shots else w for i, w in enumerate(words)
+                ]
+                if tuple(words) in seen or not shots or not all(Path(words[i]).is_file() for i in shots):  # fmt: skip
                     continue
-                swap = {theirs[0]: new, theirs[1]: old}
-                words = [re.sub(r"(?<=:)\d{4,5}\b", lambda m: swap.get(m[0], m[0]), w) for w in words]  # fmt: skip
-                key = tuple(w for w in words if not w.startswith(("/", "out/")))
-                if key not in seen:
-                    seen.add(key)
-                    jobs.append((row["case"], words, worked))
+                seen.add(tuple(words))
+                jobs.append((row["case"], words, worked))
 
         def again(job: tuple) -> dict:
             case, words, worked = job

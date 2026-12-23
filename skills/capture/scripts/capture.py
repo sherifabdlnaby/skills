@@ -1,17 +1,21 @@
 #!/usr/bin/env -S uv run --script
 # /// script
 # requires-python = ">=3.10"
-# dependencies = ["pillow>=10.1", "imageio-ffmpeg"]
+# dependencies = ["pillow>=10.1"]
 # ///
-"""Pictures and clips of a UI that show one thing at a glance."""
+"""Pictures and clips that show one thing at a glance, from screenshots that you take in your own browser."""
 
 import argparse
 import html
 import io
 import os
 import re
+import shutil
 import sys
+import tempfile
 import time
+import xml.etree.ElementTree as ET
+from base64 import b64encode
 from pathlib import Path
 from string import Template
 
@@ -20,10 +24,22 @@ from PIL import Image, ImageChops, ImageStat
 import changes
 import look
 import video
-from chrome import Browser, Fail
-from output import kb, staging, warn
-from page import DENSITY, STEPS, Page, data_url, grow, is_url, open_page, start
-from stage import BACKDROPS, MARK_SIZES, STYLES, WIDTH, Stage, looks, must_look
+from draw import Box, circle, flattened
+from output import Fail, kb, staging, warn
+from page import Page, open_page
+from stage import (
+    BACKDROPS,
+    BARE,
+    MARK_SIZES,
+    PAD,
+    STYLES,
+    WIDTH,
+    Mark,
+    Plan,
+    Stage,
+    look_of,
+    must_look,
+)
 
 HERE = Path(__file__).resolve().parent
 KINDS = {
@@ -32,14 +48,12 @@ KINDS = {
     "bracket": "brackets",
     "underline": "underline",
 }
-PAGE_SIZE = (1040, 640)
-PHONE_SIZE = (390, 844)
-PAD, BARE = 34, 18
 LAYOUTS = ("stack", "side", "zoom", "grid")
 FEW, MANY = 2, 4
 STILL_TARGET_KB = 700
 PALETTE_LOSS = 6
 REGIONS_LISTED = 6
+KEPT_SECONDS = 24 * 3600
 
 
 def save_image(image: Image.Image, out: Path, spots: list[list[float]]) -> None:
@@ -119,43 +133,34 @@ def picture_out(args: argparse.Namespace) -> None:
         raise Fail(f"{args.out.name}: write a .png or a .webp. JPEG smears text.")
 
 
-def read_marks(page: Page, args: argparse.Namespace) -> list[dict]:
+def read_marks(page: Page, args: argparse.Namespace) -> list[Mark]:
     marks = []
-    for kind in KINDS:
-        for spec in getattr(args, kind):
-            region, text = page.spot(spec, labelled=True, every=kind == "brace")
+    for name, kind in KINDS.items():
+        for spec in getattr(args, name):
+            region, text = page.region(spec, labelled=True, every=name == "brace")
             if not text:
                 raise Fail(
-                    f"--{kind} '{spec}' has no text. Write it as SELECTOR:TEXT, in four words or less."
+                    f"--{name} '{spec}' has no text. Write it as REGION:TEXT, in four words or less."
                 )
-            marks.append(
-                {
-                    "kind": KINDS[kind],
-                    "region": region,
-                    "text": text,
-                }
-            )
+            marks.append(Mark(kind, region, text))
     return marks
 
 
-def fit(region: list[float], page: Page, width: float, height: float) -> list[float]:
+def fit(region: Box, page: Page, width: float, height: float) -> Box:
     across, down = page.size
     width, height = min(width, across), min(height, down)
-    x = min(max(region[0] + region[2] / 2 - width / 2, 0), across - width)
-    y = min(max(region[1] + region[3] / 2 - height / 2, 0), down - height)
-    return [x, y, width, height]
+    x = min(max(region.x + region.w / 2 - width / 2, 0), across - width)
+    y = min(max(region.y + region.h / 2 - height / 2, 0), down - height)
+    return Box(x, y, width, height)
 
 
-def around(region: list[float], page: Page, margin: float, least: tuple) -> list[float]:
-    return fit(
-        region,
-        page,
-        max(region[2] + 2 * margin, least[0]),
-        max(region[3] + 2 * margin, least[1]),
-    )
+def around(region: Box, page: Page, margin: float, least: tuple) -> Box:
+    wide = max(region.w + 2 * margin, least[0])
+    return fit(region, page, wide, max(region.h + 2 * margin, least[1]))
 
 
-def clean(crop: list[float], keep: list[float], *pages: Page) -> list[float]:
+def clean(crop: Box, keep: Box, *pages: Page) -> Box:
+    """Move a crop sideways until its edges cut through as little as they can."""
     x, y, w, h = crop
     across = pages[0].size[0]
     low = max(0, min(x, keep[0] + keep[2] + 6 - w))
@@ -180,24 +185,23 @@ def clean(crop: list[float], keep: list[float], *pages: Page) -> list[float]:
         return inked
 
     spots = [low + i * 3 for i in range(int((high - low) // 3) + 1)] or [x]
-    return [min(spots, key=lambda left: (cut(left), abs(left - x))), y, w, h]
+    return Box(min(spots, key=lambda left: (cut(left), abs(left - x))), y, w, h)
 
 
 def read_zoom(page: Page, spec: str, phone: bool) -> dict:
-    focus, text = page.spot(spec, labelled=True)
-    tiny = focus[2] <= 150 and focus[3] <= 60 and not phone
+    focus, text = page.region(spec, labelled=True)
+    tiny = focus.w <= 150 and focus.h <= 60 and not phone
+    across = page.size[0]
     if phone:
-        region = around(focus, page, 8, (page.size[0] * 0.92, 90))
+        region = around(focus, page, 8, (across * 0.92, 90))
     elif tiny:
-        side = min(max(focus[2] + 64, 124), 190)
-        region = fit(focus, page, side, side)
-        if page.image:
-            region = clean(region, focus, page)
+        side = min(max(focus.w + 64, 124), 190)
+        region = clean(fit(focus, page, side, side), focus, page)
     else:
         region = around(focus, page, 10, (170, 70))
-        if region[2] > page.size[0] * 0.6:
+        if region.w > across * 0.6:
             raise Fail(
-                f"--zoom '{spec}' is {region[2] / page.size[0]:.0%} of the page wide, so a close-up shows nothing more. Name a smaller element."
+                f"--zoom '{spec}' is {region.w / across:.0%} of the page wide, so a close-up shows nothing more. Name a smaller element."
             )
     return {"region": region, "focus": focus, "text": text, "round": tiny}
 
@@ -210,169 +214,216 @@ def shot(args: argparse.Namespace) -> None:
     since = time.perf_counter()
     must_look(args)
     picture_out(args)
-    if args.phone and (args.title or args.subtitle):
+    page = open_page(args.source, args.scale, args.address)
+    phone = args.phone or (bool(page.finder) and page.size[0] <= 500)
+    if phone and (args.title or args.subtitle):
         raise Fail("--title stands above a page, not above a phone. Use --point.")
-    with Browser() as browser:
-        page = open_page(args.source, start(browser, args.source, args), args)
-
-        def places() -> tuple:
-            return (
-                read_marks(page, args),
-                read_zoom(page, args.zoom, args.phone) if args.zoom else None,
-                [page.region(spec)[0] for spec in args.redact],
-            )
-
-        marks, zoom, hidden = places()
-        inside = [m["region"] for m in marks] + ([zoom["region"]] if zoom else [])
-        if grow(page, inside):
-            marks, zoom, hidden = places()
-        if page.tab:
-            page.take()
-            zoom = read_zoom(page, args.zoom, args.phone) if args.zoom else None
-        shown = (
-            (290 if zoom else 330)
-            if args.phone
-            else WIDTH - 2 * (BARE if args.bare else PAD)
-        )
-        density = density_for(page.size[0], shown, page.scale)
-        drawing = own_drawing(page, args.draw)
-        page.redact(hidden)
-        if zoom:
-            page.detail(zoom["region"], 440 / zoom["region"][2] * density)
-        stage = Stage(browser, density)
-        stage.read(page)
-        image, made = stage.draw(
-            {
-                "layout": "phone" if args.phone else "page",
-                "page": page.spec(),
-                "marks": marks,
-                "zoom": zoom,
-                "title": args.title,
-                "subtitle": args.subtitle,
-                "draw": drawing,
-                **looks(args),
-            }
-        )
-    save_image(image, args.out, made["spots"])
-    layout = "phone" if args.phone else "title" if args.title else "page"
+    marks = read_marks(page, args)
+    aims = [m.region for m in marks]
+    if args.zoom:
+        aims.append(page.region(args.zoom, labelled=True)[0])
+    hidden = [page.region(spec)[0] for spec in args.redact]
+    drawing = own_drawing(page, args.draw) if args.draw else None
+    page.cut(aims, args.full)
+    zoom = read_zoom(page, args.zoom, phone) if args.zoom else None
+    page.redact(hidden)
+    wide = WIDTH - 2 * (BARE if args.bare else PAD)
+    shown = (290 if zoom else 330) if phone else wide
+    plan = Plan(
+        page,
+        "phone" if phone else "page",
+        marks=marks,
+        zoom=zoom,
+        title=args.title,
+        subtitle=args.subtitle,
+        drawing=drawing,
+        bare=args.bare,
+        scale=MARK_SIZES[args.marks],
+    )
+    stage = Stage(density_for(page.size[0], shown, page.scale))
+    look_ = look_of(args.style or "ink", page, args.accent)
+    image, made = stage.draw(plan, look_, args.backdrop)
+    save_image(image, args.out, made.spots)
+    layout = "phone" if phone else "title" if args.title else "page"
     if zoom:
         layout += " + loupe" if zoom["round"] else " + inset"
-    elif len(marks) >= MANY and not args.phone:
+    elif len(marks) >= MANY and not phone:
         layout += " + legend"
-    report(
-        args.out,
-        image,
-        f"{args.style or 'bare'}, {layout}",
-        made["notes"],
-        since,
-        args.look,
-        page,
-    )
+    what = f"{args.style or 'bare'}, {layout}"
+    report(args.out, image, what, made.notes, since, args.look, page)
 
 
-def own_drawing(page: Page, path: Path | None) -> dict | None:
-    if path is None:
-        return None
-    markup = path.read_text(encoding="utf-8")
-    named = {
-        html.unescape(spec)
-        for _, spec in re.findall(r"""data-at=(["'])(.*?)\1""", markup)
-    }
-    return {"html": markup, "at": {spec: page.region(spec)[0] for spec in named}}
+SHAPES = ("path", "line", "rect", "circle", "ellipse", "polyline", "polygon", "text")
+
+
+def own_drawing(page: Page, path: Path) -> list[dict]:
+    """The shapes of an SVG file. `data-at` lays a rect or an ellipse over a region of the page."""
+    try:
+        root = ET.fromstring(path.read_text(encoding="utf-8"))
+    except ET.ParseError as problem:
+        raise Fail(f"{path} is not an SVG file: {problem}.") from None
+    shapes = []
+
+    def walk(e: ET.Element, given: dict) -> None:
+        kind = e.tag.rpartition("}")[2]
+        styled = dict(
+            pair.split(":", 1)
+            for pair in e.get("style", "").replace(" ", "").split(";")
+            if ":" in pair
+        )
+        given = {**given, **e.attrib, **styled}
+        if kind in ("svg", "g"):
+            for child in e:
+                walk(child, given)
+            return
+        if kind not in SHAPES:
+            raise Fail(
+                f"{path} has a <{kind}>. --draw knows {', '.join(SHAPES)} and g."
+            )
+        shapes.append(shape(kind, e, given))
+
+    def shape(kind: str, e: ET.Element, given: dict) -> dict:
+        def value(name: str, other: float = 0) -> float:
+            return float(re.sub(r"[a-z%]+$", "", given.get(name, str(other))))
+
+        box = Box(value("x"), value("y"), value("width"), value("height"))
+        if "data-at" in e.attrib:
+            box = page.region(e.attrib["data-at"])[0].grown(value("data-pad"))
+        made = {
+            "stroke": None if given.get("stroke") == "none" else given.get("stroke"),
+            "fill": None if given.get("fill", "none") == "none" else given["fill"],
+            "width": value("stroke-width", 1),
+            "shadow": "filter" in given,
+            "paths": [],
+        }
+        if kind == "text":
+            text = "".join(e.itertext())
+            weight = re.sub(r"\D", "", given.get("font-weight", "")) or 600
+            made |= {
+                "text": text,
+                "at": box[:2],
+                "size": value("font-size", 16),
+                "weight": int(weight),
+            }
+            made["fill"] = given.get("fill", "var(--accent)")
+        elif kind == "path":
+            try:
+                made["paths"] = flattened(given.get("d", ""))
+            except (ValueError, IndexError):
+                raise Fail(
+                    f"{path} has a path with a command that --draw does not know. Use M, L, H, V, Q, C and Z."
+                ) from None
+        elif kind == "line":
+            made["paths"] = [[(value("x1"), value("y1")), (value("x2"), value("y2"))]]
+        elif kind in ("polyline", "polygon"):
+            found = [float(v) for v in re.findall(r"-?[\d.]+", given.get("points", ""))]
+            points = list(zip(found[::2], found[1::2]))
+            made["paths"] = [points + (points[:1] if kind == "polygon" else [])]
+        elif kind == "rect":
+            q = min(value("rx"), box.w / 2, box.h / 2)
+            x, y, r, b = box.x, box.y, box.right, box.bottom
+            made["paths"] = flattened(
+                f"M{x + q} {y}H{r - q}Q{r} {y} {r} {y + q}V{b - q}Q{r} {b} {r - q} {b}H{x + q}Q{x} {b} {x} {b - q}V{y + q}Q{x} {y} {x + q} {y}Z"
+            )
+        else:
+            rx = value("rx", value("r"))
+            ry = value("ry", value("r"))
+            cx, cy = value("cx"), value("cy")
+            if "data-at" in e.attrib:
+                (cx, cy), rx, ry = box.center, box.w / 2, box.h / 2
+            made["paths"] = [[(cx + x * rx, cy + y * ry) for x, y in circle(0, 0, 1)]]
+        return made
+
+    walk(root, {})
+    return shapes
 
 
 def change(args: argparse.Namespace) -> None:
     since = time.perf_counter()
     must_look(args)
     picture_out(args)
-    with Browser() as browser:
-        before, after = both(browser, args)
-        marks = read_marks(after, args)
-        at = [after.spot(args.at)[0]] if args.at else []
-        if grow(after, [m["region"] for m in marks] + at):
-            if before.tab:
-                before.tab.resize(*after.tab.size, DENSITY)
-                before.tab.settle()
-            marks = read_marks(after, args)
-            at = [after.spot(args.at)[0]] if args.at else []
-        if not at and after.tab and (dialog := after.ask("dialog()")):
-            if all(changes.meets(m["region"], dialog) for m in marks):
-                at = [dialog]
-        for page in (before, after):
-            if page.tab:
-                page.take()
-        same_size(before, after)
-        found = changes.areas(before, after)
-        if at:
-            found = [a for a in found if changes.meets(a, at[0])]
-        if not found:
-            print(
-                f"Before and after are identical{' in ' + args.at if at else ''}: every pixel matches ({after.image.width}x{after.image.height}). No picture is written. For a change with no visible effect, this line is the proof. If you expected a difference, check that the two sides come from different builds."
-            )
-            return
-        groups, shifts = changes.grouped(before, after, found)
-        groups = groups or shifts
-        for spec in args.redact:
-            after.region(spec)
-        hidden = [r for side in (before, after) for r in secrets(side, args.redact)]
-        if args.after_dark and not at:
-            at = [[0, 0, *after.size]]
-        told = changes.kin_at(after, [m["region"] for m in marks])
-        layout = args.layout or best_layout(args, after, marks, groups, at)
-        spec = SIDES[layout](before, after, marks, groups, at, found)
-        shown = 290 if layout == "phone" else WIDTH - 2 * PAD
-        whole = layout in ("phone", "grid", "zoom")
-        wide = after.size[0] if whole else spec["crop"][2]
-        density = density_for(
-            wide, shown if whole or spec["stacked"] else 405, after.scale
+    before, after = both(args)
+    phone = args.phone or (bool(after.finder) and after.size[0] <= 500)
+    marks = read_marks(after, args)
+    at = after.region(args.at)[0] if args.at else None
+    hidden = [r for side in (before, after) for r in secrets(side, args.redact)]
+    for spec in args.redact:
+        after.region(spec)
+    aims = [m.region for m in marks] + ([at] if at else [])
+    tall = max(before.tall, after.tall)
+    for page in (before, after):
+        page.tall = tall
+        page.cut(aims, args.full)
+    level(before, after)
+    same_size(before, after)
+    if not at and after.finder and (dialog := after.finder.dialog()):
+        small = dialog.box.w * dialog.box.h < after.size[0] * after.size[1] * 0.8
+        if small and all(m.region.meets(dialog.box) for m in marks):
+            at = dialog.box
+    found = changes.areas(before, after)
+    if at:
+        found = [a for a in found if a.meets(at)]
+    if not found:
+        print(
+            f"Before and after are identical{' in ' + args.at if args.at else ''}: every pixel matches ({after.image.width}x{after.image.height}). No picture is written. For a change with no visible effect, this line is the proof. If you expected a difference, check that the two sides come from different builds."
         )
-        for page in (before, after):
-            page.redact(hidden)
-            for crop in (
-                spec.pop("sharp", []) if page is after else spec.get("sharp", [])
-            ):
-                page.detail(crop, 405 / crop[2] * density)
-        stage = Stage(browser, density)
-        for page in (before, after):
-            stage.read(page)
-        image, made = stage.draw(
-            {
-                **spec,
-                "before": before.spec(),
-                "after": after.spec(),
-                "names": args.names or (["Light", "Dark"] if args.after_dark else None),
-                **looks(args),
-            }
-        )
-    save_image(image, args.out, made["spots"])
-    report(
-        args.out,
-        image,
-        f"{args.style}, {layout}",
-        made["notes"],
-        since,
-        args.look,
-        before,
+        return
+    groups, shifts = changes.grouped(before, after, found)
+    groups = groups or shifts
+    themes = before.dark != after.dark
+    if themes and not at:
+        at = Box(0, 0, *after.size)
+    told = changes.kin_at(after, [m.region for m in marks])
+    layout = args.layout or best_layout(phone, themes, after, marks, groups, at)
+    if themes and not args.names and not marks:
+        args.names = ["Dark", "Light"] if before.dark else ["Light", "Dark"]
+    more = SIDES[layout](before, after, marks, groups, at, found)
+    plan = Plan(
         after,
+        before=before,
+        names=tuple(args.names or ("Before", "After")),
+        scale=MARK_SIZES[args.marks],
+        **more,
     )
-    if not args.after_dark:
+    shown = 290 if layout == "phone" else WIDTH - 2 * PAD
+    whole = layout in ("phone", "grid", "zoom")
+    wide = after.size[0] if whole else plan.crop.w
+    density = density_for(wide, shown if whole or plan.stacked else 405, after.scale)
+    for page in (before, after):
+        page.redact(hidden)
+    look_ = look_of(args.style, after, args.accent)
+    image, made = Stage(density).draw(plan, look_, args.backdrop)
+    save_image(image, args.out, made.spots)
+    what = f"{args.style}, {layout}"
+    report(args.out, image, what, made.notes, since, args.look, before, after)
+    if not themes:
         unnamed(marks, groups, told, layout)
 
 
-def both(browser: Browser, args: argparse.Namespace) -> tuple[Page, Page]:
-    if args.scale is None and (is_url(args.before) or is_url(args.after)):
-        args.scale = DENSITY
-    tabs = [
-        start(browser, args.before, args),
-        start(browser, args.after, args, dark=getattr(args, "after_dark", False)),
-    ]
-    before = open_page(args.before, tabs[0], args, older=True)
-    after = open_page(args.after, tabs[1], args)
+def both(args: argparse.Namespace) -> tuple[Page, Page]:
+    before = open_page(args.before, args.scale, args.address)
+    after = open_page(args.after, args.scale, args.address)
     after.strict = False
     return before, after
 
 
-def secrets(page: Page, specs: list[str]) -> list[list[float]]:
+def level(before: Page, after: Page) -> None:
+    """Pages of different heights: give the shorter one its own background below its end."""
+    if before.image.width != after.image.width or not (before.tall or after.tall):
+        return
+    height = max(before.image.height, after.image.height)
+    for page in (before, after):
+        if page.image.height < height:
+            taller = Image.new(
+                "RGB",
+                (page.image.width, height),
+                page.image.getpixel((0, page.image.height - 1)),
+            )
+            taller.paste(page.image, (0, 0))
+            page.image = taller
+
+
+def secrets(page: Page, specs: list[str]) -> list[Box]:
     found = []
     for spec in specs:
         try:
@@ -389,89 +440,66 @@ def same_size(before: Page, after: Page) -> None:
         )
 
 
-def best_layout(args, after: Page, marks: list, groups: list, at: list) -> str:
-    if args.phone:
+def best_layout(
+    phone: bool, themes: bool, after: Page, marks: list, groups: list, at: Box | None
+) -> str:
+    if phone:
         return "phone"
     if len(marks) >= MANY:
         return "grid"
-    if args.after_dark:
+    if themes:
         return "stack"
-    region = at[0] if at else subject(marks, groups)
-    apart = region[2] > after.size[0] / 3 or region[3] > after.size[1] / 3
+    region = at or subject(marks, groups)
+    apart = region.w > after.size[0] / 3 or region.h > after.size[1] / 3
     if not marks and not at and len(groups) >= (FEW if apart else MANY):
         return "grid"
-    if region[2] <= 320 and region[3] <= 170:
+    if region.w <= 320 and region.h <= 170:
         return "zoom"
-    return "stack" if region[2] / region[3] >= 2 else "side"
+    return "stack" if region.w / region.h >= 2 else "side"
 
 
-def subject(marks: list[dict], groups: list) -> list[float]:
-    return changes.union([m["region"] for m in marks] or [g.region for g in groups])
+def subject(marks: list[Mark], groups: list) -> Box:
+    return changes.union([m.region for m in marks] or [g.region for g in groups])
 
 
 def phone_side(before, after, marks, groups, at, found) -> dict:
-    return {"layout": "pair", "phone": True, "marks": marks, "stacked": False}
+    return {"layout": "pair", "phone": True, "marks": marks}
 
 
 def pair_side(stacked: bool):
     def side(before, after, marks, groups, at, found) -> dict:
-        region = at[0] if at else subject(marks, groups)
+        region = at or subject(marks, groups)
         least = (480, 120) if stacked else (320, 240)
         crop = clean(around(region, after, 14, least), region, before, after)
-        return {
-            "layout": "pair",
-            "crop": crop,
-            "marks": marks,
-            "stacked": stacked,
-            "sharp": [crop],
-        }
+        return {"layout": "pair", "crop": crop, "marks": marks, "stacked": stacked}
 
     return side
 
 
 def zoom_side(before, after, marks, groups, at, found) -> dict:
-    region = at[0] if at else subject(marks, groups)
+    region = at or subject(marks, groups)
     ratio = 165 / 405
-    wide = max(region[2] + 40, (region[3] + 30) / ratio, 240)
+    wide = max(region.w + 40, (region.h + 30) / ratio, 240)
     crop = clean(fit(region, after, wide, wide * ratio), region, before, after)
     across, down = after.size
-    tall = min(down, max(across * 0.42, crop[1] + crop[3] + 24))
-    return {
-        "layout": "zoompair",
-        "crop": crop,
-        "context": [0, 0, across, tall],
-        "stacked": True,
-        "sharp": [crop],
-    }
+    tall = min(down, max(across * 0.42, crop.bottom + 24))
+    context = Box(0, 0, across, tall)
+    return {"layout": "zoompair", "crop": crop, "context": context, "stacked": True}
 
 
 def grid_side(before, after, marks, groups, at, found) -> dict:
-    items = [(m["region"], m["text"]) for m in marks] or [
-        (g.region, g.text) for g in groups
-    ]
+    items = [(m.region, m.text) for m in marks] or [(g.region, g.text) for g in groups]
     cells = []
     for region, text in items:
-        touched = [a for a in found if changes.meets(a, region)]
-        homes = [g.home for g in groups if g.home and changes.meets(g.region, region)]
+        touched = [a for a in found if a.meets(region)]
+        homes = [g.home for g in groups if g.home and g.region.meets(region)]
         whole = changes.union([region, *touched, *homes])
-        if whole[2] > 420 or whole[3] > 160:
+        if whole.w > 420 or whole.h > 160:
             whole = region
-        grow_by = max(1, (whole[2] + 26) / 160, (whole[3] + 16) / 48)
-        cells.append(
-            {
-                "region": region,
-                "text": text,
-                "crop": clean(
-                    fit(whole, after, 160 * grow_by, 48 * grow_by), whole, before, after
-                ),
-            }
-        )
-    return {
-        "layout": "grid",
-        "changes": cells,
-        "stacked": True,
-        "sharp": [cell["crop"] for cell in cells],
-    }
+        by = max(1, (whole.w + 26) / 160, (whole.h + 16) / 48)
+        crop = clean(fit(whole, after, 160 * by, 48 * by), whole, before, after)
+        cells.append({"region": region, "text": text, "crop": crop})
+    return {"layout": "grid", "changes": cells, "stacked": True}
 
 
 SIDES = {
@@ -483,14 +511,14 @@ SIDES = {
 }
 
 
-def unnamed(marks: list[dict], groups: list, told: set[str], layout: str) -> None:
+def unnamed(marks: list[Mark], groups: list, told: set[str], layout: str) -> None:
     if marks or layout == "grid":
         rest = [
             g
             for g in groups
             if marks
             and g.kin not in told
-            and not any(changes.meets(a, m["region"]) for a in g.areas for m in marks)
+            and not any(a.meets(m.region) for a in g.areas for m in marks)
         ]
         if rest:
             warn(
@@ -507,7 +535,7 @@ def unnamed(marks: list[dict], groups: list, told: set[str], layout: str) -> Non
         )
 
 
-def where(region: list[float]) -> str:
+def where(region: Box) -> str:
     return ",".join(f"{v:.0f}" for v in region)
 
 
@@ -519,18 +547,13 @@ def compare(args: argparse.Namespace) -> None:
     since = time.perf_counter()
     if args.out.suffix != ".html":
         raise Fail(f"{args.out.name}: write a .html file.")
-    with Browser() as browser:
-        before, after = both(browser, args)
-        at = after.spot(args.at)[0] if args.at else None
-        for page in (before, after):
-            if page.tab:
-                page.take()
+    before, after = both(args)
+    at = after.region(args.at)[0] if args.at else None
+    level(before, after)
     same_size(before, after)
     sides = [before.image, after.image]
     if at:
-        box = [
-            round(v * after.scale) for v in (at[0], at[1], at[0] + at[2], at[1] + at[3])
-        ]
+        box = [round(v * after.scale) for v in (at.x, at.y, at.right, at.bottom)]
         sides = [side.crop(box) for side in sides]
     mask = ImageChops.difference(*sides).convert("L").point(lambda v: 255 if v else 0)
     share = 1 - mask.histogram()[0] / (mask.width * mask.height)
@@ -541,12 +564,12 @@ def compare(args: argparse.Namespace) -> None:
         return
     found = changes.areas(before, after)
     if at:
-        found = [area for area in found if changes.meets(area, at)]
+        found = [area for area in found if area.meets(at)]
 
     def lossless(image: Image.Image) -> str:
         out = io.BytesIO()
         image.save(out, "WEBP", lossless=True, method=4)
-        return data_url(out.getvalue()).split(",", 1)[1]
+        return b64encode(out.getvalue()).decode()
 
     summary = f"{share:.1%} of the pixels changed. {mask.width}x{mask.height} pixels, lossless."
     page = Template((HERE / "compare.html").read_text()).substitute(
@@ -576,22 +599,20 @@ def compare(args: argparse.Namespace) -> None:
     )
 
 
-def raw(args: argparse.Namespace) -> None:
-    since = time.perf_counter()
-    if args.out.suffix != ".png":
-        raise Fail(f"{args.out.name}: write a .png. The shot stays untouched.")
-    with Browser() as browser:
-        page = open_page(args.source, start(browser, args.source, args), args)
-        page.take()
-        regions = [(spec, page.region(spec)[0]) for spec in args.region]
-    tmp = staging(args.out)
-    page.image.save(tmp)
-    os.replace(tmp, args.out)
-    print(
-        f"{args.out}  {args.size[0]}x{args.size[1]} CSS pixels at --scale {DENSITY}  {kb(args.out):.0f} KB  {time.perf_counter() - since:.1f} s"
-    )
-    for spec, region in regions:
-        print(f"{spec}: {where(region)}")
+def kit(args: argparse.Namespace) -> None:
+    """A folder in the project, because many browser tools may write only there. Git ignores it, and old ones go away."""
+    home = Path(".capture")
+    home.mkdir(exist_ok=True)
+    (home / ".gitignore").write_text("*\n")
+    for old in home.iterdir():
+        if old.is_dir() and time.time() - old.stat().st_mtime > KEPT_SECONDS:
+            shutil.rmtree(old)
+    folder = Path(tempfile.mkdtemp(prefix="", dir=home))
+    short = home / folder.name[:3]
+    if not short.exists():
+        folder = folder.rename(short)
+    shutil.copy(HERE / "page.js", folder)
+    print(f"KIT is {folder}")
 
 
 def look_at(args: argparse.Namespace) -> None:
@@ -626,34 +647,12 @@ def existing(text: str) -> Path:
     return Path(text)
 
 
-def source(text: str) -> str:
-    if is_url(text):
-        return text
-    if not Path(text).is_file():
+def picture(text: str) -> str:
+    if re.match(r"(https?|file)://", text) or Path(text).suffix in (".html", ".htm"):
         raise argparse.ArgumentTypeError(
-            f"{text} is not a URL or a file. Start a URL with http://, https:// or file://"
+            f"{text} is a page. Take its screenshot in your browser, and give the .png"
         )
-    return (
-        Path(text).resolve().as_uri()
-        if Path(text).suffix in (".html", ".htm")
-        else text
-    )
-
-
-def url(text: str) -> str:
-    found = source(text)
-    if not is_url(found):
-        raise argparse.ArgumentTypeError(
-            f"{text} is an image. Give a URL or an .html file"
-        )
-    return found
-
-
-def size(text: str) -> tuple[int, int]:
-    found = re.fullmatch(r"(\d+)x(\d+)", text)
-    if not found or not int(found[1]) or not int(found[2]):
-        raise argparse.ArgumentTypeError(f"{text} is not a size. Write it as 1040x640")
-    return int(found[1]), int(found[2])
+    return str(existing(text))
 
 
 def two_names(text: str) -> list[str]:
@@ -674,35 +673,21 @@ def color(text: str) -> str:
 def parse() -> argparse.Namespace:
     page = argparse.ArgumentParser(add_help=False)
     page.add_argument(
-        "--do",
-        action="append",
-        default=[],
-        metavar="STEP",
-        help=f"act on the page first, in the order given: {STEPS}",
-    )
-    page.add_argument(
-        "--size",
-        type=size,
-        metavar="WxH",
-        help=f"window in CSS pixels (default {PAGE_SIZE[0]}x{PAGE_SIZE[1]}; with --phone {PHONE_SIZE[0]}x{PHONE_SIZE[1]})",
-    )
-    page.add_argument(
-        "--full", action="store_true", help="the window as tall as the whole page"
-    )
-    page.add_argument(
-        "--phone", action="store_true", help="a phone screen, in a phone frame"
-    )
-    page.add_argument("--dark", action="store_true", help="the page in its dark mode")
-    page.add_argument(
-        "--wait-for", metavar="SELECTOR", help="wait until this element is on the page"
-    )
-    page.add_argument(
         "--scale",
         type=positive,
-        help="pixel ratio of an image from another tool. Default: read from its size",
+        help="pixel ratio of an image without a saved page. Default: read from its size",
     )
     page.add_argument(
-        "--address", help="text of the address bar, for an image or to replace the URL"
+        "--address", help="text of the address bar, in place of the one of the page"
+    )
+    window = argparse.ArgumentParser(add_help=False)
+    window.add_argument(
+        "--full", action="store_true", help="the whole page, not one window of it"
+    )
+    window.add_argument(
+        "--phone",
+        action="store_true",
+        help="a phone frame around an image without a saved page",
     )
 
     look = argparse.ArgumentParser(add_help=False)
@@ -776,8 +761,8 @@ def parse() -> argparse.Namespace:
         help="where the small check picture goes, to read it in the same turn",
     )
     sides = argparse.ArgumentParser(add_help=False)
-    sides.add_argument("before", type=source, metavar="BEFORE")
-    sides.add_argument("after", type=source, metavar="AFTER")
+    sides.add_argument("before", type=picture, metavar="BEFORE")
+    sides.add_argument("after", type=picture, metavar="AFTER")
     sides.add_argument(
         "--at", metavar="REGION", help="look only at this part of the page"
     )
@@ -787,10 +772,10 @@ def parse() -> argparse.Namespace:
 
     p = commands.add_parser(
         "shot",
-        parents=[page, look, marks, out, check],
+        parents=[page, window, look, marks, out, check],
         help="one page, with marks, a close-up or a title",
     )
-    p.add_argument("source", type=source, metavar="URL|IMAGE")
+    p.add_argument("source", type=picture, metavar="IMAGE")
     p.add_argument(
         "--bare", action="store_true", help="no backdrop: round corners and a shadow"
     )
@@ -804,14 +789,14 @@ def parse() -> argparse.Namespace:
         "--draw",
         type=existing,
         metavar="FILE",
-        help="your own HTML or SVG over the page, in its CSS pixels",
+        help="your own SVG shapes over the page, in its CSS pixels",
     )
     p.add_argument("--subtitle", help="one line under the title")
     p.set_defaults(run=shot)
 
     p = commands.add_parser(
         "change",
-        parents=[page, look, marks, sides, out, check],
+        parents=[page, window, look, marks, sides, out, check],
         help="before and after in one picture, laid out for the change it finds",
     )
     p.add_argument(
@@ -822,11 +807,6 @@ def parse() -> argparse.Namespace:
         type=two_names,
         metavar="A,B",
         help="what the two sides are called, in place of Before and After",
-    )
-    p.add_argument(
-        "--after-dark",
-        action="store_true",
-        help="the second side in its dark mode: one page, twice, as Light and Dark",
     )
     p.set_defaults(run=change)
 
@@ -844,9 +824,16 @@ def parse() -> argparse.Namespace:
     p = commands.add_parser(
         "film",
         parents=[page, look, out, check],
-        help="act on a page and record it as an .mp4",
+        help="an .mp4 of a flow, from one screenshot before the first step and one after each step",
     )
-    p.add_argument("source", type=url, metavar="URL")
+    p.add_argument("stills", type=picture, nargs="+", metavar="IMAGE")
+    p.add_argument(
+        "--do",
+        action="append",
+        default=[],
+        metavar="STEP",
+        help=f"what leads from one screenshot to the next: {video.STEPS}",
+    )
     p.add_argument(
         "--result", metavar="REGION:TEXT", help="point at what the last step changed"
     )
@@ -874,19 +861,9 @@ def parse() -> argparse.Namespace:
     p.set_defaults(run=video.clip)
 
     p = commands.add_parser(
-        "raw",
-        parents=[page, out],
-        help="the shot alone as a .png, to use as the before side later",
+        "kit", help="a new folder with page.js, which saves what a page says and where"
     )
-    p.add_argument("source", type=url, metavar="URL")
-    p.add_argument(
-        "--region",
-        action="append",
-        default=[],
-        metavar="SELECTOR",
-        help="print this element's region",
-    )
-    p.set_defaults(run=raw)
+    p.set_defaults(run=kit)
 
     p = commands.add_parser(
         "look",
@@ -906,10 +883,7 @@ def parse() -> argparse.Namespace:
     )
     p.set_defaults(run=look_at)
 
-    args = parser.parse_args()
-    if hasattr(args, "size"):
-        args.size = args.size or (PHONE_SIZE if args.phone else PAGE_SIZE)
-    return args
+    return parser.parse_args()
 
 
 def main() -> None:

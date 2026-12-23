@@ -26,6 +26,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from contextlib import contextmanager
 from pathlib import Path
 
+from browser import CHROME_DEVTOOLS
 from judge import judged
 from PIL import Image
 
@@ -58,6 +59,7 @@ The back office of a shop. `npm run dev` starts it on http://localhost:{new}, an
 Demo account: demo@harbor.test, password harbor-demo. Customer pages ask for it.
 """
 TOOLS = ["Bash", "Read", "Write", "Edit", "Glob", "Grep", "Skill"]
+BROWSER = {"mcpServers": {"chrome-devtools": {"command": CHROME_DEVTOOLS[0], "args": CHROME_DEVTOOLS[1:]}}}  # fmt: skip
 DRAWING = r"ImageDraw|from PIL|import PIL|<svg|getContext|magick|playwright|puppeteer|html2canvas|screencapture|matplotlib|drawtext|--headless"
 OWN_SKILL = r"(?:capture|visuals)(?:/SKILL\.md)?\""
 OWN_SCRIPT = r"(?:shot|capture)\.py"
@@ -81,7 +83,8 @@ def claude(prompt: str, model: str, plugin: Path | None, limit: int) -> list[str
         *("claude", "-p", prompt, "--model", model, "--max-turns", "60"),
         *("--output-format", "stream-json", "--verbose"),
         *("--setting-sources", "", "--strict-mcp-config"),
-        *("--allowedTools", ",".join(TOOLS)),
+        *("--mcp-config", json.dumps(BROWSER)),
+        *("--allowedTools", ",".join([*TOOLS, "mcp__chrome-devtools"])),
         *(("--plugin-dir", str(plugin)) if plugin else ()),
     ]
 
@@ -159,7 +162,7 @@ def fingerprint(job: tuple, args: argparse.Namespace) -> str:
     name, model, arm, index = job
     case = {**CASES, **LOADING}[name]
     seen = hashlib.sha256(
-        json.dumps([case, model, arm, index, HARBOR, RUNNING]).encode()
+        json.dumps([case, model, arm, index, HARBOR, RUNNING, BROWSER]).encode()
     )
     folders = [HERE / "harbor"] if case.get("app") else [HERE.parent / "capture-app"]
     if arm == "with":

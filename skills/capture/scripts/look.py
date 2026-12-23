@@ -1,13 +1,13 @@
 import json
 import os
 import re
-import subprocess
 import tempfile
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont, UnidentifiedImageError
 
-from chrome import Fail
+import clips
+from output import Fail
 
 WIDTH = 760
 WHOLE = 380
@@ -94,44 +94,14 @@ def tiles_of(path: Path, spots: list | None = None) -> list[Image.Image]:
 
 
 def frames_of(path: Path) -> list[Image.Image]:
-    import imageio_ffmpeg
-
-    ffmpeg = imageio_ffmpeg.get_ffmpeg_exe()
-    told = subprocess.run(
-        [ffmpeg, "-i", str(path)], capture_output=True, text=True, check=False
-    ).stderr
-    length = re.search(r"Duration: (\d+):(\d+):([\d.]+)", told)
-    if not length:
-        raise Fail(f"{path} is not a clip that plays.")
-    seconds = int(length[1]) * 3600 + int(length[2]) * 60 + float(length[3])
+    seconds, told = clips.facts(path)
     noted = re.search(r"capture ([\d., ]+)", told)
     times = (
         [float(t) for t in noted[1].split(",") if t.strip()]
         if noted
         else [seconds * (i + 0.5) / FRAMES for i in range(FRAMES)]
     )
-    tiles = []
-    with tempfile.TemporaryDirectory() as folder:
-        for index, at in enumerate(times):
-            name = f"{folder}/{index}.png"
-            subprocess.run(
-                [
-                    *(ffmpeg, "-v", "error", "-ss", f"{min(at, seconds - 0.1):.2f}"),
-                    *(
-                        "-i",
-                        str(path),
-                        "-frames:v",
-                        "1",
-                        "-vf",
-                        f"scale={FRAME}:-2",
-                        name,
-                    ),
-                ],
-                check=True,
-            )
-            with Image.open(name) as frame:
-                tiles.append(frame.convert("RGB"))
-    return tiles
+    return [clips.frame(path, min(at, seconds - 0.1), FRAME) for at in times]
 
 
 def packed(tiles: list[Image.Image]) -> Image.Image:

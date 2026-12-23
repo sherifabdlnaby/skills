@@ -3,60 +3,62 @@
 from __future__ import annotations
 
 import html
-import http.server
+import json
 import os
 import re
 import shutil
 import subprocess
 import sys
 import tempfile
-import threading
-import time
 import unittest
 from pathlib import Path
 
-import imageio_ffmpeg
-from PIL import Image, ImageChops
+from PIL import Image, ImageChops, ImageDraw
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
 SCRIPT = SCRIPTS / "capture.py"
 sys.path.insert(0, str(SCRIPTS))
-from chrome import CHROMES  # noqa: E402
+import clips  # noqa: E402
 
-WHITE, RED, BLUE = (255, 255, 255), (220, 30, 30), (30, 60, 220)
-CHROME = next(
-    (c for c in (os.environ.get("CHROME"), *CHROMES) if c and shutil.which(c)), None
+WHITE, RED, BLUE, DARK = (255, 255, 255), (220, 30, 30), (30, 60, 220), (16, 16, 16)
+CHROMES = (
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "google-chrome",
+    "chromium",
 )
-PAGE = """<!doctype html><title>Team</title><style>
-body{{margin:0;font:16px sans-serif;background:#fff}}*{{box-sizing:border-box}}
-#save{{position:absolute;left:700px;top:40px;width:120px;height:40px;border:0;background:#1e3cdc;color:#fff}}
-li{{height:30px}}ul{{position:absolute;left:60px;top:160px;margin:0;padding:0;width:300px}}
-#far{{position:absolute;left:60px;top:900px}}[hidden]{{display:none}}
-@media (prefers-color-scheme:dark){{body{{background:#101010}}}}
-</style><h1 id=title style="position:absolute;left:60px;top:30px;margin:0">Team</h1><button id=save>{save}</button>
-<ul>{rows}</ul>{more}"""
-
-
-def page(save="Save", rows=("Ada", "Ben", "Cleo"), more="") -> str:
-    items = "".join(f"<li>{row}</li>" for row in rows)
-    return PAGE.format(save=save, rows=items, more=more)
+CHROME = next(filter(None, map(shutil.which, CHROMES)), None)
 
 
 def seconds(path: Path) -> float:
-    frames = imageio_ffmpeg.read_frames(str(path))
-    duration = next(frames)["duration"]
-    frames.close()
-    return duration
+    return clips.facts(path)[0]
 
 
-def frame_at(path: Path, second: float) -> Image.Image:
-    frames = imageio_ffmpeg.read_frames(
-        str(path), pix_fmt="rgb24", input_params=["-ss", str(second)]
-    )
-    meta = next(frames)
-    image = Image.frombytes("RGB", meta["size"], next(frames))
-    frames.close()
-    return image
+def node(
+    tag: str, box: tuple, text="", *kids, color=None, look="a|left", **more
+) -> dict:
+    """An element of a saved page. `color` is what the screenshot shows there."""
+    flags = {k: more.pop(k) for k in ("hidden", "covered", "clipped") if k in more}
+    attrs = {k.rstrip("_"): v for k, v in more.items()}
+    inside = [*([text] if text else []), *kids]
+    return {
+        "tag": tag,
+        "attrs": attrs,
+        "box": box,
+        "look": look,
+        "kids": inside,
+        "color": color,
+        **flags,
+    }
+
+
+def team(save="Save", rows=("Ada", "Ben", "Cleo"), *more) -> list[dict]:
+    items = [node("li", (60, 160 + 30 * i, 300, 30), row) for i, row in enumerate(rows)]
+    return [
+        node("h1", (60, 30, 80, 36), "Team", id="title"),
+        node("button", (700, 40, 120, 40), save, color=BLUE, id="save"),
+        node("ul", (60, 160, 300, 30 * len(rows)), "", *items),
+        *more,
+    ]
 
 
 def holds(image: Image.Image, color: tuple) -> bool:
@@ -93,6 +95,48 @@ class Case(unittest.TestCase):
         image.save(path)
         return path
 
+    def shot(
+        self,
+        name: str,
+        parts: list[dict],
+        view=(1040, 640),
+        tall=None,
+        ground=WHITE,
+        **more,
+    ) -> Path:
+        """A screenshot of the whole page at a ratio of 2, with its saved page beside it."""
+        wide, tall = view[0], tall or view[1]
+        image = Image.new("RGB", (2 * wide, 2 * tall), ground)
+        draw = ImageDraw.Draw(image)
+
+        def paint(e: dict) -> None:
+            x, y, w, h = e["box"]
+            tone = e["color"]
+            if tone:
+                draw.rectangle((2 * x, 2 * y, 2 * (x + w) - 1, 2 * (y + h) - 1), tone)
+            for kid in e["kids"]:
+                if isinstance(kid, dict):
+                    paint(kid)
+                elif "hidden" not in e and "clipped" not in e:
+                    draw.text(
+                        (2 * x + 4, 2 * y + 4),
+                        kid,
+                        "white" if tone else "black",
+                        font_size=30,
+                    )
+
+        for e in parts:
+            paint(e)
+        path = self.dir / name
+        image.save(path)
+        saved = {
+            "capture": 1, "href": "https://team.test/people", "title": "Team", "icon": None, "theme": None,
+            "ratio": 2, "view": view, "scroll": [0, 0], "whole": [wide, tall], "banner": False,
+            "root": node("body", (0, 0, wide, tall), "", *parts), **more,
+        }  # fmt: skip
+        path.with_suffix(".json").write_text(json.dumps(saved))
+        return path
+
     def run_it(self, *args) -> subprocess.CompletedProcess:
         return subprocess.run(
             [sys.executable, str(SCRIPT), *map(str, args)],
@@ -100,6 +144,7 @@ class Case(unittest.TestCase):
             text=True,
             check=False,
             env={**os.environ, "TMPDIR": str(self.dir)},
+            cwd=self.dir,
         )
 
     def made(self, *args, name="out.png") -> tuple[Image.Image, str]:
@@ -117,191 +162,162 @@ class Case(unittest.TestCase):
         return done.stderr
 
 
-BOX = "position:absolute;left:{}px;top:{}px;width:{}px;height:{}px;margin:0"
-
-
-def block(x: int, y: int, w: int, h: int, inside="", tag="div", more="") -> str:
-    return f"<{tag} style='{BOX.format(x, y, w, h)};{more}'>{inside}</{tag}>"
-
-
-class Slow(http.server.BaseHTTPRequestHandler):
-    """A page whose content comes from a request that takes half a second."""
-
-    def do_GET(self) -> None:
-        data = self.path == "/data"
-        if data:
-            time.sleep(0.5)
-        body = (
-            "Loaded"
-            if data
-            else "<body>Loading<script>fetch('/data').then(r=>r.text()).then(t=>document.body.innerHTML=`<b id=late style='position:absolute;left:300px;top:200px;width:80px;height:30px'>${t}</b>`)</script>"
-        )
-        self.send_response(200)
-        self.send_header("content-type", "text/html")
-        self.end_headers()
-        self.wfile.write(body.encode())
-
-    def log_message(self, *_) -> None:
-        pass
-
-
-@unittest.skipUnless(CHROME, "needs Chrome")
 class Find(Case):
-    def regions(self, source, *specs, args=()) -> list[list[int]]:
-        asked = [a for spec in specs for a in ("--region", spec)]
-        _, said = self.made("raw", source, *asked, *args)
-        return [
-            [int(v) for v in line.rsplit(": ", 1)[1].split(",")]
-            for line in said.splitlines()[1 : 1 + len(specs)]
-        ]
+    def marked(self, spec: str, *more: dict, **how) -> tuple[int, int, int, int]:
+        """Where a redaction of `spec` lands, in CSS pixels."""
+        source = self.shot("a.png", team("Save", ("Ada", "Ben", "Cleo"), *more), **how)
+        image, _ = self.made("shot", source, "--bare", "--redact", spec)
+        dark = Image.new("RGB", image.size, (28, 32, 36))
+        apart = ImageChops.difference(image.convert("RGB"), dark).convert("L")
+        solid = apart.point(lambda v: 255 if v < 3 else 0).reduce(4)
+        left, top, right, bottom = solid.point(
+            lambda v: 255 if v == 255 else 0
+        ).getbbox()
+        page = 864 / 1040 * image.width / 900 / 4
+        return tuple(round(v / page) for v in (left, top, right - left, bottom - top))
 
     def test_an_element_is_found_by_what_a_person_sees(self) -> None:
-        shadow = "<x-tag></x-tag><script>customElements.define('x-tag',class extends HTMLElement{connectedCallback(){this.attachShadow({mode:'open'}).innerHTML=`%s`}})</script>"
-        body = [
-            block(10, 10, 90, 20, "Save all", "button"),
-            block(10, 40, 91, 20, "Save", "button"),
-            block(10, 70, 92, 20, "", "button aria-label='Close it'"),
-            block(200, 10, 300, 40, block(5, 5, 93, 20, "Edit", "button") + "Row 7"),
-            block(200, 60, 300, 40, block(5, 5, 94, 20, "Edit", "button") + "Row 8"),
-            "".join(
-                block(200, 100 + 40 * i, 97 + i, 30, f"<i>{n}</i><b>x</b>")
-                for i, n in enumerate(("Rope", "Cleat"))
-            ),  # fmt: skip
-            "<dl style='position:absolute;left:600px;top:0;margin:0'><dt>Mail</dt><dd style='margin:0;width:95px;height:20px'>x</dd></dl>",
-            shadow % block(10, 300, 96, 20, "In a part"),
-        ]
-        source = self.write("a.html", "<!doctype html>" + "".join(body))
-        wanted = {
-            "text=Save": 91,
-            "text=save a": 90,
-            "text=Close it": 92,
-            "div:has-text('Row 8') >> button": 94,
-            'dt:has-text("Mail") + dd': 95,
-            "text=In a part": 96,
-            "tr:has-text('Cleat')": 98,
-            "text=Save & text=Close it": 92,
-        }
-        found = self.regions(source, *wanted)
-        self.assertEqual([r[2] for r in found], list(wanted.values()))
-        self.assertEqual(found[-1][3], 50)
+        table = node(
+            "table", (420, 160, 500, 120), "",
+            node("tr", (420, 160, 500, 40), "", node("td", (430, 170, 90, 20), "10476"), node("td", (700, 170, 90, 20), "Stuck")),
+            node("tr", (420, 200, 500, 40), "", node("td", (430, 210, 90, 20), "10477"), node("td", (700, 210, 90, 20), "Paid", class_="ok big")),
+        )  # fmt: skip
+        field = node(
+            "input", (420, 400, 200, 30), "", placeholder="Work email", type="email"
+        )
+        for spec, wide, tall in (
+            ("text=Ben", 300, 30),
+            ("text='save'", 120, 40),
+            ("li >> nth=1", 300, 30),
+            ('tr:has-text("10477")', 500, 40),
+            ('tr:has-text("10477") >> td:nth-child(2)', 90, 20),
+            ("text=10476 >> text=Stuck", 90, 20),
+            ("td.ok", 90, 20),
+            ("ul > li:last-child", 300, 30),
+            ("input[type=email]", 200, 30),
+            ("text=Work email", 200, 30),
+            ("text=Ada & text=Cleo", 300, 90),
+            ("li:not(:first-child), #nothing", 300, 30),
+        ):
+            with self.subTest(spec):
+                _, _, w, h = self.marked(spec, table, field)
+                self.assertAlmostEqual(w, wide, delta=6)
+                self.assertAlmostEqual(h, tall, delta=6)
 
-    def test_an_element_in_a_frame_is_where_it_shows(self) -> None:
-        inner = html.escape(block(20, 30, 70, 20, "Code", "button"), quote=True)
-        frame = block(100, 200, 300, 150, "", f'iframe srcdoc="{inner}"', "border:0")
-        source = self.write("a.html", "<!doctype html>" + frame)
-        self.assertEqual(self.regions(source, "text=Code"), [[120, 230, 70, 20]])
+    def test_a_row_is_found_in_a_list_that_is_no_table(self) -> None:
+        rows = [
+            node("div", (420, 160 + 50 * i, 400, 50), "", node("b", (430, 170 + 50 * i, 80, 20), name), node("i", (700, 170 + 50 * i, 80, 20), "On"), class_="row")
+            for i, name in enumerate(("Rope", "Cleat"))
+        ]  # fmt: skip
+        _, _, w, h = self.marked('tr:has-text("Cleat")', *rows)
+        self.assertAlmostEqual(w, 400, delta=6)
 
-    def test_a_panel_scrolls_to_the_element_in_it(self) -> None:
-        rows = "".join(f"<p style='height:40px;margin:0'>Row {i}</p>" for i in range(50))  # fmt: skip
-        panel = block(50, 60, 300, 200, rows, more="overflow:auto")
-        source = self.write("a.html", "<!doctype html>" + panel)
-        (_, y, _, h), = self.regions(source, "text=Row 40")  # fmt: skip
-        self.assertTrue(60 <= y and y + h <= 260, y)
-
-    def test_a_page_is_ready_when_its_data_is_there(self) -> None:
-        server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Slow)
-        threading.Thread(target=server.serve_forever, daemon=True).start()
-        self.addCleanup(server.shutdown)
-        url = f"http://127.0.0.1:{server.server_port}/"
-        self.assertEqual(self.regions(url, "text=Loaded"), [[300, 200, 80, 30]])
+    def test_an_element_under_a_dialog_loses_to_the_one_on_top(self) -> None:
+        under = node("button", (420, 300, 80, 30), "Refund", covered=1)
+        top = node("button", (420, 400, 160, 30), "Refund")
+        _, _, w, _ = self.marked("text=Refund", under, top)
+        self.assertAlmostEqual(w, 160, delta=6)
 
     def test_a_miss_lists_what_is_on_the_page(self) -> None:
-        said = self.refused("raw", self.write("a.html", page()), "--region", "text=Sve")
+        said = self.refused(
+            "shot", self.shot("a.png", team()), "--bare", "--point", "text=Save it:X"
+        )
         self.assertIn("'Save'", said)
 
-    def test_type_fills_the_field_that_its_whole_selector_names(self) -> None:
-        fields = "<input name=one><input name=two oninput=\"this.after(Object.assign(document.createElement('b'),{id:'told',textContent:this.value}))\">"
-        source = self.write("a.html", "<!doctype html>" + fields)
-        typed = ("--do", "type input[name=two]=a=b")
-        self.assertTrue(self.regions(source, "text=a=b", args=typed)[0][2])
+    def test_a_part_that_a_panel_hides_asks_to_scroll(self) -> None:
+        hidden = node("p", (420, 300, 80, 30), "Entry", clipped=1)
+        source = self.shot("a.png", team("Save", ("Ada",), hidden))
+        said = self.refused("shot", source, "--bare", "--point", "text=Entry:Here")
+        self.assertIn("Scroll it into view", said)
 
-    def test_type_on_the_text_of_a_label_fills_its_field(self) -> None:
-        fields = "<label for=a>Name</label><br><input id=a><div><label>Work email</label><input id=b></div><script>document.oninput=e=>told.textContent=e.target.id+e.target.value</script><b id=told></b>"
-        source = self.write("a.html", "<!doctype html>" + fields)
-        for label, told in (("Name", "aGus"), ("Work email", "bGus")):
-            typed = ("--do", f"type text={label}=Gus")
-            self.assertTrue(self.regions(source, f"text={told}", args=typed)[0][2])
+    def test_a_page_and_a_screenshot_that_do_not_belong_together_stop(self) -> None:
+        source = self.shot("a.png", team())
+        self.image("a.png", {}, size=(2080, 900))
+        self.assertIn("window of 1040x640", self.refused("shot", source, "--bare"))
 
-    def test_type_on_a_select_picks_the_option(self) -> None:
-        fields = "<select onchange='told.textContent=value'><option>Red<option>Blue sky</select><b id=told></b>"
-        source = self.write("a.html", "<!doctype html>" + fields)
-        self.assertTrue(self.regions(source, "b:has-text('Blue sky')", args=("--do", "type select=blue"))[0][2])  # fmt: skip
-        said = self.refused("raw", source, "--do", "type select=Green", name="no.png")
-        self.assertIn("Blue sky", said)
+    def test_the_saved_page_is_read_in_the_wrapping_of_each_tool(self) -> None:
+        source = self.shot("a.png", team())
+        plain = source.with_suffix(".json").read_text()
+        for name, text in (
+            ("quoted", json.dumps(plain)),
+            ("in a message", f"Script ran and returned:\n```json\n{plain}\n```\n"),
+            ("indented", json.dumps(json.loads(plain), indent=2)),
+        ):
+            with self.subTest(name):
+                source.with_suffix(".json").write_text(text)
+                self.made("shot", source, "--bare", "--redact", "#save")
 
 
-@unittest.skipUnless(CHROME, "needs Chrome")
 class Shot(Case):
-    def test_a_cookie_banner_is_left_out_unless_a_step_uses_it(self) -> None:
-        banner = "<div style='position:fixed;left:0;right:0;bottom:0;height:200px;background:rgb(220,30,30)'>We use cookies <button id=ok style='width:200px;height:90px;background:rgb(30,60,220)' onclick='this.parentNode.textContent=1'>Accept</button></div>"
-        source = self.write("a.html", page(more=banner))
-        image, said = self.made("shot", source, "--style", "ink")
-        self.assertFalse(holds(image, RED))
-        self.assertIn("cookie", said)
-        for args in (("--do", "click #ok"), ("--point", "#ok:New word")):
-            image, said = self.made("shot", source, "--style", "ink", *args)
-            self.assertTrue(holds(image, RED), args)
-            self.assertNotIn("cookie", said)
-
-    def test_a_menu_that_names_cookies_is_no_banner(self) -> None:
-        menu = "<nav style='position:fixed;left:0;top:0;bottom:0;width:200px;background:rgb(220,30,30)'><a href=#>Members</a> <a href=#>Consent forms</a></nav>"
-        image, _ = self.made("shot", self.write("a.html", page(more=menu)), "--bare")
-        self.assertTrue(holds(image, RED))
-
-    def test_full_shows_the_whole_page(self) -> None:
-        source = self.write("a.html", page(more=block(0, 1200, 300, 100, more="background:rgb(220,30,30)")))  # fmt: skip
-        image, _ = self.made("shot", source, "--bare", "--full")
-        self.assertTrue(holds(image, RED))
-
-    def test_a_close_up_on_a_scrolled_page_shows_its_target(self) -> None:
-        far = block(300, 1500, 140, 40, "Buy", "button", "border:0;background:rgb(220,30,30)")  # fmt: skip
-        source = self.write("a.html", page(more=far))
-        there = ("--do", "scroll text=Buy", "--style", "ink")
-        plain, _ = self.made("shot", source, *there)
-        zoomed, _ = self.made("shot", source, *there, "--zoom", "text=Buy")
-        self.assertGreater(count(zoomed, RED), 2 * count(plain, RED))
+    def test_a_page_asks_for_its_screenshot(self) -> None:
+        self.assertIn("screenshot", self.refused("shot", "https://team.test", "--bare"))
 
     def test_the_check_picture_goes_where_it_is_asked_to(self) -> None:
-        there = self.dir / "check.png"
-        self.made("shot", self.write("a.html", page()), "--bare", "--look", there)
-        self.assertTrue(there.is_file())
+        check = self.dir / "check.png"
+        self.made("shot", self.shot("a.png", team()), "--bare", "--look", check)
+        self.assertTrue(check.exists())
 
     def test_no_look_named_lists_every_look_with_its_use(self) -> None:
-        said = self.refused("shot", self.write("a.html", page()))
-        for look in ("ink", "paper", "blueprint", "frost", "--bare"):
-            self.assertRegex(said, rf"{look}\s+\w+")
+        said = self.refused("shot", self.shot("a.png", team()))
+        for name in ("ink", "paper", "blueprint", "frost", "--bare"):
+            self.assertIn(name, said)
 
     def test_the_page_keeps_every_pixel_of_a_2x_shot(self) -> None:
-        image, _ = self.made("shot", self.write("a.html", page()), "--style", "ink")
-        self.assertGreater(image.width, 2 * 1040)
+        image, _ = self.made("shot", self.shot("a.png", team()), "--style", "ink")
+        self.assertAlmostEqual(
+            count(image, BLUE), count(Image.open(self.dir / "a.png"), BLUE), delta=900
+        )
 
     def test_bare_is_clear_around_the_page_and_a_style_is_not(self) -> None:
-        source = self.write("a.html", page())
+        source = self.shot("a.png", team())
         bare, _ = self.made("shot", source, "--bare")
-        styled, _ = self.made("shot", source, "--style", "ink")
+        styled, _ = self.made("shot", source, "--style", "ink", name="b.png")
         self.assertEqual(bare.convert("RGBA").getpixel((0, 0))[3], 0)
         self.assertEqual(styled.convert("RGBA").getpixel((0, 0))[3], 255)
 
     def test_a_label_covers_neither_its_target_nor_other_text(self) -> None:
-        source = self.write("a.html", page())
-        image, said = self.made(
-            "shot", source, "--style", "ink", "--point", "#save:Now saves"
+        for style in ("ink", "paper", "blueprint", "frost"):
+            with self.subTest(style):
+                image, said = self.made(
+                    "shot",
+                    self.shot("a.png", team()),
+                    "--style",
+                    style,
+                    "--point",
+                    "#save:Now saves",
+                )
+                self.assertIn("check: ok. 1 mark", said)
+                self.assertTrue(holds(image, BLUE))
+
+    def test_an_arrow_at_a_row_does_not_end_in_the_row_above(self) -> None:
+        rows = [
+            node("li", (60, 60 + 40 * i, 900, 40), f"Row {i} " + "text " * 12)
+            for i in range(12)
+        ]
+        source = self.shot("a.png", rows)
+        image, _ = self.made(
+            "shot",
+            source,
+            "--style",
+            "ink",
+            "--accent",
+            "#dc1e1e",
+            "--point",
+            "text=Row 6:This one",
         )
-        self.assertIn("check: ok. 1 mark", said)
-        self.assertTrue(holds(image, BLUE))
+        k = image.width / 900 * 832 / 1040
+        top = image.height - 34 * image.width / 900 - 640 * k
+        inside = (110 * k, top + 262 * k, 900 * k, top + 296 * k)
+        self.assertEqual(count(image.crop(tuple(map(round, inside))), RED), 0)
 
     def test_marks_with_no_room_are_not_called_ok(self) -> None:
         text = "A text that is far too long for the room that this page has left for it"
-        source = self.write(
-            "a.html",
-            page(
-                more="<p style='position:absolute;inset:0;margin:0;font:14px monospace;overflow:hidden'>"
-                + "words " * 2000
-                + "</p>"
-            ),
+        lines = [node("p", (0, 16 * i, 1040, 16), "words " * 60) for i in range(40)]
+        source = self.shot(
+            "a.png", [*lines, node("b", (500, 300, 60, 20), "Here", id="here")]
         )
         _, said = self.made(
-            "shot", source, "--style", "ink", "--point", f"#save:{text}"
+            "shot", source, "--style", "ink", "--point", f"#here:{text}"
         )
         self.assertIn("warning:", said)
         self.assertNotIn("check: ok", said)
@@ -309,22 +325,29 @@ class Shot(Case):
     def test_a_brace_with_no_room_beside_it_keeps_its_label_on_the_picture(
         self,
     ) -> None:
-        wide = "<ol style='position:absolute;left:0;top:300px;margin:0;padding:0;width:1040px;list-style:none'><li>One</li><li>Two</li></ol>"
-        source = self.write("a.html", page(more=wide))
+        wide = [
+            node("dd", (0, 300 + 20 * i, 1040, 20), t)
+            for i, t in enumerate(("One", "Two"))
+        ]
+        source = self.shot("a.png", team("Save", ("Ada",), *wide))
         _, said = self.made(
-            "shot", source, "--style", "ink", "--brace", "ol li:Both of them"
+            "shot", source, "--style", "ink", "--brace", "dd:Both of them"
         )
         self.assertIn("check: ok. 1 mark", said)
 
     def test_a_selector_with_a_colon_keeps_its_label(self) -> None:
-        source = self.write("a.html", page())
         _, said = self.made(
-            "shot", source, "--style", "ink", "--point", "li:nth-child(2):Second row"
+            "shot",
+            self.shot("a.png", team()),
+            "--style",
+            "ink",
+            "--point",
+            "li:nth-child(2):Second row",
         )
         self.assertIn("check: ok. 1 mark", said)
 
     def test_four_marks_move_their_text_under_the_page(self) -> None:
-        source = self.write("a.html", page())
+        source = self.shot("a.png", team())
         points = [
             f"--point={s}:Text" for s in ("#save", "#title", "li", "li:nth-child(3)")
         ]
@@ -333,75 +356,38 @@ class Shot(Case):
         self.assertIn("legend", said)
         self.assertGreater(many.height, few.height)
 
-    def test_a_target_below_the_window_makes_the_window_taller(self) -> None:
-        source = self.write("a.html", page(more="<b id=far>Far down</b>"))
+    def test_a_long_page_is_cut_to_a_window_that_holds_every_mark(self) -> None:
+        far = node("b", (60, 900, 80, 20), "Far down", id="far")
+        source = self.shot("a.png", team("Save", ("Ada",), far), tall=1500)
         plain, _ = self.made("shot", source, "--style", "ink")
         grown, _ = self.made(
             "shot", source, "--style", "ink", "--point", "#far:Down here"
         )
-        self.assertGreater(grown.height, plain.height)
-        sized, _ = self.made(
-            "shot", source, "--style", "ink", "--size", "1040x640",
-            "--point", "#far:Down here",
-        )  # fmt: skip
-        self.assertEqual(sized.size, grown.size)
-
-    def test_steps_run_before_the_shot(self) -> None:
-        more = "<div id=red hidden style='position:absolute;left:300px;top:300px;width:200px;height:200px;background:rgb(220,30,30)'></div><script>save.onclick=()=>red.hidden=false</script>"
-        source = self.write("a.html", page(more=more))
-        before, _ = self.made("shot", source, "--bare")
-        after, _ = self.made("shot", source, "--bare", "--do", "click #save")
-        self.assertFalse(holds(before, RED))
-        self.assertTrue(holds(after, RED))
-
-    def test_a_step_below_the_window_is_reached(self) -> None:
-        more = "<button id=low style='position:absolute;left:60px;top:1500px'>Low</button><script>low.onclick=()=>{document.body.style.background='rgb(220,30,30)'}</script>"
-        source = self.write("a.html", page(more=more))
-        image, _ = self.made("shot", source, "--bare", "--do", "click #low")
-        self.assertTrue(holds(image, RED))
-
-    def test_wait_for_holds_the_shot_until_the_element_is_there(self) -> None:
-        more = "<script>setTimeout(()=>document.body.insertAdjacentHTML('beforeend','<i id=late>x</i>'),400)</script>"
-        source = self.write("a.html", page(more=more))
-        self.made(
-            "shot",
-            source,
-            "--style",
-            "ink",
-            "--wait-for",
-            "#late",
-            "--point",
-            "#late:Here",
-        )
-
-    def test_dark_takes_the_page_in_its_dark_mode(self) -> None:
-        source = self.write("a.html", page())
-        image, _ = self.made("shot", source, "--bare", "--dark")
-        self.assertTrue(holds(image, (16, 16, 16)))
+        whole, _ = self.made("shot", source, "--style", "ink", "--full")
+        self.assertLess(plain.height, grown.height)
+        self.assertLess(grown.height, whole.height)
 
     def test_a_close_up_shows_the_spot_larger_and_keeps_the_page(self) -> None:
-        source = self.write("a.html", page())
+        source = self.shot("a.png", team())
         plain, _ = self.made("shot", source, "--style", "ink")
         zoomed, said = self.made(
             "shot", source, "--style", "ink", "--zoom", "#save:The button"
         )
         self.assertIn("loupe", said)
         self.assertEqual(zoomed.size, plain.size)
-
         self.assertGreater(count(zoomed, BLUE), 2 * count(plain, BLUE))
 
     def test_the_backdrop_ends_one_padding_after_the_furthest_thing(self) -> None:
-        source = self.write("a.html", page())
-        for name, args in (
-            ("a page", ()),
-            ("a phone", ("--phone",)),
-            (
-                "a phone with a label beside it",
-                ("--phone", "--point", "li:First of the team"),
-            ),
+        small = [node("li", (20, 160, 300, 30), "Ada")]
+        for name, view, args in (
+            ("a page", (1040, 640), ()),
+            ("a phone", (390, 844), ()),
+            ("a phone with a label", (390, 844), ("--point", "li:First of the team")),
         ):
             with self.subTest(name):
-                image, _ = self.made("shot", source, "--style", "ink", *args)
+                source = self.shot("a.png", list(map(dict, small)), view=view)
+                image, said = self.made("shot", source, "--style", "ink", *args)
+                self.assertIn("ink, phone" if view[0] < 500 else "ink, page", said)
                 image = image.convert("RGB")
                 ground = Image.new("RGB", image.size, image.getpixel((0, 0)))
                 apart = ImageChops.difference(image, ground).convert("L")
@@ -413,40 +399,27 @@ class Shot(Case):
 
     def test_what_is_under_a_redaction_never_changes_the_output(self) -> None:
         one, other = (
-            self.made(
-                "shot",
-                self.write("a.html", page(save=name)),
-                "--bare",
-                "--redact",
-                "#save",
-                "--zoom",
-                "#save",
-            )[0]
+            self.made("shot", self.shot("a.png", team(name)), "--bare", "--redact", "#save", "--zoom", "#save")[0]
             for name in ("Secret", "Hidden")
-        )
+        )  # fmt: skip
         self.assertEqual(one.tobytes(), other.tobytes())
 
     def test_own_drawing_lands_on_the_region_it_names(self) -> None:
-        source = self.write("a.html", page())
+        source = self.shot("a.png", team())
         drawing = self.write(
-            "d.html",
-            '<div data-at="#title" data-pad="20" style="background:rgb(220,30,30)"></div>',
+            "d.svg", '<svg><rect data-at="#title" data-pad="20" fill="#dc1e1e"/></svg>'
         )
         image, _ = self.made("shot", source, "--bare", "--draw", drawing)
         self.assertTrue(holds(image, RED))
-
-    def test_a_selector_that_finds_nothing_stops_with_its_name(self) -> None:
-        said = self.refused(
-            "shot",
-            self.write("a.html", page()),
-            "--style",
-            "ink",
-            "--point",
-            "#nope:Text",
+        self.write("d.svg", "<svg><foreignObject/></svg>")
+        self.assertIn(
+            "foreignObject",
+            self.refused("shot", source, "--bare", "--draw", drawing, name="no.png"),
         )
-        self.assertIn("#nope", said)
 
-    def test_a_picture_from_another_tool_takes_regions_in_its_own_pixels(self) -> None:
+    def test_a_picture_without_a_saved_page_takes_regions_in_its_own_pixels(
+        self,
+    ) -> None:
         shot = self.image("shot.png", {(1400, 80, 240, 80): BLUE}, size=(2080, 1280))
         _, said = self.made(
             "shot", shot, "--style", "ink", "--point", "1400,80,240,80:Now blue"
@@ -458,160 +431,176 @@ class Shot(Case):
         self.assertIn("--ruler", said)
 
 
-@unittest.skipUnless(CHROME, "needs Chrome")
 class Change(Case):
-    def change(self, before: str, after: str, *args) -> str:
-        one, other = self.write("a.html", before), self.write("b.html", after)
+    def change(self, before: list, after: list, *args, **how) -> str:
+        one, other = self.shot("a.png", before, **how), self.shot("b.png", after, **how)
         return self.made("change", one, other, "--style", "ink", *args)[1]
 
     def test_the_layout_follows_the_change(self) -> None:
+        bea = ("Ada", "Bea", "Cleo")
         for name, after, args, layout in (
-            ("one small button", page(save="Store"), (), "zoom"),
-            ("a wide part", page(save="Store"), ("--at", "60,20,780,80"), "stack"),
-            (
-                "a narrow part",
-                page(rows=("Ada", "Bea", "Cleo")),
-                ("--at", "60,20,380,300"),
-                "side",
-            ),
-            ("a phone", page(rows=("Ada", "Bea", "Cleo")), ("--phone",), "phone"),
+            ("one small button", team("Store"), (), "zoom"),
+            ("a wide part", team("Store"), ("--at", "120,40,1560,160"), "stack"),
+            ("a narrow part", team("Save", bea), ("--at", "120,40,760,600"), "side"),
+            ("a phone", team("Save", bea), ("--phone",), "phone"),
         ):
             with self.subTest(name):
-                self.assertIn(f"ink, {layout}", self.change(page(), after, *args))
+                self.assertIn(f"ink, {layout}", self.change(team(), after, *args))
 
     def test_a_change_on_every_row_counts_once(self) -> None:
-        more = (
-            "<p id=p{0} style='position:absolute;left:500px;top:{1}px;margin:0'>{2}</p>"
-        )
-        old = page(
-            more="".join(more.format(i, 200 + 80 * i, f"Old {i}") for i in range(3))
-        )
-        new = page(
-            save="Store",
-            rows=("Ada!", "Ben!", "Cleo!"),
-            more="".join(more.format(i, 200 + 80 * i, f"New {i}") for i in range(3)),
-        )
-        self.assertIn("ink, grid", said := self.change(old, new))
+        def side(word: str, end: str, save: str) -> list:
+            more = [
+                node("p", (500, 200 + 80 * i, 200, 24), f"{word} {i}", id=f"p{i}")
+                for i in range(3)
+            ]
+            return team(save, tuple(n + end for n in ("Ada", "Ben", "Cleo")), *more)
+
+        said = self.change(side("Old", "", "Save"), side("New", "!", "Store"))
+        self.assertIn("ink, grid", said)
         self.assertIn("check: ok. 5 marks", said)
+
+    def test_a_new_column_is_named_after_its_head(self) -> None:
+        def table(heads: tuple, cells: tuple) -> list:
+            def row(tag: str, y: int, texts: tuple) -> dict:
+                return node(
+                    "tr",
+                    (60, y, 900, 40),
+                    "",
+                    *(
+                        node(tag, (70 + 200 * i, y + 8, 90, 20), t)
+                        for i, t in enumerate(texts)
+                    ),
+                )
+
+            return [
+                node(
+                    "table",
+                    (60, 100, 900, 80),
+                    "",
+                    row("th", 100, heads),
+                    row("td", 140, cells),
+                )
+            ]
+
+        old = table(("Order", "Total"), ("10476", "96"))
+        new = table(("Order", "Total", "Carrier"), ("10476", "96", "DHL"))
+        said = self.change(old, new, "--layout", "grid")
+        self.assertIn("check: ok. 1 mark", said)
+        self.assertIn("text=DHL", said)
 
     def test_each_number_stands_on_the_page_and_on_its_card(self) -> None:
         points = [
             f"--point={s}:Text" for s in ("#save", "#title", "li", "li:nth-child(3)")
         ]
-        old, new = (
-            self.write("a.html", page()),
-            self.write("b.html", page(save="Store")),
-        )
+        old, new = self.shot("a.png", team()), self.shot("b.png", team("Store"))
         grid, said = self.made("change", old, new, "--style", "ink", *points)
         self.assertIn("ink, grid", said)
-        bare_page = grid.crop((0, 200, grid.width, 1400))
-        self.assertTrue(holds(bare_page, (23, 25, 30)))
+        self.assertTrue(holds(grid.crop((0, 200, grid.width, 1400)), (23, 25, 30)))
 
     def test_two_phones_and_a_label_have_the_backdrop_up_to_the_edge(self) -> None:
-        row = "<p style='margin:9px 16px;padding:19px 0;height:56px;white-space:nowrap;overflow:hidden'>{}</p>"
-        rest = row.format("A row of words from edge to edge of the phone") * 12
-        old = self.write("a.html", row.format("Old") + rest)
-        new = self.write("b.html", row.format("New") + rest)
-        image, _ = self.made(
-            "change", old, new, "--style", "ink", "--phone",
-            "--point", "p:Red when over the budget you set",
-        )  # fmt: skip
-        alpha, _ = image.convert("RGBA").getchannel("A").getextrema()
-        self.assertEqual(alpha, 255)
+        old, new = ([node("p", (16, 20, 340, 50), text)] for text in ("Old", "New"))
+        one, other = (
+            self.shot(n, p, view=(390, 844))
+            for n, p in (("a.png", old), ("b.png", new))
+        )
+        image, said = self.made(
+            "change",
+            one,
+            other,
+            "--style",
+            "ink",
+            "--point",
+            "p:Red when over the budget you set",
+        )
+        self.assertIn("ink, phone", said)
+        self.assertEqual(image.convert("RGBA").getchannel("A").getextrema()[0], 255)
 
-    def test_a_target_below_the_window_makes_both_sides_taller(self) -> None:
-        old, new = page(more="<p id=far>Old</p>"), page(more="<p id=far>New</p>")
-        self.assertIn("ink, zoom", self.change(old, new, "--point", "#far:New text"))
+    def test_pages_of_different_heights_are_cut_to_one_window(self) -> None:
+        far = [node("p", (60, 900, 200, 24), text, id="far") for text in ("Old", "New")]
+        one = self.shot("a.png", team("Save", ("Ada",), far[0]), tall=1200)
+        other = self.shot("b.png", team("Save", ("Ada",), far[1]), tall=1500)
+        _, said = self.made(
+            "change", one, other, "--style", "ink", "--point", "#far:New text"
+        )
+        self.assertIn("ink, zoom", said)
 
     def test_a_clock_is_not_a_change(self) -> None:
-        clock = block(60, 400, 300, 20, "Updated {} s ago")
-        said = self.change(
-            page(more=clock.format(2)), page(save="Store", more=clock.format(9))
-        )
+        old, new = (node("p", (60, 400, 300, 20), f"Updated {n} s ago") for n in (2, 9))
+        rows = ("Ada", "Ben")
+        said = self.change(team("Save", rows, old), team("Store", rows, new))
         self.assertIn("ink, zoom", said)
         self.assertIn("is a clock", said)
 
-    def test_a_step_that_only_the_new_side_has_runs_there(self) -> None:
-        red = block(400, 300, 300, 200, more="background:rgb(220,30,30)")
-        new = page(save="Open", more=f"<div id=red hidden>{red}</div><script>save.onclick=()=>red.hidden=false</script>")  # fmt: skip
-        one, other = self.write("a.html", page()), self.write("b.html", new)
-        image, said = self.made("change", one, other, "--style", "ink", "--do", "click text=Open")  # fmt: skip
-        self.assertTrue(holds(image, RED))
-        self.assertIn("the before side has no 'text=Open'", said)
-
     def test_an_open_dialog_is_shown_whole(self) -> None:
-        def side(field: str) -> str:
-            edges = block(0, 0, 400, 20, more="background:rgb(220,30,30)") + block(0, 280, 400, 20, more="background:rgb(30,60,220)")  # fmt: skip
-            return page(more=block(300, 150, 400, 300, edges + block(20, 100, 200, 30, field), more="background:#fff", tag="div role=dialog"))  # fmt: skip
+        def side(field: str) -> list:
+            return team("Save", ("Ada",), node(
+                "div", (300, 150, 400, 300), "",
+                node("i", (300, 150, 400, 20), "", color=RED),
+                node("label", (320, 250, 200, 30), field),
+                node("i", (300, 430, 400, 20), "", color=BLUE),
+                color=WHITE, role="dialog",
+            ))  # fmt: skip
 
-        one, other = self.write("a.html", side("")), self.write("b.html", side("Reason"))  # fmt: skip
-        image, _ = self.made("change", one, other, "--style", "ink", "--point", "text=Reason:New")  # fmt: skip
+        one, other = (
+            self.shot("a.png", side("Note")),
+            self.shot("b.png", side("Reason")),
+        )
+        image, _ = self.made(
+            "change", one, other, "--style", "ink", "--point", "text=Reason:New"
+        )
         half = image.crop((image.width // 2, 0, image.width, image.height))
         self.assertTrue(holds(half, RED) and holds(half, BLUE))
 
     def test_one_page_in_light_and_dark(self) -> None:
-        source = self.write("a.html", page())
-        image, _ = self.made("change", source, source, "--style", "ink", "--after-dark")
-        top, bottom = (
-            image.crop((0, y, image.width, y + image.height // 2))
-            for y in (0, image.height // 2)
-        )
-        self.assertTrue(holds(top, WHITE) and holds(bottom, (16, 16, 16)))
+        light = self.shot("a.png", team())
+        dark = self.shot("b.png", team(), ground=DARK)
+        image, said = self.made("change", light, dark, "--style", "ink")
+        half = image.height // 2
+        top, bottom = (image.crop((0, y, image.width, y + half)) for y in (0, half))
+        self.assertTrue(holds(top, WHITE) and holds(bottom, DARK))
+        self.assertNotIn("no mark", said)
 
     def test_a_part_that_only_moved_is_not_a_change(self) -> None:
-        more = "<b style='position:absolute;left:{}px;top:300px'>Beside</b>{}"
-        said = self.change(
-            page(more=more.format(500, "")),
-            page(
-                more=more.format(
-                    600, "<b style='position:absolute;left:500px;top:300px'>New one</b>"
-                )
-            ),
+        old = node("b", (500, 300, 80, 20), "Beside")
+        new = (
+            node("b", (600, 300, 80, 20), "Beside"),
+            node("b", (500, 300, 80, 20), "New one"),
         )
+        said = self.change(team("Save", ("Ada",), old), team("Save", ("Ada",), *new))
         self.assertNotIn("grid", said)
         self.assertNotIn("Beside", said)
 
     def test_a_change_with_no_mark_is_named(self) -> None:
         said = self.change(
-            page(),
-            page(save="Store", rows=("Ada", "Bea", "Cleo")),
-            "--point",
-            "#save:New word",
+            team(), team("Store", ("Ada", "Bea", "Cleo")), "--point", "#save:New word"
         )
         self.assertRegex(said, r"warning: 1 more change with no mark: text=Bea")
 
     def test_a_redaction_covers_the_part_where_it_stands_on_each_side(self) -> None:
-        red = "<b id=key style='position:absolute;left:400px;top:{}px;width:90px;height:40px;background:rgb(220,30,30)'></b>"
-        old = self.write("a.html", page(more=red.format(300)))
-        new = self.write("b.html", page(save="Store", more=red.format(420)))
+        old, new = (
+            node("b", (400, y, 90, 40), "", color=RED, id="key") for y in (300, 420)
+        )
+        one = self.shot("a.png", team("Save", ("Ada",), old))
+        other = self.shot("b.png", team("Store", ("Ada",), new))
         image, _ = self.made(
             "change",
-            old,
-            new,
+            one,
+            other,
             "--style",
             "ink",
             "--at",
-            "300,250,400,300",
+            "600,500,800,600",
             "--redact",
             "#key",
         )
         self.assertFalse(holds(image, RED))
 
     def test_identical_sides_say_so_and_write_nothing(self) -> None:
-        source = self.write("a.html", page())
-        out = self.dir / "out.png"
+        source, out = self.shot("a.png", team()), self.dir / "out.png"
         done = self.run_it("change", source, source, "--style", "ink", "-o", out)
         self.assertEqual(done.returncode, 0)
         self.assertIn("identical", done.stdout)
         self.assertFalse(out.exists())
-
-    def test_a_saved_shot_works_as_the_before_side(self) -> None:
-        before = self.dir / "before.png"
-        self.run_it("raw", self.write("a.html", page()), "-o", before)
-        _, said = self.made(
-            "change", before, self.write("b.html", page(save="Store")), "--style", "ink"
-        )
-        self.assertIn("ink, zoom", said)
 
     def test_sides_of_different_sizes_stop_with_an_error(self) -> None:
         one, other = self.image("a.png", {}), self.image("b.png", {}, size=(900, 640))
@@ -626,35 +615,47 @@ class Change(Case):
         self.assertEqual(out.read_text().count("data:image/webp;base64,"), 2)
 
 
-@unittest.skipUnless(CHROME, "needs Chrome")
 class Film(Case):
     def test_a_flow_is_filmed_to_its_result_with_its_steps(self) -> None:
-        more = "<input id=name style='position:absolute;left:400px;top:200px'><div id=red hidden style='position:absolute;left:400px;top:300px;width:300px;height:200px;background:rgb(220,30,30)'></div><script>save.onclick=()=>red.hidden=false</script>"
-        source = self.write("a.html", page(more=more))
+        field = node("input", (400, 300, 300, 40), "", id="name")
+        filled = node("input", (400, 300, 300, 40), "", color=RED, id="name")
+        done = node("p", (400, 420, 200, 60), "", color=(20, 160, 60), role="status")
+        stills = [
+            self.shot(f"{i}.png", team("Save", ("Ada",), *more))
+            for i, more in enumerate(((field,), (filled,), (filled, done)))
+        ]
         out = self.dir / "out.mp4"
-        done = self.run_it(
+        said = self.run_it(
             "film",
-            source,
+            *stills,
             "--style",
             "ink",
             "--do",
-            "type #name=Gus:Type a name",
+            "type #name:Type a name",
             "--do",
-            "click #save:Save it",
+            "click text=Save:Save it",
             "-o",
             out,
         )
-        self.assertEqual(done.returncode, 0, done.stderr)
-        self.assertFalse(holds(frame_at(out, 0.2), RED))
-        last = frame_at(out, seconds(out) - 0.2)
-        spot = last.getpixel((last.width // 2, last.height // 2))
-        self.assertTrue(all(abs(a - b) < 14 for a, b in zip(spot, RED)), spot)
+        self.assertEqual(said.returncode, 0, said.stderr)
+        self.assertGreater(seconds(out), 3)
+        shown = [clips.frame(out, at, 960) for at in (0.1, seconds(out) - 0.2)]
+        self.assertFalse(holds(shown[0], (20, 160, 60)))
+        reds = [
+            sum(
+                1
+                for p in clips.frame(out, at, 480).resize((96, 72)).get_flattened_data()
+                if p[0] > 150 and p[1] < 90
+            )
+            for at in (0.2, 1.8, 3)
+        ]
+        self.assertEqual(reds[0], 0)
+        self.assertGreater(reds[2], 0)
 
-    def test_a_film_with_no_step_says_how_to_add_one(self) -> None:
-        said = self.refused(
-            "film", self.write("a.html", page()), "--style", "ink", name="out.mp4"
-        )
-        self.assertIn("--do", said)
+    def test_a_film_needs_one_shot_more_than_it_has_steps(self) -> None:
+        source = self.shot("a.png", team())
+        said = self.refused("film", source, source, "--style", "ink", name="out.mp4")
+        self.assertIn("one after each step", said)
 
 
 class Clip(Case):
@@ -662,7 +663,7 @@ class Clip(Case):
         path = self.dir / "in.mp4"
         subprocess.run(
             [
-                *(imageio_ffmpeg.get_ffmpeg_exe(), "-v", "error", "-y"),
+                *(clips.ffmpeg(), "-v", "error", "-y"),
                 *("-f", "lavfi", "-i", "color=c=red:s=640x360:d=4:r=30"),
                 *("-f", "lavfi", "-i", "color=c=blue:s=640x360:d=1:r=30"),
                 *(
@@ -690,7 +691,31 @@ class Clip(Case):
         self.run_it(
             "clip", source, "-o", out, "--caption", "0-4:Red", "--caption", "4-5:Blue"
         )
-        self.assertGreater(frame_at(out, 0).height, 360)
+        self.assertGreater(clips.frame(out, 0, 640).height, 360)
+
+
+class Kit(Case):
+    def test_each_kit_is_a_folder_of_its_own_that_git_does_not_see(self) -> None:
+        subprocess.run(["git", "init", "-q"], cwd=self.dir, check=True)
+        kits = [
+            self.run_it("kit").stdout.split("\n")[0].removeprefix("KIT is ")
+            for _ in range(2)
+        ]
+        self.assertNotEqual(*kits)
+        for kit in kits:
+            self.assertTrue((self.dir / kit / "page.js").is_file())
+        status = ["git", "status", "--porcelain"]
+        seen = subprocess.run(
+            status, cwd=self.dir, capture_output=True, text=True, check=True
+        )
+        self.assertEqual(seen.stdout, "")
+
+    def test_a_kit_removes_the_ones_of_the_day_before(self) -> None:
+        self.run_it("kit")
+        old = next(p for p in (self.dir / ".capture").iterdir() if p.is_dir())
+        os.utime(old, (0, 0))
+        self.run_it("kit")
+        self.assertFalse(old.exists())
 
 
 class Look(Case):
@@ -702,9 +727,8 @@ class Look(Case):
     def test_a_check_picture_is_small(self) -> None:
         self.assertLess(self.tokens(self.image("a.png", {}, size=(2250, 1565))), 700)
 
-    @unittest.skipUnless(CHROME, "needs Chrome")
     def test_a_marked_spot_is_shown_apart_and_sharp(self) -> None:
-        source = self.write("a.html", page())
+        source = self.shot("a.png", team())
         _, said = self.made(
             "shot", source, "--style", "ink", "--point", "#save:Now saves"
         )
@@ -717,6 +741,85 @@ class Look(Case):
             "look", "--ruler", self.image("a.png", {}, size=(2080, 1280))
         )
         self.assertIn("every 100 px", done.stdout)
+
+
+@unittest.skipUnless(CHROME, "needs Chrome")
+class SavedPage(Case):
+    """page.js in a browser."""
+
+    def saved(self, body: str, head="") -> dict:
+        script = (SCRIPTS / "page.js").read_text()
+        source = self.write(
+            "a.html",
+            f"<!doctype html><title>Team</title>{head}<body style='margin:0'>{body}<script>addEventListener('load', () => ({script})().then(found => {{"
+            "document.documentElement.innerHTML = '<pre id=found></pre>'; document.getElementById('found').textContent = JSON.stringify(found) }))</script>",
+        )
+        done = subprocess.run(
+            [CHROME, "--headless=new", f"--user-data-dir={self.dir / 'profile'}", "--no-first-run", "--window-size=1040,640", "--allow-file-access-from-files",
+             "--virtual-time-budget=9000", "--dump-dom", source.as_uri()],
+            capture_output=True, text=True, check=False, timeout=60,
+        )  # fmt: skip
+        return json.loads(
+            html.unescape(
+                re.search(r"<pre id=\"found\">(.*)</pre>", done.stdout, re.S)[1]
+            )
+        )
+
+    def every(self, e: dict) -> list[dict]:
+        kids = [k for k in e.get("kids", []) if isinstance(k, dict)]
+        return [e, *(o for k in kids for o in self.every(k))]
+
+    def test_it_holds_what_a_person_sees_and_where(self) -> None:
+        found = self.saved(
+            "<p style='position:absolute;left:40px;top:50px;width:100px;height:20px;margin:0'>Hello <b>you</b></p><p hidden>Not here</p>"
+            "<input type=password value=hunter2><input value=typed>"
+            "<div id=host></div><script>host.attachShadow({mode:'open'}).innerHTML = '<i>In a component</i>'</script>"
+            "<iframe srcdoc='<b style=position:absolute;left:5px;top:6px>In a frame</b>' style='position:absolute;left:300px;top:200px;border:0'></iframe>"
+        )
+        every = self.every(found["root"])
+        text = json.dumps(found)
+        self.assertEqual(
+            next(e for e in every if e["tag"] == "p")["box"], [40, 50, 100, 20]
+        )
+        for here in ("In a component", "In a frame", "typed", "Hello "):
+            self.assertIn(here, text)
+        for gone in ("hunter2", "Not here"):
+            self.assertNotIn(gone, text)
+        inner = next(e for e in every if e.get("kids") == ["In a frame"])
+        self.assertEqual(inner["box"][:2], [305, 206])
+
+    def test_it_waits_for_data_that_loads(self) -> None:
+        found = self.saved(
+            "<div id=list aria-busy=true>Loading</div><script>setTimeout(() => { list.removeAttribute('aria-busy'); list.textContent = 'Ready' }, 1200)</script>"
+        )
+        self.assertIn("Ready", json.dumps(found))
+
+    def test_a_cookie_banner_is_left_out_and_a_menu_that_names_cookies_is_not(
+        self,
+    ) -> None:
+        bar = "<div style='position:fixed;{}'>{}</div>"
+        found = self.saved(
+            bar.format("bottom:0", "We use cookies <button>Accept all</button>")
+            + bar.format("top:0", "Orders <a href=#>Cookies</a>")
+        )
+        self.assertTrue(found["banner"])
+        self.assertNotIn("We use", json.dumps(found))
+        self.assertIn("Orders", json.dumps(found))
+
+    def test_what_a_panel_or_a_dialog_hides_is_marked(self) -> None:
+        found = self.saved(
+            "<div style='height:100px;overflow:auto'><p style='margin:0 0 300px'>Top</p><p>Deep</p></div>"
+            "<button style='position:absolute;left:300px;top:300px'>Under</button>"
+            "<div role=dialog style='position:fixed;left:200px;top:200px;width:400px;height:300px;background:#fff'>Over</div>"
+        )
+        by_text = {
+            e["kids"][0]: e
+            for e in self.every(found["root"])
+            if e.get("kids") and isinstance(e["kids"][0], str)
+        }
+        self.assertIn("clipped", by_text["Deep"])
+        self.assertNotIn("clipped", by_text["Top"])
+        self.assertIn("covered", by_text["Under"])
 
 
 if __name__ == "__main__":
