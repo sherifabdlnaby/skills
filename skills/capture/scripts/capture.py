@@ -37,6 +37,7 @@ from stage import (
     Stage,
     look_of,
     must_look,
+    shared_ground,
 )
 
 HERE = Path(__file__).resolve().parent
@@ -238,7 +239,7 @@ def shot(args: argparse.Namespace) -> None:
     )
     stage = Stage(density_for(page.size[0], shown, page.scale))
     look_ = look_of(args.style or "ink", page, args.accent)
-    image, made = stage.draw(plan, look_, args.backdrop)
+    image, made = stage.draw(plan, look_, args.backdrop, shared_ground(args, page))
     save_image(image, args.out, made.spots)
     layout = "phone" if phone else "title" if args.title else "page"
     if zoom:
@@ -388,7 +389,9 @@ def change(args: argparse.Namespace) -> None:
     for page in (before, after):
         page.redact(hidden)
     look_ = look_of(args.style, after, args.accent)
-    image, made = Stage(density).draw(plan, look_, args.backdrop)
+    image, made = Stage(density).draw(
+        plan, look_, args.backdrop, shared_ground(args, after)
+    )
     save_image(image, args.out, made.spots)
     what = f"{args.style}, {layout}"
     report(args.out, image, what, made.notes, since, args.look, before, after)
@@ -599,7 +602,7 @@ def look_at(args: argparse.Namespace) -> None:
 
 
 def batch(args: argparse.Namespace) -> None:
-    commands, made, failed = parser(), [], 0
+    commands, made, failed, ground = parser(), [], 0, None
     for number, line in enumerate(sys.stdin, 1):
         if not line.strip() or line.lstrip().startswith("#"):
             continue
@@ -612,7 +615,10 @@ def batch(args: argparse.Namespace) -> None:
                 one.style = one.style or args.style
             if "sheet" in one:
                 one.sheet = one.sheet or args.sheet
+            if "ground" in one:
+                one.ground = ground
             one.run(one)
+            ground = getattr(one, "ground", ground)
             if "out" in one and one.out.suffix in look.SHOWN:
                 made.append(one.out)
         except ValueError:
@@ -712,6 +718,7 @@ def parser() -> argparse.ArgumentParser:
     )
 
     look = argparse.ArgumentParser(add_help=False)
+    look.set_defaults(ground=None)
     look.add_argument(
         "--style",
         choices=STYLES,

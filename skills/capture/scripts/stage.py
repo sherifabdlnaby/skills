@@ -146,6 +146,13 @@ def look_of(style: str, page: Page, accent: str | None = None) -> Look:
     return replace(found, accent=own, back=own, ink=WHITE, fixed=True)
 
 
+def shared_ground(args: argparse.Namespace, page: Page) -> Page:
+    if not args.ground and not getattr(args, "bare", False):
+        args.ground = page
+    fits = args.ground and args.ground.dark == page.dark
+    return args.ground if fits else page
+
+
 def must_look(args: argparse.Namespace) -> None:
     if args.style or getattr(args, "bare", False):
         return
@@ -285,7 +292,7 @@ class Stage:
         return view, Part(body, paint)
 
     def draw(
-        self, plan: Plan, look: Look, backdrop: str | None
+        self, plan: Plan, look: Look, backdrop: str | None, ground: Page
     ) -> tuple[Image.Image, Made]:
         made = getattr(self, plan.layout)(plan, look)
         around = (18, 6, 18, 34) if plan.bare else (PAD,) * 4
@@ -299,7 +306,7 @@ class Stage:
         if plan.bare:
             image = Image.new("RGBA", size, (255, 255, 255, 0))
         else:
-            image = paint_backdrop(backdrop or look.backdrop, plan.page, w, h, d)
+            image = paint_backdrop(backdrop or look.backdrop, ground, w, h, d)
         on = Canvas(image, d, (x, y))
         for part in made.parts:
             part.paint(on)
