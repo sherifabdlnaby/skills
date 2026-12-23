@@ -4,7 +4,7 @@ description: >
   Load when the user asks for a code review of a diff, a branch or a PR ("review my changes", "review #123"), before you open a PR or mark one ready, and when review comments on the user's PR need an
   answer. Not for feedback on a plan, an idea or a text outside a diff, a question about how code works, a security audit, or a review the user asks another tool or skill to do.
 license: MIT
-argument-hint: "[PR number or URL]"
+argument-hint: "[loose|balanced|strict] [PR number or URL]"
 metadata:
   author: sherifabdlnaby
   version: "0.13.0"
@@ -17,27 +17,29 @@ on this page (e.g. `M7`) are for you: the report and every posted comment name t
 
 ## Use
 
-The ask picks the use; `$ARGUMENTS` may name a PR.
+The ask picks the use; `$ARGUMENTS` may name a level and a PR.
 
 - **Own work** (review my work, coding's `H1`). See [Own work](#own-work).
 - **Someone else's PR**. Read [`references/others-pr.md`](references/others-pr.md) **before** you act.
 - **Replies** (answer the review comments on the user's PR, e.g. for watch-pr): always quick. See [Replies](#replies).
 
-How the review started picks its depth:
+How the review started picks its **depth**, the work it does:
 
-- **Full**: the user typed `/review` (a cron or trigger prompt that names `/review` counts), or asked in words for a full or deep review. It raises every breach, and likely findings too.
+- **Full**: the user typed `/review` (a cron or trigger prompt that names `/review` counts), or asked in words for a full or deep review.
 - **Quick**: every other start: you loaded this skill yourself, also for "review my changes", or a rule or another skill did (e.g. coding's `H1`). See [Quick review](#quick-review).
+
+The user may also name a **level**, how picky the report is, at either depth. See [Levels](#levels).
 
 Every use ends with a report: read [`references/report.md`](references/report.md) before you write it.
 
 ## Quick review
 
-One pass by you, over the same steps as [Every review](#every-review). It is short in effort, not in findings: report every problem you see.
+One pass by you, over the same steps as [Every review](#every-review). It is short in effort, not in findings.
 
 - **Start no subagent**, and load no other skill for a step: check tests and text against the coding page you have. Only own work that changes UI also runs **no-ui-slop**. Do not open `rulebook.md`.
 - **Read the diff once**, then only the callers of a changed signature, return shape, or precondition.
-- **Report every finding**, the small ones and the ones you are not sure of too, and say when you are not sure. In own work, fix them. On someone else's PR, the small ones go in the draft file,
-  and the report counts them.
+- **Report every finding**, unless the user named a level: the small ones and the ones you are not sure of too, and say when you are not sure. In own work, fix them. On someone else's PR, the small
+  ones go in the draft file, and the report counts them.
 - **When the diff changes a fact** (a default, a limit, a name, an output), search the whole repo for the old one, in words too ("a month" for 30 days): docs, help texts, comments, tests.
 - **Reuse results.** Run the tests for the changed area only when no run or CI result covers this tree.
 
@@ -67,11 +69,22 @@ Own work and someone else's PR run every step. Replies run only step 5. A non-au
   subagent, make a separate bug-only pass yourself.
 - **On own work**, tell no-comments to run its comment-sicko subagent.
 
+## Levels
+
+Only the user names a level ("/review loose #123", "a loose review of my branch"). With none named, report every breach and every likely problem. The levels add up:
+
+- **`loose`**: broken behavior, and breaches of the firm and the unmarked rules.
+- **`balanced`**: also a breach of a loose rule that costs every reader.
+- **`strict`**: every breach, and your opinions.
+
+A level sets what the report and the draft hold. It changes neither the depth nor what you look for, and in own work you still fix every breach you find.
+
 ## Findings
 
-A finding is a **breach** (the coding rule and its cost here) or an **opinion** (no rule covers it; full review of own work only). It is **blocking** when it breaks behavior or a firm rule, and in own
-work also for any other breach. On someone else's PR, a comment that should not be there never blocks. A one-way door (a stored or released shape) is a breach for the author, not a question for the
-user. A skip the author wrote down does not clear a breach of a firm or an unmarked rule; only the OK that rule needs does. (why: an author cannot grade their own skip)
+A finding is a **breach** (the coding rule and its cost here) or an **opinion** (no rule covers it; only at `strict`, or in a full review of own work with no level named). It is **blocking** when it
+breaks behavior or a firm rule, and in own work also for any other breach. On someone else's PR, a comment that should not be there never blocks. A one-way door (a stored or released shape) is a
+breach for the author, not a question for the user. A skip the author wrote down does not clear a breach of a firm or an unmarked rule; only the OK that rule needs does. (why: an author cannot grade
+their own skip)
 
 ## Own work
 
@@ -114,6 +127,7 @@ Every comment a review posts (a reply on the user's PR, or a finding on someone 
 - **Label**: a [Conventional Comments](https://conventionalcomments.org) label with `(blocking)` or `(non-blocking)`, or `opinion` (never blocking). A reply on the user's PR uses `fixed in <sha>`,
   `keeping it`, `question`, or `decision needed`.
 - **One emoji, first**, by outcome: 🔴 blocking, 🟡 non-blocking, 💭 opinion, ❓ question, ✅ fixed, ↩️ keeping it, 🧑‍⚖️ decision needed.
+- **No level and no skill name**: the PR's readers have neither.
 - **AI disclosure**: load the **ai-disclosure** skill; its line goes first in the summary and under the last line of every other comment.
 - **One summary** holds the verdict and what is not about one line: the review body on someone else's PR, or one PR-level comment on the user's. For a problem in several places, comment once and list
   the other places.

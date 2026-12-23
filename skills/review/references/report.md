@@ -3,7 +3,7 @@
 The last message of every use. The user works on other things in between: they must get the state and what they have to do in a few seconds.
 
 - **Rendered, not fenced.** The report is the chat message itself, never a code block. (why: a fenced report shows raw syntax and dead links)
-- **State first**: the verdict and the target as a link, then the worst problem in one sentence.
+- **State first**: the verdict, the target as a link, and the level when the user named one, then the worst problem in one sentence.
 - **Then what needs the user**, numbered, so they can answer "2: keep it". An item is the failure and its fix or question, in two short sentences at most.
 - **Fixed items are a count.** Name one only when its fix changed behavior the user would want to know about.
 - **At most three opinions**, the ones worth the user's time.

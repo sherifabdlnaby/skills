@@ -28,7 +28,7 @@ than read, so they are left out.
 | [`no-tests`](no-tests/)                                     |  `1,289` |  `1,289` |
 | [`no-ui-slop`](no-ui-slop/)                                 |    `363` |    `363` |
 | [`recap`](recap/)                                           |    `490` |    `490` |
-| [`review`](review/)                                         |  `2,508` |  `4,040` |
+| [`review`](review/)                                         |  `2,704` |  `4,245` |
 | [`skill-fy`](skill-fy/)                                     |  `2,276` |  `5,108` |
 | [`stop-asking`](stop-asking/)                               |    `229` |    `229` |
 | [`ui`](ui/)                                                 |  `1,626` | `17,661` |
@@ -104,9 +104,9 @@ than read, so they are left out.
 | `no-tests`                   | [`SKILL.md`](no-tests/SKILL.md)                                                                    | `1,289` |
 | `no-ui-slop`                 | [`SKILL.md`](no-ui-slop/SKILL.md)                                                                  |   `363` |
 | `recap`                      | [`SKILL.md`](recap/SKILL.md)                                                                       |   `490` |
-| `review`                     | [`SKILL.md`](review/SKILL.md)                                                                      | `2,508` |
+| `review`                     | [`SKILL.md`](review/SKILL.md)                                                                      | `2,704` |
 | `review`                     | [`references/others-pr.md`](review/references/others-pr.md)                                        |   `502` |
-| `review`                     | [`references/report.md`](review/references/report.md)                                              | `1,030` |
+| `review`                     | [`references/report.md`](review/references/report.md)                                              | `1,039` |
 | `skill-fy`                   | [`SKILL.md`](skill-fy/SKILL.md)                                                                    | `2,276` |
 | `skill-fy`                   | [`assets/SKILL-skeleton.md`](skill-fy/assets/SKILL-skeleton.md)                                    |   `348` |
 | `skill-fy`                   | [`references/evals.md`](skill-fy/references/evals.md)                                              | `1,132` |

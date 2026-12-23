@@ -27,7 +27,18 @@ Nothing reaches a person before you OK it, unless the run is unattended and its 
 | say "review my changes" or "review #123"     | **A quick review**: one pass, no subagents. The agent also runs it by itself before it opens a PR. |
 | ask to answer the review comments on your PR | A decision and a reply for each comment.                                                           |
 
-Asking in words for a full or deep review works like `/review`. The skill stays out of feedback on a plan or an idea, questions about how code works, and security audits.
+Asking in words for a full or deep review works like `/review`. Name a level to set how picky the report is, as in `/review loose #123` or "a loose review of #123":
+
+| Level           | The report holds                                                              |
+| --------------- | ----------------------------------------------------------------------------- |
+| `loose`         | Bugs, and breaches of the rules that matter most. Few nits for a colleague.   |
+| `balanced`      | Also small breaches that cost every reader.                                   |
+| `strict`        | Every breach, and the agent's opinions.                                       |
+| none            | Every breach and likely problem.                                              |
+
+On your own branch, the agent fixes every breach it finds at any level.
+
+The skill stays out of feedback on a plan or an idea, questions about how code works, and security audits.
 
 ## Install
 
