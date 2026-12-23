@@ -70,7 +70,7 @@ class Browser:
             raise RuntimeError(f"{tool}: {text}")
 
     def shot(self, url: str, name: str, click: str = "", phone: bool = False) -> Path:
-        size = "390x844x2,mobile" if phone else "1040x640x2"
+        size = "390x844x2" if phone else "1040x640x2"
         self.call("emulate", pageId=2, viewport=size, colorScheme="light")
         self.call("navigate_page", pageId=2, type="url", url=url)
         if click:

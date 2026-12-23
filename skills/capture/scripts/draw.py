@@ -239,7 +239,6 @@ class Canvas:
         )
 
     def lay(self, mask: Image.Image, at: tuple[int, int], paint: Color) -> None:
-        """Put one color on the picture where the mask is."""
         self.put(Image.new("RGB", mask.size, paint[:3]), faded(mask, paint[3]), at)
 
     def put(self, tile: Image.Image, mask: Image.Image, at: tuple[int, int]) -> None:
@@ -331,7 +330,6 @@ class Canvas:
     def shape(
         self, box: Box, paint_on: Callable[[ImageDraw.ImageDraw, Callable], None]
     ) -> tuple[Image.Image, tuple[int, int]]:
-        """A smooth mask of what `paint_on` draws in `box`."""
         left, top = self.px(box.x, box.y)
         w = math.ceil(box.w * self.density) + 1
         h = math.ceil(box.h * self.density) + 1
@@ -554,7 +552,5 @@ def flattened(path: str) -> list[list[Point]]:
 
 @dataclass
 class Part:
-    """One thing on a picture: where it stands, and how it is drawn."""
-
     box: Box | None
     paint: Callable[[Canvas], None] = field(repr=False)

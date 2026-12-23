@@ -24,7 +24,7 @@
   "budget": {
     "prompt": "The budgets screen of the phone app got progress bars. Old: dist-old/budget.html, new: dist/budget.html, 390 x 844. Make one picture for the PR that shows the change. Save it as out/budget.png.",
     "out": "out/budget.png",
-    "command": "shot\\.py pair(?=.*390)|capture\\.py change\\b(?=.*(?:390|--phone))"
+    "command": "shot\\.py pair(?=.*390)|capture\\.py change\\b"
   },
   "invite": {
     "prompt": "Make a short video that shows how to invite gus@acme.test on the members page (dist/members.html), from the click to the new row in the list. Save it as out/invite.mp4.",

@@ -109,7 +109,6 @@ def reading(text: str) -> float:
 
 
 def aimed(page: Page, line: str) -> tuple[str, Box | None, str]:
-    """What a step does, where, and the text that stands below it."""
     verb, _, rest = line.strip().partition(" ")
     if verb == "press" and rest:
         return verb, None, rest.partition(":")[2]
@@ -178,8 +177,14 @@ def film(args) -> None:
             raise Fail(
                 "The screenshots have different sizes. Take them all in one window, without a change of its size."
             )
+    lines = list(args.do)
+    texts = [aimed(page, line)[2] for page, line in zip(pages, lines)]
+    if args.result and sum(map(bool, texts)) > 1:
+        lines.append(f"hover {args.result}")
+        pages.append(pages[-1])
+        args.result = None
     marked = bool(args.result)
-    reel = act(pages, args.do, zoomed=not marked)
+    reel = act(pages, lines, zoomed=not marked)
     last = len(pages) - 1
     if marked:
         region, text = pages[-1].region(args.result, labelled=True)
@@ -192,12 +197,10 @@ def film(args) -> None:
             reel.callouts.append(
                 Callout(Mark("arrow", box, told), 0, 0.15, reel.clicks[0][0] + 0.1)
             )
-        reel.steps = [] if len(reel.steps) < 2 else reel.steps
+        reel.steps = []
         begin = reel.shows[-1].at + 0.35
         reel.callouts.append(Callout(Mark("arrow", region, text), last, begin, 1e6))
-        reel.now = max(
-            reel.now if reel.steps else 0, begin + max(2.1, reading(text) + 0.7)
-        )
+        reel.now = begin + max(2.1, reading(text) + 0.7)
     else:
         if not reel.steps:
             warn(
@@ -250,8 +253,6 @@ POINTER = "M4 2.5V19.5L8.6 15.3L11.5 21.8L14.5 20.5L11.6 14.1L17.9 13.7Z"
 
 
 class Film:
-    """Draws each frame from parts that are drawn once."""
-
     def __init__(self, pages: list[Page], reel: Reel, args) -> None:
         page = pages[0]
         self.reel, d = reel, DENSITY
@@ -349,7 +350,6 @@ class Film:
             )
 
     def sprite(self) -> Image.Image:
-        """The pointer, large, to be made smaller for each frame."""
         sheet = Image.new("RGBA", (240, 240), (0, 0, 0, 0))
         on = Canvas(sheet, 10)
         shape = flattened(POINTER)

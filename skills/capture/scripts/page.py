@@ -124,7 +124,6 @@ class Page:
 
     @cached_property
     def _tones(self) -> tuple[bool, str, list[int]]:
-        """Whether the page is dark, its strongest color, and every hue it has."""
         small = self.image.resize((160, 100), Image.Resampling.BOX)
         bins = [[0.0, 0.0, 0.0, 0.0] for _ in range(24)]
         bright = 0.0

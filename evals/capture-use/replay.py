@@ -103,10 +103,10 @@ def main() -> None:
                 if tuple(words) in seen or not shots or not all(Path(words[i]).is_file() for i in shots):  # fmt: skip
                     continue
                 seen.add(tuple(words))
-                jobs.append((row["case"], words, worked))
+                jobs.append((row["case"], work, words, worked))
 
         def again(job: tuple) -> dict:
-            case, words, worked = job
+            case, work, words, worked = job
             index = jobs.index(job)
             out = next((i for i, w in enumerate(words) if w in ("-o", "--out")), None)
             if out is None:
@@ -117,7 +117,7 @@ def main() -> None:
                 at = words.index("--look")
                 del words[at : at + 2]
             since = time.monotonic()
-            done = subprocess.run(["uv", "run", "-q", args.script, *words], cwd=here, capture_output=True, text=True, check=False)  # fmt: skip
+            done = subprocess.run(["uv", "run", "-q", args.script, *words], cwd=work, capture_output=True, text=True, check=False)  # fmt: skip
             said = done.stdout + done.stderr
             return {
                 "case": case,

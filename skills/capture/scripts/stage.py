@@ -158,8 +158,6 @@ def must_look(args: argparse.Namespace) -> None:
 
 @dataclass
 class View:
-    """A page, or a part of it, on the picture."""
-
     page: Page
     x: float
     y: float
@@ -215,8 +213,6 @@ class Made:
 
 @dataclass
 class Plan:
-    """What the commands ask for."""
-
     page: Page
     layout: str = "page"
     before: Page | None = None
@@ -969,7 +965,6 @@ def arrow(kind: str, a: Point, b: Point, bend: float, k: float, paint: Color) ->
 
 
 def tapered(a: Point, c: Point, b: Point, k: float) -> list[Point]:
-    """The outline of an arrow that is thin at its tail."""
     points, count = quad(a, c, b, 40), 40
     head = min(21 * k, math.hypot(b[0] - a[0], b[1] - a[1]) * 0.6)
     cut, length = count, 0.0

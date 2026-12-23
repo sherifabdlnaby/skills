@@ -56,7 +56,6 @@ class Element:
 
     @cached_property
     def all(self) -> list["Element"]:
-        """Everything in it, in the order of the page."""
         return [e for kid in self.kids for e in (kid, *kid.all)]
 
     @cached_property
@@ -71,7 +70,6 @@ class Element:
 
     @cached_property
     def own(self) -> str:
-        """Its text without that of the elements in it."""
         text = tidy(" ".join(p for p in self.parts if isinstance(p, str)))
         shape = self.tag in ("img", "svg", "canvas", "video", "input")
         return (
@@ -437,7 +435,6 @@ class Finder:
         )
 
     def offers(self, spec: str) -> list[str]:
-        """What a person sees, the closest to the wanted text first."""
         wanted = re.sub(r"^.*(text=|has-text\()[\"']?", "", spec).lower().split(":")[0]
         shown = [e for e in self.root.all if e.seen and not e.covered]
 

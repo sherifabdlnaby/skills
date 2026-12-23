@@ -32,8 +32,6 @@ class Change:
 
 @dataclass
 class Told:
-    """What an element is called, and what it shares with others of its kind."""
-
     box: Box
     kind: str
     text: str
@@ -84,7 +82,6 @@ def shared(a: Box, b: Box) -> float:
 
 
 def named(page: Page, found: list[Box]) -> list[tuple[list[Told], Told | None]]:
-    """For each area: the elements with a text in it, and the one that fits it best."""
     every, names = showing(page), []
     for area in found:
         hit = [(e, over) for e in every if (over := shared(e.room, area)) > 0]

@@ -44,7 +44,6 @@ def ffmpeg() -> str:
 
 
 def facts(path: Path) -> tuple[float, str]:
-    """How long a clip is, and everything that ffmpeg says about it."""
     asked = [ffmpeg(), "-hide_banner", "-i", str(path)]
     told = subprocess.run(asked, capture_output=True, text=True, check=False).stderr
     length = re.search(r"Duration: (\d+):(\d+):([\d.]+)", told)

@@ -694,6 +694,26 @@ class Film(Case):
         self.assertEqual(reds[0], 0)
         self.assertGreater(reds[2], 0)
 
+    def test_a_result_after_several_steps_is_a_step_that_the_camera_goes_to(
+        self,
+    ) -> None:
+        stills = [self.shot(f"{i}.png", team(f"Save {i}")) for i in range(3)]
+        steps = ("--do", "click #save:First", "--do", "click #save:Second")
+        for args, how in ((steps, "follow"), (("--do", "click #save:First"), "marks")):
+            shots = stills[: len(args) // 2 + 1]
+            done = self.run_it(
+                "film",
+                *shots,
+                "--style",
+                "ink",
+                *args,
+                "--result",
+                "#title:Done",
+                "-o",
+                self.dir / "out.mp4",
+            )
+            self.assertIn(f"ink, {how}", done.stdout)
+
     def test_a_film_needs_one_shot_more_than_it_has_steps(self) -> None:
         source = self.shot("a.png", team())
         said = self.refused("film", source, source, "--style", "ink", name="out.mp4")

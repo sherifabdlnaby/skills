@@ -42,12 +42,12 @@ Use the browser you have, with its session. Start the app when it does not run. 
 2. **In one message, in this order:** set the window, act on the page, save the page, take the screenshot, run the command and read its `--look` file. The calls run one after the other, so nothing
    here needs a turn of its own.
 
-| Do                  | Chrome DevTools MCP                                                                                                  | Another tool                                                       |
-| ------------------- | -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| Set the window once | `emulate` with `viewport: "1040x640x2"`, `colorScheme: "light"`. A phone: `"390x844x2,mobile"`                       | 1040 x 640 at a pixel ratio of 2, in light colors                  |
-| Act on the page     | `evaluate_script` with `() => [...document.querySelectorAll("button")].find(b => b.innerText == "Refund").click()`   | The same, or its click tool                                        |
-| Save the page       | `evaluate_script` with `sourcePath: "KIT/page.js"`, `filePath: "KIT/a.json"`                                         | Run the file `page.js` in the page and write the result to a file  |
-| Take the screenshot | `take_screenshot` with `filePath: "KIT/a.png"`, `fullPage: true`                                                     | The whole page, as a `.png`                                        |
+| Do                  | Chrome DevTools MCP                                                                                                | Another tool                                                      |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------- |
+| Set the window once | `emulate` with `viewport: "1040x640x2"`, `colorScheme: "light"`. A phone: `"390x844x2"`                            | 1040 x 640 at a pixel ratio of 2, in light colors                 |
+| Act on the page     | `evaluate_script` with `() => [...document.querySelectorAll("button")].find(b => b.innerText == "Refund").click()` | The same, or its click tool                                       |
+| Save the page       | `evaluate_script` with `sourcePath: "KIT/page.js"`, `filePath: "KIT/a.json"`                                       | Run the file `page.js` in the page and write the result to a file |
+| Take the screenshot | `take_screenshot` with `filePath: "KIT/a.png"`, `fullPage: true`                                                   | The whole page, as a `.png`                                       |
 
 - **A browser that you drive from the shell** (`playwright-cli`, `agent-browser` and others): chain all of it in one call, up to the `capture` command.
 - **`page.js` waits by itself** for data, fonts and animations, and hides a cookie banner. Save the page first and take the screenshot right after it, each time the page changed.

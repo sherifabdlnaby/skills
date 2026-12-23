@@ -3,7 +3,7 @@ from pathlib import Path
 
 
 class Fail(Exception):
-    """A problem that the person can fix. The text says how."""
+    pass
 
 
 def kb(path: Path) -> float:

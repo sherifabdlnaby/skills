@@ -318,7 +318,6 @@ def beside(mark, busy: Busy, bounds: Box, blocked: list[Box]) -> Spot | None:
 def pin_at(
     r: Box, busy: Busy, used: list[Box], targets: list[Box], bounds: Box
 ) -> Spot:
-    """Where the number of a target stands: beside it, on nothing else."""
     s, far = 24, 17
     cx, cy = r.center
     spots = [
