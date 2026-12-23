@@ -3,8 +3,8 @@
 What each skill costs an agent's context window. The [project README](../README.md) says what each one does.
 
 <p>
-  <img src="https://img.shields.io/badge/All%20SKILL.md-44%2C910%20tokens-2f80ed?style=flat-square" alt="All SKILL.md: 44,910 tokens" />
-  <img src="https://img.shields.io/badge/All%20Markdown-148%2C449%20tokens-2ea44f?style=flat-square" alt="All Markdown: 148,449 tokens" />
+  <img src="https://img.shields.io/badge/All%20SKILL.md-44%2C917%20tokens-2f80ed?style=flat-square" alt="All SKILL.md: 44,917 tokens" />
+  <img src="https://img.shields.io/badge/All%20Markdown-148%2C499%20tokens-2ea44f?style=flat-square" alt="All Markdown: 148,499 tokens" />
 </p>
 
 Token estimates use tiktoken's `o200k_base` encoding. `SKILL.md` is the entry prompt; the total adds every
@@ -16,7 +16,7 @@ than read, so they are left out.
 | [`afk`](afk/)                                               |    `313` |    `313` |
 | [`ai-disclosure`](ai-disclosure/)                           |  `1,561` |  `1,561` |
 | [`ask-me`](ask-me/)                                         |    `437` |    `437` |
-| [`capture`](capture/)                                       |  `3,412` |  `6,195` |
+| [`capture`](capture/)                                       |  `3,419` |  `6,245` |
 | [`cicd-fy`](cicd-fy/)                                       |  `1,824` | `17,113` |
 | [`coding`](coding/)                                         |  `2,246` |  `3,877` |
 | [`fast-feedback-mode`](fast-feedback-mode/)                 |    `433` |    `433` |
@@ -48,10 +48,10 @@ than read, so they are left out.
 | `afk`                        | [`SKILL.md`](afk/SKILL.md)                                                                         |   `313` |
 | `ai-disclosure`              | [`SKILL.md`](ai-disclosure/SKILL.md)                                                               | `1,561` |
 | `ask-me`                     | [`SKILL.md`](ask-me/SKILL.md)                                                                      |   `437` |
-| `capture`                    | [`SKILL.md`](capture/SKILL.md)                                                                     | `3,412` |
+| `capture`                    | [`SKILL.md`](capture/SKILL.md)                                                                     | `3,419` |
 | `capture`                    | [`references/compare.md`](capture/references/compare.md)                                           |   `404` |
 | `capture`                    | [`references/custom.md`](capture/references/custom.md)                                             |   `612` |
-| `capture`                    | [`references/film.md`](capture/references/film.md)                                                 | `1,243` |
+| `capture`                    | [`references/film.md`](capture/references/film.md)                                                 | `1,286` |
 | `capture`                    | [`references/shell.md`](capture/references/shell.md)                                               |   `524` |
 | `cicd-fy`                    | [`SKILL.md`](cicd-fy/SKILL.md)                                                                     | `1,824` |
 | `cicd-fy`                    | [`assets/CONTRIBUTING.md`](cicd-fy/assets/CONTRIBUTING.md)                                         |   `393` |

@@ -228,14 +228,13 @@ def look(paths: list[Path], to: Path) -> str:
     same = len({path.name for path in paths}) < len(paths)
     names = [str(path) if same else path.name for path in paths]
     views = [some.places(board) for some, board in zip(tiles, own)]
-    scales = [
-        f"{name}  {some.size[0]}x{some.size[1]} at {view[0].w / some.size[0]:.0%}"
-        for name, some, view in zip(names, tiles, views)
+    titles = [
+        f"{name}  {some.size[0]}x{some.size[1]}" for name, some in zip(names, tiles)
     ]
     count = len(paths)
     head = TITLE if several else 0
     if several:
-        boards = [titled(board.image, title) for board, title in zip(own, scales)]
+        boards = [titled(board.image, title) for board, title in zip(own, titles)]
         while (
             SHARP.share(*(made := least_shrunk(boards[:count])).image.size) < 1 < count
         ):
@@ -248,7 +247,7 @@ def look(paths: list[Path], to: Path) -> str:
     }
     made.image.save(to, exif=noted("sheet", places))
     size = made.image.size
-    said = f"{to}  {size[0]}x{size[1]}, about {tokens(*size)} tokens. It shows {', '.join(scales[:count])}"
+    said = f"{to}  {size[0]}x{size[1]}, about {tokens(*size)} tokens. It shows {', '.join(titles[:count])}"
     if left := " ".join(map(str, paths[count:])):
         said += f"\nwarning: a model reads no more than these {count} on one sheet without shrinking them. Give the others to a second `look`: {left}"
     return said

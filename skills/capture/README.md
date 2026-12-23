@@ -43,13 +43,14 @@ Ask: "Show me what changed on the members page." When there are many small chang
 
 ### A clip of a flow
 
-Ask: "Record how to invite someone." The agent goes through the steps in the app and takes a screenshot after each one. The script makes the clip from them.
+Ask: "Record how to invite someone." The agent goes through the steps in the app and takes a screenshot after each one. The script makes the clip from them. The screens are real, and the script draws
+the pointer, the typing and the time between them.
 
 <img src="../../assets/capture/film.webp" alt="A clip: the pointer clicks Invite member, types an email address and sends it, and the new member appears in the table. The three steps fill in below." width="720" />
 
 ### A screen recording
 
-Ask: "Make a GIF from this recording, without the waits." For something that moves by itself, such as an animation, the agent records the screen with its own tool.
+Ask: "Make a GIF from this recording, without the waits." When the real motion or speed matters, such as for an animation, a page load or a bug, the agent records the screen with its own tool.
 
 <img src="../../assets/capture/recording.gif" alt="A clip: an arrow points at the Refund button, a note is typed in a dialog, and a message says that the order was refunded. Three steps stand below." width="720" />
 

@@ -591,6 +591,9 @@ def compare(args: argparse.Namespace) -> None:
 
 def look_at(args: argparse.Namespace) -> None:
     print(look.look(args.files, args.look))
+    print(
+        f"Positions that you read on it are its own pixels: pass --sheet {args.look}."
+    )
 
 
 def batch(args: argparse.Namespace) -> None:

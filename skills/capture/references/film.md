@@ -23,7 +23,8 @@ capture film DIR/0.png DIR/1.png DIR/2.png DIR/3.png -o invite.mp4 --style ink \
 - **`--result REGION:TEXT`** points at what the flow leads to. With one step that has a text, the camera stays still and both texts are labels: for one action with a result that is easy to miss.
 - **Leave out what is not the point:** sign in before the first shot.
 - **One flow in one clip, 15 seconds or less.** Longer: film fewer steps, or one clip for each part.
-- **Something moves by itself**, such as an animation, a load or a drag: stills can't show it. Record it, as below.
+- **`film` explains, and proves nothing.** Each screen is real, but the script draws the pointer, the typing and the time between them. Record instead, as below, when the motion or the time is the
+  point: an animation, a load, a drag, how fast something is, or a bug that happens between two screens.
 
 ## A recording
 

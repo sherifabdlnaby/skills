@@ -81,20 +81,20 @@ Use the browser you have, with its session. Start the app when it does not run. 
 
 `a.png` stands for `DIR/a.png`.
 
-| You want to show                                   | Run                                                                                                                       |
-| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| One page, and one to three things on it            | `capture shot a.png -o out.png --style ink --point "text=Save:Saves at once"`                                             |
-| Four or more things on one page                    | The same with more `--point`. The texts move below the page.                                                              |
-| A number, an icon or a part too small to read      | `capture shot a.png -o out.png --style ink --zoom "#p95:Up 61%"`                                                          |
-| A new screen or feature, to announce it            | `capture shot a.png -o out.png --style frost --title "Undo a deploy" --point "text=Undo:One click"`                       |
-| What changed, one thing or many                    | `capture change old.png new.png -o out.png --style ink`                                                                   |
-| One part of what changed                           | `capture change old.png new.png -o out.png --style ink --at "[role=dialog]" --point "text=Reason:New field"`              |
-| One page in light and in dark                      | `capture change light.png dark.png -o out.png --style ink`                                                                |
-| How to do something, in two or more actions        | `capture film 0.png 1.png 2.png -o out.mp4 --style ink --do "click text=New:Click New" --do "type text=Name:Type a name"` |
-| One action with a result that is easy to miss      | `capture film 0.png 1.png -o out.mp4 --style ink --do "click text=Save:Save" --result "[role=status]:Saved"`              |
-| Something that moves: an animation, a load, a drag | Record it with your tool, then `capture clip rec.mp4 -o out.mp4 --style ink`: [`film.md`](references/film.md#a-recording) |
-| A plain screen, or many screens in a row           | `capture shot a.png -o out.png --bare`                                                                                    |
-| Text output, or a change that nobody can see       | No picture. Paste the text. `change` prints that both sides are identical: quote that line.                               |
+| You want to show                                                       | Run                                                                                                                       |
+| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| One page, and one to three things on it                                | `capture shot a.png -o out.png --style ink --point "text=Save:Saves at once"`                                             |
+| Four or more things on one page                                        | The same with more `--point`. The texts move below the page.                                                              |
+| A number, an icon or a part too small to read                          | `capture shot a.png -o out.png --style ink --zoom "#p95:Up 61%"`                                                          |
+| A new screen or feature, to announce it                                | `capture shot a.png -o out.png --style frost --title "Undo a deploy" --point "text=Undo:One click"`                       |
+| What changed, one thing or many                                        | `capture change old.png new.png -o out.png --style ink`                                                                   |
+| One part of what changed                                               | `capture change old.png new.png -o out.png --style ink --at "[role=dialog]" --point "text=Reason:New field"`              |
+| One page in light and in dark                                          | `capture change light.png dark.png -o out.png --style ink`                                                                |
+| How to do something, in two or more actions                            | `capture film 0.png 1.png 2.png -o out.mp4 --style ink --do "click text=New:Click New" --do "type text=Name:Type a name"` |
+| One action with a result that is easy to miss                          | `capture film 0.png 1.png -o out.mp4 --style ink --do "click text=Save:Save" --result "[role=status]:Saved"`              |
+| Real motion or time: an animation, a load, a drag, a bug that flickers | Record it with your tool, then `capture clip rec.mp4 -o out.mp4 --style ink`: [`film.md`](references/film.md#a-recording) |
+| A plain screen, or many screens in a row                               | `capture shot a.png -o out.png --bare`                                                                                    |
+| Text output, or a change that nobody can see                           | No picture. Paste the text. `change` prints that both sides are identical: quote that line.                               |
 
 - **`change` finds the changes, names them, and picks the layout itself**, also the grid of numbered close-ups for many small changes, and it shows an open dialog whole. When one of its texts is
   vague, run it once more with a `--point` for each. A `warning` about changes with no mark names what the picture leaves out.
