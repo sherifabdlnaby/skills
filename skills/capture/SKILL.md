@@ -117,6 +117,7 @@ END
 
 - **`--style` and `--sheet` of the batch** count for each line that has none of its own.
 - **A line that fails does not stop the others.** Run only that one again.
+- **Each picture has its own backdrop.** `--shared-backdrop` gives all of them the one of the first, for pictures that stand next to each other.
 - **Make the picture that carries the point first.** Extra screens are `--bare`.
 
 ## Pick the style

@@ -31,6 +31,7 @@ from stage import (
     look_of,
     must_look,
     paint_backdrop,
+    shared_ground,
 )
 
 FPS = 30
@@ -280,7 +281,7 @@ class Film:
         dark = page.dark and backdrop not in ("tint", "blur")
         self.ink, paper = (PALE, INK) if dark else (INK, WHITE)
         self.y = view.bottom + 20
-        base = paint_backdrop(backdrop, page, W, H, d)
+        base = paint_backdrop(backdrop, shared_ground(args, page), W, H, d)
         shell.paint(Canvas(base, d))
         self.plates = []
         for state in range(3):
