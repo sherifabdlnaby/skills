@@ -1,7 +1,7 @@
 # Clips
 
-`film` makes a clip from still shots: one before the first step, and one after each step. It moves the pointer, shows the clicks, fills the typed field, moves the camera to each action, and lists the
-steps below. `capture` stands for `uv run <capture-skill-dir>/scripts/capture.py`, written in full in each call, and `DIR` for the folder of your shots.
+`film` makes a clip from still shots, so it needs no recorder: one before the first step, and one after each step. It moves the pointer, shows the clicks, fills the typed field, moves the camera to
+each action, and lists the steps below. `capture` stands for `uv run <capture-skill-dir>/scripts/capture.py`, written in full in each call, and `DIR` for the folder of your shots.
 
 ```sh
 capture film DIR/0.png DIR/1.png DIR/2.png DIR/3.png -o invite.mp4 --style ink \
@@ -23,15 +23,39 @@ capture film DIR/0.png DIR/1.png DIR/2.png DIR/3.png -o invite.mp4 --style ink \
 - **`--result REGION:TEXT`** points at what the flow leads to. With one step that has a text, the camera stays still and both texts are labels: for one action with a result that is easy to miss.
 - **Leave out what is not the point:** sign in before the first shot.
 - **One flow in one clip, 15 seconds or less.** Longer: film fewer steps, or one clip for each part.
-- **An animation is the point:** stills can't show it. Record the page with your browser tool, and use `clip`.
+- **Something moves by itself**, such as an animation, a load or a drag: stills can't show it. Record it, as below.
 
-## A recording from another tool
+## A recording
 
-```sh
-capture clip recording.mp4 -o out.mp4 --caption "0-2.5:Click Upgrade" --caption "2.5-6:The plan changes"
-```
+For what stills can't show, or a recording that you were given. `clip` puts it in the same frame and style as every other picture, and cuts the pauses.
 
-- **It cuts every moment where nothing moves** to a short pause and holds the last frame. `--keep-pauses` keeps them, for a clip that shows a wait.
-- **Caption times are seconds in the recording.** Note them while you record. A guessed time shows the text before the screen changes.
-- **`.gif`** only where a video does not play. `--crisp` keeps its text sharp, in a file several times larger.
-- **A sheet of frames is a sample.** Privacy comes from the recording: fake data, never a real account.
+1. **Record**, with the tool you have. In one message: start, act, wait for the result, stop.
+
+   | Tool                | Start and stop                                                                                       |
+   | ------------------- | ---------------------------------------------------------------------------------------------------- |
+   | Chrome DevTools MCP | `screencast_start` with `filePath: "DIR/rec.mp4"`, and `screencast_stop`                             |
+   | Playwright MCP      | `browser_start_video` with `filename`, and `browser_stop_video`                                      |
+   | A simulator         | `agent-device record start DIR/rec.mp4`, and `agent-device record stop`                              |
+   | macOS               | `screencapture -v -V 10 DIR/rec.mov` records the screen for 10 seconds                               |
+
+2. **See when and where:** `capture look DIR/rec.mp4 -o DIR/sheet.png`. Each frame on the sheet is a moment where nothing moves, with its seconds above it.
+3. **Make the clip**, with those seconds, and positions from the sheet:
+
+   ```sh
+   capture clip DIR/rec.mp4 -o out.mp4 --style ink --sheet DIR/sheet.png --look /tmp/clip-3f7.png \
+     --caption "0-1.8:Open the order" --caption "1.9-7:Say why" --point "0-1.8:338,37,28,10:Start here" --zoom "2-7:491,90,148,102"
+   ```
+
+- **`START-END:` in front of a mark** limits it to these seconds. Without it, the mark stays for the whole clip. `--redact REGION` always covers the whole clip.
+- **Seconds count in the recording**, not in the clip. The script moves them when it cuts pauses, and gives each text time to be read.
+- **A sharp recording from Chrome:** it records one pixel for each CSS pixel. Set the window to twice the size (`2080x1280x1`) and run `() => { document.documentElement.style.zoom = 2 }` first.
+- **`--bare`** leaves the frame and the backdrop out. `--keep-pauses` is for a clip that shows a wait.
+- **Never frame a clip twice:** what `film` and `clip` wrote is finished.
+- **The sheet shows some frames, not all.** Privacy comes from the recording: fake data, never a real account.
+
+## The file
+
+- **`.mp4`** wherever a video plays: sharp, 60 frames a second, and small.
+- **`.gif`** where only pictures play, such as a README. It is 960 px wide with 20 frames a second, and several times larger. Fewer steps and no zoom make it smaller.
+- **The defaults fit an app screen on the web.** Change them only for a limit that you know: `--fps`, `--width`, `--crf` for an `.mp4`, `--colors` and `--dither` for a `.gif`. `--help` has their
+  values.

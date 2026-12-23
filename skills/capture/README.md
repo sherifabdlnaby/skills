@@ -12,13 +12,15 @@ Use it for pull requests, bug reports, docs and changelogs.
 > [!NOTE]
 > **Features**
 >
-> - **Fewer tokens:** agents read 83% fewer image tokens than without the skill, and use 19% fewer tokens in total.[^tokens]
+> - **Fewer tokens:** agents read 83% fewer image tokens than without the skill.[^tokens]
 > - **Marks:** labels with arrows, braces, brackets, underlines and close-ups. The script looks for empty parts of the page to put them in, and warns when one covers text.
 > - **Before and after:** it finds what changed between two screenshots and marks each change. It can also make a web page with a slider.
-> - **Clips:** it turns the screenshots of a flow into a video with a moving pointer, clicks, typing, zoom and captions. It can also cut the pauses from a recording.
+> - **Clips from screenshots:** it turns the screenshots of a flow into a smooth video with a moving pointer, clicks, typing, zoom and step texts.
+> - **Clips from recordings:** it puts a screen recording in the same frame and style, cuts the pauses, and adds labels, zoom and step texts.
+> - **Video and GIF settings for the web:** `.mp4` at 60 frames a second, and `.gif` with sharp text and smooth gradients. Agents can change the settings.
 > - **Styles:** `ink`, `paper`, `blueprint` and `frost`, for light and dark pages, or no backdrop at all.
 > - **Frames:** a browser window or a phone around the screenshot.
-> - **Any screenshot:** from a browser, a simulator or a desktop app, or one that you already have.
+> - **Any source:** a screenshot or a recording from a browser, a simulator or a desktop app, or one that you already have.
 > - **Pointing by name:** when a browser or a simulator lists what is on the screen, the agent asks for "Save" and the script finds it.
 > - **Batches:** many pictures in one command, and one small image to check them all.
 > - **Small check picture:** the agent checks its work on one small image, for a few hundred tokens a picture.
@@ -27,7 +29,7 @@ Use it for pull requests, bug reports, docs and changelogs.
 
 ## What it is not
 
-- **A screenshot tool.** Your agent takes the screenshot with its own browser or simulator, or you provide one.
+- **A screenshot tool or a screen recorder.** Your agent captures the screen with its own browser or simulator, or you provide the file.
 - **An image generator or a diagram tool.** It works on screenshots of real screens.
 - **A UI test.** It does not check whether the page is correct.
 
@@ -42,6 +44,8 @@ Ask: "Show me what changed on the members page." When there are many small chang
 ### A clip of a flow
 
 Ask: "Record how to invite someone." The agent goes through the steps in the app and takes a screenshot after each one. The script makes the clip from them.
+
+For something that moves by itself, such as an animation, the agent records the screen with its own tool. The script then gives the recording the same look.
 
 <img src="../../assets/capture/film.webp" alt="A clip: the pointer clicks Invite member, types an email address and sends it, and the new member appears in the table. The three steps fill in below." width="720" />
 
@@ -91,12 +95,15 @@ The agent uses the browser it already has, so pages behind a sign-in work too. T
 npx skills add sherifabdlnaby/skills --skill capture
 ```
 
-You need:
+It runs on macOS and Linux, with these tools:
 
-- [`uv`](https://docs.astral.sh/uv/), on macOS or Linux.
-- A browser or simulator tool, such as Chrome DevTools MCP, if the agent should take the screenshots itself.
-- `ffmpeg` for clips. If you don't have it, `uv` downloads it.
+| Tool                                                                                                                                                                                                                                          | What for                                                                       | You install it             |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ | -------------------------- |
+| [`uv`](https://docs.astral.sh/uv/)                                                                                                                                                                                                            | Runs the script, and fetches Python and Pillow                                 | Yes                        |
+| [Pillow](https://python-pillow.org/)                                                                                                                                                                                                          | Draws every picture and every frame                                            | No, `uv` does              |
+| [`ffmpeg`](https://ffmpeg.org/) with x264                                                                                                                                                                                                     | Reads recordings, and writes `.mp4` and `.gif`                                 | Optional: `uv` fetches one |
+| A browser or simulator tool, such as [Chrome DevTools MCP](https://github.com/ChromeDevTools/chrome-devtools-mcp), [Playwright MCP](https://github.com/microsoft/playwright-mcp) or [agent-device](https://github.com/callstack/agent-device) | Takes the screenshots and recordings, and tells where things are on the screen | Only if the agent captures |
 
 To add pictures to a pull request, the agent uses the [`git`](../git/README.md) skill and the vendored `gh-pr-artifact` skill. The [`sheriff` plugin](../../README.md#install) includes all three.
 
-[^tokens]: Average of 12 kinds of request, twice each on Claude Sonnet 5.6 and Claude Opus 5.6, in December 2026. Both sides had the same browser tool. The total includes the text of the skill.
+[^tokens]: Average of 12 kinds of request, twice each on Claude Sonnet 5.6 and Claude Opus 5.6, in December 2026. Both sides had the same browser tool.

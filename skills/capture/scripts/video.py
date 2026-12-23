@@ -1,24 +1,22 @@
-"""Clips: a flow filmed from the screenshots of its steps, and a recording made shorter."""
+"""Clips: a flow filmed from the screenshots of its steps, and the renderer that recordings use too."""
 
 import math
 import os
-import re
-import shutil
-import subprocess
-import tempfile
 import time
+from collections.abc import Iterable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field, replace
+from itertools import islice
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image
 
 import changes
 import clips
 import look
 from draw import Box, Canvas, Color, Type, circle, color, corner_mask, faded, flattened
 from output import Fail, kb, warn, writing
-from page import Page, open_page
+from page import Page, covered, open_page
 from place import clamp
 from stage import (
     INK,
@@ -27,6 +25,7 @@ from stage import (
     WHITE,
     Mark,
     Stage,
+    View,
     area,
     look_of,
     must_look,
@@ -34,7 +33,6 @@ from stage import (
     shared_ground,
 )
 
-FPS = 30
 DENSITY = 1.5
 W, SIDE, TOP = 960, 36, 34
 ZOOM = 1.65
@@ -46,14 +44,10 @@ MINOR, NOTHING = 0.05, 0.004
 LAST_HOLD = 1.6
 STEP_GAP, STEP_SPACE = 14, 9
 STEPS = "click REGION:TEXT, type REGION:TEXT, hover REGION:TEXT, press KEY:TEXT, scroll REGION:TEXT"
-CLIP_TARGET_KB = 3000
 CLIP_TARGET_SECONDS = 15
-PAUSE_KEPT = 0.4
-MUTED = (155, 161, 166)
-GIF = {
-    False: (960, "fps=12", "palettegen=stats_mode=diff", "paletteuse=dither=none:diff_mode=rectangle"),
-    True: (1280, "fps=15", "palettegen=stats_mode=full", "paletteuse=dither=sierra2_4a:diff_mode=rectangle"),
-}  # fmt: skip
+TALLEST = 700
+BARE_GROUND = "#111318"
+SCREENS_AT_ONCE = 24
 
 
 @dataclass
@@ -163,8 +157,7 @@ def act(pages: list[Page], lines: list[str], zoomed: bool) -> Reel:
 def film(args) -> None:
     since = time.perf_counter()
     must_look(args)
-    if args.out.suffix != ".mp4":
-        raise Fail(f"{args.out.name}: write a .mp4.")
+    how = encoding(args)
     if len(args.do) != len(args.stills) - 1:
         raise Fail(
             f"{len(args.stills)} screenshots and {len(args.do)} steps. Give one screenshot before the first step and one after each step: "
@@ -220,15 +213,28 @@ def film(args) -> None:
         if not moments or at - moments[-1] > 0.6:
             moments.append(round(at, 1))
     made = Film(pages, reel, args)
+    screens = ((i / how.fps, None) for i in range(round(reel.now * how.fps)))
+    finish(made, args, screens, moments, "marks" if marked else "follow", since)
+
+
+def encoding(args) -> clips.Encoding:
+    names = ("fps", "width", "crf", "colors", "dither")
+    return clips.Encoding.of(args.out, {name: getattr(args, name) for name in names})
+
+
+def finish(
+    made: "Film", args, screens: Iterable, moments: list[float], what: str, since: float
+) -> None:
     with writing(args.out) as tmp:
-        made.write(tmp, moments)
+        made.write(tmp, encoding(args), screens, moments)
+    wide, tall = clips.size(clips.facts(args.out)[1])
     print(
-        f"{args.out}  {made.size[0]}x{made.size[1]}  {args.style}, {'marks' if marked else 'follow'}  {reel.now:.1f} s  {kb(args.out):.0f} KB  made in {time.perf_counter() - since:.1f} s"
+        f"{args.out}  {wide}x{tall}  {args.style or 'bare'}, {what}  {made.reel.now:.1f} s  {kb(args.out):.0f} KB  made in {time.perf_counter() - since:.1f} s"
     )
-    too_long(args.out, reel.now)
+    too_long(args.out, made.reel.now)
     for text in made.cut:
         warn(f"the text of a step is cut: '{text}'. Shorten it.")
-    for text in dict.fromkeys(n for page in pages for n in page.notes):
+    for text in dict.fromkeys(n for page in made.pages for n in page.notes):
         print(f"note: {text}")
     if args.look:
         print(f"look: {look.look([args.out], args.look)}")
@@ -258,43 +264,64 @@ POINTER = "M4 2.5V19.5L8.6 15.3L11.5 21.8L14.5 20.5L11.6 14.1L17.9 13.7Z"
 
 
 class Film:
-    def __init__(self, pages: list[Page], reel: Reel, args) -> None:
+    def __init__(
+        self, pages: list[Page], reel: Reel, args, hidden: list[Box] = ()
+    ) -> None:
         page = pages[0]
-        self.reel, d = reel, DENSITY
+        self.reel, self.pages, d = reel, pages, DENSITY
         self.states = [p.image for p in pages]
         self.scale = page.scale
-        look_ = look_of(args.style, page)
+        look_ = look_of(args.style or "ink", page, args.accent)
         stage = Stage(d)
-        wide = W - 2 * SIDE
-        view, shell = stage.view(page, SIDE, TOP, wide, bar=bool(page.address))
-        self.view = view
+        across, down = page.size
+        phone = args.phone or (bool(page.finder) and across <= 500)
+        side, wide = SIDE, W - 2 * SIDE
+        if args.bare:
+            side, wide = 0, W
+            view, shell = stage.view(page, 0, 0, W, radius=0, edge=None)
+        elif phone:
+            tall = TALLEST * across / down
+            view, shell = stage.device(page, (W - tall) / 2, TOP, tall)
+        else:
+            held = min(wide, TALLEST * across / down)
+            view, shell = stage.view(
+                page, (W - held) / 2, TOP, held, bar=bool(page.address)
+            )
+        self.view, self.side = view, side
         steps = [text for text, _, _ in reel.steps]
         size = 15 if len(steps) > 3 else 18
         self.wide = (wide - (len(steps) - 1) * STEP_GAP) / max(1, len(steps))
         room = self.wide - 1.24 * size - STEP_SPACE
         lines = [Type(size, 650, spacing=-0.01).lines(text, room) for text in steps]
         self.cut = [text for text, some in zip(steps, lines) if len(some) > 2]
-        self.foot = 34 if not steps else 78 + (size if max(map(len, lines)) > 1 else 0)
+        self.foot = 0 if args.bare else 34
+        if steps:
+            self.foot = 78 + (size if max(map(len, lines)) > 1 else 0)
         H = math.ceil((view.bottom + self.foot) / 4) * 4
         self.size = (round(W * d), round(H * d))
         backdrop = args.backdrop or look_.backdrop
-        dark = page.dark and backdrop not in ("tint", "blur")
+        dark = args.bare or (page.dark and backdrop not in ("tint", "blur"))
         self.ink, paper = (PALE, INK) if dark else (INK, WHITE)
         self.y = view.bottom + 20
-        base = paint_backdrop(backdrop, shared_ground(args, page), W, H, d)
+        if args.bare:
+            base = Image.new("RGB", self.size, BARE_GROUND)
+        else:
+            base = paint_backdrop(backdrop, shared_ground(args, page), W, H, d)
         shell.paint(Canvas(base, d))
         self.plates = []
         for state in range(3):
             plate = base.copy()
             for i, some in enumerate(lines):
-                x = SIDE + i * (self.wide + STEP_GAP)
+                x = side + i * (self.wide + STEP_GAP)
                 self.step(
                     Canvas(plate, d), i, some[:2], x, state, size, self.ink, paper
                 )
             self.plates.append(plate)
         self.overlays = []
         for one in reel.callouts:
-            there = replace(view, page=pages[one.state])
+            there = self.zoomed(
+                pages[one.state], (one.begin + min(one.end, reel.now)) / 2
+            )
             drawn = stage.annotate(
                 W,
                 H,
@@ -312,9 +339,11 @@ class Film:
             box = sheet.getbbox() or (0, 0, 1, 1)
             self.overlays.append((one, sheet.crop(box), box[:2]))
         self.pointer = self.sprite()
+        self.hidden = hidden
         x, y, w, h = Canvas(base, d).frame(view.inside)
         self.window = (x, y, w, h)
-        self.round = corner_mask(w, h, 11 * d)
+        radius = 0 if args.bare else view.w * 0.133 if phone else 11
+        self.round = corner_mask(w, h, radius * d)
         if view.top:
             self.round.paste(255, (0, 0, w, h // 2))
 
@@ -354,6 +383,20 @@ class Film:
                 1.2 * size,
             )
 
+    def spot(self, t: float) -> tuple[float, float, float]:
+        """Where the camera is: the left and top of the page in the window, and its scale."""
+        cx, cy, z = along(self.reel.camera, t)
+        s, inside, (across, down) = self.view.s * z, self.view.inside, self.reel.size
+        ox = clamp(inside.w / 2 - cx * s, inside.w - across * s, 0)
+        oy = clamp(inside.h / 2 - cy * s, inside.h - down * s, 0)
+        return ox, oy, s
+
+    def zoomed(self, page: Page, t: float) -> View:
+        ox, oy, s = self.spot(t)
+        inside = self.view.inside
+        crop = Box(-ox / s, -oy / s, inside.w / s, inside.h / s)
+        return replace(self.view, page=page, s=s, crop=crop)
+
     def sprite(self) -> Image.Image:
         sheet = Image.new("RGBA", (240, 240), (0, 0, 0, 0))
         on = Canvas(sheet, 10)
@@ -363,18 +406,16 @@ class Film:
         on.strokes([], dark, 0, 1, [(shape[0], dark)], shadow=False)
         return sheet
 
-    def frame(self, t: float) -> bytes:
+    def frame(self, t: float, screen: Image.Image | None = None) -> bytes:
         reel, d, (left, top, w, h) = self.reel, DENSITY, self.window
-        cx, cy, z = along(reel.camera, t)
-        s = self.view.s * z
-        inside = self.view.inside
-        ox = clamp(inside.w / 2 - cx * s, inside.w - reel.size[0] * s, 0)
-        oy = clamp(inside.h / 2 - cy * s, inside.h - reel.size[1] * s, 0)
-        k = self.scale / s
+        ox, oy, s = self.spot(t)
+        inside, k = self.view.inside, self.scale / s
+        if screen and self.hidden:
+            covered(screen, self.hidden, self.scale)
         seen = (-ox * k, -oy * k, (inside.w - ox) * k, (inside.h - oy) * k)
 
         def shown(state: int) -> Image.Image:
-            image = self.states[state]
+            image = screen or self.states[state]
             box = (
                 max(0, seen[0]),
                 max(0, seen[1]),
@@ -398,11 +439,13 @@ class Film:
             part = (max(0, x), max(0, y), min(w, right), min(h, bottom))
             if part[2] > part[0] and part[3] > part[1]:
                 window.paste(shown(now.state).crop(part), part[:2])
-        big = math.sqrt(z)
+        big = math.sqrt(s / self.view.s)
         for when, x, y in reel.clicks:
             self.ring(on, *at(x, y), big, t - when)
-        press = max([0.0, *(1 - abs(t - c[0]) / 0.12 for c in reel.clicks)])
-        self.point(on, *at(*along(reel.pointer, t)), 0.95 * big * (1 - 0.14 * press))
+        if reel.pointer:
+            press = max([0.0, *(1 - abs(t - c[0]) / 0.12 for c in reel.clicks)])
+            size = 0.95 * big * (1 - 0.14 * press)
+            self.point(on, *at(*along(reel.pointer, t)), size)
         image = self.plates[0].copy()
         image.paste(window, (left, top), self.round)
         for one, sheet, spot in self.overlays:
@@ -414,7 +457,7 @@ class Film:
             state = 2 if t >= end else 1 if t >= begin else 0
             if not state:
                 continue
-            x = SIDE + i * (self.wide + STEP_GAP)
+            x = self.side + i * (self.wide + STEP_GAP)
             part = (
                 *on.px(x - 6, self.y - 4),
                 *on.px(x + self.wide + 7, self.y + self.foot - 22),
@@ -453,23 +496,17 @@ class Film:
         spot = on.px(x - 4 * 30 / 24 * k, y - 2.5 * 30 / 24 * k)
         on.image.paste(small, spot, small.getchannel("A"))
 
-    def write(self, out: Path, moments: list[float]) -> None:
-        command = [
-            *(clips.ffmpeg(), "-v", "error", "-y", "-f", "rawvideo"),
-            *("-pix_fmt", "rgb24", "-s", "x".join(map(str, self.size))),
-            *("-r", str(FPS), "-i", "-", "-c:v", "libx264", "-crf", "20"),
-            *("-preset", "veryfast", "-pix_fmt", "yuv420p"),
-            *("-metadata", "comment=capture " + ",".join(map(str, moments))),
-            *("-movflags", "+faststart", str(out)),
-        ]
-        times = [i / FPS for i in range(round(self.reel.now * FPS))]
-        with subprocess.Popen(command, stdin=subprocess.PIPE) as encoder:
-            with ThreadPoolExecutor(os.cpu_count()) as pool:
-                for first in range(0, len(times), 24):
-                    for frame in pool.map(self.frame, times[first : first + 24]):
-                        encoder.stdin.write(frame)
-        if encoder.returncode:
-            raise Fail("ffmpeg could not write the film.")
+    def write(
+        self, out: Path, how: clips.Encoding, screens: Iterable, moments: list[float]
+    ) -> None:
+        screens = iter(screens)
+        with (
+            clips.encoder(out, how, *self.size, moments) as film,
+            ThreadPoolExecutor(os.cpu_count()) as pool,
+        ):
+            while some := list(islice(screens, SCREENS_AT_ONCE)):
+                for frame in pool.map(lambda one: self.frame(*one), some):
+                    film.write(frame)
 
 
 def too_long(out: Path, seconds: float) -> None:
@@ -477,100 +514,11 @@ def too_long(out: Path, seconds: float) -> None:
         f"{value:.0f} {unit} (target: {target} {unit})"
         for value, target, unit in (
             (seconds, CLIP_TARGET_SECONDS, "s"),
-            (kb(out), CLIP_TARGET_KB, "KB"),
+            (kb(out), clips.MOST_KB[out.suffix], "KB"),
         )
         if value > target
     ]
     if over:
         warn(
-            f"{out.name} is {' and '.join(over)}. People watch a short clip to the end: film fewer steps, or make one clip for each part. Keep it when the flow itself is long."
+            f"{out.name} is {' and '.join(over)}. People watch a short clip to the end: show fewer steps, or make one clip for each part. Keep it when the flow itself is long."
         )
-
-
-def even(value: float) -> int:
-    return round(value / 2) * 2
-
-
-def font(size: int) -> ImageFont.FreeTypeFont:
-    return ImageFont.load_default(size)
-
-
-def clip(args) -> None:
-    since = time.perf_counter()
-    gif = args.out.suffix == ".gif"
-    if args.out.suffix not in (".mp4", ".gif"):
-        raise Fail(
-            f"{args.out.name}: write a .mp4, or a .gif where a video does not play."
-        )
-    if args.crisp and not gif:
-        raise Fail("--crisp is for a .gif. An .mp4 is sharp as it is.")
-    gif_width, gif_rate, palette, dither = GIF[args.crisp]
-    source_seconds, told = clips.facts(args.recording)
-    source_width, source_height = clips.size(told)
-    width = even(min(source_width, gif_width if gif else 1280))
-    height = even(source_height * width / source_width)
-    captions = []
-    for spec in args.caption:
-        timed = re.fullmatch(r"([\d.]+)-([\d.]+):(.+)", spec)
-        captions.append(
-            (float(timed[1]), float(timed[2]), timed[3])
-            if timed
-            else (0.0, source_seconds, spec)
-        )
-    with tempfile.TemporaryDirectory() as folder:
-        work = Path(folder)
-        u = max(1.0, width / 900)
-        bar = even(40 * u) if captions else 0
-        inputs = ["-i", str(args.recording)]
-        graph = f"[0:v]fps=30,scale={width}:{height}:flags=lanczos,pad={width}:{height + bar}:0:0:color=0x111318[v0]"
-        for i, (start, end, text) in enumerate(captions):
-            strip = Image.new("RGB", (width, bar), (17, 19, 24))
-            draw = ImageDraw.Draw(strip)
-            size = round(15 * u)
-            if draw.textlength(text, font=font(size)) > width - round(120 * u):
-                raise Fail(f"The caption '{text}' is wider than the clip. Shorten it.")
-            draw.text(
-                (round(16 * u), bar / 2),
-                text,
-                font=font(size),
-                fill="white",
-                anchor="lm",
-            )
-            if len(captions) > 1:
-                spot = (width - round(16 * u), bar / 2)
-                draw.text(
-                    spot,
-                    f"{i + 1} / {len(captions)}",
-                    font=font(round(13 * u)),
-                    fill=MUTED,
-                    anchor="rm",
-                )
-            strip.save(work / f"caption{i}.png")
-            inputs += ["-i", str(work / f"caption{i}.png")]
-            graph += f";[v{i}][{i + 1}:v]overlay=0:{height}:enable='between(t,{start},{end})'[v{i + 1}]"
-        graph += f";[v{len(captions)}]"
-        if not args.keep_pauses:
-            graph += f"mpdecimate,setpts='if(isnan(PREV_OUTPTS),0,PREV_OUTPTS+min(PTS-PREV_INPTS,{PAUSE_KEPT}/TB))',fps=30,"
-        graph += f"tpad=stop_mode=clone:stop_duration={LAST_HOLD}"
-        made = work / ("clip" + args.out.suffix)
-        base = [clips.ffmpeg(), "-v", "error", "-y", *inputs, "-filter_complex"]
-        if gif:
-            clips.run(
-                [
-                    *base,
-                    f"{graph},{gif_rate},split[a][b];[a]{palette}[p];[b][p]{dither}",
-                    str(made),
-                ]
-            )
-        else:
-            encode = "-an -c:v libx264 -preset veryfast -crf 24 -pix_fmt yuv420p -movflags +faststart"
-            clips.run([*base, graph, *encode.split(), str(made)])
-        seconds = clips.facts(made)[0]
-        with writing(args.out) as tmp:
-            shutil.copyfile(made, tmp)
-    print(
-        f"{args.out}  {width}x{height + bar}  {seconds:.1f} s (recording: {source_seconds:.1f} s)  {kb(args.out):.0f} KB  made in {time.perf_counter() - since:.1f} s"
-    )
-    too_long(args.out, seconds)
-    if args.look:
-        print(f"look: {look.look([args.out], args.look)}")

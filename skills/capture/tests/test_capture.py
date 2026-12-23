@@ -22,6 +22,7 @@ sys.path.insert(0, str(SCRIPTS))
 import clips  # noqa: E402
 
 WHITE, RED, BLUE, DARK = (255, 255, 255), (220, 30, 30), (30, 60, 220), (16, 16, 16)
+INK = (23, 25, 30)
 CHROMES = (
     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
     "google-chrome",
@@ -32,6 +33,11 @@ CHROME = next(filter(None, map(shutil.which, CHROMES)), None)
 
 def seconds(path: Path) -> float:
     return clips.facts(path)[0]
+
+
+def shown_at(path: Path, second: float, width: int) -> Image.Image:
+    wide, tall = clips.size(clips.facts(path)[1])
+    return clips.stills(path, [second], (width, round(width * tall / wide)))[0]
 
 
 def node(
@@ -75,6 +81,13 @@ def count(image: Image.Image, color: tuple) -> int:
     pixels = image.convert("RGB")
     found = pixels.getcolors(pixels.width * pixels.height)
     return sum(n for n, c in found if max(abs(a - b) for a, b in zip(c, color)) < 8)
+
+
+def near(image: Image.Image, color: tuple) -> bool:
+    """Whether a color fills much of the picture, as well as a video keeps it."""
+    pixels = image.resize((64, 48)).convert("RGB").get_flattened_data()
+    alike = sum(max(abs(a - b) for a, b in zip(p, color)) < 30 for p in pixels)
+    return alike > len(pixels) / 4
 
 
 class Case(unittest.TestCase):
@@ -713,12 +726,12 @@ class Film(Case):
         )
         self.assertEqual(said.returncode, 0, said.stderr)
         self.assertGreater(seconds(out), 3)
-        shown = [clips.frame(out, at, 960) for at in (0.1, seconds(out) - 0.2)]
+        shown = [shown_at(out, at, 960) for at in (0.1, seconds(out) - 0.2)]
         self.assertFalse(holds(shown[0], (20, 160, 60)))
         reds = [
             sum(
                 1
-                for p in clips.frame(out, at, 480).resize((96, 72)).get_flattened_data()
+                for p in shown_at(out, at, 480).resize((96, 72)).get_flattened_data()
                 if p[0] > 150 and p[1] < 90
             )
             for at in (0.2, 1.8, 3)
@@ -746,6 +759,14 @@ class Film(Case):
             )
             self.assertIn(f"ink, {how}", done.stdout)
 
+    def test_a_film_can_be_a_gif(self) -> None:
+        one, other = self.shot("a.png", team()), self.shot("b.png", team("Store"))
+        self.run_it(
+            *("film", one, other, "-o", "out.gif", "--style", "ink"),
+            *("--do", "click #save:Save"),
+        )
+        self.assertEqual(clips.size(clips.facts(self.dir / "out.gif")[1])[0], 960)
+
     def test_a_film_needs_one_shot_more_than_it_has_steps(self) -> None:
         source = self.shot("a.png", team())
         said = self.refused("film", source, source, "--style", "ink", name="out.mp4")
@@ -753,13 +774,15 @@ class Film(Case):
 
 
 class Clip(Case):
-    def recording(self) -> Path:
+    """The recording is red for four seconds, and then blue for one."""
+
+    def recording(self, size: str = "640x360") -> Path:
         path = self.dir / "in.mp4"
         subprocess.run(
             [
                 *(clips.ffmpeg(), "-v", "error", "-y"),
-                *("-f", "lavfi", "-i", "color=c=red:s=640x360:d=4:r=30"),
-                *("-f", "lavfi", "-i", "color=c=blue:s=640x360:d=1:r=30"),
+                *("-f", "lavfi", "-i", f"color=c=0xdc1e1e:s={size}:d=4:r=30"),
+                *("-f", "lavfi", "-i", f"color=c=0x1e3cdc:s={size}:d=1:r=30"),
                 *(
                     "-filter_complex",
                     "[0][1]concat=n=2",
@@ -774,18 +797,78 @@ class Clip(Case):
 
     def test_pauses_are_cut_unless_they_are_kept(self) -> None:
         source, out = self.recording(), self.dir / "out.mp4"
-        self.run_it("clip", source, "-o", out)
+        self.run_it("clip", source, "-o", out, "--bare")
         cut = seconds(out)
-        self.run_it("clip", source, "-o", out, "--keep-pauses")
+        self.run_it("clip", source, "-o", out, "--bare", "--keep-pauses")
         self.assertLess(cut, 4)
         self.assertGreater(seconds(out), 5)
 
     def test_a_caption_adds_a_bar_under_the_clip(self) -> None:
         source, out = self.recording(), self.dir / "out.mp4"
-        self.run_it(
-            "clip", source, "-o", out, "--caption", "0-4:Red", "--caption", "4-5:Blue"
+
+        def shape(*args) -> float:
+            self.run_it("clip", source, "-o", out, "--bare", *args)
+            wide, tall = clips.size(clips.facts(out)[1])
+            return tall / wide
+
+        plain = shape()
+        self.assertAlmostEqual(plain, 360 / 640, places=2)
+        self.assertGreater(
+            shape("--caption", "0-4:Red", "--caption", "4-5:Blue"), plain
         )
-        self.assertGreater(clips.frame(out, 0, 640).height, 360)
+
+    def test_a_mark_shows_in_its_seconds_and_a_text_gets_time_to_be_read(self) -> None:
+        source, out = self.recording(), self.dir / "out.mp4"
+        point = "0-3.9:300,120,80,60:Four words to read"
+        self.run_it("clip", source, "-o", out, "--style", "ink", "--point", point)
+        self.assertGreater(count(shown_at(out, 1, 1440), INK), 500)
+        self.assertLess(count(shown_at(out, seconds(out) - 0.3, 1440), INK), 100)
+        red = [near(shown_at(out, at, 1440), RED) for at in (0.5, 1.5)]
+        self.assertEqual(red, [True, True])
+
+    def test_the_sheet_shows_when_a_recording_stands_still_and_places_the_marks(
+        self,
+    ) -> None:
+        source, sheet = self.recording(), self.dir / "sheet.png"
+        said = self.run_it("look", source, "-o", sheet).stdout
+        self.assertIn("in.mp4  640x360", said)
+        done = self.run_it(
+            *("clip", source, "-o", "out.mp4", "--style", "ink", "--sheet", sheet),
+            *("--redact", "8,28,366,206"),
+        )
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertFalse(near(shown_at(self.dir / "out.mp4", 0.2, 1440), RED))
+
+    def test_a_moment_with_no_frame_of_its_own_shows_the_one_before(self) -> None:
+        full, sparse = self.recording(), self.dir / "sparse.mp4"
+        thin = ("-vf", "mpdecimate", "-fps_mode", "vfr")
+        subprocess.run(
+            [clips.ffmpeg(), "-v", "error", "-y", "-i", full, *thin, sparse], check=True
+        )
+        self.assertTrue(near(shown_at(sparse, 2, 640), RED))
+
+    def test_a_phone_recording_stands_in_a_phone_of_a_normal_size(self) -> None:
+        source, out = self.recording("390x844"), self.dir / "out.mp4"
+        self.run_it("clip", source, "-o", out, "--style", "ink")
+        wide, tall = clips.size(clips.facts(out)[1])
+        self.assertEqual(wide, 1440)
+        self.assertLess(tall, 1200)
+
+    def test_the_file_names_its_colors_and_options_are_checked(self) -> None:
+        source = self.recording()
+        self.run_it("clip", source, "-o", "out.mp4", "--bare")
+        self.assertIn("bt709", clips.facts(self.dir / "out.mp4")[1])
+        for options, told in (
+            (("-o", "a.gif", "--fps", "15"), "10, 20, 25 or 50"),
+            (("-o", "a.gif", "--crf", "20"), "--crf does nothing"),
+            (("-o", "a.mp4", "--colors", "64"), "--colors does nothing"),
+            (("-o", "a.webm"), ".mp4"),
+        ):
+            with self.subTest(options):
+                done = self.run_it("clip", source, "--bare", *options)
+                self.assertIn(told, done.stderr)
+        self.run_it("clip", source, "-o", "b.gif", "--bare", "--width", "320")
+        self.assertEqual(clips.size(clips.facts(self.dir / "b.gif")[1])[0], 320)
 
 
 class Writes(Case):
@@ -801,7 +884,7 @@ class Writes(Case):
             (("change", one, other, "--style", "ink", "-o", "3.png"), {"3.png"}),
             (("compare", one, other, "-o", "4.html"), {"4.html"}),
             ((*clip, "-o", "5.mp4"), {"5.mp4"}),
-            (("clip", "5.mp4", "-o", "6.gif", "--caption", "Saved"), {"6.gif"}),
+            (("clip", "5.mp4", "-o", "6.gif", "--bare"), {"6.gif"}),
             (("look", "1.png", "-o", "7.png"), {"7.png"}),
             (
                 ("shot", one, "--style", "ink", "--point", "#none:X", "-o", "8.png"),

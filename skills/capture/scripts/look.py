@@ -19,7 +19,7 @@ GAP = 8
 GROUND = "#8b8f96"
 NOTE = 0x010E
 FRAME = 366
-FRAMES = 6
+FRAMES = 8
 PATCH = 28
 CLIPS = (".mp4", ".gif", ".webm", ".mov")
 SHOWN = (".png", ".webp", *CLIPS)
@@ -31,6 +31,22 @@ COLUMNS = 4
 class Board:
     image: Image.Image
     places: list[Box]
+
+
+@dataclass
+class Tiles:
+    """What the sheet shows of a file: first its whole views, below `head` pixels of title, then close-ups."""
+
+    images: list[Image.Image]
+    size: tuple[int, int]
+    wholes: int = 1
+    head: int = 0
+
+    def places(self, board: Board) -> list[Box]:
+        return [
+            Box(p.x, p.y + self.head, p.w, p.h - self.head)
+            for p in board.places[: self.wholes]
+        ]
 
 
 @dataclass(frozen=True)
@@ -108,7 +124,7 @@ def scaled(image: Image.Image, width: float) -> Image.Image:
     return image.resize((round(width), height), Image.Resampling.LANCZOS)
 
 
-def tiles_of(path: Path) -> list[Image.Image]:
+def tiles_of(path: Path) -> Tiles:
     if path.suffix in CLIPS:
         return frames_of(path)
     try:
@@ -118,7 +134,8 @@ def tiles_of(path: Path) -> list[Image.Image]:
     except UnidentifiedImageError:
         raise Fail(f"{path} is not a picture or a clip.") from None
     if not spots:
-        return [scaled(image, min(PLAIN, 1.4 * TALLEST * image.width / image.height))]
+        whole = scaled(image, min(PLAIN, 1.4 * TALLEST * image.width / image.height))
+        return Tiles([whole], image.size)
     tiles = [scaled(image, min(WHOLE, TALLEST * image.width / image.height))]
     for x, y, w, h in merged(spots):
         box = (
@@ -129,18 +146,30 @@ def tiles_of(path: Path) -> list[Image.Image]:
         )
         crop = image.crop(tuple(round(v) for v in box))
         tiles.append(scaled(crop, min(crop.width * READER, WIDTH - 2 * GAP)))
-    return tiles
+    return Tiles(tiles, image.size)
 
 
-def frames_of(path: Path) -> list[Image.Image]:
+def frames_of(path: Path) -> Tiles:
+    """The moments that a clip of ours noted, or the ones where a recording stands still, each with its seconds."""
     seconds, told = clips.facts(path)
     noted = re.search(r"capture ([\d., ]+)", told)
-    times = (
-        [float(t) for t in noted[1].split(",") if t.strip()]
-        if noted
-        else [seconds * (i + 0.5) / FRAMES for i in range(FRAMES)]
-    )
-    return [clips.frame(path, min(at, seconds - 0.1), FRAME) for at in times]
+    if noted:
+        times = [float(t) for t in noted[1].split(",") if t.strip()]
+        moments = [(at, f"{at:.1f} s") for at in times]
+    else:
+        moments = [
+            (
+                (begin + end) / 2,
+                f"{math.ceil(begin * 10) / 10}-{math.floor(end * 10) / 10} s",
+            )
+            for begin, end in clips.still(path, told, FRAMES)
+        ]
+    wide, tall = clips.size(told)
+    across = min(FRAME, round(TALLEST * wide / tall))
+    small = (across, round(across * tall / wide))
+    shown = clips.stills(path, [at for at, _ in moments], small)
+    frames = [titled(image, text) for image, (_, text) in zip(shown, moments)]
+    return Tiles(frames, (wide, tall), len(frames), TITLE)
 
 
 def packed(tiles: list[Image.Image], width: int = WIDTH) -> Board:
@@ -197,14 +226,20 @@ def least_shrunk(boards: list[Image.Image]) -> Board:
 
 
 def look(paths: list[Path], to: Path) -> str:
-    own = [packed(tiles_of(path)) for path in paths]
+    tiles = [tiles_of(path) for path in paths]
+    own = [packed(some.images) for some in tiles]
     several = len(paths) > 1
     same = len({path.name for path in paths}) < len(paths)
     names = [str(path) if same else path.name for path in paths]
+    views = [some.places(board) for some, board in zip(tiles, own)]
+    scales = [
+        f"{name}  {some.size[0]}x{some.size[1]} at {view[0].w / some.size[0]:.0%}"
+        for name, some, view in zip(names, tiles, views)
+    ]
     count = len(paths)
     head = TITLE if several else 0
     if several:
-        boards = [titled(board.image, name) for board, name in zip(own, names)]
+        boards = [titled(board.image, title) for board, title in zip(own, scales)]
         while (
             SHARP.share(*(made := least_shrunk(boards[:count])).image.size) < 1 < count
         ):
@@ -212,12 +247,12 @@ def look(paths: list[Path], to: Path) -> str:
     else:
         made = Board(own[0].image, [Box(0, 0, *own[0].image.size)])
     places = {
-        name: [at.x + board.places[0].x, at.y + head + board.places[0].y, board.places[0].w, board.places[0].h]
-        for name, at, board in zip(names, made.places, own)
-    }  # fmt: skip
+        name: [[at.x + p.x, at.y + head + p.y, p.w, p.h] for p in view]
+        for name, at, view in zip(names, made.places, views)
+    }
     made.image.save(to, exif=noted("sheet", places))
     size = made.image.size
-    said = f"{to}  {size[0]}x{size[1]}, about {tokens(*size)} tokens"
+    said = f"{to}  {size[0]}x{size[1]}, about {tokens(*size)} tokens. It shows {', '.join(scales[:count])}"
     if left := " ".join(map(str, paths[count:])):
         said += f"\nwarning: a model reads no more than these {count} on one sheet without shrinking them. Give the others to a second `look`: {left}"
     return said
@@ -227,8 +262,8 @@ def look(paths: list[Path], to: Path) -> str:
 class Seen:
     sheet: Path
     name: str
-    place: Box
-    share: float
+    places: list[Box]
+    width: int
 
     @classmethod
     def on(cls, sheet: Path, source: str, width: int) -> "Seen":
@@ -239,19 +274,20 @@ class Seen:
         name = source if source in places else Path(source).name
         if name not in places:
             raise Fail(f"{source} is not on {sheet}. It shows: {', '.join(places)}.")
-        place = Box(*places[name])
-        return cls(sheet, name, place, place.w / width)
+        return cls(sheet, name, [Box(*place) for place in places[name]], width)
 
     def in_file(self, spec: str, seen: Box) -> Box:
-        x, y = seen.x + seen.w / 2, seen.y + seen.h / 2
-        at = self.place
-        if not (at.x <= x <= at.right and at.y <= y <= at.bottom):
-            raise Fail(
-                f"{spec} is not on {self.name}, which stands at {at.x:.0f},{at.y:.0f},{at.w:.0f},{at.h:.0f} on {self.sheet}."
-            )
-        return Box(
-            (seen.x - at.x) / self.share,
-            (seen.y - at.y) / self.share,
-            seen.w / self.share,
-            seen.h / self.share,
+        x, y = seen.center
+        for at in self.places:
+            if at.x <= x <= at.right and at.y <= y <= at.bottom:
+                share = at.w / self.width
+                return Box(
+                    (seen.x - at.x) / share,
+                    (seen.y - at.y) / share,
+                    seen.w / share,
+                    seen.h / share,
+                )
+        spots = " and ".join(",".join(f"{v:.0f}" for v in at) for at in self.places)
+        raise Fail(
+            f"{spec} is not on {self.name}, which stands at {spots} on {self.sheet}."
         )

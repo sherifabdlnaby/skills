@@ -121,10 +121,7 @@ class Page:
         self.image = self.image.crop((0, 0, self.image.width, height))
 
     def redact(self, regions: list[Box]) -> None:
-        draw = ImageDraw.Draw(self.image)
-        for r in regions:
-            box = [v * self.scale for v in (r.x, r.y, r.right, r.bottom)]
-            draw.rectangle(box, fill=REDACTED)
+        covered(self.image, regions, self.scale)
 
     @cached_property
     def gray(self) -> Image.Image:
@@ -178,6 +175,14 @@ class Page:
         return self._tones[1]
 
 
+def covered(image: Image.Image, regions: list[Box], scale: float) -> None:
+    draw = ImageDraw.Draw(image)
+    for r in regions:
+        draw.rectangle(
+            [v * scale for v in (r.x, r.y, r.right, r.bottom)], fill=REDACTED
+        )
+
+
 def address_of(url: str, title: str = "") -> str:
     parts = urlsplit(url)
     if parts.scheme == "file":
@@ -227,6 +232,18 @@ def opened(source: str, scale: float | None, address: str | None) -> Page:
         image = file.convert("RGB")
     except (UnidentifiedImageError, IsADirectoryError):
         raise Fail(f"{source} is not an image. Give a .png or a .webp.") from None
+    page = read(source, image, scale, address)
+    if finished:
+        page.note(
+            f"{source} is a finished picture with its own frame and padding. Mark the shot that it was made from."
+        )
+    return page
+
+
+def read(
+    source: str, image: Image.Image, scale: float | None, address: str | None
+) -> Page:
+    """The page of an image, with the names that the .json beside `source` holds."""
     beside = Path(source).with_suffix(".json")
     data = saved(beside)
     own = isinstance(data, dict) and "capture" in data
@@ -237,10 +254,6 @@ def opened(source: str, scale: float | None, address: str | None) -> Page:
         page = Page(source, image, scale or guessed_scale(image), address=address or "")
         if beside.is_file():
             page.note(f"{beside} names nothing, so only X,Y,W,H works.")
-        if finished:
-            page.note(
-                f"{source} is a finished picture with its own frame and padding. Mark the shot that it was made from."
-            )
         return page
     wide, tall = data["view"]
     ratio = image.width / wide

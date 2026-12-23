@@ -20,7 +20,9 @@ from string import Template
 from PIL import Image, ImageChops
 
 import changes
+import clips
 import look
+import recording
 import video
 from draw import Box, circle, flattened, undrawable
 from output import Fail, kb, warn, writing
@@ -28,6 +30,7 @@ from page import Page, open_page
 from stage import (
     BACKDROPS,
     BARE,
+    KINDS,
     MARK_SIZES,
     PAD,
     STYLES,
@@ -37,16 +40,11 @@ from stage import (
     Stage,
     look_of,
     must_look,
+    read_mark,
     shared_ground,
 )
 
 HERE = Path(__file__).resolve().parent
-KINDS = {
-    "point": "arrow",
-    "brace": "brace",
-    "bracket": "brackets",
-    "underline": "underline",
-}
 LAYOUTS = ("stack", "side", "zoom", "grid")
 FEW, MANY = 2, 4
 STILL_TARGET_KB = 700
@@ -129,15 +127,9 @@ def picture_out(args: argparse.Namespace) -> None:
 
 
 def read_marks(page: Page, args: argparse.Namespace) -> list[Mark]:
-    marks = []
-    for name, kind in KINDS.items():
-        for spec in getattr(args, name):
-            region, text = page.region(spec, labelled=True, every=name == "brace")
-            if not text:
-                raise Fail(
-                    f"--{name} '{spec}' has no text. Write it as REGION:TEXT, in four words or less."
-                )
-            marks.append(Mark(kind, region, text))
+    marks = [
+        read_mark(page, name, spec) for name in KINDS for spec in getattr(args, name)
+    ]
     leave_out([m.text for m in marks])
     return marks
 
@@ -789,6 +781,13 @@ def parser() -> argparse.ArgumentParser:
         metavar="FILE",
         help="also write a small check picture here",
     )
+    coded = argparse.ArgumentParser(add_help=False)
+    group = coded.add_argument_group("encoding, when the defaults do not fit")
+    group.add_argument("--fps", type=int, help="60 for an .mp4, 20 for a .gif")
+    group.add_argument("--width", type=int, help="in pixels: 960 for a .gif")
+    group.add_argument("--crf", type=int, help=".mp4: 23, and lower is larger")
+    group.add_argument("--colors", type=int, help=".gif: 256")
+    group.add_argument("--dither", choices=clips.DITHERS, help=".gif: sierra2_4a")
     sides = argparse.ArgumentParser(add_help=False)
     sides.add_argument("before", type=picture, metavar="BEFORE")
     sides.add_argument("after", type=picture, metavar="AFTER")
@@ -852,9 +851,11 @@ def parser() -> argparse.ArgumentParser:
 
     p = commands.add_parser(
         "film",
-        parents=[page, seen, look, out, check],
-        help="an .mp4 of a flow, from one screenshot before the first step and one after each step",
+        parents=[page, seen, look, out, check, coded],
+        help="a clip of a flow, from one screenshot before the first step and one after each step",
     )
+    p.set_defaults(bare=False)
+    p.add_argument("--phone", action="store_true", help="a phone frame around it")
     p.add_argument("stills", type=picture, nargs="+", metavar="IMAGE")
     p.add_argument(
         "--do",
@@ -870,8 +871,8 @@ def parser() -> argparse.ArgumentParser:
 
     p = commands.add_parser(
         "clip",
-        parents=[out, check],
-        help="cut the pauses from a recording of another tool, and caption it",
+        parents=[page, seen, look, marks, out, check, coded],
+        help="a recording from any tool: framed, marked, captioned, and without its pauses",
     )
     p.add_argument("recording", type=existing)
     p.add_argument(
@@ -879,15 +880,21 @@ def parser() -> argparse.ArgumentParser:
         action="append",
         default=[],
         metavar="[START-END:]TEXT",
-        help="caption below the clip; times are seconds in the recording",
+        help="a step below the clip. START and END are seconds in the recording, for marks too: --point '2-4:text=Save:Saves at once'",
     )
     p.add_argument(
-        "--crisp", action="store_true", help="the sharpest .gif, and a larger file"
+        "--zoom",
+        action="append",
+        default=[],
+        metavar="START-END:REGION",
+        help="move the camera to this part, and back",
     )
+    p.add_argument("--bare", action="store_true", help="no frame and no backdrop")
+    p.add_argument("--phone", action="store_true", help="a phone frame around it")
     p.add_argument(
         "--keep-pauses", action="store_true", help="do not cut still moments"
     )
-    p.set_defaults(run=video.clip)
+    p.set_defaults(run=recording.clip)
 
     p = commands.add_parser(
         "look",

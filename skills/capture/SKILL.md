@@ -2,7 +2,7 @@
 name: capture
 description: >
   Load before you show a person how a UI looks, what changed in it, or how to do something in it: for a PR, an issue, a bug report, a README, docs, a chat or an email, also for one quick screenshot, and
-  when nobody says "screenshot". It turns any screenshots, that you take or that you got, into marked pictures or a clip in a finished look, with one command. Not for checking your own UI work, a
+  when nobody says "screenshot". It turns any screenshots or screen recording, that you take or that you got, into marked pictures or a clip in a finished look, with one command. Not for checking your own UI work, a
   diagram, or a chart.
 license: MIT
 argument-hint: "[shot|change|film|compare|clip|look|batch]"
@@ -13,8 +13,8 @@ metadata:
 
 # capture
 
-Screenshots in, finished pictures or a clip out. It does not matter where a screenshot comes from. Pick the row and the style, run it, read the lines it prints. Assume `uv` is installed; do not probe
-for it, and never open the scripts.
+Screenshots or a recording in, finished pictures or a clip out. It does not matter which tool took them. Pick the row and the style, run it, read the lines it prints. Assume `uv` is installed; do not
+probe for it, and never open the scripts.
 
 `capture` below stands for `uv run <this-skill-dir>/scripts/capture.py`. Write it in full in each call: a shell variable that holds the whole command does not split in zsh.
 
@@ -81,19 +81,20 @@ Use the browser you have, with its session. Start the app when it does not run. 
 
 `a.png` stands for `DIR/a.png`.
 
-| You want to show                              | Run                                                                                                                                            |
-| --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| One page, and one to three things on it       | `capture shot a.png -o out.png --style ink --point "text=Save:Saves at once"`                                                                  |
-| Four or more things on one page               | The same with more `--point`. The texts move below the page.                                                                                   |
-| A number, an icon or a part too small to read | `capture shot a.png -o out.png --style ink --zoom "#p95:Up 61%"`                                                                               |
-| A new screen or feature, to announce it       | `capture shot a.png -o out.png --style frost --title "Undo a deploy" --point "text=Undo:One click"`                                            |
-| What changed, one thing or many               | `capture change old.png new.png -o out.png --style ink`                                                                                        |
-| One part of what changed                      | `capture change old.png new.png -o out.png --style ink --at "[role=dialog]" --point "text=Reason:New field"`                                   |
-| One page in light and in dark                 | `capture change light.png dark.png -o out.png --style ink`                                                                                     |
-| How to do something, in two or more actions   | `capture film 0.png 1.png 2.png -o out.mp4 --style ink --do "click text=New:Click New" --do "type text=Name:Type a name"`                      |
-| One action with a result that is easy to miss | `capture film 0.png 1.png -o out.mp4 --style ink --do "click text=Save:Save" --result "[role=status]:Saved"`                                   |
-| A plain screen, or many screens in a row      | `capture shot a.png -o out.png --bare`                                                                                                         |
-| Text output, or a change that nobody can see  | No picture. Paste the text. `change` prints that both sides are identical: quote that line.                                                    |
+| You want to show                                   | Run                                                                                                                       |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| One page, and one to three things on it            | `capture shot a.png -o out.png --style ink --point "text=Save:Saves at once"`                                             |
+| Four or more things on one page                    | The same with more `--point`. The texts move below the page.                                                              |
+| A number, an icon or a part too small to read      | `capture shot a.png -o out.png --style ink --zoom "#p95:Up 61%"`                                                          |
+| A new screen or feature, to announce it            | `capture shot a.png -o out.png --style frost --title "Undo a deploy" --point "text=Undo:One click"`                       |
+| What changed, one thing or many                    | `capture change old.png new.png -o out.png --style ink`                                                                   |
+| One part of what changed                           | `capture change old.png new.png -o out.png --style ink --at "[role=dialog]" --point "text=Reason:New field"`              |
+| One page in light and in dark                      | `capture change light.png dark.png -o out.png --style ink`                                                                |
+| How to do something, in two or more actions        | `capture film 0.png 1.png 2.png -o out.mp4 --style ink --do "click text=New:Click New" --do "type text=Name:Type a name"` |
+| One action with a result that is easy to miss      | `capture film 0.png 1.png -o out.mp4 --style ink --do "click text=Save:Save" --result "[role=status]:Saved"`              |
+| Something that moves: an animation, a load, a drag | Record it with your tool, then `capture clip rec.mp4 -o out.mp4 --style ink`: [`film.md`](references/film.md#a-recording) |
+| A plain screen, or many screens in a row           | `capture shot a.png -o out.png --bare`                                                                                    |
+| Text output, or a change that nobody can see       | No picture. Paste the text. `change` prints that both sides are identical: quote that line.                               |
 
 - **`change` finds the changes, names them, and picks the layout itself**, also the grid of numbered close-ups for many small changes, and it shows an open dialog whole. When one of its texts is
   vague, run it once more with a `--point` for each. A `warning` about changes with no mark names what the picture leaves out.
@@ -146,12 +147,12 @@ The user names a style: use it. **One or two pictures that lead** a PR, a post o
 
 - **A PR:** the **git** skill owns the upload and the place in the body. Write to a temp folder and never commit the file.
 - **More than the PR body takes:** a pull request artifact, with the **gh-pr-artifact** skill.
-- **`.png` or `.webp`, and `.mp4` for motion.** A `.gif` only where a video does not play: `capture clip a.mp4 -o a.gif --keep-pauses`.
+- **`.png` or `.webp`, and `.mp4` for motion.** Name the output `.gif` only where a video does not play.
 
 ## Router
 
 - **A desktop app, a soft picture, or a drawing that the flags can't make** -> [`custom.md`](references/custom.md)
-- **Every step and choice for a clip, or a recording from another tool** -> [`film.md`](references/film.md)
+- **Every step and choice for a clip, a recording, or a GIF** -> [`film.md`](references/film.md)
 - **A page with a slider and a pixel difference view** -> [`compare.md`](references/compare.md)
 
 ## On failure

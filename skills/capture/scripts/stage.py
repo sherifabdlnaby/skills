@@ -163,6 +163,23 @@ def must_look(args: argparse.Namespace) -> None:
     )
 
 
+KINDS = {
+    "point": "arrow",
+    "brace": "brace",
+    "bracket": "brackets",
+    "underline": "underline",
+}
+
+
+def read_mark(page: Page, name: str, spec: str) -> "Mark":
+    region, text = page.region(spec, labelled=True, every=name == "brace")
+    if not text:
+        raise Fail(
+            f"--{name} '{spec}' has no text. Write it as REGION:TEXT, in four words or less."
+        )
+    return Mark(KINDS[name], region, text)
+
+
 @dataclass
 class View:
     page: Page
