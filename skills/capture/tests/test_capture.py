@@ -990,11 +990,20 @@ class Listed(Case):
                     self.assertTrue(holds(image, (28, 32, 36)))
                     self.assertIn("phone", said)
 
-    def test_json_without_elements_is_named(self) -> None:
-        shot = self.image("a.png", {})
-        shot.with_suffix(".json").write_text('{"name": "a package"}')
-        said = self.refused("shot", shot, "--bare")
-        self.assertIn("lists no element", said)
+    def test_a_file_that_names_nothing_leaves_the_pixels(self) -> None:
+        shot = self.image("a.png", {(400, 200, 240, 80): BLUE}, size=(2080, 1280))
+        for text in ('{"name": "a package"}', "a,b,c", ""):
+            with self.subTest(text):
+                shot.with_suffix(".json").write_text(text)
+                image, said = self.made(
+                    "shot", shot, "--bare", "--redact", "400,200,240,80"
+                )
+                self.assertFalse(holds(image, BLUE))
+                self.assertIn("a.json names nothing", said)
+                said = self.refused(
+                    "shot", shot, "--bare", "--redact", "text=Pay", name="no.png"
+                )
+                self.assertIn("X,Y,W,H", said)
 
 
 @unittest.skipUnless(CHROME, "needs Chrome")

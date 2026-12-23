@@ -65,7 +65,7 @@ class Page:
             return Box(*(v / self.scale for v in box)), numbers[2] or ""
         if not self.finder:
             raise Fail(
-                f"'{spec}' is a name, and there is no {Path(self.source).with_suffix('.json').name} beside {self.source} to look it up in. "
+                f"'{spec}' is a name, and no {Path(self.source).with_suffix('.json').name} beside {self.source} says where it stands. "
                 "Write the region as X,Y,W,H in pixels of the image, or save the page or the list of elements there."
             )
         found = self.finder.region(spec, labelled, every, typing)
@@ -197,16 +197,16 @@ def saved(path: Path) -> dict | list | None:
     """The page that page.js wrote, or the elements that another tool listed. Tools wrap it in quotes, in a code fence, or in a message."""
     if not path.is_file():
         return None
-    text = path.read_text(encoding="utf-8")
-    if text.lstrip().startswith('"'):
-        text = json.loads(text)
-    start = text.find('{"capture"')
-    if start < 0:
-        start = min((at for c in "[{" if (at := text.find(c)) >= 0), default=0)
+    text = path.read_text(encoding="utf-8", errors="replace")
     try:
+        if text.lstrip().startswith('"'):
+            text = json.loads(text)
+        start = text.find('{"capture"')
+        if start < 0:
+            start = min((at for c in "[{" if (at := text.find(c)) >= 0), default=0)
         return json.JSONDecoder().raw_decode(text[start:])[0]
     except json.JSONDecodeError:
-        raise Fail(f"{path} holds no JSON. {AGAIN}") from None
+        return None
 
 
 def open_page(
@@ -229,21 +229,19 @@ def opened(source: str, scale: float | None, address: str | None) -> Page:
         raise Fail(f"{source} is not an image. Give a .png or a .webp.") from None
     beside = Path(source).with_suffix(".json")
     data = saved(beside)
-    if data is None:
+    own = isinstance(data, dict) and "capture" in data
+    if not own and (found := listed.elements(data)):
+        root, scale = listed.screen(found, image, scale)
+        return Page(source, image, scale, Finder(root), address=address or "")
+    if not own:
         page = Page(source, image, scale or guessed_scale(image), address=address or "")
+        if beside.is_file():
+            page.note(f"{beside} names nothing, so only X,Y,W,H works.")
         if finished:
             page.note(
                 f"{source} is a finished picture with its own frame and padding. Mark the shot that it was made from."
             )
         return page
-    if not isinstance(data, dict) or "capture" not in data:
-        found = listed.elements(data)
-        if not found:
-            raise Fail(
-                f"{beside} is no page that page.js saved, and lists no element with a name, x, y, width and height."
-            )
-        root, scale = listed.screen(found, image, scale)
-        return Page(source, image, scale, Finder(root), address=address or "")
     wide, tall = data["view"]
     ratio = image.width / wide
     height = image.height / ratio
