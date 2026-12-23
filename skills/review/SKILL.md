@@ -12,7 +12,7 @@ metadata:
 
 # review
 
-**Load the coding skill now** if it is not loaded: it holds every rule, and this skill holds none. A full review reads its `rulebook.md` page too. The rule IDs
+**Load the coding skill now** if it is not loaded: it holds every rule, and this skill holds none. The rule IDs
 on this page (e.g. `M7`) are for you: the report and every posted comment name the rule in plain words.
 
 ## Use
@@ -36,7 +36,7 @@ Every use ends with a report: read [`references/report.md`](references/report.md
 
 One pass by you, over the same steps as [Every review](#every-review). It is short in effort, not in findings.
 
-- **Start no subagent**, and load no other skill for a step: check tests and text against the coding page you have. Only own work that changes UI also runs **no-ui-slop**. Do not open `rulebook.md`.
+- **Start no subagent**, and load no other skill for a step: check tests and text against the coding page you have. Only own work that changes UI also runs **no-ui-slop**.
 - **Read the diff once**, then only the callers of a changed signature, return shape, or precondition.
 - **Report every finding**, unless the user named a level: the small ones and the ones you are not sure of too, and say when you are not sure. In own work, fix them. On someone else's PR, the small
   ones go in the draft file, and the report counts them.

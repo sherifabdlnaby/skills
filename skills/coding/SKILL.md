@@ -12,7 +12,7 @@ metadata:
 
 # coding
 
-The rules below are all you need when writing or changing code. Do not open any other file in this skill during normal coding.
+The rules below are all you need when writing or changing code.
 
 **UI work also loads the ui skill**, when it is installed, before the first edit to anything a person sees or clicks: a component, a style, a string on screen. This page has no UI rules.
 
@@ -20,10 +20,10 @@ The rules below are all you need when writing or changing code. Do not open any 
 
 - **Rule IDs (`M1`, `V3`, `C0`, …):** Stable codes shared by this skill and its companions (**no-comments**, **no-docs**, **no-tests**, **review**) so findings stay unambiguous. **IDs stay inside
   the skills:** never write a rule ID in commits, PR bodies or comments, code, code comments, docs, or ordinary chat replies (not even in parentheses like `(M2)` or `(C0)`). Always state what the
-  rule asks in plain words, also in a **review** report.
+  rule asks in plain words, also in a **review** report. A retired ID is never reused.
 - **Levels and skips:** Breaking a rule on purpose is a **skip**, and an agent never approves its own. Rules marked `(firm)` protect against costly post-merge bugs and need the owner's (or a human
-  reviewer's) explicit OK to skip. Rules marked `(loose)` are cheap to fix later: skip one when you say what the skip costs, and do not ask. Unmarked rules need the owner's OK unless the user started
-  the **afk-yolo** skill or left every decision to you.
+  reviewer's) explicit OK to skip, and so does any one-way door (stored data, a released API, flag, key or event). Rules marked `(loose)` are cheap to fix later: skip one when you say what the skip
+  costs, and do not ask. Unmarked rules need the owner's OK unless the user started the **afk-yolo** skill or left every decision to you.
 - **Human-review-ready:** The moment the owner gets work to review: opening a PR (a draft too), marking a draft ready, or saying the work is finished ([Human-review-ready](#human-review-ready)).
 
 ## Making changes
@@ -76,7 +76,8 @@ The rules below are all you need when writing or changing code. Do not open any 
   - a coupling, a lock or an ownership rule the code cannot express: `// guarded by mu`
   - a warning against a "fix" that names what breaks: `// not HTTP/2: the proxy drops long-lived streams`
   - a link to the past bug on its regression test, a `TODO` with the ticket, date or limit that ends it, a short hint beside a line of a config file
-- A comment you keep says how things are now, in at most 4 lines (loose): no history, no "now", no words for a person.
+- A comment you keep says how things are now, in at most 4 lines (loose): no history, no "now", no words for a person. It sits
+  where the detail lives, not at the call sites.
 
 ## Text people and agents read
 
@@ -87,6 +88,8 @@ Docs, `README.md`, CLI help, errors, UI text. Every rule here is loose:
 - `D5` **Rewrite, don't append**: find every sentence that states the old fact, and rewrite or remove it.
 - `D11` **Nothing that rots**: no count of files or tests, no file list, no version that each release changes. Keep every number the reader acts on: a limit, a default, a timeout, the oldest version
   that works.
+- `D6` **Link the source, don't copy it.**
+- `W3` **Name the set, not its members**: "PII fields", not "email, phone, SSN".
 - `U2` **An error says what happened and what the person does next**, in the product's words: "Can't save: that name is taken. Pick another name."
 - `W4` **No dashes**: no em dash, en dash, or hyphen used as one.
 
@@ -101,5 +104,3 @@ Work is **human-review-ready** when its owner gets it to review: a PR opens (a d
   to docs, comments or a commit message, or a clean rebase, do not run them again. (why: a second run on the same code costs minutes and shows nothing new.)
 - `H1` **Right before**, clean the whole diff once (firm): the **review** skill on your own work, a quick one, with no subagent. It checks the comments and the docs against this page, so load no other
   cleanup skill, except **no-ui-slop** when the diff changes UI. Say that you did. A later diff that adds a function, a file or a command runs it again; a one-line nit or a rebase does not.
-
-A full review, and the **no-comments**, **no-docs** and **no-tests** skills when the user starts one, also read [`rulebook.md`](references/rulebook.md) for levels and extended checks.

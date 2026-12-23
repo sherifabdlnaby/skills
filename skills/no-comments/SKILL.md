@@ -11,7 +11,8 @@ metadata:
 
 **Hate every comment. The keep list is the only leash; everything else is meat.**
 
-The keep list is in the **coding** skill, under Comments. Load it first, and read its `rulebook.md` page. This skill only enforces them.
+The keep list is in the **coding** skill, under Comments. Load it first. This skill enforces it, and also spares a license header, a tool directive, a generated-code marker, and a
+one-line file header when the file name does not say it.
 
 Scope: the files or diff you were given, else the current diff against the base branch, working tree included.
 
@@ -25,8 +26,11 @@ When the caller asks for a report only (e.g. a non-author): make no edits, and r
 - **An outside claim you cannot check stays.** Nothing here proves or disproves a vendor limit, or a coupling with a file outside the repo: keep the comment, and report it as unverified. (why: a
   deleted vendor limit invites the next person to break it)
 - **Never polish meat into a shorter alibi.** A comment that fails goes whole.
+- **A comment that lives reads clean**: at most 4 lines, no emoji, no figurative or stock AI word (e.g. `lands`, `wires up`, `robust`), and no bare `#123` for our own PR or issue: it states the
+  reason.
 - **A surprise in our own code is a bug in the code.** Rename, extract, or type it until it needs no comment. Make the smallest fix of the root cause, with no guard for the symptom.
-- **A lint or type suppression is a suspect.** Look up the rule. When it catches real bugs, fix the code and delete the suppression. Keep one only when the rule is wrong here or about style.
+- **A lint or type suppression is a suspect.** Look up the rule. When it catches real bugs, fix the code and delete the suppression. Keep one only when the rule is wrong here or about style, with its
+  reason beside it.
 
 ## Steps
 

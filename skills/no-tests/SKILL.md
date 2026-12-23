@@ -4,12 +4,12 @@ description: Apply the coding skill's test rules to a diff: cut low-value tests.
 license: MIT
 metadata:
   author: sherifabdlnaby
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 # no-tests
 
-The rules live in the **coding** skill, under Tests. Load it first, and read its `rulebook.md` page. This skill cuts and repairs: it adds no test.
+The rules live in the **coding** skill, under Tests. Load it first. This skill cuts and repairs: it adds no test.
 
 Scope: the tests you were given, else those in the current diff against the base branch, working tree included.
 
