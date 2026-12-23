@@ -60,7 +60,7 @@ def place(picture: Path, shot: Path) -> tuple[float, float, float]:
         note = str(image.getexif().get(0x010E, ""))
         if not note.startswith("sheet "):
             return 0, 0, 1
-        x, y, w, _ = json.loads(note[6:])[shot.name]
+        x, y, w, _ = json.loads(note[6:])[shot.name][0]
         return x, y, w / whole.width
 
 
