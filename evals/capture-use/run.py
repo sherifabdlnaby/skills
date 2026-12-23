@@ -10,8 +10,10 @@ judges the finished picture. A run that finished before with the same skill, cas
 """
 
 import argparse
+import base64
 import datetime
 import hashlib
+import io
 import json
 import math
 import os
@@ -69,7 +71,35 @@ ENV = {k: v for k, v in os.environ.items() if not k.startswith("CLAUDE")}
 PICTURE = (".png", ".webp", ".jpg", ".jpeg", ".gif")
 
 
-def image_tokens(path: Path) -> int:
+def shown_tokens(lines: list[dict]) -> int:
+    """The tokens of every image that a tool gave back, also one that no file holds."""
+    told = [
+        part.get("content")
+        for line in lines
+        for part in (line.get("message") or {}).get("content") or []
+        if isinstance(part, dict) and part.get("type") == "tool_result"
+    ]
+    return sum(
+        image_tokens(io.BytesIO(base64.b64decode(one["source"]["data"])))
+        for content in told
+        if isinstance(content, list)
+        for one in content
+        if one.get("type") == "image"
+    )
+
+
+def all_tokens(lines: list[dict]) -> int:
+    counted = ("inputTokens", "outputTokens", "cacheReadInputTokens", "cacheCreationInputTokens")  # fmt: skip
+    return sum(
+        used[kind]
+        for line in lines
+        if line.get("type") == "result"
+        for used in line.get("modelUsage", {}).values()
+        for kind in counted
+    )
+
+
+def image_tokens(path: Path | io.BytesIO) -> int:
     """One token for each 28x28 pixels, up to the limit of the current models."""
     try:
         with Image.open(path) as image:
@@ -371,7 +401,10 @@ def score(
         "failed": failed,
         "own_calls": len(own),
         "pictures_read": len(pictures),
-        "picture_tokens": sum(map(image_tokens, pictures)),
+        "picture_tokens": sum(map(image_tokens, pictures))
+        if neon
+        else shown_tokens(lines),
+        "tokens": all_tokens(lines),
         "drawing": len(drawn),
         "cost": cost,
         "stopped": stopped,
@@ -384,7 +417,7 @@ def table(rows: list[dict]) -> None:
     for row in rows:
         groups.setdefault((row["model"], row["arm"], row["case"]), []).append(row)
     print(
-        f"{'model':26} {'arm':8} {'case':15} made load cmd  style facts     s tool turns calls own fail pics ptok draw  $"
+        f"{'model':26} {'arm':8} {'case':15} made load cmd  style facts     s tool turns calls own fail pics ptok  total draw  $"
     )
     for (model, arm, case), runs in sorted(groups.items()):
 
@@ -399,7 +432,7 @@ def table(rows: list[dict]) -> None:
         judged_ = f"{sum(facts)}/{len(facts)}" if facts else "-"
         print(
             f"{model:26} {arm:8} {case:15} {share('made'):4} {share('right_load'):4} {share('right_command'):4} {share('right_style'):5}"
-            f" {judged_:7} {middle('seconds'):3.0f} {middle('tool_seconds'):4.0f} {middle('turns'):5.0f} {middle('calls'):5.0f} {middle('own_calls'):3.0f} {middle('failed'):4.0f} {middle('pictures_read'):4.0f} {middle('picture_tokens'):5.0f} {middle('drawing'):4.0f} {middle('cost'):5.2f}"
+            f" {judged_:7} {middle('seconds'):3.0f} {middle('tool_seconds'):4.0f} {middle('turns'):5.0f} {middle('calls'):5.0f} {middle('own_calls'):3.0f} {middle('failed'):4.0f} {middle('pictures_read'):4.0f} {middle('picture_tokens'):5.0f} {middle('tokens'):6.0f} {middle('drawing'):4.0f} {middle('cost'):5.2f}"
         )
 
 
