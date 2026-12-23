@@ -210,6 +210,7 @@ class Tab:
                     "scale": scale,
                 }
             }
+        self.call("Page.bringToFront")
         quality = {} if kind == "png" else {"quality": 94}
         shot = self.call(
             "Page.captureScreenshot",

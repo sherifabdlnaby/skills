@@ -71,6 +71,6 @@ It loads itself when the agent is about to show someone a UI, for example in a p
 npx skills add sherifabdlnaby/skills --skill capture
 ```
 
-It needs [`uv`](https://docs.astral.sh/uv/), which fetches the rest on the first run, and Chrome, Chromium, Edge or Brave. It is tested on macOS.
+It needs [`uv`](https://docs.astral.sh/uv/), which fetches the rest on the first run, and Chrome, Chromium, Edge or Brave. It runs on macOS and Linux.
 
 To put pictures on a pull request, it uses the [`git`](../git/README.md) skill and the vendored `gh-pr-artifact` skill. The [`sheriff` plugin](../../README.md#install) has all three.

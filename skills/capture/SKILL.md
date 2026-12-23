@@ -91,4 +91,4 @@ The user names a style: use it. **One or two pictures that lead** a PR, a post o
 ## Compatibility
 
 Needs: `uv`, the network on the first run (PyPI), and Chrome, Chromium, Edge or Brave. `look`, `clip` and `compare` of two images also work without a browser.
-Hosts: Claude Code and Antigravity on macOS yes. Linux: not tested. A sandbox that can't start a browser: no.
+Hosts: Claude Code and Antigravity on macOS yes. Linux: the script yes. A sandbox that can't start a browser: no.
