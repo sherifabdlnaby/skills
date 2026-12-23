@@ -50,8 +50,11 @@ A skill is a folder with a `SKILL.md` that the `skills` list of a plugin manifes
   `Read`).
 - Results go to `evals/results/`, which git ignores.
 - **The cases that make a picture** (`capture`) run with `evals/capture-use/run.py --model <model> -o <runs.jsonl>`, because the eval sandbox has no browser and no uv cache. It runs agents on your
-  machine without that sandbox, takes Claude and Antigravity models, and reports time, calls, picture tokens and custom drawing code. `evals/capture-use/look.py` plants mistakes in pictures, and
-  checks that agents find them in the small `look` picture as in the full one.
+  machine without that sandbox, takes Claude and Antigravity models, and reports time, turns, picture tokens and custom drawing code. `--hard` runs the requests on an app behind a dev server, and a
+  second model judges each finished picture. It reuses the runs whose skill, case and model did not change (`--fresh` does not).
+- **After a change to the `capture` script**, run `evals/capture-use/replay.py` first. It repeats the commands that agents wrote in earlier runs, without a model, and names each one that worked before
+  and fails now. It needs earlier runs on your machine.
+- **`evals/capture-use/look.py`** plants mistakes in pictures, and checks that agents find them in the small `look` picture as in the full one.
 
 ## Vendored skills
 

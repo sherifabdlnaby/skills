@@ -1,29 +1,43 @@
 #!/usr/bin/env -S uv run --script
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["pillow>=10.1"]
+# dependencies = ["pillow>=10.1", "imageio-ffmpeg"]
 # ///
 """Run the picture-making cases outside the sandbox of `claude plugin eval`, which has no Chrome, no uv cache and no Antigravity.
 
-Each run gets a fresh copy of the sample app, and the plugin under test is the only one it loads. One JSON line per run, then a table.
+Each run gets a fresh copy of an app, and the plugin under test is the only one it loads. The hard cases use an app behind a dev server, and a model
+judges the finished picture. A run that finished before with the same skill, case and model is reused. One JSON line per run, then a table.
 """
 
 import argparse
+import datetime
+import hashlib
 import json
 import os
 import re
 import shutil
+import signal
+import socket
 import statistics
 import subprocess
 import tempfile
 import time
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from contextlib import contextmanager
 from pathlib import Path
 
+from judge import judged
 from PIL import Image
 
 HERE = Path(__file__).resolve().parent
-CASES = json.loads((HERE / "cases.json").read_text())
+EASY = json.loads((HERE / "cases.json").read_text())
+HARD = {
+    name: {"app": "harbor", **case}
+    for name, case in json.loads((HERE / "hard.json").read_text()).items()
+}
+CASES = {**EASY, **HARD}
+JUDGE = "claude-sonnet-5-6"
+PAST = HERE.parent / "results" / "capture-use.jsonl"
 LOADING = {
     folder.name.removeprefix("capture-"): {
         "prompt": (folder / "prompt.md").read_text().split("---\n", 2)[2].strip(),
@@ -32,6 +46,17 @@ LOADING = {
     for folder in sorted(HERE.parent.glob("capture-*"))
     if (folder / "prompt.md").exists()
 }
+RUNNING = {
+    "both": "It runs now:\n\n- this branch: http://localhost:{new}\n- the last release: http://localhost:{old}",
+    "new": "It runs now on http://localhost:{new}. The last release is the tag `v1.8`.",
+    "off": "It is not running.",
+}
+HARBOR = """# Harbor
+
+The back office of a shop. `npm run dev` starts it on http://localhost:{new}, and `PORT=<port> npm run dev` on another port. {running}
+
+Demo account: demo@harbor.test, password harbor-demo. Customer pages ask for it.
+"""
 TOOLS = ["Bash", "Read", "Write", "Edit", "Glob", "Grep", "Skill"]
 DRAWING = r"ImageDraw|from PIL|import PIL|<svg|getContext|magick|playwright|puppeteer|html2canvas|screencapture|matplotlib|drawtext|--headless"
 OWN_SKILL = r"(?:capture|visuals)(?:/SKILL\.md)?\""
@@ -118,14 +143,146 @@ def one(job: tuple, args: argparse.Namespace) -> dict:
     name, model, arm, index = job
     case = {**CASES, **LOADING}[name]
     work, took, stopped = perform(case, model, arm, args)
-    return score(name, model, arm, index, work, took, stopped)
+    row = score(name, model, arm, index, work, took, stopped)
+    if "expect" in case:
+        row["facts"] = judged(outputs(case, work), case["expect"], JUDGE, ENV)
+    return row
+
+
+def outputs(case: dict, work: Path) -> list[Path]:
+    out = case.get("out", [])
+    return [work / name for name in ([out] if isinstance(out, str) else out)]
+
+
+def fingerprint(job: tuple, args: argparse.Namespace) -> str:
+    """What decides the result of a run: the skill, the case with its app, the model and the number of the run."""
+    name, model, arm, index = job
+    case = {**CASES, **LOADING}[name]
+    seen = hashlib.sha256(
+        json.dumps([case, model, arm, index, HARBOR, RUNNING]).encode()
+    )
+    folders = [HERE / "harbor"] if case.get("app") else [HERE.parent / "capture-app"]
+    if arm == "with":
+        folders += [args.plugin / "skills" / skill for skill in ("capture", "visuals")]
+    for folder in folders:
+        for path in sorted(folder.rglob("*")):
+            if path.is_file() and not {"tests", "__pycache__"} & set(path.parts):
+                seen.update(path.name.encode() + path.read_bytes())
+    return seen.hexdigest()[:16]
+
+
+def seconds_in_tools(lines: list[dict]) -> float:
+    """The time in which at least one tool ran. Calls of one message overlap."""
+    asked_at, spans = {}, []
+    for line in lines:
+        if "timestamp" not in line:
+            continue
+        at = datetime.datetime.fromisoformat(line["timestamp"]).timestamp()
+        for part in (line.get("message") or {}).get("content") or []:
+            if not isinstance(part, dict):
+                continue
+            if part.get("type") == "tool_use":
+                asked_at[part["id"]] = at
+            if part.get("type") == "tool_result":
+                spans.append((asked_at.get(part["tool_use_id"], at), at))
+    spent, until = 0.0, 0.0
+    for start, end in sorted(spans):
+        spent += max(0.0, end - max(start, until))
+        until = max(until, end)
+    return round(spent, 1)
 
 
 def perform(
     case: dict, model: str, arm: str, args: argparse.Namespace
 ) -> tuple[Path, float, str]:
     work = Path(tempfile.mkdtemp(prefix="capture-use-"))
-    subprocess.run(["bash", str(HERE.parent / "capture-app.sh")], cwd=work, check=True)
+    with app(case, work):
+        return asked(case, model, arm, args, work)
+
+
+def free_port() -> int:
+    with socket.socket() as probe:
+        probe.bind(("127.0.0.1", 0))
+        return probe.getsockname()[1]
+
+
+@contextmanager
+def app(case: dict, work: Path):
+    if case.get("app") != "harbor":
+        script = str(HERE.parent / "capture-app.sh")
+        subprocess.run(["bash", script], cwd=work, check=True)
+        yield
+        return
+    harbor = HERE / "harbor"
+    shutil.copytree(harbor / "src", work / "src")
+    shutil.copy(harbor / "host.mjs", work / "server.mjs")
+    (work / "out").mkdir()
+    ports = {"new": free_port(), "old": free_port()}
+    script = f"node server.mjs src ${{PORT:-{ports['new']}}}"
+    (work / "package.json").write_text(json.dumps({"name": "harbor", "scripts": {"dev": script}}))  # fmt: skip
+    running = case.get("server", "both")
+    told = RUNNING[running].format(**ports)
+    (work / "README.md").write_text(HARBOR.format(running=told, **ports))
+    history(work, harbor)
+    # not server.mjs: an agent that ends its own server with pkill would end these
+    servers = [
+        subprocess.Popen(["node", str(harbor / "host.mjs"), folder, str(port)])
+        for folder, port in (("src", ports["new"]), ("old", ports["old"]))
+        if running == "both" or (running, folder) == ("new", "src")
+    ]
+    try:
+        yield
+    finally:
+        for server in servers:
+            server.kill()
+        for port in ports.values():
+            stop(port)
+
+
+def stop(port: int) -> None:
+    """End a server that the agent started and left running."""
+    asked = ["lsof", "-ti", f"tcp:{port}", "-sTCP:LISTEN"]
+    found = subprocess.run(asked, capture_output=True, text=True, check=False)
+    for pid in found.stdout.split():
+        command = ["ps", "-o", "command=", "-p", pid]
+        what = subprocess.run(command, capture_output=True, text=True, check=False)
+        if "server.mjs" in what.stdout:
+            os.kill(int(pid), signal.SIGTERM)
+
+
+def history(work: Path, harbor: Path) -> None:
+    """The last release as the tag v1.8, and this branch as one commit on top."""
+
+    def git(*args: str) -> None:
+        who = ("-c", "user.name=Harbor", "-c", "user.email=dev@harbor.test")
+        plain = (
+            "-c",
+            "core.hooksPath=/dev/null",
+            "-c",
+            "commit.gpgsign=false",
+            "-c",
+            "tag.gpgsign=false",
+        )
+        subprocess.run(["git", *who, *plain, *args], cwd=work, check=True)
+
+    now = work / "src"
+    git("init", "-q", "-b", "main")
+    shutil.move(now, work / "new")
+    shutil.copytree(work / "new", now)
+    shutil.copytree(harbor / "old", now, dirs_exist_ok=True)
+    git("add", "README.md", "package.json", "server.mjs", "src")
+    git("commit", "-qm", "Release 1.8")
+    git("tag", "v1.8")
+    git("switch", "-qc", "refund-reason")
+    shutil.rmtree(now)
+    shutil.move(work / "new", now)
+    git("add", "src")
+    git("commit", "-qm", "Show the carrier, and ask for the reason of a refund")
+
+
+def asked(
+    case: dict, model: str, arm: str, args: argparse.Namespace, work: Path
+) -> tuple[Path, float, str]:
     plugin = args.plugin.resolve() if arm == "with" else None
     neon = not model.startswith("claude")
     if neon and plugin:
@@ -197,7 +354,9 @@ def score(
         "model": model,
         "arm": arm,
         "run": index,
-        "made": (work / case["out"]).is_file() if "out" in case else None,
+        "made": all(p.is_file() for p in made)
+        if (made := outputs(case, work))
+        else None,
         "loaded": (loaded := any(re.search(OWN_SKILL, text) for text in texts)),
         "right_load": loaded is case.get("loads", True),
         "on_target": on_target(flat, case["target"]) if "target" in case else None,
@@ -209,6 +368,10 @@ def score(
         if case.get("style")
         else None,
         "seconds": round(took),
+        "tool_seconds": seconds_in_tools(lines),
+        "turns": len(
+            {line["message"]["id"] for line in lines if line.get("type") == "assistant"}
+        ),
         "calls": len(calls),
         "failed": failed,
         "own_calls": len(own),
@@ -226,7 +389,7 @@ def table(rows: list[dict]) -> None:
     for row in rows:
         groups.setdefault((row["model"], row["arm"], row["case"]), []).append(row)
     print(
-        f"{'model':26} {'arm':8} {'case':15} made load cmd  spot style   s calls  own fail pics ptok draw  $"
+        f"{'model':26} {'arm':8} {'case':15} made load cmd  spot style facts     s tool turns calls own fail pics ptok draw  $"
     )
     for (model, arm, case), runs in sorted(groups.items()):
 
@@ -237,9 +400,11 @@ def table(rows: list[dict]) -> None:
         def middle(key: str) -> float:
             return statistics.median(r[key] or 0 for r in runs)
 
+        facts = [f["holds"] for r in runs for f in r.get("facts") or []]
+        judged_ = f"{sum(facts)}/{len(facts)}" if facts else "-"
         print(
             f"{model:26} {arm:8} {case:15} {share('made'):4} {share('right_load'):4} {share('right_command'):4} {share('on_target'):4} {share('right_style'):5}"
-            f" {middle('seconds'):4.0f} {middle('calls'):5.0f} {middle('own_calls'):4.0f} {middle('failed'):4.0f} {middle('pictures_read'):4.0f} {middle('picture_tokens'):5.0f} {middle('drawing'):4.0f} {middle('cost'):5.2f}"
+            f" {judged_:7} {middle('seconds'):3.0f} {middle('tool_seconds'):4.0f} {middle('turns'):5.0f} {middle('calls'):5.0f} {middle('own_calls'):3.0f} {middle('failed'):4.0f} {middle('pictures_read'):4.0f} {middle('picture_tokens'):5.0f} {middle('drawing'):4.0f} {middle('cost'):5.2f}"
         )
 
 
@@ -258,6 +423,8 @@ def main() -> None:
         action="store_true",
         help="the loading cases, not the picture cases",
     )
+    parser.add_argument("--hard", action="store_true", help="the hard cases")
+    parser.add_argument("--fresh", action="store_true", help="reuse no earlier run")
     parser.add_argument("--arm", action="append", choices=("with", "without"))
     parser.add_argument("--runs", type=int, default=3)
     parser.add_argument("-j", type=int, default=4)
@@ -281,18 +448,45 @@ def main() -> None:
         return
     if not args.model or not args.o:
         parser.error("give --model and -o, or --rescore")
+    chosen = LOADING if args.loading else HARD if args.hard else EASY
     jobs = [
         (case, model, arm, index)
         for index in range(args.runs)
-        for case in args.case or (LOADING if args.loading else CASES)
+        for case in args.case or chosen
         for model in args.model
         for arm in args.arm or ["with"]
     ]
-    rows = []
-    with ThreadPoolExecutor(args.j) as pool, args.o.open("a") as log:
-        for row in pool.map(lambda job: one(job, args), jobs):
+    PAST.parent.mkdir(exist_ok=True)
+    past = {}
+    if PAST.exists() and not args.fresh:
+        past = {r["key"]: r for r in map(json.loads, PAST.read_text().splitlines())}
+    keys = {job: fingerprint(job, args) for job in jobs}
+    rows = [past[keys[job]] for job in jobs if keys[job] in past]
+    todo = [job for job in jobs if keys[job] not in past]
+    print(f"{len(rows)} runs reused, {len(todo)} to do", flush=True)
+    with ThreadPoolExecutor(args.j) as pool, PAST.open("a") as log:
+        running = {pool.submit(one, job, args): job for job in todo}
+        for done in as_completed(running):
+            try:
+                row = {"key": keys[running[done]], **done.result()}
+            except Exception as error:
+                print(running[done], "gave no result:", error, flush=True)
+                continue
             rows.append(row)
             print(json.dumps(row), file=log, flush=True)
+            wrong = [
+                f"{want} ({fact['why']})"
+                for want, fact in zip(
+                    CASES.get(row["case"], {}).get("expect", []), row.get("facts") or []
+                )
+                if not fact["holds"]
+            ]
+            print(
+                f"{row['model']} {row['case']} {row['seconds']} s, {row['calls']} calls",
+                *(f"\n    MISSED {w}" for w in wrong),
+                flush=True,
+            )
+    args.o.write_text("".join(json.dumps(row) + "\n" for row in rows))
     table(rows)
 
 

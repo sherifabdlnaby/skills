@@ -1,0 +1,36 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Card</title>
+<style>
+  body {
+    font: 14px system-ui;
+    margin: 0;
+    padding: 18px 20px;
+    color: #0f172a;
+    background: #fff;
+  }
+  label {
+    display: block;
+    margin-bottom: 14px;
+    font-weight: 500;
+  }
+  input {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    margin-top: 5px;
+    padding: 9px 11px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font: inherit;
+  }
+  div {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+</style>
+<label>Card number <input placeholder="1234 1234 1234 1234" /></label>
+<div>
+  <label>Expiry <input placeholder="MM / YY" /></label><label>Security code <input placeholder="CVC" /></label>
+</div>
