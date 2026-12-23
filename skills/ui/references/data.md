@@ -71,8 +71,10 @@ concatenation is never a formatter.
 - **With server data, the server sorts, filters, and selects.** "Select all" then says its scope in words: "Select all 2,000". The selection model is in [`keyboard.md`](keyboard.md#selection).
 - **A row click does not swallow its contents.** One handler opens the row and skips clicks on links, buttons, and inputs, and a click that ends a text selection. The main cell holds a real
   `<a>`, so a modified click opens a new tab.
+- **A row that opens says so at rest**: a chevron, or a main cell that looks like a link. A pointer cursor and a hover background are not enough.
 - **Row actions stay reachable**: visible on touch and on keyboard focus ([`accessibility.md`](accessibility.md#hover-and-targets)), with their column width reserved.
 - **States live inside the frame.** The header stays; loading, empty, and error are rows under it, and a refetch keeps the rows ([`states.md`](states.md#waiting)).
+- **A list that is one section of a page shows its first few items and "Show more"**; the full list has its own view.
 - **Paginate where people look things up or come back** (the URL holds the page); scroll without end only where people browse a stream. Never both.
 
 ## Checklist

@@ -7,7 +7,7 @@ One pass with two scopes. Findings first: fix them in your own work, report them
 ## Scope
 
 - **Finish** (`finish`): the UI files and strings in the target you were given, else those in the current diff against the base branch, working tree included. Review what changed and what it
-  touches; leave the rest of the app alone.
+  touches; leave the rest of the app alone. **Sibling screens** that show the same pattern and now differ: name them and offer to update them (unattended: list them in the report).
 - **Audit** (`audit`): the screen, flow, or app the person named. For more than a few screens, list the routes first and agree the order with the person (unattended: the most used flow first, and
   the report lists what was not covered).
 
@@ -70,6 +70,7 @@ Findings grouped by file, one per line: `path:line: problem. Fix: change`. Then 
 - pages read
 - checklists run, and the boxes marked "n/a"
 - passes skipped and why (e.g. no way to run the UI)
+- sibling screens that now differ
 - the calls left to the person
 
 ## Conventions note

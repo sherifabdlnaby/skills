@@ -34,6 +34,7 @@ Pick the indicator by how long the wait usually is on a slow connection:
 - **A refetch never blanks the view.** Sort, filter, page, poll, and retry keep the current content on screen with `aria-busy="true"` and a small indicator, then swap in place (TanStack Query:
   `placeholderData: keepPreviousData`). Selection, scroll, and focus survive. A failed refetch keeps the old content and says so.
 - **A skeleton is the real layout with the data removed**: the same component, the same row count, the same sizes. Use it for a first load only, never over cached data.
+- **One skeleton per load.** Never a chain (page skeleton, then a section skeleton, then content), and never the empty state before the answer is in.
 - **The indicator sits in the place that loads**: the panel, the row, the button. No full-page overlay for a partial load.
 - **Reserve the space of everything that arrives late**, so nothing moves under the person: sizes on media ([`frontend.md`](frontend.md#images-and-media)), a reserved line for a field error, an
   overlay for a late banner, `scrollbar-gutter: stable` on a scroller.
