@@ -20,6 +20,8 @@ MARKETPLACES = (
     ".agents/plugins/marketplace.json",
 )
 LINK = re.compile(r"\]\(<?([^)\s>]+)>?(?:\s+\"[^\"]*\")?\)")
+POINTER = re.compile(r"\*\*([a-z0-9-]+)\*\* skill,\s+under\s+([^.,;:()]+)")
+HEADING = re.compile(r"^#+\s+(.+?)\s*$", re.MULTILINE)
 NAME = re.compile(r"^name:\s*['\"]?(.*?)['\"]?\s*$", re.MULTILINE)
 
 Violation = tuple[Path, str, str]  # path, what is wrong, fix
@@ -122,6 +124,25 @@ def references_reachable(root: Path) -> Iterator[Violation]:
             )
 
 
+def section_pointers_resolve(root: Path) -> Iterator[Violation]:
+    skills = {skill.name: skill for skill in own_skills(root)}
+    for skill in skills.values():
+        for page in sorted(skill.rglob("*.md")):
+            for name, section in POINTER.findall(page.read_text(encoding="utf-8")):
+                if name not in skills:
+                    continue
+                target = skills[name] / "SKILL.md"
+                headings = HEADING.findall(target.read_text(encoding="utf-8"))
+                section = " ".join(section.split())
+                if section not in headings:
+                    yield (
+                        page,
+                        f"points to {section!r} in the {name} skill, which has no such heading",
+                        f"name one heading of {target.relative_to(root).as_posix()}: "
+                        + ", ".join(headings),
+                    )
+
+
 def marketplaces_agree(root: Path) -> Iterator[Violation]:
     listed = {
         path: [
@@ -169,6 +190,7 @@ RULES: tuple[Callable[[Path], Iterator[Violation]], ...] = (
     root_readme_lists,
     name_matches_folder,
     references_reachable,
+    section_pointers_resolve,
     marketplaces_agree,
 )
 

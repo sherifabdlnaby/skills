@@ -28,7 +28,8 @@ A skill is a folder with a `SKILL.md` that the `skills` list of a plugin manifes
 - **Plugins stand alone, skills may depend on each other.** A plugin ships everything its skills need and depends on no other plugin. Skills inside a plugin may depend on each other
   (e.g. `watch-pr` runs on top of `git`). Users can also install one skill on its own, so a skill that needs another names it where the agent reads it, and its README says so too.
 - **Skills reach each other by name, never by file path.** A file the agent reads (`SKILL.md`, `references/`) links only to files inside its own skill folder; a path into another skill
-  breaks when that skill is installed alone. To use another skill, name it so the agent loads it, which means the target must be model-invocable. A README is for humans and may link anywhere.
+  breaks when that skill is installed alone. To use another skill, name it so the agent loads it, which means the target must be model-invocable. To name a section too, write
+  ``the **<skill>** skill, under <Heading>.`` with one exact heading of its `SKILL.md`: `mise run skills:check` finds only that wording. A README is for humans and may link anywhere.
 - **Invocation follows use.** A skill only the user types (a typing-saver like `stop-asking` or `recap`) sets `disable-model-invocation: true`; a skill another skill loads (`afk`,
   `no-comments`) stays model-invocable. Both keep a short, neutral description, so the model loads it when told to and not on its own. A skill the user also calls by its name in chat
   (`wait-what`, `afk-soon`, the `watch-pr` family) stays model-invocable, and its description is about four words plus `Load when the user says "<name>".`
@@ -95,6 +96,7 @@ What enforces each rule. When a correction repeats, move its rule from "nothing"
 | a change to shipped content raises the version above the one on `main` | `mise run version:check` (push gate, CI)                                        |
 | every marketplace lists the same plugins, each with its manifests      | `mise run skills:check` (commit gate, CI)                                       |
 | a relative link and its `#anchor` resolve, in every file of ours       | `lychee` step, on the whole tree whatever the change (commit and push gate, CI) |
+| a section of another skill named in prose exists                       | `mise run skills:check` (commit and push gate, CI)                              |
 | the PR that merges second takes a new number                           | a merge conflict in the manifests; nothing when both PRs picked the same number |
 
 ## Tooling
