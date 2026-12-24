@@ -16,13 +16,13 @@ pitchfork = "2" # runs [daemons]
 jq = "1"        # task completions and dev:reset
 
 # linters & formatters
-arbitre = "3"       # GitHub Actions: correctness, security, SHA pins
+arbitre = { version = "3", minimum_release_age = "0s" } # GitHub Actions: correctness, security, SHA pins
 shellcheck = "0.11" # arbitre lints workflow `run:` blocks with it
 shfmt = "3"         # the shfmt step of hk.pkl
 # rumdl = "0.2"  # markdown lint/format (disabled by default; config in .config/rumdl.toml)
 
 # pre-commit
-hk = "2" # hk.pkl imports this hk's own modules (hk:/), so a bump needs no hk.pkl edit
+hk = { version = "2", minimum_release_age = "0s" } # hk.pkl imports this hk's own modules (hk:/), so a bump needs no hk.pkl edit
 
 # ── 🌳 environment variables ──────────────────────────────────────────────────────────────────────────────────────────
 [env]
