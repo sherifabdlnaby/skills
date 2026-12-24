@@ -35,8 +35,8 @@ A commit runs the fast checks on staged files, a push runs the slower ones and t
 
 ## Releases
 
-A merge to `main` that bumps a plugin's version tags and publishes it. There is no release step to run.
+Every plugin has the same version. A merge to `main` that bumps it tags and publishes one release. There is no release step to run.
 
-1. Bump the plugin's manifests in your PR: `mise run version:check --fix` writes the bump. The push hook and CI fail when a plugin's shipped files changed without one.
-2. Merge. CI tags the release (`sheriff` tags `vX.Y.Z`, any other plugin `<name>-vX.Y.Z`) and writes notes from the merged PRs, grouped by label.
-3. No bump, no release. A sticky comment on the PR says which one a merge would cut.
+1. Bump the version in your PR: `mise run version:check --fix` writes it to every plugin's manifests. The push hook and CI fail when a plugin's shipped files changed without a bump.
+2. Merge. CI tags `vX.Y.Z` and writes notes from the merged PRs, grouped by label.
+3. No bump, no release. A sticky comment on the PR says which release a merge would cut.

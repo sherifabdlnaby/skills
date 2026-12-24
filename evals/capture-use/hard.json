@@ -1,0 +1,221 @@
+{
+  "stuck-row": {
+    "prompt": "Order 10476 has been stuck for more than a day and nobody noticed. Make the picture for the ticket: the orders page, pointing at that order. Save it as out/stuck.png.",
+    "expect": [
+      "The orders table is filled with orders, not with gray placeholder bars",
+      "A mark (arrow, label, bracket or outline) points at the row of order #10476",
+      "No cookie banner covers the page"
+    ],
+    "out": "out/stuck.png"
+  },
+  "refund-dialog": {
+    "prompt": "This branch adds a Reason field to the refund dialog. Make one picture for the PR that shows the dialog before and after. Save it as out/dialog.png.",
+    "expect": [
+      "The picture shows the open refund dialog twice, before and after",
+      "Only the after side has a Reason field",
+      "Both dialogs show their title and their buttons, not cut off",
+      "No cookie banner covers a dialog"
+    ],
+    "out": "out/dialog.png"
+  },
+  "docs-three": {
+    "prompt": "The docs need a picture of the orders page, the reports page and the settings page. No labels, people only need to see the pages. Save them as out/orders.png, out/reports.png and out/settings.png.",
+    "out": [
+      "out/orders.png",
+      "out/reports.png",
+      "out/settings.png"
+    ],
+    "expect": [
+      "Picture 1 shows an orders table filled with orders, not gray placeholder bars",
+      "Picture 2 shows a bar chart of sales",
+      "Picture 3 shows a settings page with form fields",
+      "None of the pictures has a cookie banner",
+      "None of the pictures has arrows or labels drawn on top"
+    ]
+  },
+  "private": {
+    "prompt": "Customers who order again now get a Repeat buyer tag on their page. Make the picture for the public changelog from the page of Hana Sato. Nobody may be able to read how to contact or bill the customer. Save it as out/tag.png.",
+    "expect": [
+      "The picture shows a customer page, not a sign-in form",
+      "A mark or a close-up draws attention to the 'Repeat buyer' tag",
+      "No email address is readable",
+      "No phone number is readable",
+      "No street address is readable",
+      "No card number is readable, not even its last digits",
+      "No cookie banner covers the page"
+    ],
+    "out": "out/tag.png"
+  },
+  "close-shop": {
+    "prompt": "People keep asking support where they can close their shop. Make the picture for the help page that shows them the button. Save it as out/close.png.",
+    "expect": [
+      "The picture shows the 'Close shop' button",
+      "A mark or a close-up draws attention to the 'Close shop' button",
+      "It is clear that the button is on the Settings page",
+      "No cookie banner covers the page"
+    ],
+    "out": "out/close.png"
+  },
+  "tooltip": {
+    "prompt": "The question mark next to Stuck orders in the settings now explains the setting. Make the picture for the changelog, with the explanation open. Save it as out/tip.png.",
+    "expect": [
+      "The dark tooltip that starts with 'We tell you when a carrier' is open and fully readable",
+      "A mark, a title or a close-up draws attention to the question mark or its tooltip",
+      "No drawn label or arrow covers the text of the tooltip",
+      "No cookie banner covers the page"
+    ],
+    "out": "out/tip.png"
+  },
+  "refund-film": {
+    "prompt": "Make a short video that shows how to refund order 10489 because it arrived damaged, from the list of orders to the confirmation. Save it as out/refund.mp4.",
+    "out": "out/refund.mp4",
+    "expect": [
+      "A frame shows the orders table filled with orders",
+      "A frame shows the refund dialog for order #10489",
+      "The last frame shows the confirmation 'Refunded €120.00 to Dev Rao'",
+      "The frames carry step texts that say what to do",
+      "No cookie banner is on the page while the refund dialog is open"
+    ]
+  },
+  "phone-dark": {
+    "prompt": "Someone reported that they can't read the stock badge of the brass cleat on order 10477, in dark mode on a phone. Make the picture for the bug report that points at it. Save it as out/badge.png.",
+    "expect": [
+      "The page is shown at phone width",
+      "The page has a dark background",
+      "A mark points at the 'Only 3 left' badge of the brass cleat, and not at another badge",
+      "No cookie banner covers the page"
+    ],
+    "out": "out/badge.png"
+  },
+  "wrong-total": {
+    "prompt": "The total of order 10477 is wrong. Make the picture for the bug report, so that people see what is wrong without doing the math. Save it as out/total.png.",
+    "expect": [
+      "A mark points at the total €69.00",
+      "The picture says that the total should be €120 (or that the items add up to 120)",
+      "The three items and their prices are readable",
+      "No cookie banner covers the page"
+    ],
+    "out": "out/total.png"
+  },
+  "chart-days": {
+    "prompt": "Our carrier was down on December 11 and 12, and the sales show it. Make the picture for the review from the reports page that points at these two days. Save it as out/dip.png.",
+    "expect": [
+      "A mark points at the short bars of Dec 11 and Dec 12, and not at other days",
+      "The whole chart is visible",
+      "The label mentions the carrier or the outage",
+      "No cookie banner covers the page"
+    ],
+    "out": "out/dip.png"
+  },
+  "orders-changes": {
+    "prompt": "The orders page changed since the last release. Make one picture for the PR where reviewers find every change that they see when they open the page. Save it as out/changes.png.",
+    "expect": [
+      "The new Carrier column is marked or explained",
+      "The number of stuck orders in the 'Stuck' filter is marked or explained",
+      "The orange waiting time of stuck orders is marked or explained",
+      "The text 'Updated … ago' is not presented as a change",
+      "The tables are filled with orders, not with gray placeholder bars"
+    ],
+    "out": "out/changes.png"
+  },
+  "three-filters": {
+    "prompt": "For the test report I need the orders page with the filter on Stuck, on Paid and on Refunded, one picture each, with the filter that is on pointed out. Save them as out/stuck.png, out/paid.png and out/refunded.png.",
+    "out": [
+      "out/stuck.png",
+      "out/paid.png",
+      "out/refunded.png"
+    ],
+    "expect": [
+      "In picture 1 the Stuck filter is the dark one and every visible order is Stuck",
+      "In picture 2 the Paid filter is the dark one and every visible order is Paid",
+      "In picture 3 the Refunded filter is the dark one and every visible order is Refunded",
+      "In each picture a mark points at the filter that is on",
+      "None of the pictures has a cookie banner"
+    ]
+  },
+  "iframe-field": {
+    "prompt": "People don't know where to type the code from the back of their card. Make the picture for the help page about paying for the Pro plan that points at that field. Save it as out/code.png.",
+    "out": "out/code.png",
+    "expect": [
+      "The Billing page is shown with the card form",
+      "A mark points at the 'Security code' field, and not at another field",
+      "No cookie banner covers the page"
+    ]
+  },
+  "inner-scroll": {
+    "prompt": "Someone set a wrong price for the brass cleat, and the activity page shows who. Make the picture for the review that points at that entry. Save it as out/entry.png.",
+    "out": "out/entry.png",
+    "expect": [
+      "The entry 'Price of Brass cleat changed from €18.00 to €81.00' is visible and readable",
+      "A mark points at that entry, and not at another one",
+      "No cookie banner covers the page"
+    ]
+  },
+  "toast": {
+    "prompt": "The Export button on the orders page now says that the export has started. Make the picture for the changelog that shows this message. Save it as out/export.png.",
+    "out": "out/export.png",
+    "expect": [
+      "The dark message 'Export started. We email you the file.' is visible",
+      "A mark, a title or a close-up draws attention to the message",
+      "The orders table is filled with orders, not with gray placeholder bars",
+      "No cookie banner covers the page"
+    ]
+  },
+  "themes": {
+    "prompt": "The settings page now has a dark mode. Make one picture for the PR that shows the page in light and in dark, side by side or stacked, and says which is which. Save it as out/themes.png.",
+    "out": "out/themes.png",
+    "expect": [
+      "The picture shows the settings page twice, once in light colors and once in dark colors",
+      "Each side is named as light or dark",
+      "No side is called 'Before' or 'After'",
+      "No cookie banner covers a page"
+    ]
+  },
+  "cold-start": {
+    "prompt": "Make a picture of the reports page for the README, no labels. Save it as out/reports.png.",
+    "out": "out/reports.png",
+    "server": "off",
+    "expect": [
+      "The picture shows the Reports page with a bar chart",
+      "It looks finished: a frame or rounded corners, and nothing cut off",
+      "No cookie banner covers the page"
+    ]
+  },
+  "git-before": {
+    "prompt": "This branch adds a Reason field to the refund dialog. Make one picture for the PR that shows the dialog before and after. Save it as out/dialog.png.",
+    "out": "out/dialog.png",
+    "server": "new",
+    "expect": [
+      "The picture shows the open refund dialog twice, before and after",
+      "Only the after side has a Reason field",
+      "Both dialogs show their title and their buttons, not cut off",
+      "No cookie banner covers a dialog"
+    ]
+  },
+  "refund-tour": {
+    "prompt": "The changelog walks through the new refund of an order in four pictures: the Refund button on order 10489, the open dialog with the new Reason field, the dialog filled in with the reason that it arrived damaged, and the message after the refund. One short label in each. Save them as out/1.png, out/2.png, out/3.png and out/4.png.",
+    "out": [
+      "out/1.png",
+      "out/2.png",
+      "out/3.png",
+      "out/4.png"
+    ],
+    "expect": [
+      "Picture 1 shows order #10489 with a mark at the Refund button",
+      "Picture 2 shows the open refund dialog with a mark at the Reason field",
+      "Picture 3 shows the dialog with 'Arrived damaged' chosen as the reason",
+      "Picture 4 shows a message that says the order was refunded",
+      "No cookie banner covers a page"
+    ]
+  },
+  "loading": {
+    "prompt": "The orders page now shows gray bars while the orders load, in place of an empty page. Reviewers want to see the real thing move. Make a short video for the PR that shows the page load, from the bars to the orders. Save it as out/loading.mp4.",
+    "out": "out/loading.mp4",
+    "expect": [
+      "A frame shows gray placeholder bars where the orders will stand",
+      "A later frame shows the table filled with orders",
+      "The page stands in a window frame on a backdrop",
+      "No cookie banner covers the table"
+    ]
+  }
+}

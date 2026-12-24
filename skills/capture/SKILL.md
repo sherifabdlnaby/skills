@@ -1,0 +1,168 @@
+---
+name: capture
+description: >
+  Load before you show a person how a UI looks, what changed in it, or how to do something in it: for a PR, an issue, a bug report, a README, docs, a chat or an email, also for one quick screenshot, and
+  when nobody says "screenshot". It turns any screenshots or screen recording, that you take or that you got, into marked pictures or a clip in a finished look, with one command. Not for checking your own UI work, a
+  diagram, or a chart.
+license: MIT
+argument-hint: "[shot|change|film|compare|clip|look|batch]"
+metadata:
+  author: sherifabdlnaby
+  version: "1.0.0"
+---
+
+# capture
+
+Screenshots or a recording in, finished pictures or a clip out. It does not matter which tool took them. Pick the row and the style, run it, read the lines it prints. Assume `uv` is installed; do not
+probe for it, and never open the scripts.
+
+`capture` below stands for `uv run <this-skill-dir>/scripts/capture.py`. Write it in full in each call: a shell variable that holds the whole command does not split in zsh.
+
+**Versions.** Checked against uv 0.13.17, Pillow 13.0.0, ffmpeg 9.0, chrome-devtools-mcp 1.17.0, agent-device 0.21.41 and gh-pr-artifact 0.5.1 on 2026-12-23.
+
+It writes only the files that you name with `-o` and `--look`.
+
+## Concepts
+
+- **Shot:** a `.png` of a UI, from any tool or from the user.
+- **Names:** `NAME.json` beside `NAME.png`, from a browser or a simulator. It says what stands where, so that you point at things by their text and need not read the shot. Optional.
+- **Region:** where a mark goes. The first match counts:
+  - `text=Roll back`: the element with that text or label. An exact match wins.
+  - `tr:has-text("10476")`: the row that holds a text. `text=Deck shoes >> b` is the `b` in that element or next to it.
+  - `text=Rope & text=Deck shoes`: everything from the one to the other.
+  - Any CSS selector.
+  - `X,Y,W,H` for a shot without names, or for a canvas: pixels of the shot, or of a sheet when you add `--sheet`.
+- **Sheet:** one small picture of many shots or outputs, from `capture look a.png b.png -o sheet.png`, or from `--look sheet.png` on a command. Read it in place of the files, for a fraction of the
+  tokens.
+- **Mark:** `REGION:TEXT`, for example `--point "text=Save:Saves at once"`. The text says what is new or what to see, in four words or less, not the name of the control.
+- **Style:** the finished look. There is no default: choose it.
+- **Bare:** round corners and a shadow, with no backdrop.
+
+## Get the shots
+
+| You have                              | Do                                                                                                                                                       |
+| ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Screenshots, and nothing else         | `capture look a.png b.png -o sheet.png`, read the sheet, and take each `X,Y,W,H` from it as you see it. Pass `--sheet sheet.png` to the next command.    |
+| A web page and a browser tool         | Save the page and take the screenshot, as below. Then use names.                                                                                         |
+| A simulator, with a tool on the shell | `agent-device snapshot --json > a.json` and `agent-device screenshot a.png --pixel-density 3`, or `idb ui describe-all --json > a.json`. Then use names. |
+
+- **The script converts the scale of the sheet.** Do no math, and take no position from another picture.
+- **Another tool that knows where things are:** write `a.json` yourself, with only what you point at: `[{"text": "Pay", "x": 20, "y": 200, "width": 100, "height": 40}]`.
+- **Take the box of the whole control**, not a point in it. The arrow stops at its edge.
+- **All shots of one feature in one message**, in one window: act, save, shoot, act, save, shoot.
+
+### In a browser
+
+Use the browser you have, with its session. Start the app when it does not run. Read its source only to learn the steps of a flow.
+
+1. **In one message:** choose a folder for the shots (`DIR` below) and copy `page.js` into it, load your browser tools, and read what you need of the project. Then open the page.
+   `DIR=$(mktemp -d); cp <this-skill-dir>/scripts/page.js "$DIR"; echo "$DIR"` works for most browser tools: many may write only to the project and to the folder for temporary files.
+2. **In one message, in this order:** set the window, act on the page, save the page, take the screenshot, run the command and read its `--look` file. The calls run one after the other, so nothing
+   here needs a turn of its own.
+
+| Do                  | Chrome DevTools MCP                                                                                                | Another tool                                                      |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------- |
+| Set the window once | `emulate` with `viewport: "1040x640x2"`, `colorScheme: "light"`. A phone: `"390x844x2"`                            | 1040 x 640 at a pixel ratio of 2, in light colors                 |
+| Act on the page     | `evaluate_script` with `() => [...document.querySelectorAll("button")].find(b => b.innerText == "Refund").click()` | The same, or its click tool                                       |
+| Save the page       | `evaluate_script` with `sourcePath: "DIR/page.js"`, `filePath: "DIR/a.json"`                                       | Run the file `page.js` in the page and write the result to a file |
+| Take the screenshot | `take_screenshot` with `filePath: "DIR/a.png"`, `fullPage: true`                                                   | The whole page, as a `.png`                                       |
+
+- **No browser tool, only a shell** -> [`shell.md`](references/shell.md), before you write a script of your own. With another browser on the shell (`playwright-cli`, `agent-browser`), chain all of it
+  in one call, up to the `capture` command.
+- **`page.js` waits by itself** for data, fonts and animations, and hides a cookie banner. Save the page first and take the screenshot right after it, each time the page changed.
+- **Write no wait loop of your own:** one that never ends blocks the browser for minutes. To act on a page that still loads, run `page.js` once before the first action.
+- **A message that goes away after seconds:** make it stay 9 seconds longer, with this before the click, in the same call:
+  `window.tick ??= setTimeout; window.setTimeout = (f, ms, ...a) => tick(f, ms > 1000 ? ms + 9000 : ms, ...a)`. Then save the page and take the screenshot in the same message, without a wait.
+- **`fullPage` always.** The script cuts it.
+- **A thing in a panel that scrolls:** `scrollIntoView({ block: "center" })` on it first.
+- **A tool that can't run a file:** never type `page.js` out or print its result, it costs thousands of tokens. Use the sheet.
+
+## Pick the command
+
+`a.png` stands for `DIR/a.png`.
+
+| You want to show                                                       | Run                                                                                                                       |
+| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| One page, and one to three things on it                                | `capture shot a.png -o out.png --style ink --point "text=Save:Saves at once"`                                             |
+| Four or more things on one page                                        | The same with more `--point`. The texts move below the page.                                                              |
+| A number, an icon or a part too small to read                          | `capture shot a.png -o out.png --style ink --zoom "#p95:Up 61%"`                                                          |
+| A new screen or feature, to announce it                                | `capture shot a.png -o out.png --style frost --title "Undo a deploy" --point "text=Undo:One click"`                       |
+| What changed, one thing or many                                        | `capture change old.png new.png -o out.png --style ink`                                                                   |
+| One part of what changed                                               | `capture change old.png new.png -o out.png --style ink --at "[role=dialog]" --point "text=Reason:New field"`              |
+| One page in light and in dark                                          | `capture change light.png dark.png -o out.png --style ink`                                                                |
+| How to do something, in two or more actions                            | `capture film 0.png 1.png 2.png -o out.mp4 --style ink --do "click text=New:Click New" --do "type text=Name:Type a name"` |
+| One action with a result that is easy to miss                          | `capture film 0.png 1.png -o out.mp4 --style ink --do "click text=Save:Save" --result "[role=status]:Saved"`              |
+| Real motion or time: an animation, a load, a drag, a bug that flickers | Record it with your tool, then `capture clip rec.mp4 -o out.mp4 --style ink`: [`film.md`](references/film.md#a-recording) |
+| A plain screen, or many screens in a row                               | `capture shot a.png -o out.png --bare`                                                                                    |
+| Text output, or a change that nobody can see                           | No picture. Paste the text. `change` prints that both sides are identical: quote that line.                               |
+
+- **`change` finds the changes, names them, and picks the layout itself**, also the grid of numbered close-ups for many small changes, and it shows an open dialog whole. When one of its texts is
+  vague, run it once more with a `--point` for each. A `warning` about changes with no mark names what the picture leaves out.
+- **The old side** is the old build on a second port, or a shot from before you changed the code. Take both in the same window.
+- **`film` needs one shot before the first step and one after each step**, all in one window. It draws the pointer, the clicks, the typing and the camera itself. More: [`film.md`](references/film.md).
+- **Every other flag:** `--full` (the whole page), `--redact REGION` (private data, one flag for each), `--brace REGION:TEXT` (a group), `--bracket REGION:TEXT` (an area, such as two bars of a chart),
+  `--underline REGION:TEXT` (a word), `--subtitle`, `--address`, `--marks S`. For `change`: `--names "Free,Pro"` in place of Before and After.
+- **Real app, fake data.** Never a mock shown as the real page.
+
+### More than one picture
+
+`batch` reads one command from each line, without `capture` in front, and makes one sheet of all outputs:
+
+```sh
+D=<your DIR>; capture batch --style ink --look /tmp/undo-3f7.png <<END
+shot $D/1.png -o out/1.png --point 'text=Undo:One click'
+shot $D/2.png -o out/2.png --point 'text=Undone:Back in a second'
+shot $D/3.png -o out/3.png --bare
+END
+```
+
+- **`--style` and `--sheet` of the batch** count for each line that has none of its own.
+- **A line that fails does not stop the others.** Run only that one again.
+- **Each picture has its own backdrop.** `--shared-backdrop` gives all of them the one of the first, for pictures that stand next to each other.
+- **Make the picture that carries the point first.** Extra screens are `--bare`.
+
+## Pick the style
+
+| Style       | Use it for                                                            |
+| ----------- | --------------------------------------------------------------------- |
+| `ink`       | Most changes, and always when something is wrong                      |
+| `paper`     | Four or more labels on one page, and docs                             |
+| `blueprint` | How something works: an API, a setup, an internal tool                |
+| `frost`     | A launch, a changelog, a post                                         |
+| `--bare`    | A single plain screen that is only there to be read, or many in a row |
+
+The user names a style: use it. **One or two pictures that lead** a PR, a post or a page get a style. So does a picture made of several shots.
+
+## Check it
+
+- **`check: ok`** means that the script measured it: no mark hides text, and no two overlap. Taste is done: do not try other placements, styles or wordings. It can't know that you named the wrong
+  element or wrote the wrong text.
+- **Done is the first picture that is right.** Add nothing that nobody asked for, and do not read the output again.
+- **Add `--look` with a new, literal path** (`--look /tmp/capture-save-3f7.png`, no variable) **and read that file in the same message as the command**: it saves a turn. Without the flag there is no
+  check picture.
+- **Read that sheet once, and never the output as well.** It has the whole picture small and each marked spot sharp. Check that each arrow points at the right thing.
+- **A `warning`** names the text and the fix. The file is written either way.
+
+## Deliver it
+
+- **A PR:** the **git** skill owns the upload and the place in the body. Write to a temp folder and never commit the file.
+- **More than the PR body takes:** a pull request artifact, with the **gh-pr-artifact** skill.
+- **`.png` or `.webp`, and `.mp4` for motion.** Name the output `.gif` only where a video does not play.
+
+## Router
+
+- **A desktop app, a soft picture, or a drawing that the flags can't make** -> [`custom.md`](references/custom.md)
+- **Every step and choice for a clip, a recording, or a GIF** -> [`film.md`](references/film.md)
+- **A page with a slider and a pixel difference view** -> [`compare.md`](references/compare.md)
+
+## On failure
+
+- **An `error:` line** names the bad value and the fix. `capture <command> --help` lists every flag.
+- **The browser tool can't find or write a file:** it runs in another folder. Give it full paths, in a folder that it may write to.
+- **No shell, no browser, no screenshot:** ask the user for one.
+- **`uv: command not found`** -> `brew install uv`, or `mise use -g uv`.
+
+## Compatibility
+
+Needs: `uv`, and the network on the first run (PyPI). Screenshots as files. For clips, `ffmpeg`; without one, `uv` fetches it.
+Hosts: Claude Code, Cursor and Antigravity on macOS yes. Linux and Windows: the script yes. A host whose tools only show a screenshot and can't save it: no.

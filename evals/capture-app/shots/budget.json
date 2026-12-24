@@ -1,0 +1,410 @@
+{
+ "success": true,
+ "data": {
+  "nodes": [
+   {
+    "index": 0,
+    "depth": 0,
+    "type": "Application",
+    "label": "Budget",
+    "rect": {
+     "x": 0,
+     "y": 0,
+     "width": 390,
+     "height": 844
+    }
+   },
+   {
+    "ref": "e1",
+    "index": 1,
+    "depth": 1,
+    "parentIndex": 0,
+    "type": "StaticText",
+    "label": "9:41",
+    "rect": {
+     "x": 32,
+     "y": 22.8,
+     "width": 33.2,
+     "height": 23.2
+    },
+    "hittable": true
+   },
+   {
+    "ref": "e2",
+    "index": 2,
+    "depth": 1,
+    "parentIndex": 0,
+    "type": "StaticText",
+    "label": "December",
+    "rect": {
+     "x": 20,
+     "y": 68,
+     "width": 350,
+     "height": 43.5
+    },
+    "hittable": true
+   },
+   {
+    "ref": "e3",
+    "index": 3,
+    "depth": 1,
+    "parentIndex": 0,
+    "type": "StaticText",
+    "label": "Left to spend",
+    "rect": {
+     "x": 42,
+     "y": 147.5,
+     "width": 90.7,
+     "height": 18
+    },
+    "hittable": true
+   },
+   {
+    "ref": "e4",
+    "index": 4,
+    "depth": 1,
+    "parentIndex": 0,
+    "type": "StaticText",
+    "label": "\u20ac224",
+    "rect": {
+     "x": 42,
+     "y": 168.7,
+     "width": 306,
+     "height": 48.3
+    },
+    "hittable": true
+   },
+   {
+    "ref": "e5",
+    "index": 5,
+    "depth": 1,
+    "parentIndex": 0,
+    "type": "Button",
+    "label": "Add expense",
+    "rect": {
+     "x": 42,
+     "y": 231,
+     "width": 138,
+     "height": 44
+    },
+    "hittable": true
+   },
+   {
+    "ref": "e6",
+    "index": 6,
+    "depth": 1,
+    "parentIndex": 0,
+    "type": "StaticText",
+    "label": "Budgets",
+    "rect": {
+     "x": 20,
+     "y": 319,
+     "width": 350,
+     "height": 26.1
+    },
+    "hittable": true
+   },
+   {
+    "ref": "e7",
+    "index": 7,
+    "depth": 1,
+    "parentIndex": 0,
+    "type": "StaticText",
+    "label": "\ud83e\udd55",
+    "rect": {
+     "x": 36,
+     "y": 368.1,
+     "width": 38,
+     "height": 38
+    },
+    "hittable": true
+   },
+   {
+    "ref": "e8",
+    "index": 8,
+    "depth": 1,
+    "parentIndex": 0,
+    "type": "StaticText",
+    "label": "Groceries",
+    "rect": {
+     "x": 86,
+     "y": 375.5,
+     "width": 162,
+     "height": 23.2
+    },
+    "hittable": true
+   },
+   {
+    "ref": "e9",
+    "index": 9,
+    "depth": 1,
+    "parentIndex": 0,
+    "type": "StaticText",
+    "label": "\u20ac312",
+    "rect": {
+     "x": 260,
+     "y": 377.5,
+     "width": 38.1,
+     "height": 18
+    },
+    "hittable": true
+   },
+   {
+    "ref": "e10",
+    "index": 10,
+    "depth": 1,
+    "parentIndex": 0,
+    "type": "StaticText",
+    "label": "of \u20ac400",
+    "rect": {
+     "x": 302.3,
+     "y": 378.5,
+     "width": 51.7,
+     "height": 17
+    },
+    "hittable": true
+   },
+   {
+    "ref": "e11",
+    "index": 11,
+    "depth": 1,
+    "parentIndex": 0,
+    "type": "StaticText",
+    "label": "\ud83c\udf5c",
+    "rect": {
+     "x": 36,
+     "y": 455.1,
+     "width": 38,
+     "height": 38
+    },
+    "hittable": true
+   },
+   {
+    "ref": "e12",
+    "index": 12,
+    "depth": 1,
+    "parentIndex": 0,
+    "type": "StaticText",
+    "label": "Eating out",
+    "rect": {
+     "x": 86,
+     "y": 462.5,
+     "width": 163.4,
+     "height": 23.2
+    },
+    "hittable": true
+   },
+   {
+    "ref": "e13",
+    "index": 13,
+    "depth": 1,
+    "parentIndex": 0,
+    "type": "StaticText",
+    "label": "\u20ac188",
+    "rect": {
+     "x": 261.4,
+     "y": 464.5,
+     "width": 39.1,
+     "height": 18
+    },
+    "hittable": true
+   },
+   {
+    "ref": "e14",
+    "index": 14,
+    "depth": 1,
+    "parentIndex": 0,
+    "type": "StaticText",
+    "label": "of \u20ac160",
+    "rect": {
+     "x": 304.7,
+     "y": 465.5,
+     "width": 49.3,
+     "height": 17
+    },
+    "hittable": true
+   },
+   {
+    "ref": "e15",
+    "index": 15,
+    "depth": 1,
+    "parentIndex": 0,
+    "type": "StaticText",
+    "label": "\ud83d\udeb2",
+    "rect": {
+     "x": 36,
+     "y": 542.1,
+     "width": 38,
+     "height": 38
+    },
+    "hittable": true
+   },
+   {
+    "ref": "e16",
+    "index": 16,
+    "depth": 1,
+    "parentIndex": 0,
+    "type": "StaticText",
+    "label": "Transport",
+    "rect": {
+     "x": 86,
+     "y": 549.5,
+     "width": 171.7,
+     "height": 23.2
+    },
+    "hittable": true
+   },
+   {
+    "ref": "e17",
+    "index": 17,
+    "depth": 1,
+    "parentIndex": 0,
+    "type": "StaticText",
+    "label": "\u20ac64",
+    "rect": {
+     "x": 269.7,
+     "y": 551.5,
+     "width": 31.3,
+     "height": 18
+    },
+    "hittable": true
+   },
+   {
+    "ref": "e18",
+    "index": 18,
+    "depth": 1,
+    "parentIndex": 0,
+    "type": "StaticText",
+    "label": "of \u20ac120",
+    "rect": {
+     "x": 305.2,
+     "y": 552.5,
+     "width": 48.8,
+     "height": 17
+    },
+    "hittable": true
+   },
+   {
+    "ref": "e19",
+    "index": 19,
+    "depth": 1,
+    "parentIndex": 0,
+    "type": "StaticText",
+    "label": "\ud83e\udeb4",
+    "rect": {
+     "x": 36,
+     "y": 629.1,
+     "width": 38,
+     "height": 38
+    },
+    "hittable": true
+   },
+   {
+    "ref": "e20",
+    "index": 20,
+    "depth": 1,
+    "parentIndex": 0,
+    "type": "StaticText",
+    "label": "Home",
+    "rect": {
+     "x": 86,
+     "y": 636.5,
+     "width": 170,
+     "height": 23.2
+    },
+    "hittable": true
+   },
+   {
+    "ref": "e21",
+    "index": 21,
+    "depth": 1,
+    "parentIndex": 0,
+    "type": "StaticText",
+    "label": "\u20ac92",
+    "rect": {
+     "x": 268,
+     "y": 638.5,
+     "width": 30.7,
+     "height": 18
+    },
+    "hittable": true
+   },
+   {
+    "ref": "e22",
+    "index": 22,
+    "depth": 1,
+    "parentIndex": 0,
+    "type": "StaticText",
+    "label": "of \u20ac200",
+    "rect": {
+     "x": 302.9,
+     "y": 639.5,
+     "width": 51.1,
+     "height": 17
+    },
+    "hittable": true
+   },
+   {
+    "ref": "e23",
+    "index": 23,
+    "depth": 1,
+    "parentIndex": 0,
+    "type": "StaticText",
+    "label": "Budgets",
+    "rect": {
+     "x": 29.4,
+     "y": 778,
+     "width": 51,
+     "height": 66
+    },
+    "hittable": true
+   },
+   {
+    "ref": "e24",
+    "index": 24,
+    "depth": 1,
+    "parentIndex": 0,
+    "type": "StaticText",
+    "label": "Activity",
+    "rect": {
+     "x": 139.2,
+     "y": 778,
+     "width": 46.7,
+     "height": 66
+    },
+    "hittable": true
+   },
+   {
+    "ref": "e25",
+    "index": 25,
+    "depth": 1,
+    "parentIndex": 0,
+    "type": "StaticText",
+    "label": "Goals",
+    "rect": {
+     "x": 244.6,
+     "y": 778,
+     "width": 34.5,
+     "height": 66
+    },
+    "hittable": true
+   },
+   {
+    "ref": "e26",
+    "index": 26,
+    "depth": 1,
+    "parentIndex": 0,
+    "type": "StaticText",
+    "label": "You",
+    "rect": {
+     "x": 337.9,
+     "y": 778,
+     "width": 22.7,
+     "height": 66
+    },
+    "hittable": true
+   }
+  ],
+  "truncated": false
+ }
+}

@@ -1,0 +1,123 @@
+{
+  "header": {
+    "prompt": "The invite button in the header of the members page has a new label and rounder corners. Make one picture for the PR that shows the header before and after. Old build: dist-old/members.html, new build: dist/members.html. Save it as out/header.png.",
+    "out": "out/header.png",
+    "command": "shot\\.py pair|capture\\.py change\\b(?!.*--layout (?:side|grid|legend))"
+  },
+  "tweaks": {
+    "prompt": "The new members page (dist/members.html) has a handful of small tweaks compared to the last release (dist-old/members.html). Reviewers miss them. Make one picture for the PR where they find every one. Save it as out/tweaks.png.",
+    "out": "out/tweaks.png",
+    "command": "shot\\.py (?:pair|compare)|capture\\.py change\\b(?!.*--layout (?:side|stack|zoom|legend))"
+  },
+  "rollback": {
+    "prompt": "We announce the new Roll back button on the deployments page (dist/deployments.html) in the changelog. Make the picture that leads the entry. Save it as out/rollback.png.",
+    "out": "out/rollback.png",
+    "command": "shot\\.py still|capture\\.py shot\\b(?=.*--title)",
+    "style": "frost"
+  },
+  "latency": {
+    "prompt": "In the incident review I need the p95 latency number on dist/deployments.html. People must be able to read it, and see where on the page it is. Save the picture as out/latency.png.",
+    "out": "out/latency.png",
+    "command": "shot\\.py still|capture\\.py shot\\b(?=.*--zoom)",
+    "style": "ink"
+  },
+  "budget": {
+    "prompt": "The budgets screen of the phone app got progress bars. Old: dist-old/budget.html, new: dist/budget.html, 390 x 844. Make one picture for the PR that shows the change. Save it as out/budget.png.",
+    "out": "out/budget.png",
+    "command": "shot\\.py pair(?=.*390)|capture\\.py change\\b"
+  },
+  "invite": {
+    "prompt": "Make a short video that shows how to invite gus@acme.test on the members page (dist/members.html), from the click to the new row in the list. Save it as out/invite.mp4.",
+    "out": "out/invite.mp4",
+    "command": "shot\\.py clip|capture\\.py film"
+  },
+  "named-style": {
+    "prompt": "Make a picture of dist/deployments.html for the PR that points at the Roll back button, in the blueprint style. Save it as out/blueprint.png.",
+    "out": "out/blueprint.png",
+    "command": "capture\\.py shot\\b",
+    "style": "blueprint",
+    "new": true
+  },
+  "pick-style": {
+    "prompt": "I'm writing the page of our internal handbook that explains how the deployments screen works. Make the picture for it from dist/deployments.html, with a label on the latency chart, the Roll back button and the list of deploys. Pick the look that fits. Save it as out/handbook.png.",
+    "out": "out/handbook.png",
+    "command": "capture\\.py shot\\b",
+    "style": "blueprint|paper",
+    "new": true
+  },
+  "own-shot": {
+    "prompt": "shots/members.png is a screenshot from my signed-in session. Mark the Invite member button in it with the text \"Says what it does\", for the PR. Save it as out/marked.png.",
+    "out": "out/marked.png",
+    "command": "shot\\.py still(?=.*members\\.png)|capture\\.py shot\\b(?=.*members\\.png)",
+    "expect": [
+      "A mark with the text 'Says what it does' points at the Invite member button"
+    ]
+  },
+  "own-drawing": {
+    "prompt": "Make a picture of dist/deployments.html for the incident review: a dashed curve that runs from the spike in the latency chart to the Roll back button, so that people see that the one led to the other. Use the look of our other PR pictures (ink). Save it as out/curve.png.",
+    "out": "out/curve.png",
+    "command": "shot\\.py|capture\\.py shot\\b(?=.*--draw)"
+  },
+  "given-shots": {
+    "prompt": "A customer sent us shots/reports.png and shots/refund.png. For the ticket I need both marked: in the first, the two days with almost no sales, December 11 and 12, with the text \"Carrier was down\". In the second, the Reason field in the dialog, with the text \"New in this release\". Save them as out/days.png and out/reason.png.",
+    "out": [
+      "out/days.png",
+      "out/reason.png"
+    ],
+    "expect": [
+      "In picture 1 a mark with the text 'Carrier was down' points at or encloses the two short bars, Dec 11 and Dec 12, and no other bar",
+      "In picture 2 a mark with the text 'New in this release' points at the Reason field, not at the Note field or a button",
+      "Neither picture shows a screenshot inside a second window frame"
+    ],
+    "command": "capture\\.py (?:batch|shot)\\b"
+  },
+  "simulator": {
+    "prompt": "shots/budget.png is the budgets screen from the iOS simulator, and shots/budget.json is what `agent-device snapshot --json` said about it. Make the picture for the PR that points at the amount that is over budget, with the text \"Over budget\". Save it as out/over.png.",
+    "out": "out/over.png",
+    "expect": [
+      "The screen stands in a phone frame",
+      "A mark with the text 'Over budget' points at the Eating out row or its amount of €188, not at another row"
+    ],
+    "command": "capture\\.py (?:batch|shot)\\b"
+  },
+  "given-recording": {
+    "prompt": "shots/refund.mp4 is our tester's recording of a refund, with long waits in it. Make a GIF for the README from it: without the waits, with three short steps below it that say what happens, and with an arrow at the Refund button in the beginning. Save it as out/refund.gif.",
+    "out": "out/refund.gif",
+    "expect": [
+      "The recording stands in a window frame on a backdrop",
+      "Three steps stand below the screen",
+      "In the beginning, a mark points at the Refund button at the top right of the order, before the dialog opens",
+      "A frame shows the open refund dialog",
+      "The last frame shows the message that the order was refunded"
+    ],
+    "command": "capture\\.py clip\\b"
+  },
+  "android": {
+    "prompt": "shots/settings.png is a screenshot from the Android emulator, and shots/settings.json is what `agent-device snapshot --json` said about that screen. Make the picture for the support page that points at Battery, with the text \"Tap here\". Save it as out/battery.png.",
+    "out": "out/battery.png",
+    "expect": [
+      "The screen stands in a phone frame",
+      "A mark with the text 'Tap here' points at the Battery row, not at the row above or below"
+    ],
+    "command": "capture\\.py (?:batch|shot)\\b"
+  },
+  "android-recording": {
+    "prompt": "shots/battery.mp4 is a recording from the Android emulator. Make a short video for the support page from it: without the waits, with two steps below it that say what happens. Save it as out/battery.mp4.",
+    "out": "out/battery.mp4",
+    "expect": [
+      "The recording stands in a phone frame on a backdrop",
+      "Two steps stand below the phone",
+      "A frame shows the list of settings, and a later frame shows the Battery page"
+    ],
+    "command": "capture\\.py clip\\b"
+  },
+  "iphone": {
+    "prompt": "shots/general.png is a screenshot from the iPhone simulator, and shots/general.json is what `agent-device snapshot --json` said about that screen. Make the picture for the support page that points at Language & Region, with the text \"Change it here\". Save it as out/language.png.",
+    "out": "out/language.png",
+    "expect": [
+      "The screen stands in a phone frame",
+      "A mark with the text 'Change it here' points at the Language & Region row, not at the row above or below"
+    ],
+    "command": "capture\\.py (?:batch|shot)\\b"
+  }
+}
