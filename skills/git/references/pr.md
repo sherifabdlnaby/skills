@@ -20,6 +20,8 @@ count you worked out yourself is not stated. A stated count goes into every titl
 ## Update
 
 - **Read the current body first.** `gh pr edit --body-file` replaces all of it.
+- **After the diff changes, read the title and the body against the whole diff** (`gh pr diff`), and rewrite what is no longer true: a dropped approach, an old name, a claim that the last run no
+  longer proves.
 - **Review feedback goes in new commits**, never an amend or a force-push.
 
 ## Attach a picture or a video

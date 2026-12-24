@@ -104,6 +104,9 @@ mise run setup
 mise run dev
 ```
 
+Setup copies the git-ignored files that `.worktreeinclude` names, such as `.env.local`, from the main checkout. It never replaces one that is there: after a change in the main checkout, delete the
+file in the worktree and run setup again.
+
 Before you delete a worktree, run `mise run dev:down` in it. `mise daemons prune` then removes what the machine keeps for worktrees that are gone: their registration and their data (in a script:
 `mise daemons prune --yes`).
 

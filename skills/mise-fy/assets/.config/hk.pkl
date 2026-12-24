@@ -2,6 +2,8 @@
 amends "hk:/Config.pkl"
 import "hk:/Builtins.pkl"
 
+min_hk_version = "2.18.0" // the first with Builtins.arbitre
+
 // Repo-wide ignores: committed paths only (.gitignore is already honored). Per-step `exclude` stacks on top.
 local commonIgnores =
   List(
@@ -15,7 +17,8 @@ local commonIgnores =
 // Gates by moment; each step lives in exactly one tier, hooks below only compose tiers.
 // `check` mounts the lint union: every lint gate, and the only hook CI runs. Tests stay out (testGates).
 
-// Commit gates: run on every commit. File-scoped, fast, auto-fixable.
+// Commit gates: run on every commit. File-scoped, auto-fixable, and worth their seconds: a slow step, or one that rarely
+// finds something, is a push gate.
 local commitGates: Mapping<String, Step> = new Mapping<String, Step> {
   // A typo in hk.pkl leaves a step that checks nothing and passes.
   ["hk-validate"] = Builtins.hk_validate
@@ -26,7 +29,7 @@ local commitGates: Mapping<String, Step> = new Mapping<String, Step> {
     check = "mise lock --check >/dev/null"
   }
   ["shfmt"] = Builtins.shfmt
-  ["jactionlint"] = Builtins.jactionlint // hk 2.18.0+: switch to Builtins.arbitre (covers actionlint, zizmor, and SHA-pinning)
+  ["arbitre"] = Builtins.arbitre
   // ["rumdl"] = Builtins.rumdl // markdown lint/format (needs `rumdl` in [tools] plus a .config/rumdl.toml)
 }
 

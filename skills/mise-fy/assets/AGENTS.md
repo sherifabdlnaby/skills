@@ -6,7 +6,7 @@ This project uses [**mise**](https://mise.jdx.dev) to pin tools, expose tasks, r
 ad-hoc scripts; add a mise tool or task instead.
 
 **Setup** (once, and per new worktree): `mise run setup`. The first one on a machine turns on the HTTPS names of the local services; it asks for no password. `mise run dev` stops and names
-`mise run setup` when the setup is missing or stale: run it, never work around it.
+`mise run setup` when the setup is missing or stale: run it, never work around it. In a new worktree, setup also copies the git-ignored files that `.worktreeinclude` names from the main checkout.
 
 **Run via mise.** The git hooks run `mise run check` and the tests; run them by hand only outside the hooks. A few examples, not the full list:
 
@@ -19,6 +19,9 @@ mise run <task> --help  # a task's flags
 ```
 
 Prefer `mise run <task>` over calling the tool directly, so local, hooks, and CI stay in sync.
+
+- **Don't pipe a check into `tail` or `head`:** the pipe hides its exit code, so a failed check looks green. For short output: `mise run --output summary check`.
+- **Don't wait with `sleep`:** `mise run dev` returns when the services are ready.
 
 ## Local services (mise daemons)
 
@@ -44,6 +47,8 @@ Prefer `mise run <task>` over calling the tool directly, so local, hooks, and CI
 Commits run [hk](https://hk.jdx.dev) commit gates on staged files, and a push runs every gate on the whole branch (`mise run check --pr`, as CI does) and the tests. Leave lint and full test runs to
 the hooks. Fix a failed commit with `mise run check --fix`, and a failed push with `mise run check --fix --pr`. Don't disable steps to push a commit through; `git commit --no-verify` skips hooks for a
 WIP commit the user asked for.
+
+**A new lint step** is a commit gate only when it is quick on a few staged files and often finds something. Else it is a push gate. `HK_TIMING_JSON=<file> mise run check` writes the time of each step.
 
 ## Extending the setup
 

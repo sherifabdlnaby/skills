@@ -7,6 +7,14 @@ Start from [assets/.config/hk.pkl](../assets/.config/hk.pkl) and the hk parts of
 `mise run check --pr`, then `testGates`). A step placed
 outside those tiers is invisible to CI.
 
+**What a commit runs.** A commit gate costs its seconds on every commit, so weigh them against what it finds:
+
+- **Measure the seconds** on a usual commit: `HK_TIMING_JSON=<file> hk check <a few changed files>`, then `jq '.steps | map_values(.wall_time_ms)' <file>`. Keep the whole hook under about 3 seconds.
+- **Estimate the finds:** how often the step fails in recent CI runs or hook output, and whether the author had already seen it from another run.
+- **Slow, or rarely finds something new -> `pushGates`.** CI and the push still run it. (why: T3 Code measured an unused-code check at 10 seconds a commit that flagged 3.2% of commits, and
+  [took it out of the commit hook](https://github.com/pingdotgg/t3code/pull/49847).)
+- **A secret scan stays at commit** however rarely it finds one: after the push, the secret is out.
+
 ## Rules
 
 1. **Every linter comes from mise `[tools]`.** Don't install `pkl`: hk bundles an evaluator (only the `pkl`/`pkl_format` builtins need the `pkl` CLI).

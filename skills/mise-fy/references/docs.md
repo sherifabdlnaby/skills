@@ -1,6 +1,6 @@
 # Project docs (README and AGENTS.md)
 
-A mise-fy or audit isn't finished until the docs teach a **human** (README.md; see [assets/README.md](../assets/README.md)) and an **agent** (AGENTS.md / CLAUDE.md; see
+A mise-fy or audit isn't finished until the docs teach a **human** (README.md; see [assets/README.md](../assets/README.md)) and an **agent** (AGENTS.md; see
 [assets/AGENTS.md](../assets/AGENTS.md)) to install mise, set the project up, run it, and (agents) extend it. If the repo already has a clean structure for this, use it.
 
 - **Teach discovery, don't enumerate.** One or two examples (`mise run check`, `mise run test`), then `mise tasks` for the list and `mise run <task> --help` for a task's flags.
@@ -11,6 +11,11 @@ A mise-fy or audit isn't finished until the docs teach a **human** (README.md; s
 - **Declare prerequisites mise can't install** (a Docker engine, a cluster, a database not run as a daemon): what to install, and that `mise run setup` checks it and names what is missing (the
   `[doctor.checks]` probe that covers it). `mise doctor project` runs the checks alone, after the first setup: before it, the checks that prove the setup fail. With secrets: which ones a person must
   have, and how to get access.
+
+## Keep them true
+
+A change to a task, a hook tier, a service or setup changes both files in the same diff. In an audit, read each file line by line against the repo: every command it names runs, every path exists, and
+what it says runs at commit and at push is what `hk.pkl` mounts there. Then compare AGENTS.md with [its asset](../assets/AGENTS.md) for parts that the repo lacks.
 
 ## README.md, in order
 
@@ -24,15 +29,17 @@ A mise-fy or audit isn't finished until the docs teach a **human** (README.md; s
 5. **Everyday commands:** `check` and `test`, and `mise tasks` for the rest.
 6. **Git hooks** (hk only): that they exist, where they live, `mise run check` to run them.
 
-## AGENTS.md / CLAUDE.md
+## AGENTS.md
 
 What the README covers, plus how to work in and extend the setup, in one dense block:
 
+- **`AGENTS.md` only.** Add no `CLAUDE.md`, neither a copy nor a link.
 - **Setup:** `mise run setup`. Never install a tool by hand or add an ad-hoc script; add a mise tool or task.
 - **Run via mise:** `mise run check` / `mise run test` outside the hooks; discovery as above.
 - **Hooks** (hk only): commits run the commit gates on staged files, a push runs every gate on the whole branch (`check --pr`, the scope CI runs) and the tests, so a green commit is not yet a green
   push. Fix a commit with `mise run check --fix` and a push with `mise run check --fix --pr`, never by disabling steps. Setup installs them; on Git 2.54+ they live in git config, so an empty
-  `.git/hooks/` doesn't mean none.
+  `.git/hooks/` doesn't mean none. Say when a new step is a commit gate and when a push gate ([what a commit runs](hk.md)).
+- **Reading results:** no `| tail` on a check, no `sleep` for a service.
 - **One step at a time:** `mise run check --step <name>` / `--skip-step <name>` for a shorter loop.
 - **Local services** (only with `[daemons]`): `mise run dev` first, and as the repair command; each service's address and connection through env, never a port or an address in code; `dev:status`,
   `dev:logs <name> -n 50`, `dev:down`; how schema changes land; a new service is one `[daemons.<name>]` block ([`dev.md`](dev.md)) and the `dev:*` tasks need no change;

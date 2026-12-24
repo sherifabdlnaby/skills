@@ -15,6 +15,7 @@ skill.
   or a daemon for a background server.
 - **Services:** compose files, Procfiles, `docker run` lines, `DATABASE_URL`/`REDIS_URL` in `.env.example`, "start Postgres" steps: each service's version and how the app finds it.
 - **Env and secrets:** per the [env audit](env-and-secrets.md#audit). Never print an env file, also not now: list key names only.
+- **Worktrees:** the git-ignored files that the project needs to run (`git status --short --ignored` in a working checkout), and any script or harness config that copies them today.
 - **CI and hooks:** what runs today, and what to add ([`ci.md`](ci.md)).
 
 ## 2. Plan
@@ -55,7 +56,7 @@ Trust: the first `mise run`/`install`/`exec` trusts a fresh clone, and linked wo
 
 ## 5. Document
 
-README and AGENTS.md per [`docs.md`](docs.md).
+README and AGENTS.md per [`docs.md`](docs.md), its [Keep them true](docs.md#keep-them-true) check included.
 
 ## 6. Retrospective lint
 
@@ -83,7 +84,9 @@ Hooks gate only future commits, so the old tree ambushes the next person to touc
 - [ ] Local services: the checklist of each level the project took, its run boxes included: [`dev.md`](dev.md#checklist), [`dev/compose.md`](dev/compose.md#checklist),
       [`dev/connect.md`](dev/connect.md#checklist), and [`dev/connect-containers.md`](dev/connect-containers.md#checklist) where the user asked for that level
 - [ ] hk with a CI counterpart (`--github-annotations`, plus `--sarif` upload where Code Scanning is used; `diagnostic_format` maximized); `hk.pkl`, linter configs and the setup stamp under `.config/`
+- [ ] Each commit gate timed on a usual commit, and the slow or low-yield ones moved to `pushGates` ([what a commit runs](hk.md))
 - [ ] Retrospective lint run, baselined (and verified green with `mise run check --all`), or handed over
 - [ ] CI on `jdx/mise-action`, same tasks; auto-fix variant decided ([`ci/github.md`](ci/github.md#optional-auto-fix-prs))
 - [ ] `mise.local.toml` and `mise.local.lock` git-ignored; fresh-clone smoke test passes with no `mise trust` step
-- [ ] README and AGENTS.md per [`docs.md`](docs.md)
+- [ ] **Run:** `git worktree add`, then `mise run setup` and `mise run test` in it, pass with no file copied by hand ([Worktrees](reference-setup-and-patterns.md#worktrees))
+- [ ] README and AGENTS.md per [`docs.md`](docs.md), read line by line against the repo ([Keep them true](docs.md#keep-them-true)); no `CLAUDE.md` added

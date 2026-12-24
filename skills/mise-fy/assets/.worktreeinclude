@@ -1,0 +1,3 @@
+# Git-ignored files that a new worktree needs from the main checkout (.gitignore syntax).
+# `mise run setup` copies them. Not here: what `deps` installs, and mise.local.toml.
+.env.local
