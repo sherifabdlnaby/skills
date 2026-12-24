@@ -140,9 +140,15 @@ def cursor(
 def antigravity(
     prompt: str, model: str, plugin: Path | None, args: argparse.Namespace
 ) -> list[str]:
+    # Print mode can't ask: a write outside the project ends the run with no answer, unless a rule allows it.
+    temporary = [
+        f"write_file({Path(folder).resolve()}/)"
+        for folder in ("/tmp", tempfile.gettempdir())
+    ]
     return [
         *("agy", "--print", prompt, "--model", model, "--output-format", "stream-json"),
         *("--print-timeout", f"{args.limit}s", "--mode", "auto"),
+        *("--settings", json.dumps({"permissions": {"allow": temporary}})),
     ]
 
 
