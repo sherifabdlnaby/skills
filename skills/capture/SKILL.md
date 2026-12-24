@@ -2,8 +2,8 @@
 name: capture
 description: >
   Load before you show a person how a UI looks, what changed in it, or how to do something in it: for a PR, an issue, a bug report, a README, docs, a chat or an email, also for one quick screenshot, and
-  when nobody says "screenshot". It turns any screenshots or screen recording, that you take or that you got, into marked pictures or a clip in a finished look, with one command. Not for checking your own UI work, a
-  diagram, or a chart.
+  when nobody says "screenshot". It turns any screenshots or screen recording, that you take or that you got, into marked pictures or a clip in a finished look, with one command. Load it before you open those
+  files: it shows them to you for a tenth of the tokens. Not for checking your own UI work, a diagram, or a chart.
 license: MIT
 argument-hint: "[shot|change|film|compare|clip|look|batch]"
 metadata:
@@ -43,10 +43,11 @@ It writes only the files that you name with `-o` and `--look`.
 
 | You have                              | Do                                                                                                                                                       |
 | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Screenshots, and nothing else         | `capture look a.png b.png -o sheet.png`, read the sheet, and take each `X,Y,W,H` from it as you see it. Pass `--sheet sheet.png` to the next command.    |
+| Screenshots, and nothing else         | `capture look a.png b.png -o /tmp/sheet-3f7.png` and read that sheet, in one message. Take each `X,Y,W,H` from it, and pass the sheet as `--sheet`.      |
 | A web page and a browser tool         | Save the page and take the screenshot, as below. Then use names.                                                                                         |
 | A simulator, with a tool on the shell | `agent-device snapshot --json > a.json` and `agent-device screenshot a.png --pixel-density 3`, or `idb ui describe-all --json > a.json`. Then use names. |
 
+- **Never read a shot itself**, one that you took or one that you got: a sheet shows it for a tenth of the tokens. With names, and a request that names the thing, read neither: point at its text.
 - **The script converts the scale of the sheet.** Do no math, and take no position from another picture.
 - **Another tool that knows where things are:** write `a.json` yourself, with only what you point at: `[{"text": "Pay", "x": 20, "y": 200, "width": 100, "height": 40}]`.
 - **Take the box of the whole control**, not a point in it. The arrow stops at its edge.
