@@ -15,7 +15,7 @@ changes any code, test, comment, or doc, also a one-line fix, and holds every ch
   test that failed first.
 - **Comments only where the code cannot speak**: an external cause, a public contract, or a warning that names what breaks. No narration, no history.
 - **Docs for a stranger**: present tense, what the reader would get wrong, the numbers the reader needs, and none that rot.
-- **A clean diff before you see it.** Before a PR opens (a draft too), the agent runs a quick [`review`](../review/README.md) of the whole diff, comments and docs included, and the
+- **A clean diff before you see it.** Before a PR opens (a draft too), the agent runs [`review`](../review/README.md) on the whole diff, comments and docs included, and the
   full test suite.
 
 ## How the rules work

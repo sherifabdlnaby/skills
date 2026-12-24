@@ -4,42 +4,50 @@
 
 [All skills](../) | [SKILL.md](SKILL.md)
 
-One reviewer for every diff that crosses your desk, held to the rules in [`coding`](../coding/README.md).
+One reviewer for every diff that crosses your desk, held to the rules in [`coding`](../coding/README.md). What it does depends on whose code it is.
 
-## What you get
+## What happens
 
-- **Your own work, cleaned before a PR.** The agent reviews your branch and fixes what it finds, without asking about each fix. A full review also runs
-  [`no-comments`](../no-comments/README.md), [`no-docs`](../no-docs/README.md), [`no-tests`](../no-tests/README.md), and [`no-ui-slop`](../no-ui-slop/README.md) on the diff.
-- **Someone else's PR, reviewed for you**: a verdict, what needs your hands, and whether the description matches the code. It posts one review, after your OK.
-- **Answers to the comments on your PR.** Per comment: fix it, push back with a reason, or leave it to you. [`watch-pr`](../variants/watch-pr/README.md) uses this while it watches.
-- **A second reader in fresh context.** When you type `/review`, a subagent that did not write the code looks for bugs and breaches of the firm rules while the main agent does its own passes.
-- **Steps you can follow.** The agent keeps a to-do list, in whatever your harness has for it, and closes each step with proof of the work.
-- **Comments people can act on.** Each opens with an emoji and a Conventional Comments label, then one paragraph of why. One summary comment carries the verdict.
-- **A short report**: the verdict, numbered items for you, one line on what it checked, and what it did not check. The small findings on someone else's PR wait in the draft file.
+| Target                       | Start it with                                                           | Level      | What the agent does                                              | What you get                                        | What leaves your machine         |
+| ---------------------------- | ----------------------------------------------------------------------- | ---------- | ---------------------------------------------------------------- | --------------------------------------------------- | -------------------------------- |
+| **Your branch**              | `/review`, or "review my changes"                                       | `strict`   | Fixes everything, small nits too, and deletes needless comments  | A short report, and what needs you                  | Nothing                          |
+| **Your branch, before a PR** | nothing, the agent does it                                              | `strict`   | The same                                                         | A few lines in the agent's own reply                | The PR that the agent opens      |
+| **Your open PR**             | `/review #123`                                                          | `strict`   | The same, on that PR's branch                                    | The same report                                     | The fixes, after your OK         |
+| **Someone else's PR**        | `/review #123`, or "review #123"                                        | `balanced` | Changes none of their code                                       | A verdict, what blocks, and a draft review          | One review, after your OK        |
+| **Comments on your PR**      | "answer the comments", or [`/watch-pr`](../variants/watch-pr/README.md) | `strict`   | Fixes what is right, pushes back once with evidence, or asks you | What needs you, what it pushed back on, and a count | Fixes and replies, after your OK |
 
-Nothing reaches a person before you OK it, unless the run is unattended and its prompt says to post.
+Every time, the agent also:
 
-## Use it
+- opens a to-do list first (behavior, design, tests, text and UI, then a check of each finding) and closes each item with proof;
+- tries the change for real when the project runs on your machine, a colleague's PR in a separate checkout. Otherwise it uses the CI results and says so;
+- ends with what it checked and what it did not.
 
-| You                                          | You get                                                                                            |
-| -------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| type `/review`, or `/review #123`            | **A full review**: a pass each for behavior, design, tests, and text, and the second reader.       |
-| say "review my changes" or "review #123"     | **A quick review**: one pass, no subagents. The agent also runs it by itself before it opens a PR. |
-| ask to answer the review comments on your PR | A decision and a reply for each comment.                                                           |
+It never starts a subagent.
 
-Asking in words for a full or deep review works like `/review`. Name a level to set how picky the report is, as in `/review loose #123` or "a loose review of #123":
+## Levels
 
-| Level           | The report holds                                                              |
-| --------------- | ----------------------------------------------------------------------------- |
-| `loose`         | Bugs, and breaches of the rules that matter most. Few nits for a colleague.   |
-| `balanced`      | Also small breaches that cost every reader.                                   |
-| `strict`        | Every breach, and the agent's opinions.                                       |
-| none            | Every breach and likely problem.                                              |
+A level sets how picky the review is. Name one to change the default: `/review loose #123`, or "a loose review of my branch".
 
-On your own branch, the agent fixes every breach it finds at any level.
+|            | Bugs and important rules | Small things that bother every reader | Other nits | Opinions |
+| ---------- | ------------------------ | ------------------------------------- | ---------- | -------- |
+| `loose`    | ✓                        |                                       |            |          |
+| `balanced` | ✓                        | ✓                                     |            |          |
+| `strict`   | ✓                        | ✓                                     | ✓          | up to 3  |
+
+On your own work, the level decides what the agent fixes; opinions are only listed. On someone else's PR, it decides what goes in the draft. The report counts what it left out.
+
+## When you are away
+
+| Target              | What the agent does alone                                                                           |
+| ------------------- | --------------------------------------------------------------------------------------------------- |
+| Your work           | Fixes what the rules decide. Opinions and redesigns wait for you.                                   |
+| Someone else's PR   | Writes the draft to a file. It posts only when your request said so.                                |
+| Comments on your PR | Pushes fixes and posts replies, unless you used [`/afk`](../afk/README.md). Decisions wait for you. |
+
+For a risky change, run `/review` in a new chat: that agent has not seen how the code was written.
 
 The skill stays out of feedback on a plan or an idea, questions about how code works, and security audits.
 
 ## Install
 
-It needs `coding`, `no-comments`, `no-docs`, `no-tests`, `no-ui-slop` (and through it `ui`), and `git` for PRs. Install the [`sheriff` plugin](../../README.md#install) to get them all.
+It needs `coding`, `no-ui-slop` (and through it `ui`) for a diff with UI, and `git` and `ai-disclosure` for PRs. Install the [`sheriff` plugin](../../README.md#install) to get them all.

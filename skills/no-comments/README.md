@@ -6,7 +6,7 @@
 
 - It deletes each comment that is not on [`coding`](../coding/README.md)'s keep list, and reshapes code that needed a comment to be understood.
 - It treats a loud comment ("IMPORTANT", "do not remove") as a claim to check, not as a reason to keep it. A claim it cannot check stays, and the report says so.
-- When the caller asks for a report only (`review` on someone else's PR), it edits nothing and returns each change as a finding.
+- When the caller asks for a report only, it edits nothing and returns each change as a finding.
 
 **Install:** `npx skills add sherifabdlnaby/skills --skill no-comments --skill coding`
 
