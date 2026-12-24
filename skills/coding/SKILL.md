@@ -86,12 +86,15 @@ The rules below are all you need when writing or changing code.
 
 Docs, `README.md`, CLI help, errors, UI text. Every rule here is loose:
 
-- `W1` **Write for the stranger**, who has the file and the project, not this session. Present tense; history belongs in the commit message.
+- `W1` **Write for the stranger**, who has the file and the project, not this session and not the version before. Present tense; history belongs in the commit message, and history is every word
+  about the old state: "moved", "now", "no longer", "still", the old name or value, the steps to move off it.
 - `D2` **Write what the reader would get wrong without it**: a limit, a side effect, an irreversible step. Not how it works below.
-- `D5` **Rewrite, don't append**: find every sentence that states the old fact, and rewrite or remove it.
-- `D11` **Nothing that rots**: no count of files or tests, no file list, no version that each release changes. Keep every number the reader acts on: a limit, a default, a timeout, the oldest version
-  that works.
-- `D6` **Link the source, don't copy it.**
+- `D5` **Rewrite, don't append**: find every sentence that states the old fact, and rewrite or remove it. The new fact takes the old one's place, so a changed fact leaves the text no longer than it
+  was.
+- `D11` **Nothing that rots**: no count of files or tests, no file list, no version that each release changes. When your change would make you update one of these, remove it and name the set in
+  its place. Keep every number the reader acts on: a limit, a default, a timeout, the oldest version that works.
+- `D6` **Link the source, don't copy it**: a list or a table that repeats what another file defines is a copy, also when it matches today and adds a note to each row. (why: the next row is added in
+  the source only)
 - `W3` **Name the set, not its members**: "PII fields", not "email, phone, SSN".
 - `U2` **An error says what happened and what the person does next**, in the product's words: "Can't save: that name is taken. Pick another name."
 - `W4` **No dashes**: no em dash, en dash, or hyphen used as one.
