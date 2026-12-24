@@ -34,7 +34,8 @@ It writes only the files that you name with `-o` and `--look`.
   - `X,Y,W,H` for a shot without names, or for a canvas: pixels of the shot, or of a sheet when you add `--sheet`.
 - **Sheet:** one small picture of many shots or outputs, from `capture look a.png b.png -o sheet.png`, or from `--look sheet.png` on a command. Read it in place of the files, for a fraction of the
   tokens.
-- **Mark:** `REGION:TEXT`, for example `--point "text=Save:Saves at once"`. The text says what is new or what to see, in four words or less, not the name of the control.
+- **Mark:** `REGION:TEXT`, for example `--point "text=Save:Saves at once"`. The text says what is new or what to see, in four words or less, not the name of the control. The script numbers two or
+  more marks itself: write no number in a text.
 - **Style:** the finished look. There is no default: choose it.
 - **Bare:** round corners and a shadow, with no backdrop.
 
@@ -97,10 +98,12 @@ Use the browser you have, with its session. Start the app when it does not run. 
 | Text output, or a change that nobody can see                           | No picture. Paste the text. `change` prints that both sides are identical: quote that line.                               |
 
 - **`change` finds the changes, names them, and picks the layout itself**, also the grid of numbered close-ups for many small changes, and it shows an open dialog whole. When one of its texts is
-  vague, run it once more with a `--point` for each. A `warning` about changes with no mark names what the picture leaves out.
+  vague, run it once more with a `--point` for each. Keep a grid with `--layout grid`: with fewer than four points the script picks another layout. A `warning` about changes with no mark names what
+  the picture leaves out.
+- **A picture shows the first window of the page**, and more when a mark sits lower. A page that must show to its end gets `--full`.
 - **The old side** is the old build on a second port, or a shot from before you changed the code. Take both in the same window.
 - **`film` needs one shot before the first step and one after each step**, all in one window. It draws the pointer, the clicks, the typing and the camera itself. More: [`film.md`](references/film.md).
-- **Every other flag:** `--full` (the whole page), `--redact REGION` (private data, one flag for each), `--brace REGION:TEXT` (a group), `--bracket REGION:TEXT` (an area, such as two bars of a chart),
+- **Every other flag:** `--redact REGION` (private data, one flag for each), `--brace REGION:TEXT` (a group), `--bracket REGION:TEXT` (an area, such as two bars of a chart),
   `--underline REGION:TEXT` (a word), `--subtitle`, `--address`, `--marks S`. For `change`: `--names "Free,Pro"` in place of Before and After.
 - **Real app, fake data.** Never a mock shown as the real page.
 
