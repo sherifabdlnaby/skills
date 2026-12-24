@@ -34,8 +34,8 @@ Read the matching reference below before you plan or act (local references are e
 
 A skill is read by agents mid-task and edited by humans. Never weave important concepts, patterns, or meta-rules into scattered prose without defining them first.
 
-- **Name and define the model upfront.** Give the skill's core concepts (e.g. rule levels, "skip", "fast path", "Human Note") their own named section or an explicit definition line before rules cite
-  them.
+- **Name and define the model upfront.** Give the skill's core concepts (e.g. rule levels, "skip", "fast path", "Human Message") their own named section or an explicit definition line before rules
+  cite them.
 - **Make meta-rules explicit.** If a skill uses internal rule IDs, markers, or conventions that must never leak into chat, commits, or PRs, define what they are and state the boundary in one visible
   place, not buried in an unrelated bullet.
 - **No human intro in `SKILL.md`.** Background and onboarding for humans belong in `README.md`; `SKILL.md` stays operational while remaining scannable for a human reviewing it.

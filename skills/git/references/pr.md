@@ -38,14 +38,14 @@ Key terms used below:
   `<!-- pr:agent-decisions -->`):** HTML comments checked deterministically by the companion PR-structure hook. Replace `<!-- pr:surfaces -->` with `<!-- pr:no-surfaces: <reason> -->` on a
   single-surface repo or change, replace `<!-- pr:visuals -->` with `<!-- pr:no-visuals: <reason> -->` on a small text-only change, or replace all seven with `<!-- pr:skeleton-off: <reason> -->`
   when a repo template or another author owns the body. Every opt-out requires a non-empty reason.
-- **Human Note:** a top section above a `---` divider containing the user's own words verbatim, ending with the verbatim footnote, included only when the user hands you one.
+- **Human Message:** a top section above a `---` divider containing the user's own words verbatim, included only when the user hands you one.
 
 Load the **ai-disclosure** skill first; its line opens the body.
 
-- **Open what needs the reader, fold what informs the reader.** The Human Note, problem, visuals, changes, and `Links` stay open; every other part folds.
+- **Open what needs the reader, fold what informs the reader.** The Human Message, problem, visuals, changes, and `Links` stay open; every other part folds.
 - **Mark the part the reader must not skip**, open or folded, with one level emoji at the end of its heading or summary: `<summary>✅ Verification ⚠️</summary>`. 🚨: the reader must act before the
   merge (something breaks, a manual step). ⚠️: a risk or a gap the reader must know. Most parts carry none (why: a mark on every part draws the eye to nothing).
-- **Every PR has the seven marked parts**, a chore too. Drop an optional part (`Human Note`, `Breaking`, `Not in this change`, `Try it`, `More visuals`, `Links`) only when it has nothing to say.
+- **Every PR has the seven marked parts**, a chore too. Drop an optional part (`Human Message`, `Breaking`, `Not in this change`, `Try it`, `More visuals`, `Links`) only when it has nothing to say.
 - **Orient once:** what this part of the project does, and each project term the reader needs, in a few plain words with a link to its code, doc or ticket.
 - **Claim only what has a source.** A motive, a problem, an impact, and a statement of what people or agents do today each need a source you can name: the user's words in the session, a ticket, a
   measurement, a run, the code. With no source, say what the change does and stop, or open the sentence with "Agent's reading:" (why: the PR goes out in the user's name). Report only runs that
@@ -66,11 +66,9 @@ seven `<!-- pr:x -->` markers (or a reasoned `pr:no-*` opt-out for `surfaces` / 
 ```markdown
 <!-- AI disclosure: the right-aligned line from the ai-disclosure skill, first, with no `<br>` under it: a heading follows -->
 
-### 🧍🏻 Human Note
+### 🧍🏻 Human Message
 
 <the user's own words, verbatim; omit this whole section and its divider unless the user gave one>
-
-_<sub>Copied verbatim from the author's input.</sub>_
 
 ---
 
@@ -152,7 +150,7 @@ _<sub>Copied verbatim from the author's input.</sub>_
 
 ### Parts
 
-- **Human Note:** a top section above `---` carrying the user's own words verbatim and ending with `_<sub>Copied verbatim from the author's input.</sub>_`, included only when they hand you one.
+- **Human Message:** a top section above `---` carrying the user's own words verbatim, included only when they hand you one.
 - **Problem:** orient once in 2 to 3 short sentences: what this area does, what is broken or missing, its impact, and root cause when non-obvious. Each needs its source. A change the user asked for
   states the request, and its reason only when they gave one.
 - **Changes:** open with one sentence naming what changed and the outcome, then group bullets by product area (never a code layer). End with `---`.

@@ -20,12 +20,13 @@ no disclosure line; a co-author trailer the harness adds stays.
 
 ## The line
 
-Copy it, fill it, never write it from memory:
+Copy it, fill it, never write it from memory. A PR body or an issue takes it as is; every other post
+puts it in `<sub>` ([GitHub](#github)):
 
 ```markdown
-_<sub>🤖 Agent Decided: <TOOL> · <MODEL> (<EFFORT>)</sub>_
-_<sub>📋 Human Planned: <TOOL> · <MODEL> (<EFFORT>)</sub>_
-_<sub>🤝 Human Guided: <TOOL> · <MODEL> (<EFFORT>)</sub>_
+_🤖 Agent Decided: <TOOL> · <MODEL> (<EFFORT>)_
+_📋 Human Planned: <TOOL> · <MODEL> (<EFFORT>)_
+_🤝 Human Guided: <TOOL> · <MODEL> (<EFFORT>)_
 ```
 
 - `<TOOL>`: your harness, e.g. Claude Code, Codex, Cursor.
@@ -40,7 +41,7 @@ model reviewed the PR (a different model reviewing on its own, never the author 
 own work):
 
 ```markdown
-_<sub>🔍 Reviewed by <MODEL> (<EFFORT>)</sub>_
+_🔍 Reviewed by <MODEL> (<EFFORT>)_
 ```
 
 Drop ` (<EFFORT>)` when unknown. Join multiple independent reviewer models with `, `. Omit this line
@@ -82,7 +83,7 @@ their plan, is 🤖. One tier per post.
   ```markdown
   <div align="right">
 
-  <sub> ╰</sub> _<sub>🤖 Agent Decided: <TOOL> · <MODEL> (<EFFORT>)</sub>_
+   ╰ _🤖 Agent Decided: <TOOL> · <MODEL> (<EFFORT>)_
 
   </div>
 
@@ -97,7 +98,7 @@ their plan, is 🤖. One tier per post.
   ```markdown
   <div align="right">
 
-  <sub> ╰</sub> _<sub>🤝 Human Guided: <TOOL> · <MODEL> (<EFFORT>)</sub>_<br>_<sub>🔍 Reviewed by <MODEL> (<EFFORT>)</sub>_
+   ╰ _🤝 Human Guided: <TOOL> · <MODEL> (<EFFORT>)_<br>_🔍 Reviewed by <MODEL> (<EFFORT>)_
 
   </div>
 
@@ -106,8 +107,8 @@ their plan, is 🤖. One tier per post.
   The post starts here.
   ```
 
-- **Comment, review summary, review comment, thread reply:** put the line on the left, one size
-  smaller. When the whole post fits on one laptop screen, put it last, right under the last line;
+- **Comment, review summary, review comment, thread reply:** put the line on the left, in `<sub>`
+  as below. When the whole post fits on one laptop screen, put it last, right under the last line;
   after a list or a code block, leave one blank line first. When the post has more than about 25
   lines of Markdown, counting a line over 100 characters as two, put it first, with a blank line
   after it (why: the reader sees the line before they scroll).

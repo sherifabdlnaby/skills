@@ -14,10 +14,12 @@ from typing import NamedTuple
 import github
 import shell
 
-# `_<sub>` + a tier emoji (🤖 Agent Decided / 📋 Human Planned / 🤝 Human Guided) + the
-# rest of the line + `</sub>_`, on one line. The skeleton only: the wording belongs to the
-# skill, so older wordings keep passing and editing an older post's body still works.
-DISCLOSURE_RE = re.compile(r"_<sub>\s*[\U0001f916\U0001f4cb\U0001f91d][^\n]*?</sub>_")
+# `_` + a tier emoji (🤖 Agent Decided / 📋 Human Planned / 🤝 Human Guided) + the rest of
+# the line + `_`, on one line, with or without `<sub>` inside the `_`. The skeleton only: the
+# wording belongs to the skill, so older wordings keep passing and editing an older post's
+# body still works.
+_TIER = "[\U0001f916\U0001f4cb\U0001f91d]"
+DISCLOSURE_RE = re.compile(rf"_(?:<sub>\s*{_TIER}[^\n]*?</sub>|{_TIER}[^\n]*?)_")
 
 # `AI_DISCLOSURE=off`, in the hook's environment or as a prefix on one command.
 OPT_OUT_VAR = "AI_DISCLOSURE"
@@ -35,8 +37,8 @@ _OPT_OUT = (
 
 MISSING = (
     "Blocked by the ai-disclosure hook: {what} posts to GitHub on the user's behalf, but "
-    "the body has no AI disclosure line (`_<sub>\U0001f916|\U0001f4cb|\U0001f91d <tier>: <tool> "
-    "\u00b7 <model></sub>_`). " + _SKILL + " Add it, then retry. " + _OPT_OUT
+    "the body has no AI disclosure line (`_\U0001f916|\U0001f4cb|\U0001f91d <tier>: <tool> "
+    "\u00b7 <model>_`). " + _SKILL + " Add it, then retry. " + _OPT_OUT
 )
 
 # Separate from MISSING on purpose: "your disclosure is missing" sends the agent to rewrite
