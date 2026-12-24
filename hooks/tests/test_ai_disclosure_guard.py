@@ -27,6 +27,7 @@ import disclosure  # noqa: E402
 ALLOW, MISSING, UNREADABLE = "allow", "missing", "unreadable"
 
 DISCLOSURE = "_<sub>🤖 Agent Decided: Claude Code · Opus 5.5 (high)</sub>_"
+PR_DISCLOSURE = "_🤖 Agent Decided: Claude Code · Opus 5.5 (high)_"
 BODY = "Looks good.\n<sub>&emsp;╰</sub> " + DISCLOSURE
 
 
@@ -46,10 +47,12 @@ class Case(unittest.TestCase):
 
 class DisclosureShape(Case):
     def test_any_placement_the_skill_teaches(self):
-        header = f'<div align="right">\n\n<sub> ╰</sub> {DISCLOSURE}\n\n</div>\n\n<br>\n\nSummary'
+        header = (
+            f'<div align="right">\n\n ╰ {PR_DISCLOSURE}\n\n</div>\n\n<br>\n\nSummary'
+        )
         reviewed_header = (
-            f'<div align="right">\n\n<sub> ╰</sub> {DISCLOSURE}<br>'
-            "_<sub>🔍 Reviewed by GPT-6.3 (high)</sub>_\n\n</div>\n\n<br>\n\nSummary"
+            f'<div align="right">\n\n ╰ {PR_DISCLOSURE}<br>'
+            "_🔍 Reviewed by GPT-6.3 (high)_\n\n</div>\n\n<br>\n\nSummary"
         )
         footer = f"Fixed.\n<sub><sub> ╰</sub> {DISCLOSURE}</sub>"
         self.assertVerdicts(
@@ -88,6 +91,11 @@ class DisclosureShape(Case):
                 (
                     MISSING,
                     "gh pr comment 1 --body '_<sub>🤖 Agent Decided\nClaude Code</sub>_'",
+                ),
+                (MISSING, "gh pr create --title t --body '_Claude Code · Opus 5.5_'"),
+                (
+                    MISSING,
+                    "gh pr create --title t --body '_🤖 Agent Decided\nClaude Code_'",
                 ),
                 (MISSING, "gh pr comment 1 --body ''"),
             ]
