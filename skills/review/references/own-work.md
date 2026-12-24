@@ -9,8 +9,8 @@ The files you were given, else the branch diff from its merge-base, working tree
 
 ## Fix
 
-- **Fix, do not ask.** Fix each breach the [level](../SKILL.md#levels) holds, the needless comments and small nits too. Ask only about a redesign, a skip of a rule, or a fix that changes what the
-  product does beyond the task.
+- **Fix, do not ask.** Fix each breach the [level](../SKILL.md#levels) holds, the needless comments and small nits too. Ask only about a redesign, a skip of a rule, a fix that changes what the
+  product does beyond the task, or when you reach a [limit on fixes](../SKILL.md#limits-on-fixes).
 - **Redesign first.** When a finding means a different approach, fix no line it would replace, except broken behavior. Present the redesign and wait.
 - **Run the tests again** for what you fixed, and the changed path once more when a fix touched behavior.
 - **Fixes stay in the working tree.** Commit or push only when the user asked, or when the task you are on opens the PR.
