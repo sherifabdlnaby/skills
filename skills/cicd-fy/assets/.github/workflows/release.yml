@@ -15,6 +15,7 @@ name: Release
 #   `release:skip` label ........... abort, cut nothing
 #   dispatch, explicit `version` ... use verbatim (via env, never interpolated); v-prefixed if missing
 #   dispatch, `prerelease: true` ... cut `-rc.N` of the computed bump; N increments vs existing rc tags
+#   dispatch, not on `main` ........ cut nothing: a dispatch can point at any ref, and only `main` gets tagged
 #   release candidate .............. `--prerelease`, never `--latest`; does NOT consume the Impact label
 #   stable after an rc ............. `--notes-start-tag <last-stable>` so notes cover the whole line
 #
@@ -75,6 +76,7 @@ jobs:
   autolabel:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     permissions:
       contents: read
       pull-requests: write
@@ -154,6 +156,7 @@ jobs:
   version:
     if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     permissions:
       contents: read # reads tags + PR metadata via GH_TOKEN; no push
     outputs:
@@ -254,8 +257,10 @@ jobs:
   # ── Tag, build, publish, attest ──
   release:
     needs: version
-    if: needs.version.outputs.new_tag != ''
+    # Default branch only: a dispatch can point at any ref, and a topic branch must not get tagged.
+    if: needs.version.outputs.new_tag != '' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     permissions:
       contents: write # push the tag + create the release
       id-token: write # keyless attestation (OIDC)
