@@ -90,6 +90,7 @@ References every other doc.
    on top for what lives in a registry. why: consumers can prove where an artifact came from and pin to
    exact versions. ([`publish.md`](references/publish.md))
 4. **Releases are immutable.** Every artifact is uploaded and signed before the release goes public.
+   A pipeline that starts when a human publishes the release cannot hold that: name the trade-off.
    ([`publish.md`: the publish gate](references/publish.md#the-publish-gate))
 5. **Build & publish are runtime-shaped.** Use the runtime's specialized releaser e.g. GoReleaser (Go),
    buildx/build-push (images), the registry's own publish for packages over hand-rolled scripts. The
@@ -104,9 +105,10 @@ each live in [`platforms/github.md`](references/platforms/github.md); demonstrat
 - **Pin dependencies immutably** (actions by commit SHA, tools/packages by lockfile).
 - **Least privilege**: read-only by default, each job widened to only what it uses.
 - **Credentials don't outlive the step that needs them.**
-- **Concurrency by intent.** PR/check runs cancel superseded. Publish jobs and jobs behind a required
-  check **queue, never cancel**. why: cancelling mid-publish leaves a half-pushed tag or image, and a
-  run cancelled mid-job leaves a cancelled required check that blocks the merge.
+- **Concurrency by intent.** A PR/check run cancels when a newer commit supersedes it. Publish jobs
+  **queue, never cancel**, and so does a required check that re-runs without a new commit (on a label
+  or a retitle). why: cancelling mid-publish leaves a half-pushed tag or image, and a run cancelled
+  mid-job leaves a cancelled required check on its commit, which blocks the merge.
 - **Authenticate tool installs and API calls** so they dodge anonymous rate limits.
 
 ## Unattended

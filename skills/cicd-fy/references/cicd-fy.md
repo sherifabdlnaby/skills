@@ -89,7 +89,8 @@ the user):
 - [ ] Actions SHA-pinned with `# vX.Y.Z` comments; `arbitre` (fallback: `jactionlint` + `zizmor`) passes
 - [ ] Top-level read-only `permissions`, widened per job only
 - [ ] `persist-credentials: false` except jobs that push with the checkout token (justified inline)
-- [ ] Concurrency by intent: PR runs cancel superseded; publish runs and required-check runs queue
+- [ ] Concurrency by intent: PR runs cancel on a newer commit; publish runs queue, and so do required checks that
+      re-run on label or edit events
 - [ ] No `${{ }}` interpolation inside `run:` blocks
 - [ ] Tokens fed to tool installs / API calls ([`platforms/github.md`](platforms/github.md))
 

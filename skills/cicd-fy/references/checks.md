@@ -40,8 +40,8 @@ gate is [`build-test-scan.yml`](../assets/.github/workflows/build-test-scan.yml)
 
 - **Don't gate on a whole-tree pass until the tree is clean.** An existing repo carries lint debt; run
   the mise-fy skill's retrospective lint pass first, or the first scheduled sweep fails on legacy debt.
-- **Fork PRs get a read-only token**, so comment/label steps 403. Detect and skip
-  ([`platforms/github.md`](platforms/github.md#gotchas)).
+- **Fork PRs get a read-only token**, so comment/label steps 403. Detect and skip, or accept the red
+  step ([`platforms/github.md`](platforms/github.md#gotchas)).
 - **Color is off in CI by default.** Set `CLICOLOR_FORCE: "1"` / `FORCE_COLOR: "1"` so linter output
   stays readable in the logs.
 - **Keep job names stable**: required checks are wired by job name ([`hygiene.md`](hygiene.md)).
