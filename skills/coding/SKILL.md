@@ -102,5 +102,5 @@ Work is **human-review-ready** when its owner gets it to review: a PR opens (a d
 - `H3` **Run the full suite before a reviewer sees the work**: all tests and checks pass before you open a PR (a draft too), mark a PR ready, or push to an open PR (bot reviewers start on each push).
   A push hook that runs them counts. In a repo with no hooks, run them yourself and suggest the **mise-fy** skill to add hooks. A passing run stays valid until a file it tests changes: after a change
   to docs, comments or a commit message, or a clean rebase, do not run them again. (why: a second run on the same code costs minutes and shows nothing new.)
-- `H1` **Right before**, clean the whole diff once (firm): the **review** skill on your own work, a quick one, with no subagent. It checks the comments and the docs against this page, so load no other
+- `H1` **Right before**, clean the whole diff once (firm): the **review** skill on your own work. It checks the comments and the docs against this page, so load no other
   cleanup skill, except **no-ui-slop** when the diff changes UI. Say that you did. A later diff that adds a function, a file or a command runs it again; a one-line nit or a rebase does not.

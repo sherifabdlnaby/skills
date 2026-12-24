@@ -2,7 +2,7 @@
 
 [All skills](../) | [SKILL.md](SKILL.md)
 
-**Use:** `/no-tests` to cut the tests in a diff down to the ones that catch a real break. The **review** skill runs it on every review.
+**Use:** `/no-tests` to cut the tests in a diff down to the ones that catch a real break.
 
 - It deletes each test that passes for broken code too, tests the internals, repeats another test, or only fails on a deliberate change (a constant, a source grep, "deleted code stays deleted"), per
   [`coding`](../coding/README.md)'s test rules.

@@ -6,7 +6,7 @@
 
 - It reads each changed line as its reader would, cuts what that reader takes for granted, what belongs elsewhere, and history, and rewrites stale text in place.
 - The rules live in [`coding`](../coding/README.md): no dashes, sentence-case headings, plain words.
-- When the caller asks for a report only (`review` on someone else's PR), it edits nothing and returns each change as a finding.
+- When the caller asks for a report only, it edits nothing and returns each change as a finding.
 
 **Install:** `npx skills add sherifabdlnaby/skills --skill no-docs --skill coding`
 
