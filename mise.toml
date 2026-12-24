@@ -86,7 +86,7 @@ hide = true
 run = 'uv run --locked python -c "import tiktoken; tiktoken.get_encoding(\"o200k_base\")"'
 
 [tasks."skills:check"]
-description = "Check our skills' layout: README beside each SKILL.md with its links, root README lists it, name matches folder, no orphan references, marketplaces agree"
+description = "Check our skills' layout: README beside each SKILL.md with its links, root README lists it, name matches folder, no orphan references, section names in prose exist, marketplaces agree"
 run = "python .config/skill_structure.py"
 
 [tasks."skills:update"]

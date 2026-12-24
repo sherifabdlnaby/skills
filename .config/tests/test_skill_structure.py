@@ -143,6 +143,43 @@ class SkillStructureTest(unittest.TestCase):
         write(self.root / "skills/alpha/references/deep/more.md", "# More\n")
         self.assertEqual(self.run_check().returncode, 0)
 
+    def test_pointer_to_a_renamed_section_of_another_skill_fails(self) -> None:
+        write(
+            self.root / "skills/alpha/references/guide.md",
+            "The rules live in the **beta** skill, under Code\ncomments. Load it first.\n",
+        )
+        beta = self.root / "skills/variants/beta/SKILL.md"
+        body = "---\nname: beta\n---\n[g](references/guide.md)\n\n## {}\n"
+        write(beta, body.format("Code comments"))
+        self.assertEqual(self.run_check().returncode, 0)
+
+        write(beta, body.format("Comments"))
+        self.assert_fails(
+            "skills/alpha/references/guide.md",
+            "name one heading of skills/variants/beta/SKILL.md, then a period: Comments",
+        )
+
+    def test_pointer_to_a_section_with_commas_in_its_name_passes(self) -> None:
+        write(
+            self.root / "skills/alpha/references/guide.md",
+            "- See the **beta** skill, under Rebase, merge, conflicts\n- Next item\n",
+        )
+        write(
+            self.root / "skills/variants/beta/SKILL.md",
+            "---\nname: beta\n---\n[g](references/guide.md)\n\n## Rebase, merge, conflicts\n",
+        )
+        result = self.run_check()
+        self.assertEqual((result.returncode, result.stdout), (0, ""))
+
+    def test_pointer_to_a_section_of_an_unknown_skill_fails(self) -> None:
+        write(
+            self.root / "skills/alpha/references/guide.md",
+            "The rules live in the **gamma** skill, under Tests.\n",
+        )
+        self.assert_fails(
+            "skills/alpha/references/guide.md", "name a skill this repo ships"
+        )
+
     def test_marketplaces_that_disagree_fail(self) -> None:
         write(
             self.root / ".agents/plugins/marketplace.json",

@@ -20,6 +20,10 @@ MARKETPLACES = (
     ".agents/plugins/marketplace.json",
 )
 LINK = re.compile(r"\]\(<?([^)\s>]+)>?(?:\s+\"[^\"]*\")?\)")
+POINTER = re.compile(
+    r"\*\*([a-z0-9-]+)\*\* skill,\s+under\s+(.+?)(?=\n\s*(?:\n|[-*|#>])|\Z)", re.DOTALL
+)
+HEADING = re.compile(r"^#+\s+(.+?)\s*$", re.MULTILINE)
 NAME = re.compile(r"^name:\s*['\"]?(.*?)['\"]?\s*$", re.MULTILINE)
 
 Violation = tuple[Path, str, str]  # path, what is wrong, fix
@@ -122,6 +126,32 @@ def references_reachable(root: Path) -> Iterator[Violation]:
             )
 
 
+def section_pointers_resolve(root: Path) -> Iterator[Violation]:
+    targets = {skill.name: skill / "SKILL.md" for skill in layout.skills(root)}
+    for skill in own_skills(root):
+        for page in sorted(skill.rglob("*.md")):
+            for name, rest in POINTER.findall(page.read_text(encoding="utf-8")):
+                if name not in targets:
+                    yield (
+                        page,
+                        f"points to a section of the {name} skill, which no plugin ships",
+                        "name a skill this repo ships",
+                    )
+                    continue
+                headings = HEADING.findall(targets[name].read_text(encoding="utf-8"))
+                rest = " ".join(rest.split())
+                if not any(
+                    re.match(re.escape(heading) + r"\s*(?:[.,;:()]|$)", rest)
+                    for heading in headings
+                ):
+                    yield (
+                        page,
+                        f"points to {rest.split('.')[0]!r} in the {name} skill, which has no such heading",
+                        f"name one heading of {targets[name].relative_to(root).as_posix()}, then a period: "
+                        + " | ".join(headings),
+                    )
+
+
 def marketplaces_agree(root: Path) -> Iterator[Violation]:
     listed = {
         path: [
@@ -169,6 +199,7 @@ RULES: tuple[Callable[[Path], Iterator[Violation]], ...] = (
     root_readme_lists,
     name_matches_folder,
     references_reachable,
+    section_pointers_resolve,
     marketplaces_agree,
 )
 
