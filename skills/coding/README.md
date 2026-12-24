@@ -14,20 +14,20 @@ changes any code, test, comment, or doc, also a one-line fix, and holds every ch
 - **Tests that catch breaks.** Tests go through the public interface with the expected value written out, so they fail when behavior breaks and survive a refactor. A bug fix gets a regression
   test that failed first.
 - **Comments only where the code cannot speak**: an external cause, a public contract, or a warning that names what breaks. No narration, no history.
-- **Docs for a stranger**: present tense, what the reader would get wrong, no counts or versions that rot.
-- **A clean diff before you see it.** Before a PR opens (a draft too), the agent runs [`no-comments`](../no-comments/README.md), [`no-docs`](../no-docs/README.md), then
-  [`review`](../review/README.md) on the whole diff, and the full test suite.
+- **Docs for a stranger**: present tense, what the reader would get wrong, the numbers the reader needs, and none that rot.
+- **A clean diff before you see it.** Before a PR opens (a draft too), the agent runs a quick [`review`](../review/README.md) of the whole diff, comments and docs included, and the
+  full test suite.
 
 ## How the rules work
 
-Each rule has an ID (`M1`, `T2`) and a level. The level says who can approve a skip, and how [`review`](../review/README.md) raises a breach. The agent never approves its own skip, and IDs stay out
+Each rule has an ID (`M1`, `T2`) and a level. The level says who can approve a skip. The agent never approves its own skip, and IDs stay out
 of your commits and PRs.
 
-| Level       | Rules                                                                      | A skip needs                                                    | **review** `loose`                      | `balanced`                        | `strict`                   |
-| ----------- | -------------------------------------------------------------------------- | --------------------------------------------------------------- | --------------------------------------- | --------------------------------- | -------------------------- |
-| **Firm**    | `M1`-`M5`, `M17`, `M9`, `V3`, `H1`, `T1`, `T3`, `C0`, and any one-way door | the owner's or a human reviewer's explicit OK; never a yolo run | raised; blocks                          | raised; blocks                    | raised; blocks             |
-| **Default** | Design, Tests, `V1`, `V6`                                                  | the owner's OK, or a yolo run                                   | raised; non-blocking (own code: fix it) | raised; blocks in own code        | raised; blocks in own code |
-| **Loose**   | Readability, `V2`, `V5`, `H2`, `M16`, comments, docs, human-facing text    | a stated cost                                                   | not raised                              | raised when it costs every reader | raised; blocks in own code |
+| Level       | Rules                                                                      | A skip needs                                                    |
+| ----------- | -------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| **Firm**    | `M1`-`M5`, `M17`, `M9`, `V3`, `H1`, `T1`, `T3`, `C0`, and any one-way door | the owner's or a human reviewer's explicit OK; never a yolo run |
+| **Default** | `M6`-`M8`, `M10`-`M13`, Tests, `V1`, `V6`, `H3`                            | the owner's OK, or a yolo run                                   |
+| **Loose**   | `M14`, `M15`, `V2`, `V5`, `H2`, `M16`, comments, docs, human-facing text   | a stated cost                                                   |
 
 ## Use it
 
@@ -35,7 +35,7 @@ Nothing to type. It loads itself before the agent writes code.
 
 ## Install
 
-The cleanup before review runs `no-comments`, `no-docs`, and `review`, which needs more skills in turn, so install the [`sheriff` plugin](../../README.md#install). For the rules alone:
+The check before a PR runs `review`, which needs more skills in turn, so install the [`sheriff` plugin](../../README.md#install). For the rules alone:
 
 ```bash
 npx skills add sherifabdlnaby/skills --skill coding

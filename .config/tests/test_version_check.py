@@ -104,7 +104,6 @@ class VersionCheckTest(unittest.TestCase):
         for path in (
             "hooks/hooks.json",
             "hooks.json",
-            "agents/helper.md",
             "skills/top/SKILL.md",
             "skills/nested/SKILL.md",
             "elsewhere/only.md",

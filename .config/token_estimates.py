@@ -26,10 +26,7 @@ Skills other people wrote, copied in by `mise run skills:sync` from the sources 
 [`skills-lock.json`](../../skills-lock.json). Credit goes to their authors, linked under Upstream. We do not
 edit their text or write them up: each skill's own `SKILL.md` is its documentation. The Changes column
 names the frontmatter keys that [`skills-overrides.json`](../../skills-overrides.json) changes, so the
-agent loads the skill when we want it to.
-
-The [`comment-sicko`](../../agents/vendor/comment-sicko.md) subagent comes unchanged from
-[pstack](https://github.com/cursor/plugins/tree/main/pstack) by [poteto](https://github.com/poteto) (Lauren Tan)."""
+agent loads the skill when we want it to."""
 
 
 @dataclass(frozen=True)

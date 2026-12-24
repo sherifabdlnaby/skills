@@ -33,10 +33,10 @@ while IFS= read -r root; do
   for harness in .claude-plugin .cursor-plugin .antigravity-plugin; do
     manifests+=("$root$harness/plugin.json")
   done
-  shipped+=("${root}hooks.json" "${root}agents")
+  shipped+=("${root}hooks.json")
   while IFS= read -r path; do
     shipped+=("$root$path")
-  done < <(jq -r '([.skills, .agents | select(. != null)] | flatten) + [.hooks | select(type == "string") | sub("/[^/]*$"; "")]
+  done < <(jq -r '([.skills] | flatten) + [.hooks | select(type == "string") | sub("/[^/]*$"; "")]
     | .[] | ltrimstr("./")' "${root}.claude-plugin/plugin.json")
 done < <(jq -r '.plugins[].source | ltrimstr("./") | rtrimstr("/") | if . == "" then . else . + "/" end' .claude-plugin/marketplace.json)
 # Changing a manifest is the bump, so it is not shipped content.

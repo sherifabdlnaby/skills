@@ -5,7 +5,7 @@ license: MIT
 argument-hint: "[PR number or URL] [duration|forever] [humans] (defaults to current branch's PR, 30m)"
 metadata:
   author: sherifabdlnaby
-  version: "0.3.2"
+  version: "0.3.3"
 ---
 
 # watch-pr
@@ -15,7 +15,7 @@ Load the **git** skill, then read its watch and review-responses references befo
 
 Goal: get the PR to green with every review answered, without blocking your turn. Fix CI failures,
 answer bot and human comments per the review skill, and escalate only what needs my
-input while you keep making progress on everything else (a round that waits on my decision posts nothing). Block waiting on me only once CI is green
+input while you keep making progress on everything else (a thread that waits on my decision does not hold the others). Block waiting on me only once CI is green
 and every bot review is addressed.
 
 The user can type a narrower watch: `/watch-pr-ci` (CI only) or `/watch-pr-comments` (reviews only).

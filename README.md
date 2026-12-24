@@ -94,7 +94,7 @@ npx skills add sherifabdlnaby/skills --skill git
 | [recap](skills/recap/)                                                                                                                              | Catches you up on what changed since your last message, and what waits on you. `/recap`.                                                                                      |
 | [wait-what](skills/wait-what/)                                                                                                                      | Says the agent's last message again, plainer. `/wait-what`.                                                                                                                   |
 | **Vendored**                                                                                                                                        |                                                                                                                                                                               |
-| [all of them](skills/vendor/README.md)                                                                                                              | e.g. gh-stack, humanizer, domain-modeling, show-me, and the [comment-sicko](agents/vendor/comment-sicko.md) subagent                                                          |
+| [all of them](skills/vendor/README.md)                                                                                                              | e.g. gh-stack, humanizer, domain-modeling, and show-me                                                                                                                        |
 
 ## Credits
 
