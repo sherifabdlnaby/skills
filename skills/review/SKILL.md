@@ -7,7 +7,7 @@ license: MIT
 argument-hint: "[loose|balanced|strict] [PR number or URL]"
 metadata:
   author: sherifabdlnaby
-  version: "0.14.0"
+  version: "0.15.0"
 ---
 
 # review
@@ -43,7 +43,8 @@ One pass by you, for every target. Never start a subagent. It is short in effort
    - **Behavior** (`M1`-`M5`, `M17`, `V1`, `V3`, `V6`): wrong behavior, broken callers, lost guarantees. A deleted line is a Chesterton's fence: name what it guaranteed and where the new code still
      does. Then [try the change](#try-the-change).
    - **Design** (`M6`-`M16`): the approach first, then the lines.
-   - **Tests** (the `T` rules): the tests that prove nothing, and the ones the diff lacks.
+   - **Tests** (the `T` rules): the tests that prove nothing, and the ones the diff lacks. Ask for a test only when you can name the realistic break it would catch, and why the types, the linters and
+     the existing tests miss it.
    - **Text and UI** (`C0`, the text rules): comments, docs, help and error texts, against the coding page you have. When the diff changes a fact (a default, a limit, a name, an output), search the
      whole repo for the old one, in words too ("a month" for 30 days). When it changes UI, run **no-ui-slop** (on someone else's PR, for a report only), unless this session already did. Load no other
      skill for a check.
@@ -57,6 +58,16 @@ Run the changed path for real and read what comes out: the command, the request,
 
 - **Only when the project already runs here**, or one setup command makes it run. Otherwise take the results from the PR's CI, and write what you did not run under `Not checked`.
 - **Not on real data**: no production service, no message to a person, no paid call.
+
+## Limits on fixes
+
+For own work and replies. A **round** is one set of findings or comments, fixed and checked again.
+
+- **Pick the fix that deletes or narrows code** over one that adds a helper, an option or a guard.
+- **Stop when the fixes grow the change**: they add a new part (a helper, an option, a file) that the task did not need, or about a third more lines. Keep what repairs broken behavior, make no other
+  fix, and ask the user: what grew, which finding wants it, and your pick.
+- **Three rounds, then the user decides.** Do not start a fourth. List what is still open, with both sides in a sentence each. Running out of rounds is not a pass: the report says "Not ready" while a
+  blocking finding is open.
 
 ## Levels
 

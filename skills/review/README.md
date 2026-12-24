@@ -20,7 +20,8 @@ Every time, the agent also:
 
 - opens a to-do list first (behavior, design, tests, text and UI, then a check of each finding) and closes each item with proof;
 - tries the change for real when the project runs on your machine, a colleague's PR in a separate checkout. Otherwise it uses the CI results and says so;
-- ends with what it checked and what it did not.
+- ends with what it checked and what it did not;
+- stops and asks you when its fixes grow the change, or after three rounds of fixes on your work or your PR's comments.
 
 It never starts a subagent.
 
