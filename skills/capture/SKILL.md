@@ -80,11 +80,11 @@ Use the browser you have, with its session. Start the app when it does not run. 
 
 ## Pick the command
 
-`a.png` stands for `DIR/a.png`.
+`a.png` stands for `DIR/a.png`. Every command below ends with `--look` and a new path that you write out, with no variable in it, and you read that file in the same message: [Check it](#check-it).
 
 | You want to show                                                       | Run                                                                                                                       |
 | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| One page, and one to three things on it                                | `capture shot a.png -o out.png --style ink --point "text=Save:Saves at once"`                                             |
+| One page, and one to three things on it                                | `capture shot a.png -o out.png --style ink --point "text=Save:Saves at once" --look /tmp/capture-save-3f7.png`            |
 | Four or more things on one page                                        | The same with more `--point`. The texts move below the page.                                                              |
 | A number, an icon or a part too small to read                          | `capture shot a.png -o out.png --style ink --zoom "#p95:Up 61%"`                                                          |
 | A new screen or feature, to announce it                                | `capture shot a.png -o out.png --style frost --title "Undo a deploy" --point "text=Undo:One click"`                       |
@@ -141,8 +141,7 @@ The user names a style: use it. **One or two pictures that lead** a PR, a post o
 - **`check: ok`** means that the script measured it: no mark hides text, and no two overlap. Taste is done: do not try other placements, styles or wordings. It can't know that you named the wrong
   element or wrote the wrong text.
 - **Done is the first picture that is right.** Add nothing that nobody asked for, and do not read the output again.
-- **Add `--look` with a new, literal path** (`--look /tmp/capture-save-3f7.png`, no variable) **and read that file in the same message as the command**: it saves a turn. Without the flag there is no
-  check picture.
+- **`--look` writes the check picture**, and without the flag there is none. A read in the same message can't expand `$DIR`, so a path with a variable in it costs one more turn.
 - **Read that sheet once, and never the output as well.** It has the whole picture small and each marked spot sharp. Check that each arrow points at the right thing.
 - **A `warning`** names the text and the fix. The file is written either way.
 
