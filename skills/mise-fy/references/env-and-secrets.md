@@ -21,7 +21,7 @@ loader.)
 
 1. **A secret** -> `.env.local`, or the team's store ([Secrets](#secrets)). Its name, with no value, is in `.env`.
 2. **A key that mise exports** (the address or the port of this repo's own service, a preset's `DATABASE_URL`, see [`dev.md`](dev.md)) -> nowhere. No `.env` file sets it.
-3. **The address of a service in another repo** -> `mise.toml`, with the namespace in `[vars]` and the address in `[env]` ([`dev/connect.md`](dev/connect.md#the-address-of-a-service)).
+3. **The address of a service in another repo** -> `mise.toml`, with `<service>.<label>` in `[vars]` and the address in `[env]` ([`dev/connect.md`](dev/connect.md#the-address-of-a-service)).
 4. **A value for one person or one worktree** (a branch across repos, a debugger flag) -> `mise.local.toml`, which git ignores.
 5. **A value for tools, tasks, or the mode** (`PATH`, a build flag, `APP_MODE`) -> `[env]` in `mise.toml`.
 6. **Else it is an app setting** -> `.env` for the default, `.env.<mode>` for what one mode changes.

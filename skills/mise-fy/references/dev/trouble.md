@@ -33,13 +33,16 @@ the names still work: services get the CA file from pitchfork, a task or a test 
 ## Limits
 
 - **One repo per namespace:** the second repo that registers the same one fails ("external configuration conflicts with namespace").
-- **Services in the app folders of a monorepo** need mise 2026.12.16 and pitchfork 2.41.0. Under the root's namespace each answers at `<service>.<namespace>.localhost`, and with an older mise the
-  second app does not start. Under a namespace of its own, an app answers at `<service>.<that namespace>.localhost`, where an older pitchfork gives a 404.
+- **One service per name in the org:** with two, neither address answers, `mise daemons urls` still prints it, and `doctor:repos` says that the service is not set up. `mise x -- pitchfork proxy
+  status` names both under Conflicts. Fix: rename one after its system ([`dev.md`](../dev.md#rules) rule 2).
+- **A label is one part of a hostname:** lowercase letters, digits and hyphens, no dot (`billing-api.acme`, not `api.billing.acme`).
+- **Services in the app folders of a monorepo** need mise 2026.12.16 and pitchfork 2.41.0. Under the root's namespace each answers at `<service>.<label>.localhost`, with
+  the `label` set once, at the root. With an older mise the second app does not start.
 - **The address holds `:8443`**, and the port is part of the origin.
 - **A first request to a stopped service waits 30 s** (`proxy.auto_start_timeout`), then answers 502 while the start goes on. For a slow start (a first build, an image pull), `mise run dev` in its
   repo.
-- **One clone of a repo per machine.** A second clone gets its own `namespace` in its `mise.local.toml` before its first `mise run setup`, and its port-block services ask for the first clone's
-  ports: run one of the two at a time. Worktrees need neither. The fresh-clone smoke test is a second clone ([`mise-fy.md`](../mise-fy.md#4-verify)): `mise run dev:down` in it, then delete it.
+- **One clone of a repo per machine.** A second clone gets its own `namespace` and `label` in its `mise.local.toml` before its first `mise run setup`, and its port-block services ask for the first
+  clone's ports: run one of the two at a time. Worktrees need neither. The fresh-clone smoke test is a second clone ([`mise-fy.md`](../mise-fy.md#4-verify)): `mise run dev:down` in it, then delete it.
 - **A worktree folder named like a service takes that service's name** from the main checkout, for every caller, with no conflict shown.
 - **Worktrees whose folders share a name get no name** (an `<id>/<repo>` layout): commit a `pitchfork.toml` with `worktree_label = "{{ worktree.parent }}"`, and write such a worktree's own
   `<NAME>_URL`s in its `mise.local.toml` (mise 2026.12.6 does not render that rule).

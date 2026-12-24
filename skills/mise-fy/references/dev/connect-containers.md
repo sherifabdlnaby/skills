@@ -20,10 +20,10 @@ so no port is published.
 
    ```toml
    [vars]
-   api = "acme-api"
+   billing_api = "billing-api.acme"
 
    [env]
-   API_URL = "https://api.{{ vars.api }}.localhost:8443"
+   BILLING_API_URL = "https://{{ vars.billing_api }}.localhost:8443"
    COMPOSE_PROJECT_NAME = "{{ config_root | basename | slugify }}-{{ config_root | hash(len=8) }}"
 
    [daemons.reports]
@@ -55,7 +55,7 @@ so no port is published.
 
 - **The app listens on `0.0.0.0:<container port>`.** `net` publishes it on the host's `127.0.0.1`, and the proxy gives it a name like any other service.
 - **Containers of the compose project keep their compose names:** the app reaches them as `db:5432`, and they reach the app as `app`, an alias on `net`.
-- **Pass each `<NAME>_URL` with no value** (`API_URL:`), so the container gets this checkout's value. A broker or datastore of another repo keeps its host address (`127.0.0.1` and the port),
+- **Pass each `<NAME>_URL` with no value** (`BILLING_API_URL:`), so the container gets this checkout's value. A broker or datastore of another repo keeps its host address (`127.0.0.1` and the port),
   passed the same way.
 - **Mount the CA and point the runtime at it**, as in the asset (`create_host_path: false` makes a missing CA an error). The asset's `SSL_CERT_FILE` is a placeholder: set the variable that each
   library in the app reads ([`connect.md`](connect.md#certificates)). A container that calls only ports needs no CA.
@@ -69,7 +69,7 @@ so no port is published.
 When every service of every repo runs in a container, the compose projects can share one network, with no `net`, no relay and no CA. Offer it; do not pick it for the user.
 
 - **One network for the machine**, from a task that is safe to run again (`docker network inspect dev >/dev/null 2>&1 || docker network create dev`); each `compose.yaml` declares it
-  `external: true`. A service that another repo calls takes the alias `<service>.<namespace>` on it, and the caller's `[env]` holds `http://<service>.<namespace>:<container port>`.
+  `external: true`. A service that another repo calls takes the alias `<service>.<label>` on it, and the caller's `[env]` holds `http://<service>.<label>:<container port>`.
 - **The cost:** the host and the browser reach such a service by another address than containers do, and two checkouts of a repo answer one alias, so one worktree of it runs at a time.
 
 ## Limits

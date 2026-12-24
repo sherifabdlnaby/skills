@@ -1,12 +1,12 @@
-# The lines that repo acme/web adds to its mise.toml (../mise.toml) to call the api of repo acme/api and to use the
+# The lines that repo acme/web adds to its mise.toml (../mise.toml) to call the api of the billing system and to use the
 # Kafka of repo acme/bus. Nothing else in its mise.toml changes.
 
 [env]
-API_URL = "https://api.{{ vars.api }}.localhost:8443" # code reads this, never a port or a path to the other repo
-KAFKA_BROKERS = "127.0.0.1:9092"                      # a service with only a port: its ID is in depends
+BILLING_API_URL = "https://{{ vars.billing_api }}.localhost:8443" # code reads this, never a port or a path to the other repo
+KAFKA_BROKERS = "127.0.0.1:9092"                                 # a service with only a port: its ID is in depends
 
 [vars]
-api = "acme-api" # namespace of acme/api; to call a worktree of it, mise.local.toml sets "<its folder>.acme-api"
+billing_api = "billing-api.acme" # <service>.<label>; to call a worktree of it, mise.local.toml sets "billing-api.<its folder>.acme"
 
 [daemons.web]
 # only what web cannot start without; a request to its name starts the api

@@ -4,12 +4,6 @@ Read the release notes of a newer mise or pitchfork for these, and test one befo
 
 - **HTTP and HTTPS on one proxy** (pitchfork). `proxy.https` picks one of the two for the machine, and the HTTPS port answers a plain request with a redirect. With
   both, services call `http://` names and need no CA variable, and the browser keeps HTTPS.
-- **`proxy = "@"`** ([pitchfork#1222](https://github.com/jdx/pitchfork/pull/1222), in 2.39.0): a service answers at `<namespace>.localhost`, so a repo with one service gets
-  `https://acme-web.localhost:8443`, with no part that repeats the repo. mise 2026.12.16 rejects the key; [mise#17436](https://github.com/jdx/mise/pull/17436) accepts it and is
-  not in a release.
-- **One namespace for more than one repo, or a system name that is not the repo's:** names like `web.acme.localhost`. Today the second repo fails to register, see
-  [Limits](trouble.md#limits). pitchfork 2.41.0 shares a project label between directories (`config add --label <system> --shared`), but mise has no `label` key, and a `mise daemons start` puts the
-  repo's own label back. pitchfork declined free hostname patterns ([discussion 1210](https://github.com/jdx/pitchfork/discussions/1210)).
 - **The routed name as `Host`** (pitchfork 2.41.0): `proxy_host_header = "routed"` on a daemon, for an app that reads only `Host`. Not tested through mise.
 - **Proxy settings with no restart** (pitchfork): the supervisor reads `proxy.enable` only at start, so the first setup on a machine stops every project's services once.
 - **Trust with no root on Linux** (pitchfork): `pitchfork proxy trust` writes only the system store. With a user-level store, the browser lock works with no step by hand.
