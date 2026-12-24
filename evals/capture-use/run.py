@@ -6,7 +6,7 @@
 """Run the picture-making cases outside the sandbox of `claude plugin eval`, which has no Chrome, no uv cache and no Antigravity.
 
 Each run gets a fresh copy of an app, and the plugin under test is the only one it loads. The hard cases use an app behind a dev server, and a model
-judges the finished picture. A run that finished before with the same skill, case and model is reused. One JSON line per run, then a table.
+judges the finished picture. A run that finished before with the same skill, case, model and command for the agent is reused. One JSON line per run, then a table.
 """
 
 import argparse
@@ -160,6 +160,19 @@ def antigravity(
     ]
 
 
+def agent(
+    case: dict, model: str, plugin: Path | None, args: argparse.Namespace
+) -> list[str]:
+    host = (
+        claude
+        if model.startswith("claude")
+        else cursor
+        if model.startswith("cursor:")
+        else antigravity
+    )
+    return host(f"{case['prompt']} {args.note}".strip(), model, plugin, args)
+
+
 def expanded(command: str) -> str:
     for name, value in re.findall(r"""(?:^|[;&\s])(\w+)=["']?([^"';\s]+)""", command):
         command = re.sub(rf"\$(?:{name}\b|\{{{name}\}})", lambda _: value, command)
@@ -226,22 +239,12 @@ def outputs(case: dict, work: Path) -> list[Path]:
 
 
 def fingerprint(job: tuple, args: argparse.Namespace) -> str:
-    """What decides the result of a run: the skill, the case with its app, the model and the number of the run."""
+    """What decides the result of a run: the skill, the case with its app, the number of the run, and the command that starts the agent."""
     name, model, arm, index = job
     case = {**CASES, **LOADING}[name]
+    command = agent(case, model, Path("plugin") if arm == "with" else None, args)
     seen = hashlib.sha256(
-        json.dumps(
-            [
-                case,
-                model,
-                arm,
-                index,
-                HARBOR,
-                RUNNING,
-                BROWSERS[args.browser],
-                args.note,
-            ]
-        ).encode()
+        json.dumps([case, arm, index, HARBOR, RUNNING, command]).encode()
     )
     folders = [HERE / "harbor"] if case.get("app") else [HERE.parent / "capture-app"]
     if arm == "with":
@@ -374,10 +377,7 @@ def asked(
                     plugin / "skills" / skill, work / ".agents" / "skills" / skill
                 )
     started = time.monotonic()
-    host = (
-        claude if not neon else cursor if model.startswith("cursor:") else antigravity
-    )
-    command = host(f"{case['prompt']} {args.note}".strip(), model, plugin, args)
+    command = agent(case, model, plugin, args)
     try:
         done = subprocess.run(
             command,
