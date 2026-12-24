@@ -1,15 +1,12 @@
 # capture
 
-*Screenshots from your agent that you are happy to share.*
+Get your agent to make well-thought-out, beautiful annotated screenshots and videos, consistently, with **83% fewer image tokens** and in **30% less time**.
 
 [All skills](../) | [SKILL.md](SKILL.md)
 
-<img src="../../assets/capture/ink.webp" alt="A members page in a browser frame on a soft green backdrop. Three numbered labels point at the invite button, the menu count and the seats text." />
+<img src="../../assets/capture/collage.webp" alt="Five annotated screenshots: a members page with numbered labels, a launch picture with a title, a phone app before and after, a dashboard on a blueprint grid, and a page with thin blue lines on dotted paper." />
 
-Ask your agent to show you what it built. You get a picture that is ready for a pull request, a bug report or your docs, with labels that point at what matters.
-
-I obsessed over how these pictures look, down to the arrows. All of it is in one script that your agent reuses, so it doesn't write new drawing code for every screenshot. Your pictures look alike, and
-they take less time and fewer tokens to make.
+I obsessed over how these pictures look, down to the arrows. All of it is in one script that your agent reuses, so it doesn't write new drawing code for every screenshot.
 
 ## Install
 
@@ -30,6 +27,19 @@ Then ask for a picture in your own words. The skill loads itself, or you can cal
 ```text
 /capture a before and after of the settings page
 ```
+
+## Pick a style
+
+Each style has its own arrows, braces, brackets and close-ups. Name one in your request, or let the agent choose.
+
+<img src="../../assets/capture/styles.webp" alt="A grid of small pictures. The rows are the styles ink, paper, blueprint and frost. The columns are an arrow, a brace, brackets and a close-up, each drawn in the style of its row." />
+
+- **`ink`** is for most changes, and for bugs.
+- **`paper`** is for docs, and for pages with many labels.
+- **`blueprint`** is for how something works.
+- **`frost`** is for a launch or a changelog.
+
+For a plain screen, ask for `bare`: rounded corners and a shadow, with no backdrop.
 
 ## The same request, four times
 
@@ -72,18 +82,6 @@ Your agent takes a screenshot after each step, and the script turns them into a 
 Phone screens get a phone around them.
 
 <img src="../../assets/capture/phone.webp" alt="A budget app on two phones, before and after. A label points at the row that is over budget." width="720" />
-
-## Pick a style
-
-Name one in your request, or let the agent choose.
-
-| `ink`: most changes, and bugs                                                                                     | `paper`: docs, and pages with many labels                                                                 |
-| ----------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| <img src="../../assets/capture/ink.webp" alt="Black labels and arrows on a plain tint of the app's own color." /> | <img src="../../assets/capture/paper.webp" alt="White labels and thin blue lines on dotted paper." />     |
-| **`blueprint`: how something works**                                                                              | **`frost`: a launch or a changelog**                                                                      |
-| <img src="../../assets/capture/blueprint.webp" alt="Pale blue labels in a technical typeface on a blue grid." />  | <img src="../../assets/capture/frost.webp" alt="A title and one label over a blurred copy of the app." /> |
-
-For a plain screen, ask for `bare`: rounded corners and a shadow, with no backdrop.
 
 ## Details
 
