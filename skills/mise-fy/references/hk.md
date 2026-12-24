@@ -36,6 +36,8 @@ outside those tiers is invisible to CI.
   can rewrite a file another step already passed.
 - **`hk check --fix` writes; `hk fix` runs the `fix` hook.** `check_first = true` runs check before fix (off since hk 2.2).
 - **Scope:** default is uncommitted changes; `--all`; `--pr` = `--from-ref DEFAULT_BRANCH --to-ref HEAD`; `--staged` (no stash, conflicts with `--all`).
+- **A step sees only the files in scope.** A check whose result depends on other files too (links, orphan pages, a list that must match a folder) takes no `glob` and no `{{files}}`, and reads the
+  whole tree itself. A slow one goes in `pushGates`.
 - **Builtin variants are options:** `(Builtins.pinact) { version = "3" }`, `(Builtins.betterleaks) { scan = "commits" }`.
 - **Ignores in one place:** `local commonIgnores = List(...)` and root `exclude = commonIgnores`, for committed paths only (`.gitignore` is honored). A step's `exclude` adds to it, so never repeat
   the common ones.
@@ -66,8 +68,18 @@ those only as a fallback, e.g. on hk < 2.18.0); structure: `ryl`, `taplo` (alt:
 - **mise:** formats and lints the mise config (`mise fmt`). It splits an array or an inline table when the line, with its end-of-line comment, passes 80 columns: put that comment on the line
   above, as [`assets/mise.toml`](../assets/mise.toml) does. Keep `mise.toml` out of another formatter's files (e.g. oxfmt): the two disagree.
 - **lychee:** local links only (`offline = true` in `.config/lychee.toml`); online links after the user agrees. Set `include_fragments = "anchor-only"` (an enum: `true` fails to parse), or a link to
-  a renamed heading passes. Don't scope with `exclude_path` (regexes on the whole path: `.mise` matches `/mise`, and a run with no files exits 0 with `0 OK`); let hk pass the files. Confirm a
-  non-zero `OK` count and that a known-bad anchor fails.
+  a renamed heading passes. Do not mount `Builtins.lychee`: it reads only the changed files, so a renamed heading or a deleted page passes while it breaks links in files the change never touched.
+  Read the whole tree in `commitGates`; offline it takes well under a second on hundreds of pages:
+
+  ```pkl
+  // No glob: hk passes no deleted files, so a glob would skip the change that only deletes a page.
+  ["lychee"] {
+    check = "lychee --config=.config/lychee.toml --no-progress --exclude-path '(^|/)vendor/' . .github"
+  }
+  ```
+
+  `.` honors `.gitignore` and skips dot folders, so name the ones that hold docs (e.g. `.github`), and drop the exclude when nothing is vendored. `--exclude-path` takes regexes on the whole path
+  (`.mise` matches `/mise`): anchor them. A run with no files exits 0 with `0 OK`: confirm a non-zero `OK` count, and that renaming a linked heading fails `hk check --step lychee <the renamed file>`.
 - **rumdl:** add `rumdl` to `[tools]`; scaffold `.config/rumdl.toml`. Ask whether they want table formatting: `extend-enable = ["MD060"]` plus `[MD060] style = "aligned"`. `MD013` fixes only with
   `[MD013] reflow = true`, after the user agrees (`200` is a good start). `[global] cache = false` avoids `.rumdl_cache/`.
 - **ruff:** step `env { ["RUFF_NO_CACHE"] = "true" }` (not `"1"`, which fails every ruff step) avoids a root `.ruff_cache/`.
@@ -92,7 +104,7 @@ Route by the cheapest option: **native discovery > env var > splicing `--config`
 - native: `rumdl`, `ryl` (just place the file)
 - builtin option / env: `betterleaks` → `config = ".config/betterleaks.toml"` (hk 2.18.0+); `taplo` → `env { ["TAPLO_CONFIG"] = ".config/taplo.toml" }` (`env { }` amends; `env = new { }` would
   drop the builtin's `RUST_LOG`)
-- splice: `typos` into `check_diff`/`fix`, `lychee` into `check`, `markdown_lint` (`.config/markdownlint.yaml`) into `check`/`fix`
+- splice: `typos` into `check_diff`/`fix`, `markdown_lint` (`.config/markdownlint.yaml`) into `check`/`fix`
 
 ```pkl
 // Adds `flag` right after `bin` in a builtin command, keeping the builtin's own args.
@@ -101,7 +113,10 @@ local function withFlag(spec: CommandSpec, bin: String, flag: String): CommandSp
     if (spec.command is String) (spec.command as String).replaceAll(bin + " ", bin + " " + flag + " ")
     else (spec.command as Command) { argv = List(bin, flag) + (spec.command as Command).argv.filter((a) -> a != bin) }
 }
-// ["lychee"] = (Builtins.lychee) { check = withFlag(Builtins.lychee.check, "lychee", "--config=.config/lychee.toml") }
+// ["typos"] = (Builtins.typos) {
+//   check_diff = withFlag(Builtins.typos.check_diff, "typos", "--config=.config/typos.toml")
+//   fix = withFlag(Builtins.typos.fix, "typos", "--config=.config/typos.toml")
+// }
 ```
 
 **Prove every route.** A config the tool can't find falls back to defaults and the step stays green: test a case only the config changes (an accepted word for typos, a rule for ryl, `👻 Excluded`
