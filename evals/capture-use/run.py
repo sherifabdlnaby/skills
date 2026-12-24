@@ -62,6 +62,13 @@ The back office of a shop. `npm run dev` starts it on http://localhost:{new}, an
 Demo account: demo@harbor.test, password harbor-demo. Customer pages ask for it.
 """
 TOOLS = ["Bash", "Read", "Write", "Edit", "Glob", "Grep", "Skill"]
+# An agent that finds the skill among the user's installed ones has it in the arm without the plugin.
+INSTALLED = [
+    "Read(~/.claude/plugins/**)",
+    "Bash(*.claude/plugins*)",
+    "Read(~/.claude/skills/**)",
+    "Bash(*.claude/skills*)",
+]
 BROWSERS = {
     "chrome-devtools": CHROME_DEVTOOLS,
     "playwright": ["npx", "-y", "@playwright/mcp@0.0.88", "--headless", "--isolated", "--caps=devtools"],
@@ -124,6 +131,7 @@ def claude(
         *("--setting-sources", "", "--strict-mcp-config"),
         *("--mcp-config", json.dumps(servers)),
         *("--allowedTools", ",".join([*TOOLS, f"mcp__{args.browser}"])),
+        *("--disallowedTools", *INSTALLED),
         *(("--plugin-dir", str(plugin)) if plugin else ()),
     ]
 
@@ -401,9 +409,13 @@ def score(
     lines = []
     for raw in said.splitlines():
         try:
-            lines.append(json.loads(raw))
+            line = json.loads(raw)
         except json.JSONDecodeError:
             continue
+        # The host's line about a denied call has a text as its message, not the parts of one.
+        if isinstance(line.get("message"), str):
+            del line["message"]
+        lines.append(line)
     reads = claude_calls if not neon else antigravity_calls
     if model.startswith("cursor:"):
         reads = cursor_calls
