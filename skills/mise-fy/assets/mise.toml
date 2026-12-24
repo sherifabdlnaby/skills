@@ -16,13 +16,13 @@ pitchfork = "2" # runs [daemons]
 jq = "1"        # task completions and dev:reset
 
 # linters & formatters
-jactionlint = "2"   # deprecated; switch to arbitre = "3" on hk 2.18.0+ (covers actionlint, zizmor, and SHA-pinning)
-shellcheck = "0.11" # arbitre/jactionlint lints workflow `run:` blocks with it
+arbitre = { version = "3", minimum_release_age = "0s" } # GitHub Actions: correctness, security, SHA pins
+shellcheck = "0.11" # arbitre lints workflow `run:` blocks with it
 shfmt = "3"         # the shfmt step of hk.pkl
 # rumdl = "0.2"  # markdown lint/format (disabled by default; config in .config/rumdl.toml)
 
 # pre-commit
-hk = "2" # hk.pkl imports this hk's own modules (hk:/), so a bump needs no hk.pkl edit
+hk = { version = "2", minimum_release_age = "0s" } # hk.pkl imports this hk's own modules (hk:/), so a bump needs no hk.pkl edit
 
 # ── 🌳 environment variables ──────────────────────────────────────────────────────────────────────────────────────────
 [env]
@@ -86,6 +86,7 @@ description = "One-time, idempotent project bootstrap: install tools and runtime
 # in order; a failed step stops the rest, so a broken setup gets no stamp
 run = [
   "mise install",
+  { task = "setup:worktree" }, # copies what .worktreeinclude names
   { task = "setup:proxy" },
   "mise daemons register",  # a request to a name can start this repo's services
   { task = "deps" },

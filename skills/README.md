@@ -3,8 +3,8 @@
 What each skill costs an agent's context window. The [project README](../README.md) says what each one does.
 
 <p>
-  <img src="https://img.shields.io/badge/All%20SKILL.md-45%2C502%20tokens-2f80ed?style=flat-square" alt="All SKILL.md: 45,502 tokens" />
-  <img src="https://img.shields.io/badge/All%20Markdown-147%2C685%20tokens-2ea44f?style=flat-square" alt="All Markdown: 147,685 tokens" />
+  <img src="https://img.shields.io/badge/All%20SKILL.md-45%2C718%20tokens-2f80ed?style=flat-square" alt="All SKILL.md: 45,718 tokens" />
+  <img src="https://img.shields.io/badge/All%20Markdown-149%2C093%20tokens-2ea44f?style=flat-square" alt="All Markdown: 149,093 tokens" />
 </p>
 
 Token estimates use tiktoken's `o200k_base` encoding. `SKILL.md` is the entry prompt; the total adds every
@@ -18,14 +18,14 @@ than read, so they are left out.
 | [`ask-me`](ask-me/)                                         |    `437` |    `437` |
 | [`capture`](capture/)                                       |  `3,427` |  `6,253` |
 | [`cicd-fy`](cicd-fy/)                                       |  `1,824` | `17,113` |
-| [`coding`](coding/)                                         |  `2,369` |  `2,369` |
+| [`coding`](coding/)                                         |  `2,494` |  `2,494` |
 | [`fast-feedback-mode`](fast-feedback-mode/)                 |    `433` |    `433` |
-| [`git`](git/)                                               |  `2,090` |  `7,075` |
+| [`git`](git/)                                               |  `2,090` |  `7,127` |
 | [`grill-me`](grill-me/)                                     |    `678` |    `678` |
-| [`mise-fy`](mise-fy/)                                       |  `2,147` | `38,419` |
+| [`mise-fy`](mise-fy/)                                       |  `2,205` | `39,617` |
 | [`no-comments`](no-comments/)                               |    `707` |    `707` |
 | [`no-docs`](no-docs/)                                       |    `992` |    `992` |
-| [`no-tests`](no-tests/)                                     |  `1,279` |  `1,279` |
+| [`no-tests`](no-tests/)                                     |  `1,312` |  `1,312` |
 | [`no-ui-slop`](no-ui-slop/)                                 |    `363` |    `363` |
 | [`recap`](recap/)                                           |    `490` |    `490` |
 | [`review`](review/)                                         |  `2,355` |  `4,207` |
@@ -67,18 +67,18 @@ than read, so they are left out.
 | `cicd-fy`                    | [`references/publish.md`](cicd-fy/references/publish.md)                                           |   `660` |
 | `cicd-fy`                    | [`references/releases.md`](cicd-fy/references/releases.md)                                         | `1,299` |
 | `cicd-fy`                    | [`references/security.md`](cicd-fy/references/security.md)                                         | `1,384` |
-| `coding`                     | [`SKILL.md`](coding/SKILL.md)                                                                      | `2,369` |
+| `coding`                     | [`SKILL.md`](coding/SKILL.md)                                                                      | `2,494` |
 | `fast-feedback-mode`         | [`SKILL.md`](fast-feedback-mode/SKILL.md)                                                          |   `433` |
 | `git`                        | [`SKILL.md`](git/SKILL.md)                                                                         | `2,090` |
-| `git`                        | [`references/pr.md`](git/references/pr.md)                                                         | `2,782` |
+| `git`                        | [`references/pr.md`](git/references/pr.md)                                                         | `2,834` |
 | `git`                        | [`references/review-responses.md`](git/references/review-responses.md)                             |   `283` |
 | `git`                        | [`references/stacks.md`](git/references/stacks.md)                                                 |   `566` |
 | `git`                        | [`references/watch-flags.md`](git/references/watch-flags.md)                                       |   `576` |
 | `git`                        | [`references/watch.md`](git/references/watch.md)                                                   |   `778` |
 | `grill-me`                   | [`SKILL.md`](grill-me/SKILL.md)                                                                    |   `678` |
-| `mise-fy`                    | [`SKILL.md`](mise-fy/SKILL.md)                                                                     | `2,147` |
-| `mise-fy`                    | [`assets/AGENTS.md`](mise-fy/assets/AGENTS.md)                                                     | `1,261` |
-| `mise-fy`                    | [`assets/README.md`](mise-fy/assets/README.md)                                                     | `1,566` |
+| `mise-fy`                    | [`SKILL.md`](mise-fy/SKILL.md)                                                                     | `2,205` |
+| `mise-fy`                    | [`assets/AGENTS.md`](mise-fy/assets/AGENTS.md)                                                     | `1,400` |
+| `mise-fy`                    | [`assets/README.md`](mise-fy/assets/README.md)                                                     | `1,621` |
 | `mise-fy`                    | [`references/ci/github.md`](mise-fy/references/ci/github.md)                                       | `1,026` |
 | `mise-fy`                    | [`references/ci.md`](mise-fy/references/ci.md)                                                     | `1,210` |
 | `mise-fy`                    | [`references/dev/compose.md`](mise-fy/references/dev/compose.md)                                   | `1,617` |
@@ -87,20 +87,20 @@ than read, so they are left out.
 | `mise-fy`                    | [`references/dev/trouble.md`](mise-fy/references/dev/trouble.md)                                   | `1,330` |
 | `mise-fy`                    | [`references/dev/upstream.md`](mise-fy/references/dev/upstream.md)                                 |   `567` |
 | `mise-fy`                    | [`references/dev.md`](mise-fy/references/dev.md)                                                   | `5,014` |
-| `mise-fy`                    | [`references/docs.md`](mise-fy/references/docs.md)                                                 | `1,130` |
+| `mise-fy`                    | [`references/docs.md`](mise-fy/references/docs.md)                                                 | `1,285` |
 | `mise-fy`                    | [`references/env-and-secrets.md`](mise-fy/references/env-and-secrets.md)                           | `3,911` |
 | `mise-fy`                    | [`references/env.md`](mise-fy/references/env.md)                                                   |   `478` |
-| `mise-fy`                    | [`references/hk.md`](mise-fy/references/hk.md)                                                     | `3,139` |
+| `mise-fy`                    | [`references/hk.md`](mise-fy/references/hk.md)                                                     | `3,356` |
 | `mise-fy`                    | [`references/hooks.md`](mise-fy/references/hooks.md)                                               |   `265` |
 | `mise-fy`                    | [`references/install.md`](mise-fy/references/install.md)                                           |   `205` |
-| `mise-fy`                    | [`references/mise-fy.md`](mise-fy/references/mise-fy.md)                                           | `2,190` |
-| `mise-fy`                    | [`references/reference-setup-and-patterns.md`](mise-fy/references/reference-setup-and-patterns.md) | `3,107` |
+| `mise-fy`                    | [`references/mise-fy.md`](mise-fy/references/mise-fy.md)                                           | `2,363` |
+| `mise-fy`                    | [`references/reference-setup-and-patterns.md`](mise-fy/references/reference-setup-and-patterns.md) | `3,508` |
 | `mise-fy`                    | [`references/runtimes/node.md`](mise-fy/references/runtimes/node.md)                               |   `312` |
 | `mise-fy`                    | [`references/tasks.md`](mise-fy/references/tasks.md)                                               | `1,378` |
 | `mise-fy`                    | [`references/tools.md`](mise-fy/references/tools.md)                                               | `1,949` |
 | `no-comments`                | [`SKILL.md`](no-comments/SKILL.md)                                                                 |   `707` |
 | `no-docs`                    | [`SKILL.md`](no-docs/SKILL.md)                                                                     |   `992` |
-| `no-tests`                   | [`SKILL.md`](no-tests/SKILL.md)                                                                    | `1,279` |
+| `no-tests`                   | [`SKILL.md`](no-tests/SKILL.md)                                                                    | `1,312` |
 | `no-ui-slop`                 | [`SKILL.md`](no-ui-slop/SKILL.md)                                                                  |   `363` |
 | `recap`                      | [`SKILL.md`](recap/SKILL.md)                                                                       |   `490` |
 | `review`                     | [`SKILL.md`](review/SKILL.md)                                                                      | `2,355` |

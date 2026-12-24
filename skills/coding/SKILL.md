@@ -54,6 +54,8 @@ The rules below are all you need when writing or changing code.
 - `V2` **Attack the premise** (loose): when two fixes that share an assumption fail the same check, test the assumption before a third.
 - `V3` **Prove it on the real artifact** (firm): run the feature or the command and read the value. When a check passes too easily, suspect the check.
 - `V6` **Explain the number**: name what limits a measured number and rule out errors, skipped or cached work, and noise. Report run count and spread.
+- `V7` **Wait on the event, not on a clock**: use a command that blocks until the thing happens (`--wait`, `--watch`, a readiness check), or a background run that wakes you when it ends. No
+  `sleep 120` and another look: it wakes too late or too early. Only when nothing signals the event, poll in one loop that ends on the condition or at a time limit.
 - `V5` **Suggest an automated check on a repeated correction** (loose): a type, lint or check whose error names the fix; build it on the user's go.
 
 ## Tests
@@ -61,7 +63,8 @@ The rules below are all you need when writing or changing code.
 - `T1` **Test behavior, not implementation** (firm): through the public interface, with the expected value written out from the requirement, never computed by the code under test or echoed from a
   mock.
 - `T2` **Cover the behavior change, and only that**: no test for a copy or config tweak, or for an input variant with no path of its own.
-  **A bug fix gets a regression test you saw fail without the fix.**
+  **Prove every bug fix: see it fail without the fix, then pass**, with a test or the real command. Keep that test only when it catches a realistic break that the types, the linters and the
+  existing tests miss.
 - `T3` **Deterministic** (firm): the test sets every input, the clock too.
 - `T4` **Lowest layer that shows it, few mocks**: mock only what is slow or not yours, shaped like the real thing.
 - `T5` **No change detectors**: no constant asserted to its value, exact copy, source grep, or check that deleted code stays deleted. Exact output is tested when it is the contract.

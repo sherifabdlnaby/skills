@@ -55,7 +55,7 @@ a case, decide by them.
 - **CI** (running mise, caching, SBOM and supply-chain layers) -> [`ci.md`](references/ci.md); GitHub Actions -> [`ci/github.md`](references/ci/github.md)
 - **mise-fy or audit a project** -> [`mise-fy.md`](references/mise-fy.md)
 - **README and AGENTS.md** -> [`docs.md`](references/docs.md)
-- **Standard tasks (`setup`, `deps`, `check`, `test`, `build`, `dev`, `doctor`), the project layout, the shared task file, a monorepo** ->
+- **Standard tasks (`setup`, `deps`, `check`, `test`, `build`, `dev`, `doctor`), the project layout, a repo that works in git worktrees, the shared task file, a monorepo** ->
   [`reference-setup-and-patterns.md`](references/reference-setup-and-patterns.md)
 - **CI/CD pipelines, release, publishing** -> the **cicd-fy** skill (same author), if installed. This skill covers running mise in CI.
 
@@ -75,6 +75,7 @@ The floor for every change, on top of the doctrine, a one-tool edit included:
 5. **Never print an env file** (`.env`, `.env.*`), also not in the first read of a repo: list key names only ([`env-and-secrets.md`](references/env-and-secrets.md#safety)).
 6. **Top-level order in `mise.toml`**, also when adding a section: `min_version` → `[tools]` → `[env]` → `[vars]` → `[tasks]` → `[daemons]` → `[hooks]` → `[doctor]` → `[settings]`. An unlisted
    section goes before `[settings]`, next to the one it works with. Root keys such as `redactions` sit above the first table.
+7. **README and AGENTS.md change with the setup:** a change to a task, a hook tier, a service or setup updates them in the same diff ([`docs.md`](references/docs.md#keep-them-true)).
 
 ## Unattended
 

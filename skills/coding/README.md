@@ -11,8 +11,9 @@ changes any code, test, comment, or doc, also a one-line fix, and holds every ch
 
 - **Small, idiomatic diffs.** The agent uses the helpers that exist, removes what the change makes dead, and asks before it adds code for an unlikely edge case.
 - **Fixes at the root.** It fixes the layer that owns the bug, lists other places with the same pattern, and proves the fix on the real command, not only on a passing test.
-- **Tests that catch breaks.** Tests go through the public interface with the expected value written out, so they fail when behavior breaks and survive a refactor. A bug fix gets a regression
-  test that failed first.
+- **No blind waiting.** The agent waits on the event itself, not on `sleep` and another look.
+- **Tests that catch breaks.** Tests go through the public interface with the expected value written out, so they fail when behavior breaks and survive a refactor. Every bug
+  fix is seen to fail first, and its test stays only when nothing else would catch the break.
 - **Comments only where the code cannot speak**: an external cause, a public contract, or a warning that names what breaks. No narration, no history.
 - **Docs for a stranger**: present tense, what the reader would get wrong, the numbers the reader needs, and none that rot.
 - **A clean diff before you see it.** Before a PR opens (a draft too), the agent runs [`review`](../review/README.md) on the whole diff, comments and docs included, and the
@@ -26,7 +27,7 @@ of your commits and PRs.
 | Level       | Rules                                                                      | A skip needs                                                    |
 | ----------- | -------------------------------------------------------------------------- | --------------------------------------------------------------- |
 | **Firm**    | `M1`-`M5`, `M17`, `M9`, `V3`, `H1`, `T1`, `T3`, `C0`, and any one-way door | the owner's or a human reviewer's explicit OK; never a yolo run |
-| **Default** | `M6`-`M8`, `M10`-`M13`, Tests, `V1`, `V6`, `H3`                            | the owner's OK, or a yolo run                                   |
+| **Default** | `M6`-`M8`, `M10`-`M13`, Tests, `V1`, `V6`, `V7`, `H3`                      | the owner's OK, or a yolo run                                   |
 | **Loose**   | `M14`, `M15`, `V2`, `V5`, `H2`, `M16`, comments, docs, human-facing text   | a stated cost                                                   |
 
 ## Use it

@@ -12,6 +12,7 @@ daemon, no `pitchfork`, no `dev:*` task and no "Local services" docs. (why: a ta
 │   └── mise/
 │       ├── .gitignore         # ignores the local setup stamp
 │       └── tasks/             # shared.toml (the shared tasks this repo uses) and the repo's file tasks
+├── .worktreeinclude           # git-ignored files a new worktree needs
 ├── .github/workflows/
 │   ├── check.yml              # report-only lint on PRs
 │   └── check.autofix.yml      # opt-in variant that pushes fixes
@@ -38,7 +39,7 @@ Every project starts with `setup`, `check` (alias `lint`), `test`, and `build` a
 ### Setup
 
 Idempotent, cheap to re-run: each step looks at the state and changes only what differs, so a second run changes nothing. It is a `run` list of commands and other mise tasks, in order, so a
-failed step stops the rest: `mise install`, then `deps`, then `mise doctor project`, then `setup:stamp`. hk's hooks install through `[hooks] postinstall`, not a
+failed step stops the rest: `mise install`, then `setup:worktree`, `deps`, then `mise doctor project`, then `setup:stamp`. hk's hooks install through `[hooks] postinstall`, not a
 setup step. No step uses `sudo`.
 
 #### Prerequisite checks
@@ -64,6 +65,20 @@ counter by hand only for what nothing reconciles itself: a new manual step, a ne
 setup's `run` list, after every step that can fail, so a failed step leaves no stamp and the nag stays. (why: `depends_post` tasks run also after a failed task, its own `run` included, so a setup
 built on them stamps a broken setup.)
 
+### Worktrees
+
+`mise run setup` makes a new worktree ready, whoever made it: a person, or any agent harness. A worktree starts with the tracked files only, so setup also copies the git-ignored ones that the project
+needs.
+
+- **List them in `.worktreeinclude`** at the repo root, in `.gitignore` syntax, and commit it. The shared `setup:worktree` task copies each match that git ignores from the main checkout, and skips one
+  that is already there. Claude Code and the Codex app read the same file for [the worktrees they make](https://code.claude.com/docs/en/worktrees).
+- **What goes in:** `.env.local`, and what is slow to make again (a build cache, downloaded data). The copy is copy-on-write where the file system has it (APFS, Btrfs, XFS), so a large folder takes no
+  time and no disk space.
+- **What stays out:** what `deps` installs (`npm ci` deletes a copied `node_modules`, a `.venv` holds absolute paths), `mise.local.toml` (one checkout's own values), the data of a service, and the
+  setup stamp.
+- **Copy, don't link.** (why: a write through a link changes every checkout.) Link only a large folder that nothing writes to, on a file system with no copy-on-write, in a `setup:*` task of the repo.
+- **A harness hook only calls `mise run setup`.** Touch such a config when the repo has one or the user asks. Claude Code's `WorktreeCreate` hook is not one: it replaces the creation of the worktree.
+
 ### Shared task files
 
 Tasks that do not differ between repos are in one TOML file, `.config/mise/tasks/shared.toml`. Copy from [the asset](../assets/.config/mise/tasks/shared.toml) its version line and the tasks this repo
@@ -71,6 +86,7 @@ uses, each one whole and unchanged:
 
 - **Every repo:** `setup:stamp`, `doctor`, `doctor:setup`.
 - **With `[daemons]`:** also `dev`, `dev:down`, `dev:logs`, `dev:reset`.
+- **With a `.worktreeinclude`:** also `setup:worktree`.
 - **With an HTTP service:** also `setup:proxy`, `dev:open`.
 
 A `dev` that starts no daemon is the repo's own task in `mise.toml`, with `depends = ["doctor"]`.

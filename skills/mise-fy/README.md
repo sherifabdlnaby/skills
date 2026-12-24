@@ -12,6 +12,7 @@ Your project's tools, tasks, local services, and hooks, all in [mise](https://mi
 - **Standard tasks**: `setup`, `deps`, `check`, `test`, `build`, `dev`, with the same names locally, in hooks, and in CI.
 - **Git hooks and linters** through [hk](https://hk.jdx.dev), the same checks CI runs.
 - **Local services**: Postgres, Redis, or your API as mise daemons, each with an HTTPS `*.localhost` name and a free port. Each worktree gets its own stack.
+- **Worktrees that work at once.** `mise run setup` brings the git-ignored files a new worktree needs, copy-on-write where the disk supports it.
 - **`.env` files layered by mode**, with secrets kept out of git.
 - **Docs that match**: the README and `AGENTS.md` say how to run the project.
 - **A move at your pace.** Switch the whole project at once, or run mise beside your old version managers for a while.
