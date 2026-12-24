@@ -59,9 +59,12 @@ local commitGates: Mapping<String, Step> = new Mapping<String, Step> {
     fix = withFlag(Builtins.typos.fix, "typos", "--config=.config/typos.toml")
   }
 
-  // dead links — offline (local/relative links only); see .config/lychee.toml (no env var either)
-  ["lychee"] = (Builtins.lychee) {
-    check = withFlag(Builtins.lychee.check, "lychee", "--config=.config/lychee.toml")
+  // dead links: offline (local/relative links only); see .config/lychee.toml (no env var either).
+  // Unglobbed, on the whole tree (`.` skips dot folders): a renamed heading or a deleted page breaks
+  // links in files the change never touched.
+  ["lychee"] {
+    check =
+      "lychee --config=.config/lychee.toml --no-progress --exclude-path '(^|/)vendor/' . .github"
   }
 
   // GitHub Actions

@@ -94,6 +94,7 @@ What enforces each rule. When a correction repeats, move its rule from "nothing"
 | every manifest of every plugin holds the same version                  | `mise run version:check` (push gate, CI), and the release job before it tags    |
 | a change to shipped content raises the version above the one on `main` | `mise run version:check` (push gate, CI)                                        |
 | every marketplace lists the same plugins, each with its manifests      | `mise run skills:check` (commit gate, CI)                                       |
+| a relative link and its `#anchor` resolve, in every file of ours       | `lychee` step, on the whole tree whatever the change (commit and push gate, CI) |
 | the PR that merges second takes a new number                           | a merge conflict in the manifests; nothing when both PRs picked the same number |
 
 ## Tooling
