@@ -101,7 +101,8 @@ Each app folder has its own `mise.toml`, for its tools, tasks and setup stamp; t
   and another app's does not.
 - **`mise run dev` at the root starts every service, so a root `doctor:apps` task depends on `//apps/*:doctor:setup`:** it stops while an app is not set up.
 - **Every service is in the root `mise.toml`, each with its own name** (`billing`, `billing-worker`), under the repo's one namespace: `https://billing.acme-app.localhost:8443`. A `[daemons]`
-  block in an app folder takes the root's namespace, and then the second app does not start ([`dev/upstream.md`](dev/upstream.md)).
+  block in an app folder works too from mise 2026.12.16, at the same kind of address ([Limits](dev/trouble.md#limits)), and its `depends` can name a service of the root. But `mise daemons start` at
+  the root starts only the root's own services.
 - **A workspace with one install at the root (pnpm, npm workspaces) keeps one `deps`, at the root:** an app's tasks depend on `//:deps`.
 - **An app's setup step is a task of that app**, listed in that app's `dev:setup`; the root's `dev:setup` depends on each app's (`//apps/billing:dev:setup`), and a oneshot daemon at the root
   runs what a service cannot start without (`task = "//apps/billing:db:migrate"`, [`dev.md`](dev.md#rules) rule 9).
