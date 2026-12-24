@@ -67,9 +67,9 @@ those only as a fallback, e.g. on hk < 2.18.0); structure: `ryl`, `taplo` (alt:
 
 - **mise:** formats and lints the mise config (`mise fmt`). It splits an array or an inline table when the line, with its end-of-line comment, passes 80 columns: put that comment on the line
   above, as [`assets/mise.toml`](../assets/mise.toml) does. Keep `mise.toml` out of another formatter's files (e.g. oxfmt): the two disagree.
-- **lychee:** local links only (`offline = true` in `.config/lychee.toml`); online links after the user agrees. Set `include_fragments = "anchor-only"` (an enum: `true` fails to parse), or a link to
-  a renamed heading passes. Do not mount `Builtins.lychee`: it reads only the changed files, so a renamed heading or a deleted page passes while it breaks links in files the change never touched.
-  Read the whole tree in `commitGates`; offline it takes well under a second on hundreds of pages:
+- **lychee:** local links only (`offline = true` in `.config/lychee.toml`); online links after the user agrees. Set `include_fragments = "anchor-only"` (an enum: `true` fails to parse), or a link to a
+  renamed heading passes. Do not mount `Builtins.lychee`: it reads only the changed files, so a renamed heading or a deleted page passes while it breaks links in files the change never touched. Read
+  the whole tree in `commitGates`; offline it takes well under a second on hundreds of pages:
 
   ```pkl
   // No glob: hk passes no deleted files, so a glob would skip the change that only deletes a page.
@@ -78,8 +78,10 @@ those only as a fallback, e.g. on hk < 2.18.0); structure: `ryl`, `taplo` (alt:
   }
   ```
 
-  `.` honors `.gitignore` and skips dot folders, so name the ones that hold docs (e.g. `.github`), and drop the exclude when nothing is vendored. `--exclude-path` takes regexes on the whole path
-  (`.mise` matches `/mise`): anchor them. A run with no files exits 0 with `0 OK`: confirm a non-zero `OK` count, and that renaming a linked heading fails `hk check --step lychee <the renamed file>`.
+  `.` honors `.gitignore` and skips dot folders: name each one that holds docs, and only folders that exist (lychee stops with an error on a missing `.github`). It reads git submodules: exclude them
+  as the vendored files, and drop the exclude when there is neither. When another step's `fix` generates links, make that step `exclusive = true` and mount lychee below it: otherwise a commit that
+  deletes a page fails on the old generated file. `--exclude-path` takes regexes on the whole path (`.mise` matches `/mise`): anchor them. A run with no files exits 0 with `0 OK`: confirm a non-zero
+  `OK` count, and that renaming a linked heading fails `hk check --step lychee <the renamed file>`.
 - **rumdl:** add `rumdl` to `[tools]`; scaffold `.config/rumdl.toml`. Ask whether they want table formatting: `extend-enable = ["MD060"]` plus `[MD060] style = "aligned"`. `MD013` fixes only with
   `[MD013] reflow = true`, after the user agrees (`200` is a good start). `[global] cache = false` avoids `.rumdl_cache/`.
 - **ruff:** step `env { ["RUFF_NO_CACHE"] = "true" }` (not `"1"`, which fails every ruff step) avoids a root `.ruff_cache/`.

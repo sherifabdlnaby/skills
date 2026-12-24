@@ -90,14 +90,14 @@ A skill is a folder with a `SKILL.md` that the `skills` list of a plugin manifes
 
 What enforces each rule. When a correction repeats, move its rule from "nothing" to a check in the same change:
 
-| Rule                                                                   | Enforced by                                                                     |
-| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| every manifest of every plugin holds the same version                  | `mise run version:check` (push gate, CI), and the release job before it tags    |
-| a change to shipped content raises the version above the one on `main` | `mise run version:check` (push gate, CI)                                        |
-| every marketplace lists the same plugins, each with its manifests      | `mise run skills:check` (commit gate, CI)                                       |
-| a relative link and its `#anchor` resolve, in every file of ours       | `lychee` step, on the whole tree whatever the change (commit and push gate, CI) |
-| a section of another skill named in prose exists                       | `mise run skills:check` (commit and push gate, CI)                              |
-| the PR that merges second takes a new number                           | a merge conflict in the manifests; nothing when both PRs picked the same number |
+| Rule                                                                   | Enforced by                                                                                     |
+| ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| every manifest of every plugin holds the same version                  | `mise run version:check` (push gate, CI), and the release job before it tags                    |
+| a change to shipped content raises the version above the one on `main` | `mise run version:check` (push gate, CI)                                                        |
+| every marketplace lists the same plugins, each with its manifests      | `mise run skills:check` (commit gate, CI)                                                       |
+| a relative link and its `#anchor` resolve, in every file of ours       | `lychee` step, on the whole tree and `.github/`, no other dot folder (commit and push gate, CI) |
+| a section of another skill named in prose exists                       | `mise run skills:check` (commit and push gate, CI)                                              |
+| the PR that merges second takes a new number                           | a merge conflict in the manifests; nothing when both PRs picked the same number                 |
 
 ## Tooling
 
