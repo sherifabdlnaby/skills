@@ -16,6 +16,12 @@ metadata:
 Read the matching page below **before** you plan or act, not after. SKILL.md names the traps; the pages hold the rules, so SKILL.md alone is not enough. Match by what the task touches: a task
 that touches several rows reads several pages.
 
+**The last edit is not the end.** After it, always, also for a one-line fix:
+
+1. Open each changed file again, and go through every rule ID of the pages you read, in order.
+2. Fix what breaks.
+3. End your reply with one line: `UI check: <pages>. Fixed: <what this pass changed, or nothing>. Open: <what still breaks a rule, or nothing>.`
+
 `/ui <mode> [target]` names the page to read; with no mode, pick from the router.
 
 ## How rules work
@@ -64,13 +70,13 @@ the skill: never write one in a report, a commit, a PR, code, or chat; say the r
 
 ## Audit and finish
 
-**First, open a to-do list** with your harness's to-do or task tool; with none, write the checklist in the chat. One item for the [look](references/audit.md#look-first), one for the
-[sweep](references/audit.md#sweep), and one per page that the scope touches ([the walk](references/audit.md#walk-the-rules)). Close an item only with its proof: a command and its result, the rule IDs
-you went through, or why it does not apply. An item you did not do stays open, and the final report names it.
-
-- **Finish your own UI change, or review someone's** (`finish`) -> [`audit.md`](references/audit.md) at diff scope. Run it when the last UI edit of the task is in.
+- **Finish a change of more than one component, or review someone's diff** (`finish`) -> [`audit.md`](references/audit.md) at diff scope. The three steps on top are the finish of a smaller one.
 - **Audit a screen, a flow, or the app** (`audit`) -> [`audit.md`](references/audit.md) at audit scope: a look at the render, a sweep, a walk through every rule ID of each page in scope, then a report
   by `path:line`.
+
+**When you open the audit page, open a to-do list first**, with your harness's to-do or task tool; with none, write the checklist in the chat. One item for the [look](references/audit.md#look-first),
+one for the [sweep](references/audit.md#sweep), and one per page that the scope touches ([the walk](references/audit.md#walk-the-rules)). Close an item only with its proof: a command and its result,
+the rule IDs you went through, or why it does not apply. An item you did not do stays open, and the final report names it.
 
 ## Unattended
 
