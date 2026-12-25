@@ -8,13 +8,13 @@ One reviewer for every diff that crosses your desk, held to the rules in [`codin
 
 ## What happens
 
-| Target                       | Start it with                                                           | Level      | What the agent does                                              | What you get                                        | What leaves your machine         |
-| ---------------------------- | ----------------------------------------------------------------------- | ---------- | ---------------------------------------------------------------- | --------------------------------------------------- | -------------------------------- |
-| **Your branch**              | `/review`, or "review my changes"                                       | `strict`   | Fixes everything, small nits too, and deletes needless comments  | A short report, and what needs you                  | Nothing                          |
-| **Your branch, before a PR** | nothing, the agent does it                                              | `strict`   | The same                                                         | A few lines in the agent's own reply                | The PR that the agent opens      |
-| **Your open PR**             | `/review #123`                                                          | `strict`   | The same, on that PR's branch                                    | The same report                                     | The fixes, after your OK         |
-| **Someone else's PR**        | `/review #123`, or "review #123"                                        | `balanced` | Changes none of their code                                       | A verdict, what blocks, and a draft review          | One review, after your OK        |
-| **Comments on your PR**      | "answer the comments", or [`/watch-pr`](../variants/watch-pr/README.md) | `strict`   | Fixes what is right, pushes back once with evidence, or asks you | What needs you, what it pushed back on, and a count | Fixes and replies, after your OK |
+| Target                       | Start it with                                                  | Level      | What the agent does                                              | What you get                                        | What leaves your machine         |
+| ---------------------------- | -------------------------------------------------------------- | ---------- | ---------------------------------------------------------------- | --------------------------------------------------- | -------------------------------- |
+| **Your branch**              | `/review`, or "review my changes"                              | `strict`   | Fixes everything, small nits too, and deletes needless comments  | A short report, and what needs you                  | Nothing                          |
+| **Your branch, before a PR** | nothing, the agent does it                                     | `strict`   | The same                                                         | A few lines in the agent's own reply                | The PR that the agent opens      |
+| **Your open PR**             | `/review #123`                                                 | `strict`   | The same, on that PR's branch                                    | The same report                                     | The fixes, after your OK         |
+| **Someone else's PR**        | `/review #123`, or "review #123"                               | `balanced` | Changes none of their code                                       | A verdict, what blocks, and a draft review          | One review, after your OK        |
+| **Comments on your PR**      | "answer the comments", or [`/watch-pr`](../watch-pr/README.md) | `strict`   | Fixes what is right, pushes back once with evidence, or asks you | What needs you, what it pushed back on, and a count | Fixes and replies, after your OK |
 
 Every time, the agent also:
 

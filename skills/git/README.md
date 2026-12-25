@@ -17,7 +17,7 @@
 
 ## Use it
 
-Nothing to type. It loads itself for git and GitHub work. [`watch-pr`](../variants/watch-pr/README.md) builds on it to watch a PR until it is green.
+Nothing to type. It loads itself for git and GitHub work. [`watch-pr`](../watch-pr/README.md) builds on it to watch a PR until it is green.
 
 ## Install
 

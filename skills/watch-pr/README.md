@@ -2,13 +2,13 @@
 
 *Hand off a PR and come back to it green: red checks fixed, routine review comments answered.*
 
-[All skills](../../) | [SKILL.md](SKILL.md)
+[All skills](../) | [SKILL.md](SKILL.md)
 
 ## What you get
 
 - **A watch in the background** on CI, reviews, and comments, while you work on something else.
 - **Red checks and merge conflicts fixed and pushed.** A pushed fix restarts the clock.
-- **Routine review comments answered** through [`review`](../../review/README.md). It asks you only when a call needs you.
+- **Routine review comments answered** through [`review`](../review/README.md). It asks you only when a call needs you.
 - **A clear end**: CI green and reviews quiet, the PR merged or closed, or the time used up. Then a short digest.
 
 ## Use it
@@ -56,4 +56,4 @@ stateDiagram-v2
 
 ## Install
 
-It needs [`git`](../../git/README.md) and [`review`](../../review/README.md), and they need more, so install the [`sheriff` plugin](../../../README.md#install).
+It needs [`git`](../git/README.md) and [`review`](../review/README.md), and they need more, so install the [`sheriff` plugin](../../README.md#install).

@@ -38,7 +38,7 @@ A skill is a folder with a `SKILL.md` that the `skills` list of a plugin manifes
   - **Typed only** (`disable-model-invocation: true`): one neutral line. Only for a command that no skill loads and that must not start from plain words.
 - **`README.md` beside each `SKILL.md`**, for humans who decide whether and how to use the skill: how to use it (the command, or when it loads itself), what you get, and what it needs, in a
   few lines. Detail stays in `SKILL.md`; no prompt text, no token counts. It links to `SKILL.md` (the canonical agent instructions) and up to the nearest folder above it that holds a `README.md`.
-- **The root `README.md`** lists each skill by hand, variants on the same line.
+- **The root `README.md`** lists each skill by hand.
 - **Versions line.** A skill that teaches third-party tools (e.g. mise-fy) says in `SKILL.md` which release of each tool it was checked against, and when. Update the line only when a
   change comes from reading newer release notes.
 
