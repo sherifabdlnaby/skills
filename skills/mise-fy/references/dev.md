@@ -82,8 +82,15 @@ mise x -- pitchfork list                                  # every repo's service
 4. **A service with no HTTP: one port block per project.** `port = { auto = true, base = <B+k>, stride = 10 }`, `k` 0–9, `B` a free multiple of 100 in 10000–27000, named in a comment, and
    `proxy = false` on a custom one. A worktree adds 10 × its slot (1–511). Repeat `stride = 10` on each: the default stride 1 collides across worktrees, and preset default ports clash between
    projects. A project may keep well-known ports as bases (`5432`, `6379`), each with its own last digit; never 5000 or 7000 (macOS AirPlay). A worker that listens on nothing takes no port.
+   - **A service that another repo calls keeps its well-known port as the base** (`base = 6379`, with `stride = 10`), not a port of the block. (why: a caller writes that port in its `[env]`, and
+     can do so before it sees this repo: [`dev/connect.md`](dev/connect.md#rules).)
 5. **Apps read connection settings from env**, never a port or an address in code, also not as a fallback (it hides a missing variable and reaches another checkout's service). No `.env` file
    sets a key that mise exports ([where a key goes](env-and-secrets.md#where-a-key-goes)).
+   - **Mise-fy-ing removes a fallback for another service's address** (`REDIS_URL ?? "redis://localhost:6379"`) in the same change, also with nobody to ask, and the summary names each variable
+     that a start outside mise (a deployment, a start by hand) now has to set.
+   - **The port that the app listens on (`PORT ?? 3000`) loses its fallback only when the repo shows every start of the app** (its start commands, Dockerfile, compose file, deploy manifests),
+     and the same change sets the variable in each start that lacks it. Else the fallback stays, and the summary names it as the owner's decision. (why: a deployment that the repo does not
+     show may rely on it, and under mise the daemon always gets `$PORT`.)
 6. **Run the plain server process** with `exec`, and list in `watch` its sources, the env files the app loads, and the lockfile; not a dev server with its own watcher (`node --watch`, nodemon).
    The app must not exit 0 on SIGTERM: pitchfork never retries a clean exit, so the daemon stays down as `stopped`.
    - **A browser dev server with hot reload (Vite, Next.js) is the server:** `exec vite --host 127.0.0.1 --port $PORT --strictPort` (Vite binds `localhost`, which can be `::1` only), with `watch` on
@@ -170,12 +177,12 @@ exported as its `<NAME>_URL`. Name the folder after its branch, never after a se
 
 - [ ] `experimental = true`; `pitchfork` and `jq` pinned; a namespace `<org>-<repo>`
 - [ ] Each HTTP service: `expect` and `bump`, listens on `$PORT`, no `proxy = false`, no `url`
-- [ ] Each service with no HTTP: the port block, `stride = 10` everywhere, named in a comment, `proxy = false` on a custom one
+- [ ] Each service with no HTTP: a port of the block, or its well-known port where another repo calls it; `stride = 10` everywhere, the block named in a comment, `proxy = false` on a custom one
 - [ ] Custom daemons: `exec`, `watch`, `ready_cmd` and `health_cmd` with timeouts (a worker: `ready_output`), `depends`; `retry = 3` on all but oneshots
 - [ ] Setup in tasks under `dev:setup`, safe to repeat; what a daemon cannot run without also on the daemon (rule 9)
 - [ ] `setup` registers the services and runs `setup:proxy`, with no `sudo` and no trust step; the shared tasks are the asset's, unchanged, and `mise.toml` links to their file
 - [ ] `dev` stops on a stale stamp; each must-have of the repo is a `doctor:<name>` task, each slow check a `[doctor.checks]` entry
-- [ ] App code reads connection env: no port and no address in code, none of these keys in a `.env` file
+- [ ] App code reads connection env: no port and no address in code, but a listen-port fallback that rule 5 leaves to the owner; none of these keys in a `.env` file
 - [ ] The checklist of each next level the repo took; README and AGENTS.md cover the stack ([`docs.md`](docs.md))
 - [ ] **Run:** a fresh clone starts with `mise run setup`, then `mise run dev`, with no step by hand, and a second `mise run dev` changes nothing
 - [ ] **Run:** a second worktree runs at the same time, with its own names and data

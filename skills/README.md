@@ -4,7 +4,7 @@ What each skill costs an agent's context window. The [project README](../README.
 
 <p>
   <img src="https://img.shields.io/badge/All%20SKILL.md-45%2C946%20tokens-2f80ed?style=flat-square" alt="All SKILL.md: 45,946 tokens" />
-  <img src="https://img.shields.io/badge/All%20Markdown-149%2C959%20tokens-2ea44f?style=flat-square" alt="All Markdown: 149,959 tokens" />
+  <img src="https://img.shields.io/badge/All%20Markdown-150%2C267%20tokens-2ea44f?style=flat-square" alt="All Markdown: 150,267 tokens" />
 </p>
 
 Token estimates use tiktoken's `o200k_base` encoding. `SKILL.md` is the entry prompt; the total adds every
@@ -22,7 +22,7 @@ than read, so they are left out.
 | [`fast-feedback-mode`](fast-feedback-mode/)                 |    `433` |    `433` |
 | [`git`](git/)                                               |  `2,090` |  `7,127` |
 | [`grill-me`](grill-me/)                                     |    `678` |    `678` |
-| [`mise-fy`](mise-fy/)                                       |  `2,221` | `40,159` |
+| [`mise-fy`](mise-fy/)                                       |  `2,221` | `40,467` |
 | [`no-comments`](no-comments/)                               |    `707` |    `707` |
 | [`no-docs`](no-docs/)                                       |    `992` |    `992` |
 | [`no-tests`](no-tests/)                                     |  `1,312` |  `1,312` |
@@ -77,16 +77,16 @@ than read, so they are left out.
 | `git`                        | [`references/watch.md`](git/references/watch.md)                                                   |   `778` |
 | `grill-me`                   | [`SKILL.md`](grill-me/SKILL.md)                                                                    |   `678` |
 | `mise-fy`                    | [`SKILL.md`](mise-fy/SKILL.md)                                                                     | `2,221` |
-| `mise-fy`                    | [`assets/AGENTS.md`](mise-fy/assets/AGENTS.md)                                                     | `1,400` |
+| `mise-fy`                    | [`assets/AGENTS.md`](mise-fy/assets/AGENTS.md)                                                     | `1,410` |
 | `mise-fy`                    | [`assets/README.md`](mise-fy/assets/README.md)                                                     | `1,621` |
 | `mise-fy`                    | [`references/ci/github.md`](mise-fy/references/ci/github.md)                                       | `1,063` |
 | `mise-fy`                    | [`references/ci.md`](mise-fy/references/ci.md)                                                     | `1,210` |
 | `mise-fy`                    | [`references/dev/compose.md`](mise-fy/references/dev/compose.md)                                   | `1,617` |
 | `mise-fy`                    | [`references/dev/connect-containers.md`](mise-fy/references/dev/connect-containers.md)             | `1,958` |
-| `mise-fy`                    | [`references/dev/connect.md`](mise-fy/references/dev/connect.md)                                   | `2,659` |
+| `mise-fy`                    | [`references/dev/connect.md`](mise-fy/references/dev/connect.md)                                   | `2,677` |
 | `mise-fy`                    | [`references/dev/trouble.md`](mise-fy/references/dev/trouble.md)                                   | `1,330` |
 | `mise-fy`                    | [`references/dev/upstream.md`](mise-fy/references/dev/upstream.md)                                 |   `567` |
-| `mise-fy`                    | [`references/dev.md`](mise-fy/references/dev.md)                                                   | `5,014` |
+| `mise-fy`                    | [`references/dev.md`](mise-fy/references/dev.md)                                                   | `5,294` |
 | `mise-fy`                    | [`references/docs.md`](mise-fy/references/docs.md)                                                 | `1,285` |
 | `mise-fy`                    | [`references/env-and-secrets.md`](mise-fy/references/env-and-secrets.md)                           | `3,911` |
 | `mise-fy`                    | [`references/env.md`](mise-fy/references/env.md)                                                   |   `478` |
