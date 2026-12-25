@@ -39,7 +39,8 @@ The rules below are all you need when writing or changing code.
 - `M7` **Subtract before you add**: the smallest diff that solves it, and remove what the change makes dead, a layer that now only forwards too.
 - `M8` **Do not overfit** a new system to the cases in this chat.
 - `M9` **Speculative edge cases need buy-in** (firm): for an unlikely race, collision or security case, write no code. Tell the user the concrete failure, how likely it is, and what the code costs.
-- `M10` **One home per fact**: a string, a threshold or a list of supported values is written once, and help texts, error messages and other callers derive from it.
+- `M10` **One home per fact**: a string, a threshold or a list of supported values is written once, and help texts, error messages and other callers derive from it. When your change would retype
+  the value in one of them, make it read the home instead, also when it was typed out before your change.
 - `M11` **Separation of concerns**: split where parts change for different reasons.
 - `M12` **Duplication over the wrong abstraction**: one home is for facts, not for code that only looks alike. Two similar blocks may stay two, and a helper that needs a `mode` flag for its callers is
   the wrong one.
@@ -67,7 +68,8 @@ The rules below are all you need when writing or changing code.
   existing tests miss.
 - `T3` **Deterministic** (firm): the test sets every input, the clock too.
 - `T4` **Lowest layer that shows it, few mocks**: mock only what is slow or not yours, shaped like the real thing.
-- `T5` **No change detectors**: no constant asserted to its value, exact copy, source grep, or check that deleted code stays deleted. Exact output is tested when it is the contract.
+- `T5` **No change detectors**: no constant asserted to its value, exact copy, source grep, or check that deleted code stays deleted. When your change would make you update one, delete it instead.
+  Exact output is tested when it is the contract.
 - `T6` **One owner per contract**: add a row to the existing table in place of a near duplicate.
 - `T7` **No test-only seams** in production code.
 
