@@ -157,13 +157,19 @@ run = [
   "python -m unittest discover -s .config/tests",
   # each test runs the script, so the tests run side by side
   '''
-  if [ -n "${usage_pr}" ] && git diff --quiet origin/main...HEAD -- skills/capture mise.toml mise.lock .github/workflows/check.yml; then
+  if [ -n "${usage_pr}" ] && git diff --quiet origin/main...HEAD -- skills/capture mise.toml mise.lock pyproject.toml uv.lock .github/workflows/check.yml; then
     echo "Skipped the capture tests: this branch changed nothing they read."
     exit 0
   fi
+  set -eu
+  uv sync --locked --inexact --only-group capture-tests
+  # the capture script takes the ffmpeg on PATH before it fetches one, which would not be locked
+  bin="$(mktemp -d)"
+  trap 'rm -rf "$bin"' EXIT
+  ln -s "$(.venv/bin/python -c 'import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())')" "$bin/ffmpeg"
   sed -n 's/^    def \(test_[a-z0-9_]*\).*/\1/p' skills/capture/tests/test_capture.py |
     awk -v shard="${usage_shard}" 'BEGIN { split(shard, s, "/") } NR % s[2] == s[1] % s[2]' |
-    xargs -P 5 -I{} uv run --no-project --python '>=3.10' --with 'pillow>=10.1' python -m unittest discover -s skills/capture/tests -k {}
+    PATH="$bin:$PATH" xargs -P 5 -I{} .venv/bin/python -m unittest discover -s skills/capture/tests -k {}
   ''',
 ]
 tools.python = "3.9" # the oldest python the hooks support

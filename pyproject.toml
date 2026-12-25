@@ -4,5 +4,9 @@ version = "0.0.0"
 requires-python = ">=3.13,<3.14"
 dependencies = ["tiktoken==0.14.0"]
 
+[dependency-groups]
+capture-tests = ["imageio-ffmpeg", "pillow>=10.1"]
+
 [tool.uv]
 package = false
+exclude-newer = "7 days" # the cooldown of minimum_release_age in mise.toml

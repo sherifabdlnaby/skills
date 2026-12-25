@@ -156,12 +156,12 @@ jobs:
           key: mise-cas-${{ runner.os }}-${{ hashFiles('mise.lock') }}
           restore-keys: mise-cas-${{ runner.os }}-
 
+      # uv does not re-check a cached package against uv.lock, so take only the cache of this exact lock: no restore-keys.
       - name: Cache uv packages
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/uv
-          key: uv-${{ runner.os }}-${{ hashFiles('uv.lock', 'mise.toml') }}
-          restore-keys: uv-${{ runner.os }}-
+          key: uv-${{ runner.os }}-${{ hashFiles('uv.lock') }}
 
       - name: Setup mise
         uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
