@@ -2,24 +2,33 @@
 
 React when a PR's CI, reviews or comments change. Never a sleep loop.
 
-**Your harness has a PR-watch tool** (e.g. T3 Code's `watch_pull_request`)? Use it in place of the script. It has no modes and no budget: ignore a wake that the command you were to run would not
-report, and unwatch when its `--until` is met.
+A watch has an end, and the end decides what wakes you:
 
-Else run the script as your own background command. It prints only what changed since its last run:
+| until    | wakes you                             | ends when                                                         |
+| -------- | ------------------------------------- | ----------------------------------------------------------------- |
+| `quiet`  | everything below                      | CI is green, no conflict, no review pending, then nothing happens |
+| `green`  | a red check, a merge conflict         | CI is green, no conflict                                          |
+| `closed` | reviews and comments; CI too if asked | the PR is merged or closed                                        |
+
+A merge, a close, or a used-up time budget ends every watch. Comments already on the PR when it starts do not wake you.
+
+**Use what the harness has to watch a PR** (e.g. a PR-watch tool that wakes you on events). What it does not do is yours: ignore a wake that is not in the table, keep the time budget, and stop the
+watch at its end.
+
+**It has nothing?** Run this script as your own background command. It prints only what changed since its last run:
 
 ```
-python3 <git-skill-dir>/scripts/pr-watch.py watch --pr <N> --repo <OWNER/REPO> --watcher <id> [--max-total <s>] --max-wait <s> \
-    --until quiet                               # CI green, no conflict, no review pending, then quiet
-    --until green --on fail,done,state          # CI green, no conflict; reviews do not wake you
-    --until closed --on review,comment,state    # reviews; CI does not wake you
+python3 <git-skill-dir>/scripts/pr-watch.py watch --pr <N> --repo <OWNER/REPO> --watcher <id> [--max-total <budget s>] --max-wait <s> \
+    --until quiet
+    --until green --on fail,done,state
+    --until closed [--on review,comment,state]
 ```
 
-- **`--max-wait`** is one minute under the longest timeout the harness gives a background command. Where a background command cannot wake you when it exits (Cursor), run it in the foreground without
-  `--max-wait`.
+- **`--max-wait`** is one minute under the longest timeout the harness gives a background command. Where a background command cannot wake you when it exits (e.g. in Cursor), run it in the foreground
+  without `--max-wait`.
 - **Never read the script.** Other flags: [`watch-flags.md`](watch-flags.md).
-- **What is on the PR before the first run is not reported**, except red checks and a conflict.
 
-The last line starts with `>>` and says what to do. Do it, then run the same command again, until `>> DONE`:
+Its last line starts with `>>` and says what to do. Do it, then run the same command again, until `>> DONE`:
 
 - `FAIL`: a red check or a merge conflict. Fix it (a conflict: rebase), push. The push resets the budget.
 - `BOTREVIEW`: an automated review. Answer it, unless the user said not to.

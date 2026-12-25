@@ -12,5 +12,5 @@ metadata:
 
 Load the **watch-pr** skill and follow it for CI only:
 
-- Watch with the `--until green` command, with `forever` too.
+- Watch until `green`, with `forever` too.
 - Leave reviews alone: no flick, no review threads, no **review** skill.

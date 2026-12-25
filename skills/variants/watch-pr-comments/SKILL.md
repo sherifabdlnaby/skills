@@ -12,5 +12,5 @@ metadata:
 
 Load the **watch-pr** skill and follow it for reviews only:
 
-- Watch with the `--until closed` command.
+- Watch until `closed`, for reviews and comments.
 - Leave CI alone: do not fix a red check or a merge conflict, and do not stop on green.
