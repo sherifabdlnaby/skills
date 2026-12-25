@@ -23,8 +23,10 @@ env:
 
 jobs:
   publish:
+    # A dispatch runs the workflow file of the ref it points at: only the default branch's may publish.
+    if: github.event_name == 'release' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 60 # the arm64 half builds under emulation
+    timeout-minutes: 60
     # Publish jobs queue, never cancel — a cancelled push leaves a half-published image/tag.
     concurrency:
       group: publish-${{ github.event.release.tag_name || inputs.tag }}

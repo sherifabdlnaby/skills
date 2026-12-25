@@ -90,7 +90,7 @@ References every other doc.
    on top for what lives in a registry. why: consumers can prove where an artifact came from and pin to
    exact versions. ([`publish.md`](references/publish.md))
 4. **Releases are immutable.** Every artifact is uploaded and signed before the release goes public.
-   A pipeline that starts when a human publishes the release cannot hold that: name the trade-off.
+   A pipeline that starts when a human publishes the release cannot hold that: tell the user the trade-off.
    ([`publish.md`: the publish gate](references/publish.md#the-publish-gate))
 5. **Build & publish are runtime-shaped.** Use the runtime's specialized releaser e.g. GoReleaser (Go),
    buildx/build-push (images), the registry's own publish for packages over hand-rolled scripts. The

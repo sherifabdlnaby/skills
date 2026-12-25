@@ -76,8 +76,8 @@ Maximize GitHub-native reporting and aggregation across **all** linters and scan
   (between `name:` and `uses:`, or in the `with:` block); above the step they do nothing.
 - **GHCR image names must be lowercase.** `${{ github.repository }}` breaks the push when the owner or
   repo has capitals; hardcode a lowercase image name instead.
-- **Release builds run with `cache: false`** on tool setup: a one-shot job has no cache to reuse, and a
-  poisoned cache would taint the artifact (zizmor `cache-poisoning`).
+- **Release builds use no cache**: `cache: false` on tool setup, and no `cache-from` / `cache-to` on the
+  image build. A poisoned cache would taint the artifact (`cache-poisoning` in arbitre and zizmor).
 
 ## Check workflows
 

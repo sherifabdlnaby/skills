@@ -11,9 +11,9 @@ on:
 permissions:
   contents: read
 
-# Runs queue, never cancel. The drafter rewrites one shared draft, so an older run must not finish
-# after a newer one. A PR run cancelled mid-job leaves a cancelled check on that commit, which blocks
-# the merge while the check is required (`edited` re-runs on the same commit).
+# The drafter rewrites one shared draft, so an older run must not finish after a newer one. A PR run
+# cancelled mid-job leaves a cancelled check on that commit, which blocks the merge while the check
+# is required (`edited` re-runs on the same commit).
 concurrency:
   group: ${{ github.event_name == 'pull_request' && format('autolabel-{0}', github.event.pull_request.number) || 'draft' }}
   cancel-in-progress: false
