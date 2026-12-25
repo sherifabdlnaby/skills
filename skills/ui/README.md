@@ -15,7 +15,8 @@ Agents over-build UI: a subtitle under every heading, a toast after every click,
 - **Full keyboard support**: tab order, focus that goes to a named place after a close or a delete, Escape, shortcuts, selection.
 - **Accessibility built in**: names, contrast, reduced motion, and target sizes.
 - **Less text and less motion.** Each word, element, and animation must earn its place.
-- **An audit with checklists.** The same pass finishes your own change or audits a whole screen: a code sweep, a checklist per topic, a look at the running UI, then a report by `file:line`.
+- **An audit that skips no rule.** Every rule has a number, and the audit goes through them page by page. The same pass finishes your own change or audits a whole screen: a look at the running UI, a
+  code sweep, the walk through the rules, then a report by `file:line`, worst first.
 
 ## Use it
 
@@ -31,7 +32,7 @@ It loads itself before and after UI work. To run one pass:
 | `/ui copy <target>`     | UI text.                                                                          |
 | `/ui visual <target>`   | Layout, type, color, and responsive design.                                       |
 | `/ui motion <target>`   | Animation, hover, tooltips, and gestures.                                         |
-| `/ui widgets <target>`  | Charts, splitters, editors, canvases, players, and streamed AI output.            |
+| `/ui widgets <target>`  | Charts, splitters, editors, canvases, players, and AI output and agents.          |
 | `/ui a11y <target>`     | Accessibility.                                                                    |
 | `/ui frontend <target>` | URL state, images, performance, and hydration.                                    |
 
@@ -48,7 +49,12 @@ installed.
 
 **Distilled**: our own condensed rules, with ideas from these projects. We copied no text.
 
-- [Impeccable](https://github.com/pbakaus/impeccable) by Paul Bakaus (Apache-2.0): UI text, states, visual design, and the defaults to refuse.
+- [Impeccable](https://github.com/pbakaus/impeccable) by Paul Bakaus (Apache-2.0): UI text, states, visual design, the defaults to refuse, and the audit.
+- [Skills](https://github.com/emilkowalski/skills) by Emil Kowalski (MIT): easing, interruption, and layout shift.
+- [Taste](https://github.com/Leonxlnx/taste-skill) by Leonxlnx (MIT): the text tells, and pages that sell.
+- [Hallmark](https://github.com/Nutlope/hallmark) by Hallmark contributors (MIT): redesigns, focus rings, and sticky headers.
+- [AffectUI](https://github.com/flohoeller/affectui) by Florian Höller (MIT): UI for AI agents.
+- [UI/UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) by Next Level Builder (MIT): forms and charts.
 - [ui-craft](https://github.com/educlopez/ui-craft) by Eduardo Calvo (MIT): accessibility.
 - [Web Interface Guidelines](https://github.com/vercel-labs/web-interface-guidelines) by Vercel (MIT): frontend implementation and forms.
 - [Skills](https://github.com/batuhankarasakal/Skills) by Batuhan Karasakal (MIT): wait timing, data and dates, focus destinations, responsive rules, motion, and specialized widgets.
