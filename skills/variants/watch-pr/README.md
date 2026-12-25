@@ -13,9 +13,11 @@
 
 ## Use it
 
-`/watch-pr [PR] [duration]`, or say "watch pr". For example `/watch-pr 123 1h` or `/watch-pr forever`. With no PR it watches the current branch's; the default time is 30 minutes.
+`/watch-pr [PR] [ci|comments] [duration]`, or say "watch pr" or just "watch". For example `/watch-pr 123 1h` or `/watch-pr forever`. With no PR it watches the current branch's; the default time is 30
+minutes.
 
-Variants: [`watch-pr-ci`](../watch-pr-ci/README.md) watches only CI, [`watch-pr-comments`](../watch-pr-comments/README.md) only reviews.
+- **`/watch-pr ci`** fixes only red checks and merge conflicts, and ends when CI is green.
+- **`/watch-pr comments`** answers only reviews and comments, until the PR is merged or closed or the time is used up.
 
 <details><summary>How a watch moves</summary>
 
@@ -43,12 +45,12 @@ stateDiagram-v2
     Done --> [*]: digest
 ```
 
-| arrow     | watch-pr        | watch-pr-ci | watch-pr-comments       |
-| --------- | --------------- | ----------- | ----------------------- |
-| Flick     | yes             | no          | yes                     |
-| Fixing    | yes             | yes         | no, CI does not wake it |
-| Answering | yes             | no          | yes                     |
-| mode end  | green and quiet | green       | merge, close, or budget |
+| arrow     | `/watch-pr`     | `ci`  | `comments`              |
+| --------- | --------------- | ----- | ----------------------- |
+| Flick     | yes             | no    | yes                     |
+| Fixing    | yes             | yes   | no, CI does not wake it |
+| Answering | yes             | no    | yes                     |
+| mode end  | green and quiet | green | merge, close, or budget |
 
 </details>
 

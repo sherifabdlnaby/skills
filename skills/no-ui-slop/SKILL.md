@@ -1,10 +1,10 @@
 ---
 name: no-ui-slop
-description: Apply the ui skill's rules to the UI in a diff.
+description: What not to do in UI. Load when the user says "no ui slop", or when another skill names it.
 license: MIT
 metadata:
   author: sherifabdlnaby
-  version: "0.1.1"
+  version: "0.1.2"
 ---
 
 # no-ui-slop

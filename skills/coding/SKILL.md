@@ -12,7 +12,7 @@ metadata:
 
 # coding
 
-The rules below are all you need when writing or changing code.
+The rules below hold for all code you write or change.
 
 **UI work also loads the ui skill**, when it is installed, before the first edit to anything a person sees or clicks: a component, a style, a string on screen. This page has no UI rules.
 

@@ -2,7 +2,7 @@
 
 [All skills](../) | [SKILL.md](SKILL.md)
 
-**Use:** `/no-docs` to cut the changed docs and human-facing text in a diff down to what their reader needs.
+**Use:** it loads itself when the agent writes docs or user-facing text. Say "no docs" or `/no-docs` to cut the changed docs and human-facing text in a diff down to what their reader needs.
 
 - It reads each changed line as its reader would, cuts what that reader takes for granted, what belongs elsewhere, and history, and rewrites stale text in place.
 - The rules live in [`coding`](../coding/README.md): no dashes, sentence-case headings, plain words.
