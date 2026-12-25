@@ -20,8 +20,8 @@ _Avoid_: inner loop, workflow
 Comments, docs, tests, and code that break the **coding** skill's rules.
 _Avoid_: AI slop, cruft
 
-**Yolo run**: A run where the **Owner** started the `afk-yolo` skill, or told the agent in this task to decide everything itself. An afk or afk-careful run, a cron run, and a run told only "get it
-done" are not yolo runs. _Avoid_: autonomous run, unattended run (those include runs that are not yolo)
+**Yolo run**: A run where the **Owner** started the `afk` skill in `yolo` mode, or told the agent in this task to decide everything itself. An afk run in another mode, a cron run, and a run told only
+"get it done" are not yolo runs. _Avoid_: autonomous run, unattended run (those include runs that are not yolo)
 
 **Knowledge skill**:
 A skill that says how the **Owner** wants a kind of work done, e.g. `git`, `coding`, `no-comments`. The work or another skill calls for it, so the agent loads it itself. The **Owner** can start

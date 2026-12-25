@@ -13,18 +13,16 @@
 
 ## Use it
 
-`/afk` before you leave. Pick a variant to move the ceiling:
+Say "I'm afk", or type `/afk`, before you leave. Add a mode to change how it works:
 
-| Command                                             | Use it when                                                                 |
-| --------------------------------------------------- | --------------------------------------------------------------------------- |
-| [`/afk-careful`](../variants/afk-careful/README.md) | A wrong call costs more than unfinished work.                               |
-| [`/afk-yolo`](../variants/afk-yolo/README.md)       | You want the most progress: it also answers review comments and watches CI. |
-| [`/afk-soon`](../variants/afk-soon/README.md)       | You leave soon and can answer a few questions first.                        |
+| Command                     | Use it when                                                                                                                           |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `/afk careful`              | A wrong call costs more than unfinished work. It does only the work with one obvious answer, and the rest waits for you.              |
+| `/afk yolo`                 | You want the most progress. It also answers review comments and watches the PR until CI is green.                                     |
+| `/afk soon [max questions]` | You leave soon and can answer a few questions first, up to 5 unless you give a number. Add `careful` or `yolo` for when you are gone. |
 
 ## Install
 
 ```bash
 npx skills add sherifabdlnaby/skills --skill afk
 ```
-
-Add `--skill afk-careful`, `--skill afk-yolo`, or `--skill afk-soon` for a variant.

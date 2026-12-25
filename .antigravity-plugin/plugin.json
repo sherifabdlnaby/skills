@@ -12,5 +12,5 @@
   "license": "MIT",
   "keywords": ["skills", "git", "mise", "hooks"],
   "logo": "assets/logo.svg",
-  "skills": ["./skills/", "./skills/variants", "./skills/vendor"]
+  "skills": ["./skills/", "./skills/vendor"]
 }
