@@ -33,7 +33,7 @@ the names still work: services get the CA file from pitchfork, a task or a test 
 ## Limits
 
 - **One repo per namespace:** the second repo that registers the same one fails ("external configuration conflicts with namespace").
-- **One service per name in the org:** with two, neither address answers, `mise daemons urls` still prints it, and `doctor:repos` says that the service is not set up. `mise x -- pitchfork proxy
+- **One service per name under a label:** with two, neither address answers, `mise daemons urls` still prints it, and `doctor:repos` says that the service is not set up. `mise x -- pitchfork proxy
   status` names both under Conflicts. Fix: rename one after its system ([`dev.md`](../dev.md#rules) rule 2).
 - **A label is one part of a hostname:** lowercase letters, digits and hyphens, no dot (`billing-api.acme`, not `api.billing.acme`).
 - **Services in the app folders of a monorepo** need mise 2026.12.16 and pitchfork 2.41.0. Under the root's namespace each answers at `<service>.<label>.localhost`, with

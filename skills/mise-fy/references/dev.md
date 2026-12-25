@@ -30,7 +30,7 @@ Close an item only with its proof: a command and its result, a file you read, or
 ```toml
 [daemons_settings]
 namespace = "acme-app"             # the repo in a service's ID: <org>-<repo>
-label = "acme"                     # the end of every address: <org>, the same in each of its repos (2026.12.17+, pitchfork 2.41.0+)
+label = "acme"                     # the end of every address: the org or the project, the same in each of its repos (2026.12.17+, pitchfork 2.41.0+)
 
 [daemons]
 redis = "8"                        # shorthand: the preset of that name, at a version
@@ -76,11 +76,12 @@ mise x -- pitchfork list                                  # every repo's service
 1. **Simplest kind first.** An existing compose file stays, as one compose project: one compose daemon, or one per service that needs a name
    ([`dev/compose.md`](dev/compose.md#a-compose-stack)). Else a preset (mise installs it, keeps data, exports
    connection env), else a custom daemon on a mise tool, else a container daemon ([`dev/compose.md`](dev/compose.md#a-container-image)), else a compose daemon.
-2. **Names.** An address holds the service and the org, and never the repo, so a service can move to another repo and keep its address. Only a
+2. **Names.** An address holds the service and its org or project, and never the repo, so a service can move to another repo and keep its address. Only a
    caller that lists its ID in `depends` changes.
-   - **The label is the org** (`acme`), the same line in each of its repos. The namespace is `<org>-<repo>`: it keeps a service's ID, `<namespace>/<service>`, unique on the machine.
-   - **An HTTP service's name is unique in the org**, never a generic word: `<system>-<component>` (`billing-api`, `billing-web`), or the system alone when it has one service (`search`). Two repos of
-     the org with one name: neither answers, and `mise x -- pitchfork proxy status` lists it under Conflicts.
+   - **The label is the org or the project:** the org for a company's repos (`acme`), else the project's own name (`shop`), never a personal account's. It is the same line in each repo of that org or
+     project. The namespace is `<org>-<repo>`: it keeps a service's ID, `<namespace>/<service>`, unique on the machine.
+   - **An HTTP service's name is unique under its label.** Under an org: `<system>-<component>` (`billing-api`, `billing-web`), or the system alone when it has one service (`search`). Under a project:
+     the component (`api`, `web`), since the label names the system. Two repos with one name under one label: neither answers, and `mise x -- pitchfork proxy status` lists it under Conflicts.
    - **A datastore or broker takes its kind** (`postgres`, `kafka`): it has no address.
 3. **An HTTP service of the project: `port = { expect = [<n>], bump = true }`.** It listens on `$PORT` (a flag in `run`, or the app's own variable: `run = 'HTTP_PORT="$PORT" exec node
    src/server.js'`), and its probes read `$PORT`. The proxy serves it at `https://<service>.<label>.localhost:8443`, exported as `<NAME>_URL`; no `<NAME>_PORT` exists for it. Never set `url` on
@@ -168,7 +169,8 @@ opens its address in the browser), `dev:reset <name>` (deletes data, behind `con
 ## Worktrees
 
 A worktree has its own names, ports and data: `mise run setup`, then `mise run dev` in it. Its address holds the folder name, `https://<service>.<worktree folder>.<label>.localhost:8443`, exported as
-its `<NAME>_URL`. Name the folder after its branch, never after a service of the org (it would take that service's name). `mise.local.toml` holds what one worktree changes, and is git-ignored.
+its `<NAME>_URL`. Name the folder after its branch, never after a service with the same label (it would take that service's name). `mise.local.toml` holds what one worktree changes, and is
+git-ignored.
 
 ## On failure
 
@@ -183,7 +185,7 @@ its `<NAME>_URL`. Name the folder after its branch, never after a service of the
 
 ## Checklist
 
-- [ ] `experimental = true`; `pitchfork` and `jq` pinned; a namespace `<org>-<repo>`, a label `<org>`
+- [ ] `experimental = true`; `pitchfork` and `jq` pinned; a namespace `<org>-<repo>`, a label: the org or the project
 - [ ] Each HTTP service: `expect` and `bump`, listens on `$PORT`, no `proxy = false`, no `url`
 - [ ] Each service with no HTTP: a port of the block, or its well-known port where another repo calls it; `stride = 10` everywhere, the block named in a comment, `proxy = false` on a custom one
 - [ ] Custom daemons: `exec`, `watch`, `ready_cmd` and `health_cmd` with timeouts (a worker: `ready_output`), `depends`; `retry = 3` on all but oneshots

@@ -135,7 +135,7 @@ run = "mise daemons status"
 # ready is then retried forever, and `mise run dev` never returns.
 [daemons_settings]
 namespace = "acme-app" # <org>-<repo>: the repo in a service's ID, acme-app/app-api
-label = "acme"         # <org>: every repo of the org has its services at https://<service>.acme.localhost:8443
+label = "acme"         # the company's org, else the project: the end of every address, the same in each of its repos
 
 [daemons.postgres]
 preset = "postgres"
@@ -156,7 +156,7 @@ task = "db:migrate"
 oneshot = true
 depends = ["postgres"]
 
-[daemons.app-api] # <system>-<component>: no other repo of the org has a service of this name
+[daemons.app-api] # unique under the label: <system>-<component>, or `api` when the label is a project
 # the plain process: a watcher (node --watch, nodemon) exits 0 on stop, and a clean exit is never restarted
 run = "exec node src/server.js --port $PORT"
 # run = 'HTTP_PORT="$PORT" exec node src/server.js'  # for an app that reads its port from its own variable

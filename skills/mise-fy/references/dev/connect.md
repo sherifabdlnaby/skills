@@ -8,7 +8,7 @@ another repo.
 ## The address of a service
 
 1. **In the same repo, read the `<NAME>_URL` that mise exports**, with no line in `[env]`.
-2. **In another repo: the service and its org in `[vars]`, its address in `[env]`** as the service's own `<NAME>_URL`. The repo that has the service is not named. (why `[vars]`: a worktree then
+2. **In another repo: the service and its label in `[vars]`, its address in `[env]`** as the service's own `<NAME>_URL`. The repo that has the service is not named. (why `[vars]`: a worktree then
    changes one line; a new `[env]` value in `mise.local.toml` does not change an address that `mise.toml` made from it.)
 
    ```toml
@@ -92,7 +92,7 @@ billing_api = "billing-api.fix-login.acme" # https://billing-api.fix-login.acme.
 
 ## Browser apps
 
-- **The browser treats the org as one site, and each service as its own origin:** a call from a page to another service needs CORS there. It carries its `SameSite`
+- **The browser treats one label as one site, and each service as its own origin:** a call from a page to another service needs CORS there. It carries its `SameSite`
   cookies only with `credentials: "include"` in the call, and `Access-Control-Allow-Credentials: true` with the exact origin (not `*`) in the answer. With no CORS on that service, the frontend
   sends such calls through its own dev server, which passes them on to `BILLING_API_URL` (Vite `server.proxy`, Next.js `rewrites`).
 - **A list of allowed origins in another repo** holds the frontend's main origin with `:8443`. For a worktree of the frontend, the `mise.local.toml` of the service that owns the list holds the
