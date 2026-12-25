@@ -20,13 +20,13 @@ Every run ends with one `>>` line, of four kinds:
   QUIET   ongoing: the episode cap passed; run the same watch again
 
 Stop conditions come from --until:
-  green   all checks passed
+  green   all checks passed, no merge conflict
   quiet   green, no pending review request, no activity for --comment-grace
   closed  only a merge/close ends it
 A time budget (--max-total) ends any of them.
 
-What counts as an event: a check going red or recovering, all checks finishing, a
-review, a comment, a merge/close. A single check passing or a job starting only
+What counts as an event: a check going red or recovering, a merge conflict, all
+checks finishing, a review, a comment, a merge/close. A single check passing or a job starting only
 updates the snapshot; the noisy opening burst stays quiet.
 
 Each watcher keeps its OWN snapshot (via --watcher), so several agents can watch
@@ -56,7 +56,7 @@ import tempfile
 import time
 from pathlib import Path
 
-SCHEMA = 3
+SCHEMA = 4
 
 # Conclusions that mean a check is red. SKIPPED / NEUTRAL / SUCCESS are fine.
 # CANCELLED counts: a cancelled required check blocks the merge until it reruns.
@@ -158,7 +158,7 @@ def rest(repo: str, path: str) -> list[dict]:
     return [c for c in out if isinstance(c, dict)] if isinstance(out, list) else []
 
 
-PR_FIELDS = "number,url,state,mergedAt,isDraft,reviewDecision,statusCheckRollup,title,headRefOid,reviewRequests"
+PR_FIELDS = "number,url,state,mergedAt,isDraft,reviewDecision,statusCheckRollup,title,headRefOid,reviewRequests,mergeable"
 
 
 def fetch_snapshot(pr: int, repo: str, url: str) -> dict:
@@ -237,6 +237,7 @@ def fetch_snapshot(pr: int, repo: str, url: str) -> dict:
         "head_sha": data.get("headRefOid") or "",
         "review_decision": data.get("reviewDecision") or "",
         "review_requests": requests,
+        "mergeable": data.get("mergeable") or "UNKNOWN",
         "checks": checks,
         "reviews": reviews,
         "comments": comments,
@@ -281,8 +282,18 @@ def checks_finished(snap: dict) -> bool:
     )
 
 
-def red_checks(snap: dict) -> list[str]:
-    return [n for n, c in snap["checks"].items() if is_fail(c)]
+def failures(snap: dict) -> list[dict]:
+    """What blocks the PR: every red check, and a merge conflict."""
+    red = [
+        {"name": n, "url": c["url"], "conclusion": c["conclusion"]}
+        for n, c in snap["checks"].items()
+        if is_fail(c)
+    ]
+    if snap["mergeable"] == "CONFLICTING":
+        red.append(
+            {"name": "merge conflict", "url": snap["url"], "conclusion": "CONFLICTING"}
+        )
+    return red
 
 
 def count_checks(snap: dict) -> tuple[int, int, int]:
@@ -329,7 +340,7 @@ def has_botreview(d: dict) -> bool:
 
 def event_next(d: dict) -> str:
     if d["new_fails"]:
-        return "fix the red check(s), push, then run watch again."
+        return "fix each FAIL (merge conflict: rebase per the git skill), push, then run watch again."
     if has_botreview(d):
         return "judge the BOTREVIEW with the review skill, post per references/review-responses.md, then run watch again."
     return "react to the lines above, then run watch again."
@@ -345,15 +356,11 @@ def diff(old: dict | None, new: dict) -> dict:
     pushed = bool(old.get("head_sha")) and new["head_sha"] != old["head_sha"]
     oc = {} if pushed else old.get("checks", {})
     nc = new["checks"]
-    new_fails, recovered = [], []
-    for name, ck in nc.items():
-        was = oc.get(name)
-        if is_fail(ck) and (was is None or not is_fail(was)):
-            new_fails.append(
-                {"name": name, "url": ck["url"], "conclusion": ck["conclusion"]}
-            )
-        if was and is_fail(was) and not is_fail(ck) and is_terminal(ck):
-            recovered.append(name)
+    known = {f["name"] for f in failures(old)} if old and not pushed else set()
+    new_fails = [f for f in failures(new) if f["name"] not in known]
+    recovered = [
+        n for n, ck in nc.items() if n in known and not is_fail(ck) and is_terminal(ck)
+    ]
 
     def added(key):
         o = old.get(key, {})
@@ -395,11 +402,7 @@ def standing(snap: dict) -> dict:
     """Delta for a fresh watcher: what is red right now, nothing else. Reviews and
     comments already on the PR are history, not news."""
     d = empty_delta()
-    d["new_fails"] = [
-        {"name": n, "url": c["url"], "conclusion": c["conclusion"]}
-        for n, c in snap["checks"].items()
-        if is_fail(c)
-    ]
+    d["new_fails"] = failures(snap)
     return d
 
 
@@ -576,18 +579,23 @@ def save_json(p: Path, data: dict) -> None:
 
 
 def settled_kind(snap: dict, last_change: float) -> str | None:
-    """'red', 'green', or None while checks are still running. A PR with no checks at
-    all counts as green once nothing has changed for NO_CHECKS_GRACE."""
+    """'red', 'green', or None while checks run or GitHub still computes mergeability.
+    A PR with no checks at all counts as green once nothing has changed for
+    NO_CHECKS_GRACE."""
+    if snap["checks"] and not checks_finished(snap):
+        return None
+    if failures(snap):
+        return "red"
+    if snap["mergeable"] == "UNKNOWN":
+        return None
     if snap["checks"]:
-        if not checks_finished(snap):
-            return None
-        return "red" if red_checks(snap) else "green"
+        return "green"
     return "green" if time.time() - last_change >= NO_CHECKS_GRACE else None
 
 
 def red_key(snap: dict) -> str:
-    """Identity of a red settle, reported once per head + set of red checks."""
-    return snap["head_sha"] + ":" + ",".join(sorted(red_checks(snap)))
+    """Identity of a red settle, reported once per head + set of failures."""
+    return snap["head_sha"] + ":" + ",".join(sorted(f["name"] for f in failures(snap)))
 
 
 # ------------------------------------------------------------------------ flick
@@ -856,11 +864,11 @@ def cmd_watch(a) -> int:
             return finish("EVENT", False, event_next(filtered(d, on)), d, note)
         if "fail" in on and kind == "red" and red_reported != red_key(snap):
             red_reported = red_key(snap)
-            d["new_fails"] = standing(snap)["new_fails"]
+            d["new_fails"] = failures(snap)
             return finish(
                 "EVENT",
                 False,
-                "checks finished with failures. fix, push, then run watch again.",
+                event_next(d),
                 d,
                 note,
             )
@@ -918,6 +926,8 @@ def cmd_watch(a) -> int:
         time.sleep(max(nap, 0.0))
         polls += 1
         new = fetch_snapshot(pr, repo, url)
+        if new["mergeable"] == "UNKNOWN" and new["head_sha"] == snap["head_sha"]:
+            new["mergeable"] = snap["mergeable"]
         d = diff(snap, new)
         if any_change(d):
             last_change = time.time()
@@ -957,7 +967,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--until",
         choices=["green", "quiet", "closed"],
         default="quiet",
-        help="stop condition: green = all checks passed; quiet = green + no review "
+        help="stop condition: green = all checks passed, no merge conflict; quiet = green + no review "
         "pending + no activity for --comment-grace; closed = only merge/close (default quiet)",
     )
     w.add_argument(

@@ -10,7 +10,7 @@ metadata:
 
 # watch-pr-ci
 
-Load the **watch-pr** skill. Same contract (target PR, time budget, the sub-agent, the
+Load the **watch-pr** skill. Same contract (target PR, time budget, the background run, the
 verdict reactions), narrowed to CI: load the git skill and its watch reference, skip review-responses,
 the flick and the existing-threads pass; reviews do not wake you and are not addressed. `forever`
 here drops the budget and keeps `--until green`.
@@ -19,5 +19,5 @@ here drops the budget and keeps `--until green`.
 python3 <git-skill-dir>/scripts/pr-watch.py watch --pr <N> --repo <OWNER/REPO> --watcher <id> --until green --on fail,done,state --max-total <s>
 ```
 
-On a red check: debug from its link, fix, push, relaunch. On `DONE`: a one-line digest, what went
+On a red check: debug from its link, fix, push, relaunch. On a merge conflict: rebase, push, relaunch. On `DONE`: a one-line digest, what went
 red and what fixed it.

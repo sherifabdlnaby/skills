@@ -9,30 +9,21 @@ Open [`watch-flags.md`](watch-flags.md) only when the three commands below do no
 almost always:
 
 ```
-python3 <git-skill-dir>/scripts/pr-watch.py watch --pr <N> --repo <OWNER/REPO> --watcher <id> [--max-total <s>] \
-    --until green --on fail,done,state          # green CI, nothing else
+python3 <git-skill-dir>/scripts/pr-watch.py watch --pr <N> --repo <OWNER/REPO> --watcher <id> [--max-total <s>] [--max-wait <s>] \
+    --until green --on fail,done,state          # green CI and no conflict, nothing else
     --until quiet                               # green CI, nothing pending, then quiet (default)
     --until closed --on review,comment,state    # reviews, CI is not mine
 ```
 
 1. **Reviews already on the PR do not show up**: read them first when they matter.
-2. **A cheap sub-agent runs the loop** (the cheapest model the harness offers), in the background, so the user can keep talking to you. Where there is none, run `watch` as your own background command.
+2. **Run it yourself as a background command**, with the longest timeout the harness gives one and `--max-wait` one minute under it, so only news wakes you and the user can keep talking to you.
+   Where a background command cannot wake you when it exits (Cursor), run it in the foreground without `--max-wait`: the default fits a 10-minute tool timeout.
 3. Every run ends with one `>>` line that says what to do. Act on it, then run the same command again with the same `--watcher`, until `>> DONE`.
-   - `FAIL`: fix, push, watch again. The push resets the budget.
+   - `FAIL`: a red check or a merge conflict. Fix it (a conflict: rebase per the **git** skill), push, watch again. The push resets the budget.
    - `BOTREVIEW`: an automated review. Answer it by default, unless the user said not to.
+   - `QUIET`: run it again, say nothing.
+   - A greeting, label or coverage chatter, a bare LGTM, a known-flaky check: run it again, say nothing.
    - `STALE`: tell the user in one line and keep watching: `⚠️ PR #42 quiet 22m, 40m of budget left. pending: e2e (queued). My call: keep.` Never block on a question here.
-
-The brief for the sub-agent holds the noise to hold back (known-flaky checks, a reviewer the user handles) and this:
-
-> Run `<the full watch command>`, in the background if your harness keeps that shell alive until it exits (Cursor does not), else in the foreground with the longest tool timeout. The last line starts
-> with `>>`.
->
-> - `>> QUIET`: run it again.
-> - `>> EVENT`: return the lines that need action: a red check, a `BOTREVIEW`, a human who requests changes or asks something, anything you cannot call noise. Hold greetings, label and coverage
->   chatter and a bare LGTM, and run again.
-> - `>> STALE` or `>> DONE`: return the line, with what you surfaced and what you held.
->
-> Do not read the PR or the diff. Terse, exact names and links.
 
 ## Draft PRs
 
