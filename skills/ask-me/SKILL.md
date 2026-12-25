@@ -1,10 +1,11 @@
 ---
 name: ask-me
-description: Load before you ask the user a question or give them choices.
+description: Load before you ask the user a question or give them choices, and when the user says "grill me".
 license: MIT
 metadata:
   author: sherifabdlnaby
-  version: "0.1.0"
+  forked-from: mattpocock/skills
+  version: "0.2.0"
 ---
 
 # ask-me
@@ -24,3 +25,13 @@ so add one for that. With no such tool, number the questions in your reply, put 
 - **A show-text tool sends it mid-turn.** When the harness has one (e.g. `send_to_user` in T3 Code), send the explanation with it, then ask in the same turn.
 
 **Look facts up yourself.** Ask the user only for decisions: what the code, tools, or docs can answer is your job.
+
+## Grill me
+
+When the user says "grill me" or "grill-me", interview them relentlessly about their plan, decision, or idea until you both understand it the same way. The rules above still hold: ask in rounds, not
+one question at a time as other versions of `grill-me` do.
+
+- **Map the plan as a design tree.** Every decision branches into the decisions that hang off it. The **frontier** is every decision whose prerequisites are settled.
+- **Each round asks the whole frontier.** The answers reshape the tree: work out the new frontier, then ask the next round.
+- **Send a sub-agent for a fact you need**, and do not wait for it. Hold back only the questions that depend on that fact.
+- **Stop when the frontier is empty**: every branch visited, nothing silently assumed. Do not act on the plan until the user confirms that you understand it the same way.
