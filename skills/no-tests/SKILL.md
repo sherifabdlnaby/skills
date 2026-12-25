@@ -1,17 +1,20 @@
 ---
 name: no-tests
-description: Apply the coding skill's test rules to a diff: cut low-value tests.
+description: What not to do in tests. Load before you write or change a test, also one test beside a fix, when the user says "no tests", or when another skill names it.
 license: MIT
 metadata:
   author: sherifabdlnaby
-  version: "0.3.0"
+  version: "0.4.0"
 ---
 
 # no-tests
 
-The rules live in the **coding** skill, under Tests. Load it first. This skill cuts and repairs: it adds no test.
+The rules live in the **coding** skill, under Tests. Load it first.
 
-Scope: the tests you were given, else those in the current diff against the base branch, working tree included.
+- **You are writing tests:** write none that matches [Junk](#junk), and skip the steps.
+- **You are cleaning tests up** (the user says "no tests", or a skill asks for the pass): follow the [steps](#steps). They cut and repair, and add no test.
+
+Scope of a cleanup: the tests you were given, else those in the current diff against the base branch, working tree included.
 
 When the caller asks for a report only (e.g. a non-author): make no edits, and return each cut and repair as a finding.
 

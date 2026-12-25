@@ -2,12 +2,14 @@
 
 [All skills](../) | [SKILL.md](SKILL.md)
 
-**Use:** `/no-tests` to cut the tests in a diff down to the ones that catch a real break.
+**Use:** it loads itself when the agent writes tests, so that it does not write the bad ones. Say "no tests" or `/no-tests` to cut the tests in a diff down to the ones that catch a real break.
+
+The cleanup:
 
 - It deletes each test that passes for broken code too, tests the internals, repeats another test, or only fails on a deliberate change (a constant, a source grep, "deleted code stays deleted"), per
   [`coding`](../coding/README.md)'s test rules.
 - It repairs a test that proves less than it claims, keeps the only proof of a contract, and reports a flaky test in place of deleting it.
-- It does not add tests. When the caller asks for a report only, it edits nothing and returns each cut as a finding.
+- It adds no test. When the caller asks for a report only, it edits nothing and returns each cut as a finding.
 
 **Install:** `npx skills add sherifabdlnaby/skills --skill no-tests --skill coding`
 

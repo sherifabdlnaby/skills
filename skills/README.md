@@ -3,8 +3,8 @@
 What each skill costs an agent's context window. The [project README](../README.md) says what each one does.
 
 <p>
-  <img src="https://img.shields.io/badge/All%20SKILL.md-45%2C654%20tokens-2f80ed?style=flat-square" alt="All SKILL.md: 45,654 tokens" />
-  <img src="https://img.shields.io/badge/All%20Markdown-153%2C750%20tokens-2ea44f?style=flat-square" alt="All Markdown: 153,750 tokens" />
+  <img src="https://img.shields.io/badge/All%20SKILL.md-45%2C733%20tokens-2f80ed?style=flat-square" alt="All SKILL.md: 45,733 tokens" />
+  <img src="https://img.shields.io/badge/All%20Markdown-153%2C829%20tokens-2ea44f?style=flat-square" alt="All Markdown: 153,829 tokens" />
 </p>
 
 Token estimates use tiktoken's `o200k_base` encoding. `SKILL.md` is the entry prompt; the total adds every
@@ -24,7 +24,7 @@ than read, so they are left out.
 | [`mise-fy`](mise-fy/)                           |  `2,221` | `40,650` |
 | [`no-comments`](no-comments/)                   |    `707` |    `707` |
 | [`no-docs`](no-docs/)                           |    `992` |    `992` |
-| [`no-tests`](no-tests/)                         |  `1,312` |  `1,312` |
+| [`no-tests`](no-tests/)                         |  `1,391` |  `1,391` |
 | [`no-ui-slop`](no-ui-slop/)                     |    `384` |    `384` |
 | [`recap`](recap/)                               |    `490` |    `490` |
 | [`review`](review/)                             |  `2,567` |  `4,655` |
@@ -96,7 +96,7 @@ than read, so they are left out.
 | `mise-fy`              | [`references/tools.md`](mise-fy/references/tools.md)                                               | `1,949` |
 | `no-comments`          | [`SKILL.md`](no-comments/SKILL.md)                                                                 |   `707` |
 | `no-docs`              | [`SKILL.md`](no-docs/SKILL.md)                                                                     |   `992` |
-| `no-tests`             | [`SKILL.md`](no-tests/SKILL.md)                                                                    | `1,312` |
+| `no-tests`             | [`SKILL.md`](no-tests/SKILL.md)                                                                    | `1,391` |
 | `no-ui-slop`           | [`SKILL.md`](no-ui-slop/SKILL.md)                                                                  |   `384` |
 | `recap`                | [`SKILL.md`](recap/SKILL.md)                                                                       |   `490` |
 | `review`               | [`SKILL.md`](review/SKILL.md)                                                                      | `2,567` |
