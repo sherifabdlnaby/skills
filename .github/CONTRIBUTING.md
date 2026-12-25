@@ -31,7 +31,8 @@ mise run test           # the tests
 mise tasks              # every task
 ```
 
-A commit runs the fast checks on staged files, a push runs the slower ones and the tests, and CI runs them all. A pull request runs the slow capture tests only when it touches what they read.
+A commit runs the fast checks on staged files, a push runs the slower ones and the tests, and CI runs them all. Pushes and pull requests skip the slow capture tests, unless they touch what those tests
+read.
 
 ## Releases
 
