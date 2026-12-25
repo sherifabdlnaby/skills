@@ -1,6 +1,6 @@
 # Applies category labels (config: labeler.yml) from the PR's changed files. These labels group
-# the generated release notes (release.yml) — a separate axis from the release workflow's own
-# version-parity gate, which decides nothing here.
+# the generated release notes (release.yml) — a separate axis from the `release:*` labels, which
+# size a release and are set by hand.
 #
 # pull_request_target (not pull_request): a fork PR carries a read-only token under `pull_request`,
 # so the label API call 403s. This is the documented safe use of pull_request_target for

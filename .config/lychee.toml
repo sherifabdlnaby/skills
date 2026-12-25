@@ -7,7 +7,7 @@
 #
 # NOTE: `exclude_path` entries are regexes matched against the whole path, so e.g.
 # ".config" would also match "/config" and silently drop every file under
-# skills/mise-fy/. The lychee step passes its one exclude, for vendored skills.
+# skills/mise-fy/. The lychee step passes its excludes.
 offline = true
 
 # Also verify `#anchor` fragments resolve to a real heading, not just that the
