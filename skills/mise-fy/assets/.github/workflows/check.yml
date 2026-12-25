@@ -91,7 +91,8 @@ jobs:
             exit 1
           }
 
-  # The project's tests, through the same task as the pre-push hook. Delete this job in a project with no tests.
+  # The project's tests, through the same task as the pre-push hook. Delete this job in a project with no tests
+  # (the `test` task and the hook stay).
   test:
     name: test
     runs-on: ubuntu-latest

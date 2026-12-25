@@ -13,7 +13,8 @@ chosen workflow and replace its mise `version:` with the version current at setu
    `--locked` never re-checks.
 4. **`permissions: {}` at the workflow level**, the minimum per job. The job that runs PR code gets `contents: read` only; `pull-requests: write` goes to a separate job that runs no PR code.
 5. **Tests run in their own job.** `test` runs `mise run test` with the steps of `check` up to "Setup mise", `contents: read` and `MISE_LOCKED`. The `test` task depends on `deps`, so the job installs
-   the project's dependencies. A project with no tests deletes the job.
+   the project's dependencies. A project with no tests deletes the job, and only the job: the `test` task and its push gate stay
+   ([Test, build, dev](../reference-setup-and-patterns.md#test-build-dev)).
 6. **`persist-credentials: false`** on checkout unless a later step pushes with its token. **`timeout-minutes`** on every job.
 7. **`GITHUB_TOKEN`** via env or the `github_token` input; `persist_github_token: true` only when a later `mise run` install hits the rate limit.
 
