@@ -26,8 +26,9 @@ Stop conditions come from --until:
 A time budget (--max-total) ends any of them.
 
 What counts as an event: a check going red or recovering, a merge conflict, all
-checks finishing, a review, a comment, a merge/close. A single check passing or a job starting only
-updates the snapshot; the noisy opening burst stays quiet.
+checks finishing, a review or comment (new or edited), a merge/close. A single
+check passing or a job starting only updates the snapshot; the noisy opening burst
+stays quiet.
 
 Each watcher keeps its OWN snapshot (via --watcher), so several agents can watch
 the same PR without clobbering cursors. The first run on a fresh --watcher reports
@@ -37,8 +38,10 @@ history never surfaces as news.
 A push changes the head SHA. The check baseline, the budget, and the stale clock
 all reset with it, so a fix gets a full window and a re-failing check is reported.
 
-Cadence is self-paced: hot (10-30s gaps) while something changed within the last
-5 minutes, a flat 60s after that, and back to hot on any change.
+Between reads it waits for a GitHub event (`gh event listen`) or SWEEP seconds,
+whichever is first. Events only say "read again": the stream has no edits, single
+check runs or commit statuses, and never replays what it missed. An account
+without event streams, or an older gh, runs on the sweep alone.
 
 Everything is stdlib; `gh` does auth and API. Run with plain `python3`.
 """
@@ -46,6 +49,8 @@ Everything is stdlib; `gh` does auth and API. Run with plain `python3`.
 from __future__ import annotations
 
 import argparse
+import atexit
+import hashlib
 import json
 import math
 import os
@@ -53,6 +58,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 from pathlib import Path
 
@@ -79,7 +85,19 @@ PENDING_STATUS = {
     "EXPECTED",
 }
 
-HOT_WINDOW = 300.0  # seconds since the last change before the cadence cools down
+SWEEP = 60.0  # longest gap between two reads
+BURST = 5.0  # one review sends an event per comment; read once they all landed
+EVENTS = ",".join(
+    f"com.github.pull_request.{e}.v1"
+    for e in (
+        "check_suite.status.changed",
+        "comment.created",
+        "head.changed",
+        "merge_conflict",
+        "review.submitted",
+        "state.changed",
+    )
+)
 NO_CHECKS_GRACE = 120.0  # a PR with no checks at all counts as green after this
 WIP = "[WIP]"
 
@@ -114,6 +132,28 @@ def gh_json(args: list[str], check: bool = True):
         if check:
             die(f"gh returned non-JSON for: gh {' '.join(args)}")
         return None
+
+
+def listen(url: str, timeout: float) -> threading.Event:
+    """An event that is set each time the PR at `url` may have changed: gh prints a line
+    when it attaches, when it reconnects, and per GitHub event. `timeout` ends the
+    listener when this process is killed before its exit handler runs."""
+    wake = threading.Event()
+    proc = subprocess.Popen(
+        ["gh", "event", "listen", "--follow", "--timeout", f"{math.ceil(timeout)}s"]
+        + ["--resource", url, "--event", EVENTS],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        text=True,
+    )
+    atexit.register(proc.terminate)
+
+    def pump() -> None:
+        for _ in proc.stdout:
+            wake.set()
+
+    threading.Thread(target=pump, daemon=True).start()
+    return wake
 
 
 def die(msg: str) -> None:
@@ -202,7 +242,7 @@ def fetch_snapshot(pr: int, repo: str, url: str) -> dict:
             "state": r.get("state") or "",
             "sha": r.get("commit_id") or "",
             "at": r.get("submitted_at") or "",
-            "body": trim_body(r.get("body")),
+            **body_of(r),
             "url": r.get("html_url") or "",
         }
 
@@ -211,7 +251,7 @@ def fetch_snapshot(pr: int, repo: str, url: str) -> dict:
         comments[str(c.get("id"))] = {
             **author(c),
             "at": c.get("created_at") or "",
-            "body": trim_body(c.get("body")),
+            **body_of(c),
             "url": c.get("html_url") or "",
         }
 
@@ -221,7 +261,7 @@ def fetch_snapshot(pr: int, repo: str, url: str) -> dict:
             **author(c),
             "path": c.get("path") or "",
             "at": c.get("created_at") or "",
-            "body": trim_body(c.get("body")),
+            **body_of(c),
             "url": c.get("html_url") or "",
         }
 
@@ -246,11 +286,14 @@ def fetch_snapshot(pr: int, repo: str, url: str) -> dict:
     }
 
 
-def trim_body(body: str | None, n: int = 600) -> str:
-    """Stored body, capped but newline-preserving so `snippet` can show a few lines."""
-    if not body:
-        return ""
-    return body if len(body) <= n else body[: n - 1] + "…"
+def body_of(item: dict, n: int = 600) -> dict:
+    """The body, capped but newline-preserving so `snippet` can show a few lines, and a
+    digest of all of it so an edit past the cap still shows."""
+    body = item.get("body") or ""
+    return {
+        "body": body if len(body) <= n else body[: n - 1] + "…",
+        "digest": hashlib.sha256(body.encode()).hexdigest(),
+    }
 
 
 def snippet(body: str, max_lines: int = 4, width: int = 100) -> list[str]:
@@ -364,7 +407,11 @@ def diff(old: dict | None, new: dict) -> dict:
 
     def added(key):
         o = old.get(key, {})
-        return [{"id": k, **v} for k, v in new[key].items() if k not in o]
+        return [
+            {"id": k, "edited": k in o, **v}
+            for k, v in new[key].items()
+            if k not in o or o[k]["digest"] != v["digest"]
+        ]
 
     was_finished = bool(old) and not pushed and checks_finished(old)
     return {
@@ -452,7 +499,7 @@ def filtered(d: dict, on: set[str]) -> dict:
 
 
 def any_change(d: dict) -> bool:
-    """Anything moved on the PR, signal or not; resets the cadence and the stale clock."""
+    """Anything moved on the PR, signal or not; resets the stale clock."""
     return any(bool(v) for k, v in d.items())
 
 
@@ -472,6 +519,8 @@ def render_item(tag: str, head_extra: str, item: dict) -> list[str]:
     if head_extra:
         head += f" {head_extra}"
     head += f" · #{item['id']}"
+    if item["edited"]:
+        head += " (edited)"
     out = [head]
     if item.get("url"):
         out.append(f"{INDENT}{item['url']}")
@@ -775,17 +824,6 @@ def cmd_flick(a) -> int:
 # ----------------------------------------------------------------------- watch
 
 
-def bounds(a, last_change: float) -> tuple[float, float]:
-    """(min, max) poll gap for the current cadence phase.
-
-    Hot (10-30s) while something changed within the last HOT_WINDOW seconds, cold
-    (flat 60s) after. Explicit --min/--max-interval flags override their side."""
-    hot = (time.time() - last_change) < HOT_WINDOW
-    lo = a.min_interval if a.min_interval is not None else (10.0 if hot else 60.0)
-    hi = a.max_interval if a.max_interval is not None else (30.0 if hot else 60.0)
-    return lo, max(lo, hi)
-
-
 def parse_on(on: str) -> set[str]:
     valid = {"fail", "done", "review", "comment", "state"}
     if on == "all":
@@ -825,7 +863,7 @@ def cmd_watch(a) -> int:
     last_change = (old or {}).get("last_change_ts") or start
     stale_steps = (old or {}).get("stale_steps", 0)
     red_reported = (old or {}).get("red_reported", "")
-    interval, _ = bounds(a, last_change)
+    wake = None
     polls = 0
 
     snap = old or fetch_snapshot(pr, repo, url)
@@ -919,11 +957,13 @@ def cmd_watch(a) -> int:
                 note,
             )
 
-        lo, hi = bounds(a, last_change)
-        nap = min(max(lo, min(interval, hi)), a.max_wait - (time.time() - start) + 0.1)
+        nap = min(SWEEP, a.max_wait - (time.time() - start) + 0.1)
         if deadline is not None:
             nap = min(nap, max(0.0, deadline - time.time()) + 0.1)
-        time.sleep(max(nap, 0.0))
+        wake = wake or listen(snap["url"], a.max_wait + SWEEP)
+        if wake.wait(max(nap, 0.0)):
+            time.sleep(BURST)
+            wake.clear()
         polls += 1
         new = fetch_snapshot(pr, repo, url)
         if new["mergeable"] == "UNKNOWN" and new["head_sha"] == snap["head_sha"]:
@@ -935,9 +975,6 @@ def cmd_watch(a) -> int:
         if d["pushed"] and budget:
             deadline = time.time() + budget
         snap = new
-        # Adaptive backoff within the phase bounds: changes reset to the fast end
-        # (handle the opening burst), quiet stretches slow toward the top.
-        interval = lo if any_change(d) else min(interval * 1.6, hi)
 
 
 # ------------------------------------------------------------------------ main
@@ -1008,18 +1045,6 @@ def build_parser() -> argparse.ArgumentParser:
         type=float,
         default=None,
         help="with --until quiet: seconds of no activity after green before DONE (default 120)",
-    )
-    w.add_argument(
-        "--min-interval",
-        type=float,
-        default=None,
-        help="override the fastest poll gap, seconds (default: 10 while active, 60 when quiet)",
-    )
-    w.add_argument(
-        "--max-interval",
-        type=float,
-        default=None,
-        help="override the slowest poll gap, seconds (default: 30 while active, 60 when quiet)",
     )
     w.set_defaults(func=cmd_watch)
 

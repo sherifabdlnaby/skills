@@ -16,7 +16,8 @@ Complete CLI contract for `scripts/pr-watch.py` (do not read the script source).
 | `--stale-pct` / `--stale`           | `30` / `1800`     | quiet threshold before `STALE` (`%` of budget, or seconds without budget; `0` disables)                                                                                      |
 | `--max-wait`                        | `540`             | per-episode cap in seconds before returning `QUIET` (raise for background shells)                                                                                            |
 | `--comment-grace`                   | `120`             | `--until quiet` silence window after green CI before `DONE`                                                                                                                  |
-| `--min-interval` / `--max-interval` | self-paced        | poll gap overrides (default 10-30s hot, 60s cold)                                                                                                                            |
+
+It reads the PR on each GitHub event and at least every 60 seconds. Without GitHub event streams (a preview per account, `gh` 2.105 or later, github.com only) it reads every 60 seconds.
 
 State lives under `$WATCH_STATE_DIR` (or system temp dir), one file per watcher.
 
