@@ -34,7 +34,7 @@ A skill is a folder with a `SKILL.md` that the `skills` list of a plugin manifes
 - **Pick how hard a skill tries to load**, and write its description for that:
   - **By itself**, for a knowledge skill whose work goes wrong without it (`git`, `coding`): the description names the work, small cases too.
   - **On the user's words**, so that "review this skill" works as well as the slash command: what it does in a few words, plus `Load when the user says "<phrase>"` with the short ways they say it.
-    It does not push to load at other times. This fits most command skills, and a knowledge skill that is only needed on request or when another skill loads it (`no-comments`).
+    It does not push to load at other times. This fits most command skills, and a knowledge skill that is only needed on request or when another skill loads it (`no-ui-slop`).
   - **Typed only** (`disable-model-invocation: true`): one neutral line. Only for a command that no skill loads and that must not start from plain words.
 - **`README.md` beside each `SKILL.md`**, for humans who decide whether and how to use the skill: how to use it (the command, or when it loads itself), what you get, and what it needs, in a
   few lines. Detail stays in `SKILL.md`; no prompt text, no token counts. It links to `SKILL.md` (the canonical agent instructions) and up to the nearest folder above it that holds a `README.md`.

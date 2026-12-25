@@ -1,10 +1,10 @@
 ---
 name: no-comments
-description: Apply the coding skill's comment rules to a diff.
+description: What not to write in code comments. Load before you write or change a comment, also a single line that the user asked for, when the user says "no comments", or when another skill names it.
 license: MIT
 metadata:
   author: sherifabdlnaby
-  version: "0.4.0"
+  version: "0.5.0"
 ---
 
 # no-comments
@@ -14,7 +14,10 @@ metadata:
 The keep list is in the **coding** skill, under Comments. Load it first. This skill enforces it, and also spares a license header, a tool directive, a generated-code marker, and a
 one-line file header when the file name does not say it.
 
-Scope: the files or diff you were given, else the current diff against the base branch, working tree included.
+- **You are writing code:** write no comment that [Judge](#judge) would delete, and skip the steps.
+- **You are cleaning comments up** (the user says "no comments", or a skill asks for the pass): follow the [steps](#steps).
+
+Scope of a cleanup: the files or diff you were given, else the current diff against the base branch, working tree included.
 
 When the caller asks for a report only (e.g. a non-author): make no edits, and return each deletion and reshape as a finding.
 

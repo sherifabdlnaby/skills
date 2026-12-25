@@ -1,18 +1,21 @@
 ---
 name: no-docs
-description: Apply the coding skill's docs rules to changed docs and human-facing text.
+description: What not to write in docs and user-facing text. Load before you write or change them, also one README line beside a code change, when the user says "no docs", or when another skill names it.
 license: MIT
 metadata:
   author: sherifabdlnaby
-  version: "0.4.0"
+  version: "0.5.0"
 ---
 
 # no-docs
 
 The rules live in the **coding** skill, under Text people and agents read. Load it first. This skill enforces them, plus the rules in the steps below.
 
-Scope: the docs and human-facing text you were given, else those in the current diff against the base branch, working tree included. Human-facing text includes strings in code that a user reads: CLI
-help, flag descriptions, and error and warning messages.
+- **You are writing docs or text:** hold your own text to steps 1 to 4, and skip the report.
+- **You are cleaning them up** (the user says "no docs", or a skill asks for the pass): follow all the steps.
+
+Scope of a cleanup: the docs and human-facing text you were given, else those in the current diff against the base branch, working tree included. Human-facing text includes strings in code that a user
+reads: CLI help, flag descriptions, and error and warning messages.
 
 When the caller asks for a report only (e.g. a non-author): make no edits, and return each cut and rewrite as a finding.
 
