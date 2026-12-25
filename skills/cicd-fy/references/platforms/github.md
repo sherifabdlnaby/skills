@@ -30,8 +30,8 @@ in `assets/`; lint the workflows themselves with `arbitre` (covers correctness, 
 
 Maximize GitHub-native reporting and aggregation across **all** linters and scanners:
 
-- **One-shot across all hk linters.** Always run `hk check --github-annotations` in CI so every step
-  with a `diagnostic_format` annotates its exact line in *Files changed*; upload `--sarif hk.sarif`
+- **One-shot across all hk linters.** In GitHub Actions, `hk check` (hk 2.19.0+) annotates every finding
+  of a step with a `diagnostic_format` on its line in *Files changed*, with no flag; upload `--sarif hk.sarif`
   via `github/codeql-action/upload-sarif` (`security-events: write`, skip fork PRs) to aggregate all
   linter findings in the GitHub Security tab. For custom steps, emit SARIF/JSON/GCC output and set
   `diagnostic_format` so they join both surfaces.

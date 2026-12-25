@@ -28,7 +28,7 @@ outside those tiers is invisible to CI.
 6. **Linter configs live in `.config/`** (see below), and every one is proven to be read.
 7. **Maximize GitHub-native reporting (`diagnostic_format`).** Prefer builtins that set `diagnostic_format`; for any custom linter step (or a builtin whose `diagnostic_format` is `null`), emit a
    machine-readable format the tool supports (SARIF, JSON, GCC/unix `file:line:col: msg`) and declare `diagnostic_format` on the step. One declaration unlocks inline PR annotations
-   (`--github-annotations`), Security-tab aggregation (`--sarif`), and findings baselines (`--update-baseline`).
+   (on by default in GitHub Actions), Security-tab aggregation (`--sarif`), and findings baselines (`--update-baseline`).
 
 ## Gotchas
 
@@ -42,7 +42,7 @@ outside those tiers is invisible to CI.
 - **Ignores in one place:** `local commonIgnores = List(...)` and root `exclude = commonIgnores`, for committed paths only (`.gitignore` is honored). A step's `exclude` adds to it, so never repeat
   the common ones.
 - **User config** is `~/.config/hk/config.pkl` (`.hkrc.pkl`, `hk.toml`, `UserConfig.pkl` are gone in hk 2). `hk check --plan --json` prints the plan, e.g. for step completion.
-- **Findings** (`--github-annotations`, `--sarif`, `--format json`) come only from steps with a `diagnostic_format`; others fail without findings. Audit coverage with
+- **Findings** (Actions annotations, `--sarif`, `--format json`) come only from steps with a `diagnostic_format`; others fail without findings. Audit coverage with
   `mise x pkl -- pkl eval --external-module-reader 'hk=hk read' -f json .config/hk.pkl | jq '.hooks.check.steps | map_values(.diagnostic_format)'` (`null` = none). Your own step can set one
   (`"gcc"` for `file:line:col: message`). Use `--no-fail-fast`: a cancelled step reports nothing. For existing debt, `hk check --all --update-baseline` (hk 2.18.0+) records current findings from
   `diagnostic_format` steps in `hk-baseline.json` (put it in `.config/` via root `baseline = ".config/hk-baseline.json"`) so only new findings fail.
@@ -53,7 +53,9 @@ outside those tiers is invisible to CI.
   config or a new linter release keeps an old pass. `cache_inputs` replaces the files' contents in the key, it does not add to it: listing only the config passes a file whose content changed.
   The key also holds the file list, so a pre-push on a growing branch misses it on every push. Turn it on only for a slow step, with `cache_inputs` = the step's own globs, its config files and
   `mise.lock`.
-- **`Builtins.hk_validate`** (hk 2.14.0+) lints `hk.pkl` itself; the asset mounts it. A misspelled property or a glob that never matches otherwise checks nothing, green.
+- **`Builtins.hk_validate`** (hk 2.14.0+) lints `hk.pkl` itself; the asset mounts it. A misspelled property or a glob that never matches otherwise checks nothing, green. hk 2.19.0+ evaluates
+  `hk.pkl` with Pkl's own scoping: call a function value with `.apply(...)` (`lint.apply("eslint")`), pass a method as a lambda (`.map((n) -> ext(n))`), and amend an inherited property without
+  `local`.
 - **`arbitre`** (hk 2.18.0+) covers workflow correctness (with `shellcheck` pinned for `run:` blocks), security audits, and SHA-pinning policy offline (`--online` for GitHub API checks;
   `arbitre update` refreshes pins). Replaces `jactionlint`, `zizmor`, and `pinact`.
 - **Never prefix a string to a builtin command** (`"X=1 " + Builtins.pinact.fix`): `hk validate` hangs.

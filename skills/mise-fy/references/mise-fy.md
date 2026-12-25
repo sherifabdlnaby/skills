@@ -86,7 +86,7 @@ Hooks gate only future commits, so the old tree ambushes the next person to touc
 - [ ] Tasks migrated; lanes respected (only a cached `deps` crosses); watchers replaced
 - [ ] Local services: the checklist of each level the project took, its run boxes included: [`dev.md`](dev.md#checklist), [`dev/compose.md`](dev/compose.md#checklist),
       [`dev/connect.md`](dev/connect.md#checklist), and [`dev/connect-containers.md`](dev/connect-containers.md#checklist) where the user asked for that level
-- [ ] hk with a CI counterpart (`--github-annotations`, plus `--sarif` upload where Code Scanning is used; `diagnostic_format` maximized); `hk.pkl`, linter configs and the setup stamp under `.config/`
+- [ ] hk with a CI counterpart (annotations come by default; `--sarif` upload where Code Scanning is used; `diagnostic_format` maximized); `hk.pkl`, linter configs and the setup stamp under `.config/`
 - [ ] Each commit gate timed on a usual commit, and the slow or low-yield ones moved to `pushGates` ([what a commit runs](hk.md))
 - [ ] Retrospective lint run, baselined (and verified green with `mise run check --all`), or handed over
 - [ ] CI on `jdx/mise-action`, same tasks; auto-fix variant decided ([`ci/github.md`](ci/github.md#optional-auto-fix-prs))
