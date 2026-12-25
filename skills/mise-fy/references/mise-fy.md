@@ -76,7 +76,7 @@ Hooks gate only future commits, so the old tree ambushes the next person to touc
 - [ ] Every runtime in `[tools]`, pinned by policy; old version files gone (once verified; the gradual path keeps them, as an open call); lazy tools placed
 - [ ] `mise.lock` and its sidecars committed, current revision, `lockfile_platforms` set, `mise-lock` gate in hk
 - [ ] Prerequisites and proofs of setup as `[doctor.checks]`, run by setup before the stamp; each must-have of `dev` as a `doctor:<name>` task; no `sudo` in any task
-- [ ] `shared.toml` holds only the tasks this repo uses, and each task in it (and in `connect.toml`, `secrets.toml` where used) equals the asset's
+- [ ] `shared.toml` holds the tasks that the list gives this repo, no more and no fewer, and each task in it (and in `connect.toml`, `secrets.toml` where used) equals the asset's
       ([shared task files](reference-setup-and-patterns.md#shared-task-files)); `mise.toml` links to the folder with `[task_config] includes`, and no repo detail is in a shared file
 - [ ] `[env]` replaces `.envrc` and exports; shell `${VAR:-default}` fallbacks become `{ default = … }`; secrets redacted; `.env` files pass the [env audit](env-and-secrets.md#audit),
       and none sets a key that mise exports ([where a key goes](env-and-secrets.md#where-a-key-goes))

@@ -2,8 +2,8 @@
 name: capture
 description: >
   Load before you show a person how a UI looks, what changed in it, or how to do something in it: for a PR, an issue, a bug report, a README, docs, a chat or an email, also for one quick screenshot, and
-  when nobody says "screenshot". It turns any screenshots or screen recording, that you take or that you got, into marked pictures or a clip in a finished look, with one command. Not for checking your own UI work, a
-  diagram, or a chart.
+  when nobody says "screenshot". It turns any screenshots or screen recording, that you take or that you got, into marked pictures or a clip in a finished look, with one command. Load it before you open those
+  files: it shows them to you for a tenth of the tokens. Not for checking your own UI work, a diagram, or a chart.
 license: MIT
 argument-hint: "[shot|change|film|compare|clip|look|batch]"
 metadata:
@@ -34,7 +34,8 @@ It writes only the files that you name with `-o` and `--look`.
   - `X,Y,W,H` for a shot without names, or for a canvas: pixels of the shot, or of a sheet when you add `--sheet`.
 - **Sheet:** one small picture of many shots or outputs, from `capture look a.png b.png -o sheet.png`, or from `--look sheet.png` on a command. Read it in place of the files, for a fraction of the
   tokens.
-- **Mark:** `REGION:TEXT`, for example `--point "text=Save:Saves at once"`. The text says what is new or what to see, in four words or less, not the name of the control.
+- **Mark:** `REGION:TEXT`, for example `--point "text=Save:Saves at once"`. The text says what is new or what to see, in four words or less, not the name of the control. The script numbers two or
+  more marks itself: write no number in a text.
 - **Style:** the finished look. There is no default: choose it.
 - **Bare:** round corners and a shadow, with no backdrop.
 
@@ -42,10 +43,11 @@ It writes only the files that you name with `-o` and `--look`.
 
 | You have                              | Do                                                                                                                                                       |
 | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Screenshots, and nothing else         | `capture look a.png b.png -o sheet.png`, read the sheet, and take each `X,Y,W,H` from it as you see it. Pass `--sheet sheet.png` to the next command.    |
+| Screenshots, and nothing else         | `capture look a.png b.png -o /tmp/sheet-3f7.png` and read that sheet, in one message. Take each `X,Y,W,H` from it, and pass the sheet as `--sheet`.      |
 | A web page and a browser tool         | Save the page and take the screenshot, as below. Then use names.                                                                                         |
 | A simulator, with a tool on the shell | `agent-device snapshot --json > a.json` and `agent-device screenshot a.png --pixel-density 3`, or `idb ui describe-all --json > a.json`. Then use names. |
 
+- **Never read a shot itself**, one that you took or one that you got: a sheet shows it for a tenth of the tokens. With names, and a request that names the thing, read neither: point at its text.
 - **The script converts the scale of the sheet.** Do no math, and take no position from another picture.
 - **Another tool that knows where things are:** write `a.json` yourself, with only what you point at: `[{"text": "Pay", "x": 20, "y": 200, "width": 100, "height": 40}]`.
 - **Take the box of the whole control**, not a point in it. The arrow stops at its edge.
@@ -79,11 +81,11 @@ Use the browser you have, with its session. Start the app when it does not run. 
 
 ## Pick the command
 
-`a.png` stands for `DIR/a.png`.
+`a.png` stands for `DIR/a.png`. Every command below ends with `--look` and a new path that you write out, with no variable in it, and you read that file in the same message: [Check it](#check-it).
 
 | You want to show                                                       | Run                                                                                                                       |
 | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| One page, and one to three things on it                                | `capture shot a.png -o out.png --style ink --point "text=Save:Saves at once"`                                             |
+| One page, and one to three things on it                                | `capture shot a.png -o out.png --style ink --point "text=Save:Saves at once" --look /tmp/capture-save-3f7.png`            |
 | Four or more things on one page                                        | The same with more `--point`. The texts move below the page.                                                              |
 | A number, an icon or a part too small to read                          | `capture shot a.png -o out.png --style ink --zoom "#p95:Up 61%"`                                                          |
 | A new screen or feature, to announce it                                | `capture shot a.png -o out.png --style frost --title "Undo a deploy" --point "text=Undo:One click"`                       |
@@ -97,10 +99,12 @@ Use the browser you have, with its session. Start the app when it does not run. 
 | Text output, or a change that nobody can see                           | No picture. Paste the text. `change` prints that both sides are identical: quote that line.                               |
 
 - **`change` finds the changes, names them, and picks the layout itself**, also the grid of numbered close-ups for many small changes, and it shows an open dialog whole. When one of its texts is
-  vague, run it once more with a `--point` for each. A `warning` about changes with no mark names what the picture leaves out.
+  vague, run it once more with a `--point` for each. Keep a grid with `--layout grid`: with fewer than four points the script picks another layout. A `warning` about changes with no mark names what
+  the picture leaves out.
+- **A picture shows the first window of the page**, and more when a mark sits lower. A page that must show to its end gets `--full`.
 - **The old side** is the old build on a second port, or a shot from before you changed the code. Take both in the same window.
 - **`film` needs one shot before the first step and one after each step**, all in one window. It draws the pointer, the clicks, the typing and the camera itself. More: [`film.md`](references/film.md).
-- **Every other flag:** `--full` (the whole page), `--redact REGION` (private data, one flag for each), `--brace REGION:TEXT` (a group), `--bracket REGION:TEXT` (an area, such as two bars of a chart),
+- **Every other flag:** `--redact REGION` (private data, one flag for each), `--brace REGION:TEXT` (a group), `--bracket REGION:TEXT` (an area, such as two bars of a chart),
   `--underline REGION:TEXT` (a word), `--subtitle`, `--address`, `--marks S`. For `change`: `--names "Free,Pro"` in place of Before and After.
 - **Real app, fake data.** Never a mock shown as the real page.
 
@@ -138,8 +142,7 @@ The user names a style: use it. **One or two pictures that lead** a PR, a post o
 - **`check: ok`** means that the script measured it: no mark hides text, and no two overlap. Taste is done: do not try other placements, styles or wordings. It can't know that you named the wrong
   element or wrote the wrong text.
 - **Done is the first picture that is right.** Add nothing that nobody asked for, and do not read the output again.
-- **Add `--look` with a new, literal path** (`--look /tmp/capture-save-3f7.png`, no variable) **and read that file in the same message as the command**: it saves a turn. Without the flag there is no
-  check picture.
+- **`--look` writes the check picture**, and without the flag there is none. A read in the same message can't expand `$DIR`, so a path with a variable in it costs one more turn.
 - **Read that sheet once, and never the output as well.** It has the whole picture small and each marked spot sharp. Check that each arrow points at the right thing.
 - **A `warning`** names the text and the fix. The file is written either way.
 

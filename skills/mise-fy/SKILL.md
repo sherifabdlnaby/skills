@@ -42,8 +42,8 @@ a case, decide by them.
 ## Router
 
 - **Install mise on a machine** -> [`install.md`](references/install.md)
-- **Add, pin, update or remove a tool** (pin policy, backends, lockfile, lazy tools, external services) -> [`tools.md`](references/tools.md); Node package managers ->
-  [`runtimes/node.md`](references/runtimes/node.md)
+- **Add, pin, update or remove a tool** (pin policy, backends, lockfile, lazy tools, external services) -> [`tools.md`](references/tools.md); a Node project, plain npm
+  too (`packageManager`, project bins on `PATH`) -> also [`runtimes/node.md`](references/runtimes/node.md)
 - **`[env]` and `[vars]`** -> [`env.md`](references/env.md)
 - **Layer or audit `.env` files, or place a secret** (`.env.local`, modes, fnox) -> [`env-and-secrets.md`](references/env-and-secrets.md)
 - **Tasks** (TOML vs file tasks, caching, args, watch) -> [`tasks.md`](references/tasks.md)

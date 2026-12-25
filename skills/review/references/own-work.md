@@ -11,8 +11,12 @@ The files you were given, else the branch diff from its merge-base, working tree
 
 - **Fix, do not ask.** Fix each breach the [level](../SKILL.md#levels) holds, the needless comments and small nits too. Ask only about a redesign, a skip of a rule, a fix that changes what the
   product does beyond the task, or when you reach a [limit on fixes](../SKILL.md#limits-on-fixes).
+- **A review writes no skip.** A loose rule is skipped by the author, who writes down what the skip costs while writing. A breach without that note gets its fix, also when you can name the cost of
+  keeping it, and the report names what the fix removed.
 - **Redesign first.** When a finding means a different approach, fix no line it would replace, except broken behavior. Present the redesign and wait.
 - **Run the tests again** for what you fixed, and the changed path once more when a fix touched behavior.
+- **Search again for the old facts**, with the search that found them, the words too, and read each hit that is left: one that still states the old fact as current gets its fix. (why: a second
+  search for the digits alone finds nothing, and passes over the old fact in words)
 - **Fixes stay in the working tree.** Commit or push only when the user asked, or when the task you are on opens the PR.
 - **Not the author's agent?** A subagent, or a cron run on someone else's branch, reports only.
 

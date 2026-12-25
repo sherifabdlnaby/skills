@@ -2,9 +2,9 @@
 
 ## Rules
 
-1. **Tasks are the one source of truth** for lint/test/build: local dev, hk and CI call the same names. Every repo exposes `setup`, `check` (alias `lint`), `test`, `build`, `dev`; building one of
-   these, follow [`reference-setup-and-patterns.md`](reference-setup-and-patterns.md#standard-tasks) unless the project has its own pattern. `check` goes through hk when the repo uses it
-   ([`hk.md`](hk.md)); a `dev` that starts services follows [`dev.md`](dev.md).
+1. **Tasks are the one source of truth** for lint/test/build: local dev, hk and CI call the same names. Every repo exposes `setup`, `check` (alias `lint`) and `test`, and `build` and `dev` where
+   they apply; building one of these, follow [`reference-setup-and-patterns.md`](reference-setup-and-patterns.md#standard-tasks) unless the project has its own pattern. `check` goes through hk
+   when the repo uses it ([`hk.md`](hk.md)); a `dev` that starts services follows [`dev.md`](dev.md).
 2. **Namespace with colons** (`test:unit`); the bare group name runs the common, fast case.
 3. **Mind the lane** ([lane map](reference-setup-and-patterns.md#fast-path-vs-slow-path)): a fast-path task never `depends` on the slow path.
 4. **TOML only up to 5 lines of script; longer logic is an executable file task** in `.config/mise/tasks/` (not `.mise/`, to keep the root small), unless the repo already has a scripts dir. The

@@ -14,8 +14,10 @@ in `assets/`; lint the workflows themselves with `arbitre` (covers correctness, 
   token (the release tag, the auto-fix branch) keep them, marked `# zizmor: ignore[artipacked]` with the
   reason, on its own line inside the step, never on the pin line (see Gotchas).
 - **Concurrency**: PR groups keyed `<name>-${{ github.event.pull_request.number || github.ref }}` with
-  `cancel-in-progress: true`; publish groups static with `cancel-in-progress: false`. A workflow mixing
-  both events can key the group by `github.event_name`
+  `cancel-in-progress: true`; publish groups static with `cancel-in-progress: false`. A required check
+  that also runs on `labeled`, `unlabeled` or `edited` keeps its PR group and sets
+  `cancel-in-progress: false` too (why: the cancelled check run under [Gotchas](#gotchas)). A workflow
+  mixing both events can key the group by `github.event_name`
   (see [`release.yml`](../../assets/.github/workflows/release.yml)).
 - **Untrusted input**: pass through `env:` and reference the shell var; never `${{ }}` inside `run:`
   (zizmor `template-injection`; its auto-fix is marked unsafe, apply the indirection by hand). Repo-wide
@@ -56,9 +58,11 @@ Maximize GitHub-native reporting and aggregation across **all** linters and scan
 - **`pull_request` default types miss `edited`**, so title-regex autolabels go stale on retitle. Add
   `types: [opened, reopened, synchronize, edited]` where labels come from titles (plus
   `labeled, unlabeled` where a job reacts to label changes, like the bump gate/preview).
-- **A run cancelled mid-job leaves a cancelled check run**, and a required check fails on it even when a
-  later run of the same check passes. A burst of events (e.g. Dependabot adds labels right after
-  `opened`) cancels one under `cancel-in-progress: true`, so a workflow behind a required check queues.
+- **A run cancelled mid-job leaves a cancelled check run** on its commit, and a required check fails on
+  it even when a later run of the same check on that commit passes. A burst of events on one commit
+  (e.g. Dependabot adds labels right after `opened`) cancels one under `cancel-in-progress: true`, so a
+  workflow behind a required check that runs on label or edit events queues. A new commit moves the
+  required check to the new head, so a run that it supersedes is safe to cancel.
   A run cancelled while still pending leaves no check run. Read state the job depends on (labels)
   live from the API, not from the event payload: a re-run replays the old payload.
 - **One pending run per concurrency group, unless it sets `queue: max`.** By default, on rapid merges a
@@ -72,8 +76,8 @@ Maximize GitHub-native reporting and aggregation across **all** linters and scan
   (between `name:` and `uses:`, or in the `with:` block); above the step they do nothing.
 - **GHCR image names must be lowercase.** `${{ github.repository }}` breaks the push when the owner or
   repo has capitals; hardcode a lowercase image name instead.
-- **Release builds run with `cache: false`** on tool setup: a one-shot job has no cache to reuse, and a
-  poisoned cache would taint the artifact (zizmor `cache-poisoning`).
+- **Release builds use no cache**: `cache: false` on tool setup, and no `cache-from` / `cache-to` on the
+  image build. A poisoned cache would taint the artifact (`cache-poisoning` in arbitre and zizmor).
 
 ## Check workflows
 

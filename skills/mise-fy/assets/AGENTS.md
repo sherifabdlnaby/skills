@@ -37,10 +37,9 @@ Prefer `mise run <task>` over calling the tool directly, so local, hooks, and CI
   service's data with nobody to ask.
 - **Schema changes** are a new migration file. `mise run dev` applies it (through `dev:setup`) before the services start. Start the stack through `mise run dev`, not `mise daemons start`, which
   skips that setup.
-- **Adding a service** is one `[daemons.<name>]` block in `mise.toml`: a preset when mise has one, else the plain process (`exec`, `watch`). An HTTP
-  service listens on `$PORT` with `port = { expect = [<n>], bump = true }`; a service with no HTTP takes the next free port in the project's block with `stride = 10`, and `proxy = false`.
-  A ready and a health check; `retry = 3`; `depends` on what it cannot start without. The `dev:*` tasks and their completion pick it up with no
-  change.
+- **Adding a service** is one `[daemons.<name>]` block in `mise.toml`: a preset when mise has one, else the plain process (`exec`, `watch`). An HTTP service listens on `$PORT` with
+  `port = { expect = [<n>], bump = true }`; a service with no HTTP takes the next free port in the project's block (its well-known port when another repo calls it) with `stride = 10`, and
+  `proxy = false`. A ready and a health check; `retry = 3`; `depends` on what it cannot start without. The `dev:*` tasks and their completion pick it up with no change.
 
 ## Git hooks (hk)
 

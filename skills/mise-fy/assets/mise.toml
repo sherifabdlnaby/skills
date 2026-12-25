@@ -27,7 +27,7 @@ hk = { version = "2", minimum_release_age = "0s" } # hk.pkl imports this hk's ow
 # ── 🌳 environment variables ──────────────────────────────────────────────────────────────────────────────────────────
 [env]
 ENV_VAR_EXAMPLE = "123"
-_.path = ["dist"]
+_.path = ["node_modules/.bin"] # project bins run without npx
 
 # ── 📏 vars ───────────────────────────────────────────────────────────────────────────────────────────────────────────
 [vars]
