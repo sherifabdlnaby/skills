@@ -18,10 +18,6 @@ concurrency:
 permissions:
   contents: read
 
-env:
-  REGISTRY: ghcr.io
-  IMAGE_NAME: ${{ github.repository }}
-
 jobs:
   # Build each arch on its own native runner — faster and truer than QEMU emulation.
   build:

@@ -28,7 +28,8 @@ than deleting it.
 
 Now you have artifacts to build, sign, and attest. Use **GoReleaser** ->
 [`.goreleaser.yml`](../../assets/.goreleaser.yml): it cross-compiles, checksums, generates an SBOM, and
-keyless-signs the checksums with cosign.
+keyless-signs the checksums with cosign. The signature is optional: a Release asset needs only the
+attestation below ([`publish.md`](../publish.md)).
 
 The release workflow follows the shared version contract (labels -> bump -> tag; RCs by hand; see
 [`release.yml`](../../assets/.github/workflows/release.yml)), then swaps the build/attest/publish steps

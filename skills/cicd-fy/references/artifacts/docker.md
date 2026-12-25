@@ -3,7 +3,8 @@
 Deliverable is a multi-arch image in a registry (e.g GHCR), signed and attested. Two workflows:
 [`build-test-scan.yml`](../../assets/.github/workflows/build-test-scan.yml) gates every PR;
 [`publish-sign.yml`](../../assets/.github/workflows/publish-sign.yml) ships on release.
-In `build-test-scan.yml`, set the image target and name, and replace the smoke test with a real health check.
+In `build-test-scan.yml`, set the image target and replace the smoke test with a real health check. In
+`publish-sign.yml`, set `IMAGE_NAME`, hardcoded and lowercase ([why](../platforms/github.md#gotchas)).
 
 ## Multi-arch: native for CI, QEMU for the push
 
@@ -68,8 +69,9 @@ on a known CVE, `security-events: write` on that job only). Two pins for GHSA-69
 
 ## Cache & rollback
 
-- **buildx `type=gha` cache**, scoped per platform so the two arches don't evict each other
-  (`scope=${{ matrix.platform }}`).
+- **buildx `type=gha` cache on the PR build**, scoped per platform so the two arches don't evict each other
+  (`scope=${{ matrix.platform }}`). The release push builds without a cache
+  ([why](../platforms/github.md#gotchas)).
 - **Rollback** is re-pointing, not deleting: push a fixed image and move `latest`/the major alias back to
   a known-good digest. Never move a moving alias onto an `-rc`. The signed digests stay immutable and
   verifiable.

@@ -3,8 +3,8 @@
 What each skill costs an agent's context window. The [project README](../README.md) says what each one does.
 
 <p>
-  <img src="https://img.shields.io/badge/All%20SKILL.md-46%2C124%20tokens-2f80ed?style=flat-square" alt="All SKILL.md: 46,124 tokens" />
-  <img src="https://img.shields.io/badge/All%20Markdown-150%2C569%20tokens-2ea44f?style=flat-square" alt="All Markdown: 150,569 tokens" />
+  <img src="https://img.shields.io/badge/All%20SKILL.md-46%2C175%20tokens-2f80ed?style=flat-square" alt="All SKILL.md: 46,175 tokens" />
+  <img src="https://img.shields.io/badge/All%20Markdown-150%2C823%20tokens-2ea44f?style=flat-square" alt="All Markdown: 150,823 tokens" />
 </p>
 
 Token estimates use tiktoken's `o200k_base` encoding. `SKILL.md` is the entry prompt; the total adds every
@@ -17,7 +17,7 @@ than read, so they are left out.
 | [`ai-disclosure`](ai-disclosure/)                           |  `1,543` |  `1,543` |
 | [`ask-me`](ask-me/)                                         |    `437` |    `437` |
 | [`capture`](capture/)                                       |  `3,427` |  `6,253` |
-| [`cicd-fy`](cicd-fy/)                                       |  `1,824` | `17,113` |
+| [`cicd-fy`](cicd-fy/)                                       |  `1,875` | `17,367` |
 | [`coding`](coding/)                                         |  `2,672` |  `2,672` |
 | [`fast-feedback-mode`](fast-feedback-mode/)                 |    `433` |    `433` |
 | [`git`](git/)                                               |  `2,090` |  `7,127` |
@@ -53,17 +53,17 @@ than read, so they are left out.
 | `capture`                    | [`references/custom.md`](capture/references/custom.md)                                             |   `612` |
 | `capture`                    | [`references/film.md`](capture/references/film.md)                                                 | `1,286` |
 | `capture`                    | [`references/shell.md`](capture/references/shell.md)                                               |   `524` |
-| `cicd-fy`                    | [`SKILL.md`](cicd-fy/SKILL.md)                                                                     | `1,824` |
+| `cicd-fy`                    | [`SKILL.md`](cicd-fy/SKILL.md)                                                                     | `1,875` |
 | `cicd-fy`                    | [`assets/CONTRIBUTING.md`](cicd-fy/assets/CONTRIBUTING.md)                                         |   `393` |
-| `cicd-fy`                    | [`references/artifacts/docker.md`](cicd-fy/references/artifacts/docker.md)                         | `1,142` |
-| `cicd-fy`                    | [`references/artifacts/go.md`](cicd-fy/references/artifacts/go.md)                                 |   `962` |
+| `cicd-fy`                    | [`references/artifacts/docker.md`](cicd-fy/references/artifacts/docker.md)                         | `1,192` |
+| `cicd-fy`                    | [`references/artifacts/go.md`](cicd-fy/references/artifacts/go.md)                                 |   `987` |
 | `cicd-fy`                    | [`references/artifacts/packaged.md`](cicd-fy/references/artifacts/packaged.md)                     |   `619` |
-| `cicd-fy`                    | [`references/checks.md`](cicd-fy/references/checks.md)                                             |   `788` |
-| `cicd-fy`                    | [`references/cicd-fy.md`](cicd-fy/references/cicd-fy.md)                                           | `2,392` |
+| `cicd-fy`                    | [`references/checks.md`](cicd-fy/references/checks.md)                                             |   `794` |
+| `cicd-fy`                    | [`references/cicd-fy.md`](cicd-fy/references/cicd-fy.md)                                           | `2,406` |
 | `cicd-fy`                    | [`references/community.md`](cicd-fy/references/community.md)                                       | `1,077` |
 | `cicd-fy`                    | [`references/docs.md`](cicd-fy/references/docs.md)                                                 |   `828` |
 | `cicd-fy`                    | [`references/hygiene.md`](cicd-fy/references/hygiene.md)                                           | `1,836` |
-| `cicd-fy`                    | [`references/platforms/github.md`](cicd-fy/references/platforms/github.md)                         | `1,909` |
+| `cicd-fy`                    | [`references/platforms/github.md`](cicd-fy/references/platforms/github.md)                         | `2,017` |
 | `cicd-fy`                    | [`references/publish.md`](cicd-fy/references/publish.md)                                           |   `660` |
 | `cicd-fy`                    | [`references/releases.md`](cicd-fy/references/releases.md)                                         | `1,299` |
 | `cicd-fy`                    | [`references/security.md`](cicd-fy/references/security.md)                                         | `1,384` |
