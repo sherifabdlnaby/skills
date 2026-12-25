@@ -153,10 +153,6 @@ def resolve(pr: str | None, repo: str | None) -> tuple[int, str, str]:
     if repo:
         args += ["--repo", repo]
     data = gh_json(args)
-    if not data:
-        die(
-            "could not resolve a PR. Pass --pr <num|url> or run on a branch with an open PR."
-        )
     url = data.get("url", "")
     m = re.search(r"github\.com/([^/]+/[^/]+)/pull/", url)
     base = m.group(1) if m else repo
@@ -879,7 +875,7 @@ def cmd_watch(a) -> int:
             )
         if deadline is not None and time.time() >= deadline:
             return finish("DONE", True, "time budget used up. stop.", d, note)
-        kind = settled_kind(snap, last_change)
+        kind = None if unread else settled_kind(snap, last_change)
         if kind == "green" and a.until == "green":
             ok, _, skipped = count_checks(snap)
             return finish(

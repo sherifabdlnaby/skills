@@ -3,8 +3,8 @@
 What each skill costs an agent's context window. The [project README](../README.md) says what each one does.
 
 <p>
-  <img src="https://img.shields.io/badge/All%20SKILL.md-46%2C348%20tokens-2f80ed?style=flat-square" alt="All SKILL.md: 46,348 tokens" />
-  <img src="https://img.shields.io/badge/All%20Markdown-150%2C996%20tokens-2ea44f?style=flat-square" alt="All Markdown: 150,996 tokens" />
+  <img src="https://img.shields.io/badge/All%20SKILL.md-45%2C862%20tokens-2f80ed?style=flat-square" alt="All SKILL.md: 45,862 tokens" />
+  <img src="https://img.shields.io/badge/All%20Markdown-150%2C485%20tokens-2ea44f?style=flat-square" alt="All Markdown: 150,485 tokens" />
 </p>
 
 Token estimates use tiktoken's `o200k_base` encoding. `SKILL.md` is the entry prompt; the total adds every
@@ -20,7 +20,7 @@ than read, so they are left out.
 | [`cicd-fy`](cicd-fy/)                                       |  `1,875` | `17,367` |
 | [`coding`](coding/)                                         |  `2,672` |  `2,672` |
 | [`fast-feedback-mode`](fast-feedback-mode/)                 |    `433` |    `433` |
-| [`git`](git/)                                               |  `2,090` |  `7,127` |
+| [`git`](git/)                                               |  `2,090` |  `7,102` |
 | [`grill-me`](grill-me/)                                     |    `678` |    `678` |
 | [`mise-fy`](mise-fy/)                                       |  `2,221` | `40,467` |
 | [`no-comments`](no-comments/)                               |    `707` |    `707` |
@@ -35,9 +35,9 @@ than read, so they are left out.
 | [`variants/afk-careful`](variants/afk-careful/)             |     `97` |     `97` |
 | [`variants/afk-soon`](variants/afk-soon/)                   |    `222` |    `222` |
 | [`variants/afk-yolo`](variants/afk-yolo/)                   |    `110` |    `110` |
-| [`variants/watch-pr`](variants/watch-pr/)                   |    `616` |    `616` |
-| [`variants/watch-pr-ci`](variants/watch-pr-ci/)             |    `250` |    `250` |
-| [`variants/watch-pr-comments`](variants/watch-pr-comments/) |    `246` |    `246` |
+| [`variants/watch-pr`](variants/watch-pr/)                   |    `358` |    `358` |
+| [`variants/watch-pr-ci`](variants/watch-pr-ci/)             |    `131` |    `131` |
+| [`variants/watch-pr-comments`](variants/watch-pr-comments/) |    `137` |    `137` |
 | [`wait-what`](wait-what/)                                   |    `186` |    `186` |
 | [`vendor/`](vendor/README.md) (10 skills)                   | `18,197` | `40,289` |
 
@@ -73,8 +73,8 @@ than read, so they are left out.
 | `git`                        | [`references/pr.md`](git/references/pr.md)                                                         | `2,834` |
 | `git`                        | [`references/review-responses.md`](git/references/review-responses.md)                             |   `283` |
 | `git`                        | [`references/stacks.md`](git/references/stacks.md)                                                 |   `566` |
-| `git`                        | [`references/watch-flags.md`](git/references/watch-flags.md)                                       |   `576` |
-| `git`                        | [`references/watch.md`](git/references/watch.md)                                                   |   `778` |
+| `git`                        | [`references/watch-flags.md`](git/references/watch-flags.md)                                       |   `624` |
+| `git`                        | [`references/watch.md`](git/references/watch.md)                                                   |   `705` |
 | `grill-me`                   | [`SKILL.md`](grill-me/SKILL.md)                                                                    |   `678` |
 | `mise-fy`                    | [`SKILL.md`](mise-fy/SKILL.md)                                                                     | `2,221` |
 | `mise-fy`                    | [`assets/AGENTS.md`](mise-fy/assets/AGENTS.md)                                                     | `1,410` |
@@ -127,7 +127,7 @@ than read, so they are left out.
 | `variants/afk-careful`       | [`SKILL.md`](variants/afk-careful/SKILL.md)                                                        |    `97` |
 | `variants/afk-soon`          | [`SKILL.md`](variants/afk-soon/SKILL.md)                                                           |   `222` |
 | `variants/afk-yolo`          | [`SKILL.md`](variants/afk-yolo/SKILL.md)                                                           |   `110` |
-| `variants/watch-pr`          | [`SKILL.md`](variants/watch-pr/SKILL.md)                                                           |   `616` |
-| `variants/watch-pr-ci`       | [`SKILL.md`](variants/watch-pr-ci/SKILL.md)                                                        |   `250` |
-| `variants/watch-pr-comments` | [`SKILL.md`](variants/watch-pr-comments/SKILL.md)                                                  |   `246` |
+| `variants/watch-pr`          | [`SKILL.md`](variants/watch-pr/SKILL.md)                                                           |   `358` |
+| `variants/watch-pr-ci`       | [`SKILL.md`](variants/watch-pr-ci/SKILL.md)                                                        |   `131` |
+| `variants/watch-pr-comments` | [`SKILL.md`](variants/watch-pr-comments/SKILL.md)                                                  |   `137` |
 | `wait-what`                  | [`SKILL.md`](wait-what/SKILL.md)                                                                   |   `186` |
