@@ -1,6 +1,6 @@
 # Minimum `mise` version. If not matched, will guide user to update.
 # -> Remember to update when relying on newly introduced setting.
-min_version = "2026.12.10" # oldest mise that supports everything in this file
+min_version = "2026.12.17" # oldest mise that supports everything in this file
 
 # ── 🛠️ tools ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 [tools]
@@ -77,7 +77,7 @@ run = "node --test {{vars.test_args}}"
 description = "Run integration tests against the local stack (starts it when needed)"
 # not `daemons = [...]`: that starts the daemons before `deps`, so a new worktree fails
 depends = ["dev"]
-# the tests call the api by API_URL, which is HTTPS: Node reads the proxy's CA from here
+# the tests call the api by APP_API_URL, which is HTTPS: Node reads the proxy's CA from here
 env.NODE_EXTRA_CA_CERTS = "{{ env.PITCHFORK_STATE_DIR | default(value=xdg_state_home ~ '/pitchfork') }}/proxy/ca.pem"
 run = "node --test 'test/integration/**/*.test.js'"
 
@@ -129,12 +129,13 @@ description = "Show the state of the local dev environment"
 run = "mise daemons status"
 
 # ── 🧩 daemons (local services) ───────────────────────────────────────────────────────────────────────────────────────
-# The api has a name, https://api.acme-app.localhost:8443 (API_URL), and takes the next free port.
+# The api has a name, https://app-api.acme.localhost:8443 (APP_API_URL), and takes the next free port.
 # Port block for the services with no HTTP: this project owns 14100-14109; each git worktree moves the block up by a multiple of 10.
 # retry = 3 restarts a daemon per `mise run dev`, which resets the count. Not `true`: a daemon that fails before it is
 # ready is then retried forever, and `mise run dev` never returns.
 [daemons_settings]
-namespace = "acme-app" # <org>-<repo>: the repo's name on the machine
+namespace = "acme-app" # <org>-<repo>: the repo in a service's ID, acme-app/app-api
+label = "acme"         # <org>: every repo of the org has its services at https://<service>.acme.localhost:8443
 
 [daemons.postgres]
 preset = "postgres"
@@ -155,7 +156,7 @@ task = "db:migrate"
 oneshot = true
 depends = ["postgres"]
 
-[daemons.api]
+[daemons.app-api] # <system>-<component>: no other repo of the org has a service of this name
 # the plain process: a watcher (node --watch, nodemon) exits 0 on stop, and a clean exit is never restarted
 run = "exec node src/server.js --port $PORT"
 # run = 'HTTP_PORT="$PORT" exec node src/server.js'  # for an app that reads its port from its own variable

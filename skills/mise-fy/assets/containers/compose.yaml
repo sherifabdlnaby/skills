@@ -32,7 +32,7 @@ services:
       - { type: bind, source: "${PITCHFORK_CA_FILE:?run through mise}", target: /pitchfork-ca.pem, read_only: true, bind: { create_host_path: false } }
     environment:
       PORT: 8000
-      API_URL: # no value: compose copies it from mise's env; one line per <NAME>_URL the app reads
+      BILLING_API_URL: # no value: compose copies it from mise's env; one line per <NAME>_URL the app reads
       # One line per CA variable that the app's libraries read: NODE_EXTRA_CA_CERTS (Node, Bun), REQUESTS_CA_BUNDLE
       # (Python requests), GRPC_DEFAULT_SSL_ROOTS_FILE_PATH (grpcio), SSL_CERT_FILE (httpx, Go, rustls), etc.
       SSL_CERT_FILE: /pitchfork-ca.pem

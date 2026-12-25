@@ -1,6 +1,6 @@
 # Services that call each other
 
-A service calls another by its address, `https://<service>.<namespace>.localhost:8443`, read from `<NAME>_URL`: in one repo and across repos, with no path or port of another repo in any config. It
+A service calls another by its address, `https://<service>.<label>.localhost:8443`, read from `<NAME>_URL`: in one repo and across repos, with no path or port of another repo in any config. It
 adds lines to the setup of [`dev.md`](../dev.md) and changes none. What a caller adds is in [`assets/connect/mise.toml`](../../assets/connect/mise.toml). Containers that call these services:
 [`connect-containers.md`](connect-containers.md), on top, only when the user asks for it. A repo that calls no other repo yet takes steps 1 and 3: tell the user that step 2 is all it needs to join
 another repo.
@@ -8,16 +8,15 @@ another repo.
 ## The address of a service
 
 1. **In the same repo, read the `<NAME>_URL` that mise exports**, with no line in `[env]`.
-2. **In another repo: its namespace in `[vars]`, its address in `[env]`.** The variable is `<SERVICE>_URL`, with the owner in front (`ACME_API_URL`) when this repo has a service of that name (an
-   `[env]` line replaces mise's own `<NAME>_URL` with no warning). (why `[vars]`: a worktree then changes one line; a new `[env]` value in `mise.local.toml` does not change an address that
-   `mise.toml` made from it.)
+2. **In another repo: the service and its org in `[vars]`, its address in `[env]`** as the service's own `<NAME>_URL`. The repo that has the service is not named. (why `[vars]`: a worktree then
+   changes one line; a new `[env]` value in `mise.local.toml` does not change an address that `mise.toml` made from it.)
 
    ```toml
    [vars]
-   api = "acme-api" # the namespace of repo acme/api
+   billing_api = "billing-api.acme" # <service>.<label>
 
    [env]
-   API_URL = "https://api.{{ vars.api }}.localhost:8443"
+   BILLING_API_URL = "https://{{ vars.billing_api }}.localhost:8443"
    ```
 
 3. **`depends` lists only what a service cannot start without.** Across repos it holds the ID, `<namespace>/<service>`, of a service that has only a port (another repo's broker or datastore), or
@@ -38,7 +37,7 @@ another repo.
 - **No path to another repo in any committed file.** A git-ignored `.env` can hold one: read it in the [audit](../env-and-secrets.md#audit).
 - **The other repo runs once on the machine before it has a name** (`mise run setup` or `mise run dev` in it). Until then `depends` on its ID fails, its address answers "Unknown project", and
   `doctor:repos` names it, at each `mise run dev`: copy [`connect.toml`](../../assets/connect/.config/mise/tasks/connect.toml) as it is
-  ([shared task files](../reference-setup-and-patterns.md#shared-task-files)). It reads the namespace in front of `.localhost:8443`, so it does not see a service that has only a port.
+  ([shared task files](../reference-setup-and-patterns.md#shared-task-files)). It compares the addresses in the env with the ones the proxy serves, so it does not see a service that has only a port.
 - **A plain TCP or UDP service has a port, not a name** (a datastore, a broker). It belongs to one repo, which gives it the well-known port as its base, not a port of its block
   ([`dev.md`](../dev.md#rules) rule 4), and whose README gives callers the port and the ID. A caller lists the ID in `depends` and writes `127.0.0.1` and the port in `[env]` under the app's own
   variable.
@@ -72,18 +71,18 @@ another repo.
 
 ## Other protocols
 
-- **A gRPC service sets `proxy_protocol = "h2c"`** (else the name answers 502), and then takes no WebSocket. A client calls `<service>.<namespace>.localhost:8443` with TLS and the proxy's CA; one
+- **A gRPC service sets `proxy_protocol = "h2c"`** (else the name answers 502), and then takes no WebSocket. A client calls `<service>.<label>.localhost:8443` with TLS and the proxy's CA; one
   that opens a plaintext channel needs a switch in its code, with the flag in `[env]` next to the address.
-- **WebSocket and SSE pass the proxy:** `wss://<service>.<namespace>.localhost:8443/ws`.
+- **WebSocket and SSE pass the proxy:** `wss://<service>.<label>.localhost:8443/ws`.
 
 ## A branch across repos
 
-A worktree calls the main checkout of the other repos. To call another repo's worktree, the caller's `mise.local.toml` puts that worktree's folder in front of the namespace, then
+A worktree calls the main checkout of the other repos. To call another repo's worktree, the caller's `mise.local.toml` puts that worktree's folder in front of the label, then
 `mise run dev:down <caller>` and `mise run dev <caller>`:
 
 ```toml
 [vars]
-api = "api-fix-login.acme-api" # https://api.api-fix-login.acme-api.localhost:8443
+billing_api = "billing-api.fix-login.acme" # https://billing-api.fix-login.acme.localhost:8443
 ```
 
 - **`mise run dev` in the other worktree gives it that name;** `mise daemons register` alone does not (502).
@@ -93,8 +92,9 @@ api = "api-fix-login.acme-api" # https://api.api-fix-login.acme-api.localhost:84
 
 ## Browser apps
 
-- **The browser treats each repo as its own site:** a call from a page of one repo to a service of another needs CORS, and a `SameSite` cookie does not go with it. A frontend sends such calls
-  through its own dev server, which passes them on to `API_URL` (Vite `server.proxy`, Next.js `rewrites`).
+- **The browser treats the org as one site, and each service as its own origin:** a call from a page to another service needs CORS there. It carries its `SameSite`
+  cookies only with `credentials: "include"` in the call, and `Access-Control-Allow-Credentials: true` with the exact origin (not `*`) in the answer. With no CORS on that service, the frontend
+  sends such calls through its own dev server, which passes them on to `BILLING_API_URL` (Vite `server.proxy`, Next.js `rewrites`).
 - **A list of allowed origins in another repo** holds the frontend's main origin with `:8443`. For a worktree of the frontend, the `mise.local.toml` of the service that owns the list holds the
   whole list plus the new origin.
 
@@ -103,11 +103,11 @@ api = "api-fix-login.acme-api" # https://api.api-fix-login.acme-api.localhost:84
 The repo must run without this skill. Add to the "Local services" part of `AGENTS.md` (and to the README's "Run it locally"), adapted:
 
 ```markdown
-- A service in another repo is reached by name. `[env]` in `mise.toml` holds its address as `<NAME>_URL`, made from that repo's namespace in `[vars]`. `depends` lists its ID,
+- A service in another repo is reached by name. `[env]` in `mise.toml` holds its address as `<NAME>_URL`, made from `<service>.<label>` in `[vars]`. `depends` lists its ID,
   `<namespace>/<service>`, only when the service that calls it cannot start without it. Code reads the variable, never a name, a port, or a path to the other repo.
 - Each repo this one calls is set up once on this machine. `mise run setup` and `mise run dev` name one that is not.
-- A worktree calls the main checkout of other repos. To call another repo's worktree, set that repo's namespace in `[vars]` of this worktree's `mise.local.toml` to
-  `<its worktree folder>.<namespace>`, then `mise run dev:down <service>` and `mise run dev <service>`.
+- A worktree calls the main checkout of other repos. To call another repo's worktree, set that service in `[vars]` of this worktree's `mise.local.toml` to
+  `<service>.<its worktree folder>.<label>`, then `mise run dev:down <service>` and `mise run dev <service>`.
 ```
 
 ## On failure
@@ -120,10 +120,10 @@ The repo must run without this skill. Add to the "Local services" part of `AGENT
 ## Checklist
 
 - [ ] A call inside the repo reads the `<NAME>_URL` that mise exports
-- [ ] A call to another repo: its namespace in `[vars]`, its address in `[env]`, no port or path of that repo in any committed file
+- [ ] A call to another repo: `<service>.<label>` in `[vars]`, its address in `[env]`, no name, port or path of that repo in any committed file
 - [ ] `depends` across repos lists only what a service cannot start without
 - [ ] Each caller has its runtime's CA variable; a test or a task in its own `env`, not in `[env]`
-- [ ] A gRPC service sets `proxy_protocol = "h2c"`; a frontend sends calls to another repo through its own dev server
+- [ ] A gRPC service sets `proxy_protocol = "h2c"`; a frontend's call to another service has CORS there, or goes through its own dev server
 - [ ] `AGENTS.md` and the README hold the lines of [Docs in the repo](#docs-in-the-repo)
 - [ ] **Run:** with a called repo not set up, `mise run dev` names it; after its setup the call answers
 - [ ] **Run:** one `[vars]` line in a worktree's `mise.local.toml` moves every address of that repo

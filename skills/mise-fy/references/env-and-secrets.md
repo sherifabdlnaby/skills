@@ -21,14 +21,14 @@ loader.)
 
 1. **A secret** -> `.env.local`, or the team's store ([Secrets](#secrets)). Its name, with no value, is in `.env`.
 2. **A key that mise exports** (the address or the port of this repo's own service, a preset's `DATABASE_URL`, see [`dev.md`](dev.md)) -> nowhere. No `.env` file sets it.
-3. **The address of a service in another repo** -> `mise.toml`, with the namespace in `[vars]` and the address in `[env]` ([`dev/connect.md`](dev/connect.md#the-address-of-a-service)).
+3. **The address of a service in another repo** -> `mise.toml`, with `<service>.<label>` in `[vars]` and the address in `[env]` ([`dev/connect.md`](dev/connect.md#the-address-of-a-service)).
 4. **A value for one person or one worktree** (a branch across repos, a debugger flag) -> `mise.local.toml`, which git ignores.
 5. **A value for tools, tasks, or the mode** (`PATH`, a build flag, `APP_MODE`) -> `[env]` in `mise.toml`.
 6. **Else it is an app setting** -> `.env` for the default, `.env.<mode>` for what one mode changes.
 
-- **An app key that needs one of mise's values refers to it:** `VITE_API_URL=${API_URL}` in `.env.development`, when the app loads its files with a loader that expands (python-dotenv, dotenv-expand).
-  `node --env-file` keeps the text as it is, and with mise as the loader the reference comes out empty: there, and for an app that loads no file, the key goes in `[env]`, below the address
-  (`VITE_API_URL = "{{ env.API_URL }}"`).
+- **An app key that needs one of mise's values refers to it:** `VITE_API_URL=${APP_API_URL}` in `.env.development`, when the app loads its files with a loader that expands (python-dotenv,
+  dotenv-expand). `node --env-file` keeps the text as it is, and with mise as the loader the reference comes out empty: there, and for an app that loads no file, the key goes in `[env]`, below the
+  address (`VITE_API_URL = "{{ env.APP_API_URL }}"`).
 - **A file line for a key that mise exports gives a stale value.** While the app loads the files it applies only outside mise. With mise as the loader it replaces mise's value, e.g. the address
   of a worktree.
 
@@ -174,4 +174,5 @@ approved: do it, commit and push as asked. Fix small, undoable things (a missing
 each suggestion as an open call. A secret leaves the committed file also when the app's loader must learn to read `.env.local` for it.
 
 - **A mode switch keeps old values:** two loaders (fix: one), or a key missing from `.env` or written `${KEY:-value}` though it differs by mode.
-- **`MISE_ENV` selects `mise.<env>.toml` files**, only mise reads it, and neither a task nor `mise.toml` can set it, so the mode stays `APP_MODE` or the framework's variable.
+- **`MISE_ENV` selects `mise.<env>.toml` files**, and only mise reads it, so the mode stays `APP_MODE` or the framework's variable. A task picks its own with
+  `mise_env = "test"` (2026.12.17+), and its `depends` keep theirs. `MISE_ENV` in a task's `env` or in `mise.toml` loads no file.

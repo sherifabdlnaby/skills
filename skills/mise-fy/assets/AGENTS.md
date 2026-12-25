@@ -31,7 +31,7 @@ Prefer `mise run <task>` over calling the tool directly, so local, hooks, and CI
 - **Connect through env**, never a port or an address in code: `DATABASE_URL`, `PG*`, `REDIS_URL`, and each service's address, `<NAME>_URL`, come from mise (the shell, tasks, `mise x`). No `.env` file
   sets them. In a shell with no mise activation (an agent's shell), run a command as `mise x -- <command>` to give it these variables. Every checkout has its own names, ports and data: read a port
   from env, since a worktree's port is not at a fixed distance from the main checkout's.
-- **Each HTTP service has an address**, `https://<service>.[<worktree>.]<namespace>.localhost:8443`, with the `namespace` of `mise.toml`. `mise daemons urls` prints them, and a request to
+- **Each HTTP service has an address**, `https://<service>.[<worktree>.]<label>.localhost:8443`, with the `label` of `mise.toml`. `mise daemons urls` prints them, and a request to
   a stopped service starts it. `mise x -- pitchfork list` shows the services of every repo on this machine.
 - **The services outlive your shell.** See them with `mise run dev:status`, read `mise run dev:logs <name> -n 50`, and stop them with `mise run dev:down`. `mise run --yes dev:reset <name>` deletes a
   service's data with nobody to ask.

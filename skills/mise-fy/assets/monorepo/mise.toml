@@ -32,7 +32,7 @@ task = "//apps/billing:db:migrate"
 oneshot = true
 depends = ["postgres"]
 
-[daemons.billing] # a name per app: https://billing.acme-app.localhost:8443
+[daemons.billing] # a name per app: https://billing.acme.localhost:8443
 run = "exec node apps/billing/src/server.js --port $PORT"
 watch = ["apps/billing/src/**", "apps/billing/package-lock.json"]
 port = { expect = [3000], bump = true }

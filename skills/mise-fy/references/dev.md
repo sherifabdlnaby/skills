@@ -29,7 +29,8 @@ Close an item only with its proof: a command and its result, a file you read, or
 
 ```toml
 [daemons_settings]
-namespace = "acme-app"             # the repo's name on the machine: <org>-<repo>
+namespace = "acme-app"             # the repo in a service's ID: <org>-<repo>
+label = "acme"                     # the end of every address: <org>, the same in each of its repos (2026.12.17+, pitchfork 2.41.0+)
 
 [daemons]
 redis = "8"                        # shorthand: the preset of that name, at a version
@@ -75,10 +76,14 @@ mise x -- pitchfork list                                  # every repo's service
 1. **Simplest kind first.** An existing compose file stays, as one compose project: one compose daemon, or one per service that needs a name
    ([`dev/compose.md`](dev/compose.md#a-compose-stack)). Else a preset (mise installs it, keeps data, exports
    connection env), else a custom daemon on a mise tool, else a container daemon ([`dev/compose.md`](dev/compose.md#a-container-image)), else a compose daemon.
-2. **Names.** The namespace is `<org>-<repo>`, unique on the machine, never a generic word. A repo with one service names it after the repo (`acme/web`: `[daemons.web]`), a monorepo after each app
-   folder, a datastore or broker after its kind (`postgres`, `kafka`). (why: another repo can write the name before it sees this repo.) A service's ID is `<namespace>/<service>`.
+2. **Names.** An address holds the service and the org, and never the repo, so a service can move to another repo and keep its address. Only a
+   caller that lists its ID in `depends` changes.
+   - **The label is the org** (`acme`), the same line in each of its repos. The namespace is `<org>-<repo>`: it keeps a service's ID, `<namespace>/<service>`, unique on the machine.
+   - **An HTTP service's name is unique in the org**, never a generic word: `<system>-<component>` (`billing-api`, `billing-web`), or the system alone when it has one service (`search`). Two repos of
+     the org with one name: neither answers, and `mise x -- pitchfork proxy status` lists it under Conflicts.
+   - **A datastore or broker takes its kind** (`postgres`, `kafka`): it has no address.
 3. **An HTTP service of the project: `port = { expect = [<n>], bump = true }`.** It listens on `$PORT` (a flag in `run`, or the app's own variable: `run = 'HTTP_PORT="$PORT" exec node
-   src/server.js'`), and its probes read `$PORT`. The proxy serves it at `https://<service>.<namespace>.localhost:8443`, exported as `<NAME>_URL`; no `<NAME>_PORT` exists for it. Never set `url` on
+   src/server.js'`), and its probes read `$PORT`. The proxy serves it at `https://<service>.<label>.localhost:8443`, exported as `<NAME>_URL`; no `<NAME>_PORT` exists for it. Never set `url` on
    it, and never `PORT` in `[env]` (it overrides every daemon's own).
    - **A service with a second port takes the port block on both** (`port` and `ports.<name>`, rule 4), with no `proxy = false`: mise refuses `expect`/`bump` next to `ports.<name>`. `port` gets
      the name, and the probes read `$<NAME>_PORT`.
@@ -98,13 +103,13 @@ mise x -- pitchfork list                                  # every repo's service
    The app must not exit 0 on SIGTERM: pitchfork never retries a clean exit, so the daemon stays down as `stopped`.
    - **A browser dev server with hot reload (Vite, Next.js) is the server:** `exec vite --host 127.0.0.1 --port $PORT --strictPort` (Vite binds `localhost`, which can be `::1` only), with `watch` on
      the manifest and lockfile only. Hot reload passes the proxy. A dev server that checks the request's host allows the names, worktrees too (Next.js
-     `allowedDevOrigins: ["*.<namespace>.localhost", "*.*.<namespace>.localhost"]`).
+     `allowedDevOrigins: ["*.<label>.localhost", "*.*.<label>.localhost"]`).
    - **A compiled service builds, then `exec`s the binary** (`run = "go build -o api . && exec ./api"`), with `ready_cmd = { run = "<probe>", timeout = "2m" }` for the first build.
 7. **Ready, health and a bounded retry on every custom daemon:** `ready_cmd` and `health_cmd` with a timeout in the probe (`curl -sf -m 2 http://127.0.0.1:$PORT/health`), and `retry = 3`, on presets
    too. A worker with no port takes `ready_output` and no health check; a compose daemon takes no health check.
 8. **Never `retry = true`:** a daemon that fails before ready is retried forever, `mise run dev` spins, and Ctrl+C leaves the supervisor retrying until `mise daemons stop`.
 9. **Tasks do the work; daemons run processes.** Migrations, queue declares and seeds are tasks that one `dev:setup` lists; `dev` runs `dev:setup`, then `mise daemons start`. A bare
-   `mise daemons start api` skips the setup.
+   `mise daemons start app-api` skips the setup.
    - **Each step skips work already done:** by itself, or behind a `skip_if` probe (a seed: a count query that finds its rows). Cache on `sources` only when the result lives in the checkout (a
      database lives in a data dir that `dev:reset` empties).
    - **Setup that a daemon cannot run without is also on the daemon**, since more than `dev` starts it (a request to its name, a `depends` in another repo, a start at boot). A oneshot daemon runs
@@ -137,8 +142,8 @@ Names need pitchfork's proxy on the machine and each repo registered once. Both 
 
 - **Fast checks are `doctor:<name>` tasks.** `doctor` runs them all in parallel, and `dev` depends on it. A check that exits 1 is a must-have and stops `dev`; a warning prints one `⚠️` line to stderr
   and exits 0. Keep each one offline and in milliseconds. The shared ones: `doctor:setup` (the [stamp](reference-setup-and-patterns.md#setup-stamp) is stale), and for a repo that calls another repo
-  `doctor:repos` (that repo is not on this machine, a warning, see [`dev/connect.md`](dev/connect.md)). A repo adds its own as a task in `mise.toml`, e.g. a compose daemon: `[tasks."doctor:docker"]`
-  with `run = "docker info >/dev/null 2>&1 || { echo '❌ Docker is not running. Start it, then run again.' >&2; exit 1; }"` and `quiet = true`.
+  `doctor:repos` (a service it calls is not set up on this machine, a warning, see [`dev/connect.md`](dev/connect.md)). A repo adds its own as a task in `mise.toml`, e.g. a compose daemon:
+  `[tasks."doctor:docker"]` with `run = "docker info >/dev/null 2>&1 || { echo '❌ Docker is not running. Start it, then run again.' >&2; exit 1; }"` and `quiet = true`.
 - **Slow checks are `[doctor.checks]`** ([prerequisite checks](reference-setup-and-patterns.md#prerequisite-checks)): what needs the network or seconds, and what proves the setup (the proxy
   answers; Docker and the Compose plugin; the secret providers). `setup` runs `mise doctor project` after its steps and before the stamp, so a failed one leaves `dev` stopped.
 
@@ -162,8 +167,8 @@ opens its address in the browser), `dev:reset <name>` (deletes data, behind `con
 
 ## Worktrees
 
-A worktree has its own names, ports and data: `mise run setup`, then `mise run dev` in it. Its address holds the folder name, `https://<service>.<worktree folder>.<namespace>.localhost:8443`,
-exported as its `<NAME>_URL`. Name the folder after its branch, never after a service (it would take that service's name). `mise.local.toml` holds what one worktree changes, and is git-ignored.
+A worktree has its own names, ports and data: `mise run setup`, then `mise run dev` in it. Its address holds the folder name, `https://<service>.<worktree folder>.<label>.localhost:8443`, exported as
+its `<NAME>_URL`. Name the folder after its branch, never after a service of the org (it would take that service's name). `mise.local.toml` holds what one worktree changes, and is git-ignored.
 
 ## On failure
 
@@ -178,7 +183,7 @@ exported as its `<NAME>_URL`. Name the folder after its branch, never after a se
 
 ## Checklist
 
-- [ ] `experimental = true`; `pitchfork` and `jq` pinned; a namespace `<org>-<repo>`
+- [ ] `experimental = true`; `pitchfork` and `jq` pinned; a namespace `<org>-<repo>`, a label `<org>`
 - [ ] Each HTTP service: `expect` and `bump`, listens on `$PORT`, no `proxy = false`, no `url`
 - [ ] Each service with no HTTP: a port of the block, or its well-known port where another repo calls it; `stride = 10` everywhere, the block named in a comment, `proxy = false` on a custom one
 - [ ] Custom daemons: `exec`, `watch`, `ready_cmd` and `health_cmd` with timeouts (a worker: `ready_output`), `depends`; `retry = 3` on all but oneshots

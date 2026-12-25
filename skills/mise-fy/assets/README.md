@@ -74,7 +74,7 @@ That's everything. You're ready to work.
 mise run dev    # alias: mise run dev:up
 ```
 
-This starts the local services (Postgres, Redis, and the API) in the background, then prints their status. The API answers at `https://api.acme-app.localhost:8443`, and a request to that address
+This starts the local services (Postgres, Redis, and the API) in the background, then prints their status. The API answers at `https://app-api.acme.localhost:8443`, and a request to that address
 starts the stack when it is down. No Docker is needed: mise downloads the services like any other project tool. `mise run dev` is safe to run again: it starts what is down and leaves the rest alone,
 so it is also the repair command. The services keep running after you close the terminal.
 
@@ -88,8 +88,8 @@ so it is also the repair command. The services keep running after you close the 
 | `mise run dev:reset <name>` | Delete a service's data, e.g. a broken local database (asks first)  |
 | `mise run doctor`           | Run the checks that `mise run dev` runs first                       |
 
-Connection settings come from mise, not from a `.env` file: `DATABASE_URL`, `PGHOST`/`PGPORT`/…, `REDIS_URL`, and `API_URL`, the API's address. `mise daemons urls` prints the addresses. In your shell
-(with mise activated), `psql` connects with no flags and `redis-cli -u $REDIS_URL` reaches Redis.
+Connection settings come from mise, not from a `.env` file: `DATABASE_URL`, `PGHOST`/`PGPORT`/…, `REDIS_URL`, and `APP_API_URL`, the API's address. `mise daemons urls` prints the addresses. In your
+shell (with mise activated), `psql` connects with no flags and `redis-cli -u $REDIS_URL` reaches Redis.
 
 The API restarts when you save a file under `src/` or install a dependency. Each `mise run dev` applies new migrations first, and the API waits for them. If it crashes or stops answering its health
 check, it restarts a few times on its own; after that it shows as `errored` (`mise run dev:status`) until `mise run dev`, or a request to its address. After a pull or an edit that changes `mise.toml`,
@@ -97,7 +97,7 @@ run `mise run dev:down`, then `mise run dev`: `mise run dev` alone leaves a runn
 
 ### Many checkouts at once
 
-Each git worktree runs its own stack, with its own data, ports and names: the API of a worktree in the folder `fix-login` answers at `https://api.fix-login.acme-app.localhost:8443`. In a new worktree:
+Each git worktree runs its own stack, with its own data, ports and names: the API of a worktree in the folder `fix-login` answers at `https://app-api.fix-login.acme.localhost:8443`. In a new worktree:
 
 ```sh
 mise run setup
@@ -120,8 +120,8 @@ NODE_OPTIONS = "--inspect=127.0.0.1:9229"
 ```
 
 ```sh
-mise run dev:down api
-mise run dev api
+mise run dev:down app-api
+mise run dev app-api
 ```
 
 The flag reaches every process that mise starts in this checkout, tasks and tests too: take the line out when you are done.

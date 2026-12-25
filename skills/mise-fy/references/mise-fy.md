@@ -52,8 +52,8 @@ activated": that one is about the shell); `mise config explain` shows no unknown
 - **A machine whose global mise config has tools fails the locked install** ("`<tool>` is not in the lockfile"). Run the test with
   `MISE_IGNORED_CONFIG_PATHS="$HOME/.config/mise/config.toml"`: a variable for this run, not a change to the user's config.
 - **With services, the clone is a second clone, not a worktree.** Run the three commands one by one: after the locked install and before `mise run setup`, its `mise.local.toml` gives it its own
-  `namespace` ([`dev/trouble.md`](dev/trouble.md#limits)), and nothing else. Its port-block daemons ask for the ports of the main checkout: stop the main checkout's stack for the test. (why: a daemon
-  block in `mise.local.toml` replaces the whole declaration and moves its tool to a `mise.local.lock`, so the locked install fails and the tree is not clean.)
+  `namespace` and `label` ([`dev/trouble.md`](dev/trouble.md#limits)), and nothing else. Its port-block daemons ask for the ports of the main checkout: stop the main checkout's stack for the test.
+  (why: a daemon block in `mise.local.toml` replaces the whole declaration and moves its tool to a `mise.local.lock`, so the locked install fails and the tree is not clean.)
 
 Trust: the first `mise run`/`install`/`exec` trusts a fresh clone, and linked worktrees share it. A bare repo has no main checkout: `mise trust --worktrees` (2026.11.15+) covers every worktree.
 
