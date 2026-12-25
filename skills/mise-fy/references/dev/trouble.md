@@ -44,6 +44,6 @@ the names still work: services get the CA file from pitchfork, a task or a test 
 - **One clone of a repo per machine.** A second clone gets its own `namespace` and `label` in its `mise.local.toml` before its first `mise run setup`, and its port-block services ask for the first
   clone's ports: run one of the two at a time. Worktrees need neither. The fresh-clone smoke test is a second clone ([`mise-fy.md`](../mise-fy.md#4-verify)): `mise run dev:down` in it, then delete it.
 - **A worktree folder named like a service takes that service's name** from the main checkout, for every caller, with no conflict shown.
-- **Worktrees whose folders share a name get no name** (an `<id>/<repo>` layout): commit a `pitchfork.toml` with `worktree_label = "{{ worktree.parent }}"`, and write such a worktree's own
-  `<NAME>_URL`s in its `mise.local.toml` (mise 2026.12.6 does not render that rule).
+- **Worktrees whose folders share a name get no name** (an `<id>/<repo>` layout), and mise warns: commit a `pitchfork.toml` with
+  `worktree_label = "{{ worktree.parent }}"` (mise 2026.12.17+).
 - **The Redis preset has no Windows build.**
