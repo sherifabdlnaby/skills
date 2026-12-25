@@ -3,8 +3,7 @@
 amends "hk:/Config.pkl"
 import "hk:/Builtins.pkl"
 
-// Anchor for branch-scoped checks (--pr and the pushGates' base). Keep in sync with
-// the base default in .config/mise/tasks/version/check.
+// Anchor for branch-scoped checks (--pr).
 default_branch = "origin/main"
 
 // Repo-wide ignores — committed paths only (.gitignore is already honored). Per-step `exclude` stacks on top.
@@ -87,37 +86,20 @@ local commitGates: Mapping<String, Step> = new Mapping<String, Step> {
     stage = List("skills/vendor/**")
   }
 
-  // Generated reports read the final output of every formatter above.
-  ["token-estimates"] {
-    exclusive = true
-    check = "mise run tokens"
-    fix = "mise run tokens --fix"
-    stage = List("skills/README.md", "skills/vendor/README.md")
-  }
-
   // dead links: offline (local/relative links only); see .config/lychee.toml (no env var either).
   // Unglobbed, on the whole tree (`.` skips dot folders): a renamed heading or a deleted page breaks
   // links in files the change never touched.
-  // Below token-estimates (exclusive), which rewrites the links of the generated READMEs first.
+  // The token tables list each page as of the last release, so a PR that deletes a page breaks a link there.
   ["lychee"] {
     check =
-      "lychee --config=.config/lychee.toml --no-progress --exclude-path '(^|/)vendor/' . .github"
+      "lychee --config=.config/lychee.toml --no-progress --exclude-path '(^|/)vendor/' --exclude-path '(^|/)skills/README\\.md$' . .github"
   }
 }
 
 // Push gates: slower or branch-scoped checks that would drag the commit loop. They run in `check`, so the
 // pre-push hook and CI run them on the whole branch.
 // Logic lives in mise tasks (runnable standalone, identical in CI); steps here only route to them.
-local pushGates: Mapping<String, Step> = new Mapping<String, Step> {
-  // Stale-marketplace guard: shipped plugin content must ride a manifest version bump.
-  // Deliberately unglobbed: commonIgnores would subtract skills/vendor from any file list, and
-  // vendored skills ship like the rest. The task diffs vs default_branch and exits early anyway.
-  // No `fix` on purpose: CI's auto-fix job runs `check --fix`, and a version bump decides a release.
-  // The check's failure message names the command that writes the bump.
-  ["version-bump"] {
-    check = "mise run version:check"
-  }
-}
+local pushGates: Mapping<String, Step> = new Mapping<String, Step> {}
 
 exclude = commonIgnores
 

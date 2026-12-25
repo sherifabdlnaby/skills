@@ -8,15 +8,15 @@ The terms the skills share (e.g. human-review-ready, slop) are in [`GLOSSARY.md`
 
 - **Set up** once, and again in each new worktree: `mise run setup`. `mise run dev` and the shell hook say when the setup is out of date.
 - **Work through mise.** `mise tasks` lists every task, `mise run <task> --help` its flags. A missing tool or script becomes a mise tool or task, so local runs, hooks, and CI stay in sync.
-- **Finish** with `mise run check --fix`, `mise run version:check --fix`, then `mise run check`. The first formats and regenerates the token tables, the second raises the plugins'
-  version when the change needs it. A failure names its fix. `mise run test` runs the tests.
+- **Finish** with `mise run check --fix`, then `mise run check`. A failure names its fix. `mise run test` runs the tests.
+- **Leave the versions and the token tables out of your change.** The release workflow writes both on `main` ([Plugins and releases](#plugins-and-releases)).
 - **Hooks** ([hk](https://hk.jdx.dev)): a commit runs the commit gates on staged files, a push runs every gate on the whole branch (`mise run check --pr`, as CI does) and the tests. Fix a failing
   step; `git commit --no-verify` is for a WIP commit the user asked for. The hooks live in git config (`hook.<name>.command`), so an empty `.git/hooks/` is normal.
 - **Machine-owned files** change through their command, also when they conflict in a rebase:
 
   | Files                                                                             | Command                                                       |
   | --------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-  | `skills/README.md`, `skills/vendor/README.md` (the only homes of token estimates) | `mise run tokens --fix`                                       |
+  | `skills/README.md`, `skills/vendor/README.md` (the only homes of token estimates) | the release workflow; `mise run skills:sync` also writes them |
   | `skills/vendor/`, `skills-lock.json`                                              | the `skills:*` tasks, see [Vendored skills](#vendored-skills) |
   | `mise.lock`                                                                       | `mise lock`, after any `[tools]` change                       |
 
@@ -85,9 +85,12 @@ A skill is a folder with a `SKILL.md` that the `skills` list of a plugin manifes
 | `sheriff`       | `./`      | every skill, vendored included, and `hooks/` | `.claude-plugin/plugin.json`, `.cursor-plugin/plugin.json`, `.antigravity-plugin/plugin.json`                      |
 | `ai-disclosure` | `skills/` | `skills/ai-disclosure/` only                 | `skills/.claude-plugin/plugin.json`, `skills/.cursor-plugin/plugin.json`, `skills/.antigravity-plugin/plugin.json` |
 
-- **Every plugin has the same version**, in each of its manifests. A change to anything that a plugin ships raises it for all of them. `mise run version:check --fix` writes it (`--bump minor` or
-  `major` for more than a patch); run it again after a rebase onto a `main` that took the same number. Do not edit a `version` by hand.
-- **A release cuts itself.** Merging a version bump to `main` tags `v<version>` and publishes one release for every plugin; there is no release step to run.
+- **Every plugin has the same version**, in each of its manifests. Harnesses install from `main` and refresh an installed plugin when that string changes. Do not edit a `version` by hand:
+  the next release overwrites it.
+- **A release cuts itself.** A merge to `main` that changes anything a plugin ships makes the release workflow commit the next version and the token tables to `main`, tag the commit, and
+  publish one release for every plugin. The PR's label picks the size: none is a patch, `release:minor` or `release:major` raises it, `release:skip` holds the change back for the next release. The
+  header of `.github/workflows/release.yml` is the contract.
+- **The release workflow holds a key that can push to `main`.** Its job `release` installs nothing and runs no third-party tool. Keep it so: work that needs a tool goes in the job `prepare`.
 - **Marketplaces** (`.claude-plugin/`, `.cursor-plugin/`, Codex's `.agents/plugins/`) list every plugin. A plugin carries only what sits inside its own folder, and Cursor and Antigravity need a
   plugin's `skills` as a list. Antigravity loads native plugin hooks from `hooks.json` at the plugin root (`hooks.json`, `skills/hooks.json`).
 
@@ -95,12 +98,11 @@ What enforces each rule. When a correction repeats, move its rule from "nothing"
 
 | Rule                                                                   | Enforced by                                                                                     |
 | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| every manifest of every plugin holds the same version                  | `mise run version:check` (push gate, CI), and the release job before it tags                    |
-| a change to shipped content raises the version above the one on `main` | `mise run version:check` (push gate, CI)                                                        |
+| every manifest of every plugin holds the same version                  | the release workflow, which writes all of them                                                  |
+| a change to shipped content raises the version                         | the release workflow, after the merge                                                           |
 | every marketplace lists the same plugins, each with its manifests      | `mise run skills:check` (commit gate, CI)                                                       |
 | a relative link and its `#anchor` resolve, in every file of ours       | `lychee` step, on the whole tree and `.github/`, no other dot folder (commit and push gate, CI) |
 | a section of another skill named in prose exists                       | `mise run skills:check` (commit and push gate, CI)                                              |
-| the PR that merges second takes a new number                           | a merge conflict in the manifests; nothing when both PRs picked the same number                 |
 
 ## Tooling
 

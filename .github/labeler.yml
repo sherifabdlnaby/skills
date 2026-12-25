@@ -1,5 +1,5 @@
 # actions/labeler config (label.yml). Category labels only — group the release notes
-# (release.yml); the release workflow's own version-parity gate is separate and unaffected.
+# (release.yml); the `release:*` labels, which size a release, are set by hand.
 # Add a bucket per meaningful area as the repo grows; a label with no source glob here never fills.
 skill:
   - changed-files:

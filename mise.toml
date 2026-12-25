@@ -19,7 +19,7 @@ rumdl = "0.2"                  # markdown lint + format; table cell-alignment (M
 taplo = "0.10"                 # TOML lint + format (mise.toml, *.toml) — 0.x, pin minor
 
 # tasks' own dependencies
-jq = "1"        # JSON reads in tasks (version:check manifests, check completions)
+jq = "1"        # JSON reads in tasks (version:bump manifests, check completions)
 python = "3.13" # token estimate generator
 uv = "0.12"     # locked Python dependencies
 
@@ -65,7 +65,7 @@ run = '''
 '''
 
 [tasks.tokens]
-description = "Check generated skill token estimates; pass --fix to update them"
+description = "Compare the token tables with the skills; --fix writes them (the release workflow runs that)"
 run = "uv run --locked python .config/token_estimates.py"
 
 [tasks."tokens:diff"]

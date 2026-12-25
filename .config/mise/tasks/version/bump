@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+#MISE description="Raise the version in every plugin's manifests when shipped content changed since the last release, and print it (the release workflow runs this)"
+#MISE hide=true
+#USAGE flag "--base <ref>" help="ref to compare against (default: the last release tag)"
+#USAGE flag "--head <ref>" default="HEAD" help="ref to compare with the base"
+#USAGE flag "--part <part>" default="patch" help="version part to raise" {
+#USAGE   choices "patch" "minor" "major"
+#USAGE }
+
+# Harnesses keep a cached plugin until the `version` string in its manifest changes.
+# .github/workflows/release.yml runs this file without mise.
+set -euo pipefail
+base="${usage_base:-$(git describe --tags --first-parent --abbrev=0 --match 'v[0-9]*')}"
+head="${usage_head:-HEAD}"
+part="${usage_part:-patch}"
+
+manifests=()
+shipped=()
+# Assigned before the loops: a failed jq inside `< <(...)` would pass for a plugin that ships nothing.
+roots="$(jq -er '.plugins[].source | ltrimstr("./") | rtrimstr("/") | if . == "" then "./" else . + "/" end' .claude-plugin/marketplace.json)"
+while IFS= read -r root; do
+  root="${root#./}"
+  for harness in .claude-plugin .cursor-plugin .antigravity-plugin; do
+    manifests+=("$root$harness/plugin.json")
+  done
+  shipped+=("${root}hooks.json")
+  paths="$(jq -er '([.skills] | flatten) + [.hooks | select(type == "string") | sub("/[^/]*$"; "")]
+    | .[] | ltrimstr("./")' "${root}.claude-plugin/plugin.json")"
+  while IFS= read -r path; do
+    shipped+=("$root$path")
+  done <<<"$paths"
+done <<<"$roots"
+
+changed="$(git diff --name-only "$base" "$head" -- "${manifests[@]}" "${shipped[@]}")"
+[ -n "$changed" ] || exit 0
+
+was="$(git show "$base:${manifests[0]}" | jq -r .version)"
+[[ "$was" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)$ ]] || {
+  echo "❌ ${manifests[0]} at $base has the version '$was', expected X.Y.Z" >&2
+  exit 1
+}
+major="${BASH_REMATCH[1]}" minor="${BASH_REMATCH[2]}" patch="${BASH_REMATCH[3]}"
+case "$part" in
+  major) version="$((major + 1)).0.0" ;;
+  minor) version="$major.$((minor + 1)).0" ;;
+  patch) version="$major.$minor.$((patch + 1))" ;;
+  *)
+    echo "❌ unknown version part '$part', use patch, minor or major" >&2
+    exit 1
+    ;;
+esac
+
+# Rewrites only the version string, so the manifest keeps its formatting.
+for m in "${manifests[@]}"; do
+  sed -E "s/(\"version\"[[:space:]]*:[[:space:]]*\")[^\"]*\"/\1$version\"/" "$m" >"$m.tmp"
+  mv "$m.tmp" "$m"
+done
+echo "$version"
