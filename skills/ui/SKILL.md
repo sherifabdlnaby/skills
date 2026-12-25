@@ -58,6 +58,10 @@ that touches several rows reads several pages.
 
 ## Audit and finish
 
+**First, open a to-do list** with your harness's to-do or task tool; with none, write the checklist in the chat. One item per [pass](references/audit.md#passes) that the scope touches, and one for the
+[render check](references/audit.md#render-check). Close an item only with its proof: a command and its result, a file you read, or why it does not apply. An item you did not do stays open, and the
+final report names it.
+
 - **Finish your own UI change, or review someone's** (`finish`) -> [`audit.md`](references/audit.md) at diff scope. Run it when the last UI edit of the task is in.
 - **Audit a screen, a flow, or the app** (`audit`) -> [`audit.md`](references/audit.md) at audit scope: inventory, sweep, the checklist of each page, a render check, then a report by `path:line`.
 

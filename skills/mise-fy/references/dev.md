@@ -11,6 +11,9 @@ pitchfork 2.25.0+ on `PATH`, which may lack keys used here.
 - **A service that calls another service**, in this repo or in another one -> [`dev/connect.md`](dev/connect.md)
 - **A container that calls services on the host** -> [`dev/connect-containers.md`](dev/connect-containers.md), on top of both, and only when the user asks for it
 
+**Setting up a repo's services? First, open a to-do list** with your harness's to-do or task tool; with none, write the checklist in the chat. One item per box of the checklist of each level you take.
+Close an item only with its proof: a command and its result, a file you read, or why it does not apply. An item you did not do stays open, and the final report names it.
+
 ## Safety
 
 - **One pitchfork supervisor serves every project of the user.** Restarting it (`pitchfork supervisor stop`, `start --force`, a proxy setting) stops everyone's daemons. Use `mise daemons …` or the
