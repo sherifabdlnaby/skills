@@ -55,6 +55,7 @@ import json
 import math
 import os
 import re
+import signal
 import subprocess
 import sys
 import tempfile
@@ -64,26 +65,8 @@ from pathlib import Path
 
 SCHEMA = 4
 
-# Conclusions that mean a check is red. SKIPPED / NEUTRAL / SUCCESS are fine.
-# CANCELLED counts: a cancelled required check blocks the merge until it reruns.
-FAIL_CONCLUSIONS = {
-    "FAILURE",
-    "ERROR",
-    "TIMED_OUT",
-    "ACTION_REQUIRED",
-    "STARTUP_FAILURE",
-    "STALE",
-    "CANCELLED",
-}
-# A check is still running while in one of these (or has no status yet).
-PENDING_STATUS = {
-    "QUEUED",
-    "IN_PROGRESS",
-    "PENDING",
-    "WAITING",
-    "REQUESTED",
-    "EXPECTED",
-}
+# `gh pr checks` buckets. A cancelled required check blocks the merge until it reruns.
+RED = {"fail", "cancel"}
 
 SWEEP = 60.0  # longest gap between two reads
 BURST = 5.0  # one review sends an event per comment; read once they all landed
@@ -105,39 +88,33 @@ WIP = "[WIP]"
 # --------------------------------------------------------------------------- gh
 
 
+class GhError(Exception):
+    pass
+
+
 def run_gh(args: list[str]) -> subprocess.CompletedProcess:
     try:
         return subprocess.run(["gh", *args], capture_output=True, text=True, timeout=60)
     except FileNotFoundError:
         die("gh not found on PATH. Install GitHub CLI.")
     except subprocess.TimeoutExpired:
-        die(f"gh timed out: gh {' '.join(args)}")
+        raise GhError(f"gh timed out: gh {' '.join(args)}") from None
 
 
-def gh(args: list[str], check: bool = True) -> str:
-    """Run a gh command, return stdout. Exits on failure unless check=False."""
+def gh_json(args: list[str]):
     proc = run_gh(args)
-    if check and proc.returncode != 0:
-        die(f"gh failed: gh {' '.join(args)}\n{proc.stderr.strip()}")
-    return proc.stdout
-
-
-def gh_json(args: list[str], check: bool = True):
-    out = gh(args, check=check)
-    if not out.strip():
-        return None
+    if proc.returncode != 0:
+        raise GhError(f"gh failed: gh {' '.join(args[:3])}: {proc.stderr.strip()}")
     try:
-        return json.loads(out)
+        return json.loads(proc.stdout)
     except json.JSONDecodeError:
-        if check:
-            die(f"gh returned non-JSON for: gh {' '.join(args)}")
-        return None
+        raise GhError(f"gh returned no JSON for: gh {' '.join(args[:3])}") from None
 
 
 def listen(url: str, timeout: float) -> threading.Event:
     """An event that is set each time the PR at `url` may have changed: gh prints a line
     when it attaches, when it reconnects, and per GitHub event. `timeout` ends the
-    listener when this process is killed before its exit handler runs."""
+    listener when this process is killed with no chance to clean up."""
     wake = threading.Event()
     proc = subprocess.Popen(
         ["gh", "event", "listen", "--follow", "--timeout", f"{math.ceil(timeout)}s"]
@@ -147,6 +124,7 @@ def listen(url: str, timeout: float) -> threading.Event:
         text=True,
     )
     atexit.register(proc.terminate)
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
 
     def pump() -> None:
         for _ in proc.stdout:
@@ -191,38 +169,42 @@ def resolve(pr: str | None, repo: str | None) -> tuple[int, str, str]:
 
 
 def rest(repo: str, path: str) -> list[dict]:
-    """Best-effort paginated GET of a REST list endpoint -> list of dicts (empty on
-    any failure). `--paginate` merges every page into one JSON array; reshaping is
-    done in Python (a `--jq` stream would emit JSON Lines that won't parse)."""
-    out = gh_json(["api", f"repos/{repo}/{path}", "--paginate"], check=False)
-    return [c for c in out if isinstance(c, dict)] if isinstance(out, list) else []
+    """Every page of a REST list. A failed read raises: an empty list would make the
+    next good read report all of it as new."""
+    return gh_json(["api", f"repos/{repo}/{path}", "--paginate"])
 
 
-PR_FIELDS = "number,url,state,mergedAt,isDraft,reviewDecision,statusCheckRollup,title,headRefOid,reviewRequests,mergeable"
+def fetch_checks(pr: int, repo: str) -> dict[str, dict]:
+    """The latest run of each check. Two workflows can have a job of the same name, and
+    one workflow can run for two events, so the key holds all three."""
+    args = ["pr", "checks", str(pr), "--repo", repo]
+    try:
+        rows = gh_json([*args, "--json", "name,workflow,event,bucket,state,link"])
+    except GhError as e:
+        if "no checks reported" in str(e):
+            return {}
+        raise
+    checks = {}
+    for c in rows:
+        name = " / ".join(filter(None, [c["workflow"], c["name"]]))
+        if c["event"]:
+            name += f" ({c['event']})"
+        checks[name] = {"bucket": c["bucket"], "state": c["state"], "url": c["link"]}
+    return checks
+
+
+PR_FIELDS = "number,url,state,mergedAt,isDraft,reviewDecision,title,headRefOid,reviewRequests,mergeable"
 
 
 def fetch_snapshot(pr: int, repo: str, url: str) -> dict:
     """One normalized picture of the PR: checks, reviews, comments, state.
 
-    PR state + checks come from `gh pr view`. Reviews and comments come from REST,
-    which (unlike `gh pr view`) carries `user.type` (the bot flag) and `html_url`
-    per item, so each line the agent sees is self-contained."""
-    data = gh_json(["pr", "view", str(pr), "--repo", repo, "--json", PR_FIELDS]) or {}
+    The checks are read after the head SHA, so they are never older than it. Reviews
+    and comments come from REST, which (unlike `gh pr view`) carries `user.type` (the
+    bot flag) and `html_url` per item, so each line the agent sees is self-contained."""
+    data = gh_json(["pr", "view", str(pr), "--repo", repo, "--json", PR_FIELDS])
 
-    checks: dict[str, dict] = {}
-    for c in data.get("statusCheckRollup") or []:
-        if c.get("__typename") == "StatusContext":
-            name = c.get("context") or "?"
-            state = (c.get("state") or "").upper()
-            status = "COMPLETED" if state not in PENDING_STATUS and state else state
-            concl = state if state in FAIL_CONCLUSIONS or state == "SUCCESS" else ""
-            link = c.get("targetUrl") or ""
-        else:  # CheckRun
-            name = c.get("name") or "?"
-            status = (c.get("status") or "").upper()
-            concl = (c.get("conclusion") or "").upper()
-            link = c.get("detailsUrl") or ""
-        checks[name] = {"status": status, "conclusion": concl, "url": link}
+    checks = fetch_checks(pr, repo)
 
     requests = []
     for rr in data.get("reviewRequests") or []:
@@ -310,13 +292,12 @@ def snippet(body: str, max_lines: int = 4, width: int = 100) -> list[str]:
 
 
 def is_fail(check: dict) -> bool:
-    return check.get("conclusion", "") in FAIL_CONCLUSIONS
+    return check["bucket"] in RED
 
 
 def is_terminal(check: dict) -> bool:
     """A check has finished (passed, failed, or skipped), not still running."""
-    status = check.get("status", "")
-    return status not in PENDING_STATUS and status != ""
+    return check["bucket"] != "pending"
 
 
 def checks_finished(snap: dict) -> bool:
@@ -328,13 +309,13 @@ def checks_finished(snap: dict) -> bool:
 def failures(snap: dict) -> list[dict]:
     """What blocks the PR: every red check, and a merge conflict."""
     red = [
-        {"name": n, "url": c["url"], "conclusion": c["conclusion"]}
+        {"name": n, "url": c["url"], "state": c["state"]}
         for n, c in snap["checks"].items()
         if is_fail(c)
     ]
     if snap["mergeable"] == "CONFLICTING":
         red.append(
-            {"name": "merge conflict", "url": snap["url"], "conclusion": "CONFLICTING"}
+            {"name": "merge conflict", "url": snap["url"], "state": "CONFLICTING"}
         )
     return red
 
@@ -343,7 +324,7 @@ def count_checks(snap: dict) -> tuple[int, int, int]:
     """(passed, red, skipped) over a snapshot's checks; pending ones count in none."""
     checks = [c for c in snap["checks"].values() if is_terminal(c)]
     red = sum(1 for c in checks if is_fail(c))
-    skipped = sum(1 for c in checks if c.get("conclusion") in ("SKIPPED", "NEUTRAL"))
+    skipped = sum(1 for c in checks if c["bucket"] == "skipping")
     return len(checks) - red - skipped, red, skipped
 
 
@@ -539,7 +520,7 @@ def render(snap: dict, d: dict, note: str = "", extra: list[str] | None = None) 
     if d["pushed"]:
         lines.append(f"  PUSH    head is now {snap['head_sha'][:7]}, checks restarted")
     for f in d["new_fails"]:
-        lines.append(f"  FAIL    {f['name']} [{f['conclusion']}]")
+        lines.append(f"  FAIL    {f['name']} [{f['state']}]")
         if f.get("url"):
             lines.append(f"{INDENT}{f['url']}")
     for n in d["recovered"]:
@@ -547,7 +528,7 @@ def render(snap: dict, d: dict, note: str = "", extra: list[str] | None = None) 
     if d["ci_just_settled"]:
         ok, bad, skipped = count_checks(snap)
         lines.append(
-            f"  DONE    all checks finished ({ok} passed, {skipped} skipped, {bad} red)"
+            f"  CHECKS  all finished ({ok} passed, {skipped} skipped, {bad} red)"
         )
     for r in d["new_reviews"]:
         lines += render_item(classify(r, "review"), r.get("state", ""), r)
@@ -684,13 +665,13 @@ def revert_flick(pr: int, repo: str, marker: dict, ready: bool = True) -> list[s
         )
     if not ready:
         return done
-    data = (
-        gh_json(
-            ["pr", "view", str(pr), "--repo", repo, "--json", "reviewRequests"],
-            check=False,
+    try:
+        data = gh_json(
+            ["pr", "view", str(pr), "--repo", repo, "--json", "reviewRequests"]
         )
-        or {}
-    )
+    except GhError as e:
+        print(f"could not check for review requests it caused: {e}", file=sys.stderr)
+        return done
     was = set(marker.get("reviewers_before", []))
     added = [
         rr.get("login") or rr.get("slug") or rr.get("name")
@@ -844,6 +825,8 @@ def cmd_watch(a) -> int:
     sp = state_path(repo, pr, a.watcher, a.state)
     old = load_state(sp)
     on = parse_on(a.on)
+    if a.until != "closed":
+        on.discard("done")  # green ends these watches, and red has its own event
     grace = (
         a.comment_grace
         if a.comment_grace is not None
@@ -864,6 +847,7 @@ def cmd_watch(a) -> int:
     stale_steps = (old or {}).get("stale_steps", 0)
     red_reported = (old or {}).get("red_reported", "")
     wake = None
+    unread: list[str] = []
     polls = 0
 
     snap = old or fetch_snapshot(pr, repo, url)
@@ -879,7 +863,7 @@ def cmd_watch(a) -> int:
             red_reported=red_reported,
         )
         save_json(sp, snap)
-        print(render(snap, filtered(delta, on), note=note, extra=extra))
+        print(render(snap, filtered(delta, on), note=note, extra=extra + unread))
         print(verdict(name, terminal, nxt))
         return 0
 
@@ -896,6 +880,15 @@ def cmd_watch(a) -> int:
         if deadline is not None and time.time() >= deadline:
             return finish("DONE", True, "time budget used up. stop.", d, note)
         kind = settled_kind(snap, last_change)
+        if kind == "green" and a.until == "green":
+            ok, _, skipped = count_checks(snap)
+            return finish(
+                "DONE",
+                True,
+                f"all checks green ({ok} passed, {skipped} skipped). stop.",
+                d,
+                note,
+            )
         if has_signal(d, on):
             if d["new_fails"]:
                 red_reported = red_key(snap)
@@ -907,15 +900,6 @@ def cmd_watch(a) -> int:
                 "EVENT",
                 False,
                 event_next(d),
-                d,
-                note,
-            )
-        if kind == "green" and a.until == "green":
-            ok, _, skipped = count_checks(snap)
-            return finish(
-                "DONE",
-                True,
-                f"all checks green ({ok} passed, {skipped} skipped). stop.",
                 d,
                 note,
             )
@@ -965,7 +949,13 @@ def cmd_watch(a) -> int:
             time.sleep(BURST)
             wake.clear()
         polls += 1
-        new = fetch_snapshot(pr, repo, url)
+        try:
+            new = fetch_snapshot(pr, repo, url)
+        except GhError as e:
+            unread = [f"  UNREAD  {e}"]
+            d = empty_delta()
+            continue
+        unread = []
         if new["mergeable"] == "UNKNOWN" and new["head_sha"] == snap["head_sha"]:
             new["mergeable"] = snap["mergeable"]
         d = diff(snap, new)
@@ -1067,7 +1057,10 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main() -> int:
     args = build_parser().parse_args()
-    return args.func(args)
+    try:
+        return args.func(args)
+    except GhError as e:
+        die(str(e))
 
 
 if __name__ == "__main__":

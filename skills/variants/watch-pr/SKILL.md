@@ -22,7 +22,7 @@ Get the PR green with every review answered, without blocking your turn.
 
 ## Steps
 
-1. **Start the watch**, until `quiet`. On a draft, flick it once.
+1. **Start the watch**, until `quiet`. On a draft, flick it once. A watch in the foreground blocks you: do step 2 first.
 2. **Answer the unresolved threads** already on the PR: the watch does not report them.
 3. **On each wake**, fix what is red or in conflict, and answer each comment per the **review** skill.
    A decision goes to me, and the rest goes on without it. Block on me only once CI is green and every bot review is answered.

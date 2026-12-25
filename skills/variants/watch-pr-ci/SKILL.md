@@ -13,4 +13,4 @@ metadata:
 Load the **watch-pr** skill and follow it for CI only:
 
 - Watch until `green`, with `forever` too.
-- Leave reviews alone: no flick, no review threads, no **review** skill.
+- Leave the PR's reviews and comments unread and unanswered, and do not flick a draft.

@@ -19,20 +19,22 @@ watch at its end.
 
 ```
 python3 <git-skill-dir>/scripts/pr-watch.py watch --pr <N> --repo <OWNER/REPO> --watcher <id> [--max-total <budget s>] --max-wait <s> \
+    # and one of
     --until quiet
-    --until green --on fail,done,state
+    --until green --on fail,state
     --until closed [--on review,comment,state]
 ```
 
-- **`--max-wait`** is one minute under the longest timeout the harness gives a background command. Where a background command cannot wake you when it exits (e.g. in Cursor), run it in the foreground
-  without `--max-wait`.
+- **Timeouts:** give the command a timeout longer than the budget, up to what the harness allows, and `--max-wait` one minute less than that timeout.
+- **Cannot be woken by a background command** (e.g. you are a sub-agent)? Run it in the foreground.
 - **Never read the script.** Other flags: [`watch-flags.md`](watch-flags.md).
 
 Its last line starts with `>>` and says what to do. Do it, then run the same command again, until `>> DONE`:
 
 - `FAIL`: a red check or a merge conflict. Fix it (a conflict: rebase), push. The push resets the budget.
 - `BOTREVIEW`: an automated review. Answer it, unless the user said not to.
-- `QUIET`, or only noise (a greeting, label or coverage chatter, a bare LGTM, a known-flaky check): say nothing.
+- `QUIET`, or only noise (your own posts, a greeting, label or coverage chatter, a bare LGTM, a known-flaky check): say nothing.
+- `UNREAD`: GitHub could not be read. The watch tries again by itself; tell the user only when it stays.
 - `STALE`: one line to the user, never a question: `⚠️ PR #42 quiet 22m, 40m of budget left. pending: e2e (queued). My call: keep.`
 
 ## Draft PRs
