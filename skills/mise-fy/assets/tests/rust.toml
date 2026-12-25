@@ -5,10 +5,13 @@ rust = "1"
 cargo-nextest = "0.9"
 
 [tasks.test]
-description = "Run the fast tests; a kind that already passed on the same files is skipped (--all: every kind)"
-usage = 'flag "--all" help="also run the slow kinds"'
+description = "Run the fast tests; a kind that already passed on the same files is skipped"
 # test:doc is a kind of its own: nextest runs no doctests
-run = "mise run -j1 test:unit ::: test:doc ${usage_all:+::: test:slow}"
+run = [{ task = "test:unit" }, { task = "test:doc" }]
+
+[tasks."test:all"]
+description = "Run every kind of tests, the slow ones too"
+run = [{ task = "test:unit" }, { task = "test:doc" }, { task = "test:slow" }]
 
 [tasks."test:unit"]
 description = "Run the tests of the whole workspace (CI can split them: test:unit --partition slice:1/2)"

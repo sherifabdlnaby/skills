@@ -36,6 +36,8 @@
   mise's own prefixes (the `quiet` mode is deprecated). `raw = true` bypasses secret redaction: never in a task that sees secrets.
 - **A cached task that `depends` on a task with `sources` and no cache runs each time that dependency ran** ("dependency completed without a cache key"). Make the dependency the first step of `run`:
   `run = [{ task = "deps" }, "…"]`.
+- **`--force` and `--task-cache` do not reach a `mise run` inside a script:** the inner tasks are skipped as up to date, and the run passes. Call a task as a step (`{ task = "test:unit" }`), or set
+  `MISE_TASK_CACHE=write-only`, which every level reads.
 - The Tera function `task_source_files` lists a task's `sources` ([templates](https://mise.jdx.dev/templates.html#additional-mise-functions)).
 
 ## Watch

@@ -65,12 +65,15 @@ run = '''
 '''
 
 [tasks.test]
-description = "Run the fast tests; a kind that already passed on the same files is skipped (--all: every kind)"
-usage = 'flag "--all" help="also run the slow kinds"'
+description = "Run the fast tests; a kind that already passed on the same files is skipped"
 # in `mise run lint ::: test`, test after lint; alone, test runs only the tests
 wait_for = ["lint"]
-# one kind at a time: each runner already uses every core. A new kind goes in one of the two lists.
-run = "mise run -j1 test:unit ${usage_all:+::: test:integration}"
+# task steps, not `mise run test:unit`: `--force` does not reach a nested mise. In order: each runner uses every core.
+run = [{ task = "test:unit" }]
+
+[tasks."test:all"]
+description = "Run every kind of tests, the slow ones too"
+run = [{ task = "test:unit" }, { task = "test:integration" }]
 
 [tasks."test:unit"]
 description = "Run the unit tests (no services)"

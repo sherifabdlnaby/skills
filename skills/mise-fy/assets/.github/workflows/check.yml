@@ -110,6 +110,9 @@ jobs:
 
     env:
       MISE_LOCKED: "1"
+      # A PR skips what already passed on the same files; the default branch and the daily sweep run every test.
+      # A variable, not `--force`: it also reaches a task that starts mise again.
+      MISE_TASK_CACHE: ${{ github.event_name == 'pull_request' && 'read-write' || 'write-only' }}
 
     steps:
       - name: Checkout
@@ -147,11 +150,9 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }} # lazy installs need one here
           RUN: ${{ matrix.run }}
-          # a PR skips what already passed on the same files; the default branch and the daily sweep run every test
-          FORCE: ${{ github.event_name != 'pull_request' && '--force' || '' }}
         run: |
-          # shellcheck disable=SC2086 # both hold words to split
-          mise run $FORCE $RUN
+          # shellcheck disable=SC2086 # a task and its flags: words to split
+          mise run $RUN
 
   # The one check to require: its name stays when a line of the matrix changes.
   test:

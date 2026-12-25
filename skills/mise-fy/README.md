@@ -10,6 +10,7 @@ Your project's tools, tasks, local services, and hooks, all in [mise](https://mi
 
 - **Pinned, locked tools.** Node, Python, Go, and every CLI the project needs, at one version for everyone.
 - **Standard tasks**: `setup`, `deps`, `check`, `test`, `build`, `dev`, with the same names locally, in hooks, and in CI.
+- **Tests that run once.** What already passed on the same files is skipped, on your laptop, in every worktree, and in CI. One command for the fast tests, one for all of them.
 - **Tests that run once.** What already passed on the same files is skipped, on your laptop, in every worktree, and in CI. One command for the fast tests, a flag for all of them.
 - **Git hooks and linters** through [hk](https://hk.jdx.dev), the same checks CI runs. A rule only your project has can become an [ast-grep](https://ast-grep.github.io) lint rule, with
   autofix.
