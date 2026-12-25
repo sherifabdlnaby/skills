@@ -7,7 +7,7 @@
 ## What you get
 
 - **A watch in the background** on CI, reviews, and comments, while you work on something else.
-- **Red checks fixed and pushed.** A pushed fix restarts the clock.
+- **Red checks and merge conflicts fixed and pushed.** A pushed fix restarts the clock.
 - **Routine review comments answered** through [`review`](../../review/README.md). It asks you only when a call needs you.
 - **A clear end**: CI green and reviews quiet, the PR merged or closed, or the time used up. Then a short digest.
 
@@ -31,7 +31,7 @@ stateDiagram-v2
     Watching --> Nudge: STALE (nothing changed for a stretch)
     Nudge --> Watching: line printed, keep going
 
-    Watching --> Fixing: EVENT, a red check
+    Watching --> Fixing: EVENT, a red check or a merge conflict
     Fixing --> Watching: push, same watcher
 
     Watching --> Answering: EVENT, a review or comment

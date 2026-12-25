@@ -1,42 +1,45 @@
 # Watching a PR
 
-Wait for a PR's CI, reviews and comments, and react when something changes. Never a sleep loop.
+React when a PR's CI, reviews or comments change. Never a sleep loop.
 
-**Your harness has a PR-watch tool** (e.g. T3 Code's `watch_pull_request`)? Use it: it wakes you on events and costs no turns. Only [Draft PRs](#draft-prs) still applies.
+A watch has an end, and the end decides what wakes you:
 
-Else use `scripts/pr-watch.py` in this skill's folder. **Never open or read `scripts/pr-watch.py`** (it is ~900 lines; this page and [`watch-flags.md`](watch-flags.md) are the complete contract).
-Open [`watch-flags.md`](watch-flags.md) only when the three commands below do not fit. It polls and prints only what changed since its last run. One of these three commands fits
-almost always:
+| until    | wakes you                             | ends when                                                         |
+| -------- | ------------------------------------- | ----------------------------------------------------------------- |
+| `quiet`  | everything below                      | CI is green, no conflict, no review pending, then nothing happens |
+| `green`  | a red check, a merge conflict         | CI is green, no conflict                                          |
+| `closed` | reviews and comments; CI too if asked | the PR is merged or closed                                        |
+
+A merge, a close, or a used-up time budget ends every watch. Comments already on the PR when it starts do not wake you.
+
+**Use what the harness has to watch a PR** (e.g. a PR-watch tool that wakes you on events). What it does not do is yours: ignore a wake that is not in the table, keep the time budget, and stop the
+watch at its end.
+
+**It has nothing?** Run this script as your own background command. It prints only what changed since its last run:
 
 ```
-python3 <git-skill-dir>/scripts/pr-watch.py watch --pr <N> --repo <OWNER/REPO> --watcher <id> [--max-total <s>] \
-    --until green --on fail,done,state          # green CI, nothing else
-    --until quiet                               # green CI, nothing pending, then quiet (default)
-    --until closed --on review,comment,state    # reviews, CI is not mine
+python3 <git-skill-dir>/scripts/pr-watch.py watch --pr <N> --repo <OWNER/REPO> --watcher <id> [--max-total <budget s>] --max-wait <s> \
+    # and one of
+    --until quiet
+    --until green --on fail,state
+    --until closed [--on review,comment,state]
 ```
 
-1. **Reviews already on the PR do not show up**: read them first when they matter.
-2. **A cheap sub-agent runs the loop** (the cheapest model the harness offers), in the background, so the user can keep talking to you. Where there is none, run `watch` as your own background command.
-3. Every run ends with one `>>` line that says what to do. Act on it, then run the same command again with the same `--watcher`, until `>> DONE`.
-   - `FAIL`: fix, push, watch again. The push resets the budget.
-   - `BOTREVIEW`: an automated review. Answer it by default, unless the user said not to.
-   - `STALE`: tell the user in one line and keep watching: `⚠️ PR #42 quiet 22m, 40m of budget left. pending: e2e (queued). My call: keep.` Never block on a question here.
+- **Timeouts:** give the command a timeout longer than the budget, up to what the harness allows, and `--max-wait` one minute less than that timeout.
+- **Cannot be woken by a background command** (e.g. you are a sub-agent)? Run it in the foreground.
+- **Never read the script.** Other flags: [`watch-flags.md`](watch-flags.md).
 
-The brief for the sub-agent holds the noise to hold back (known-flaky checks, a reviewer the user handles) and this:
+Its last line starts with `>>` and says what to do. Do it, then run the same command again, until `>> DONE`:
 
-> Run `<the full watch command>`, in the background if your harness keeps that shell alive until it exits (Cursor does not), else in the foreground with the longest tool timeout. The last line starts
-> with `>>`.
->
-> - `>> QUIET`: run it again.
-> - `>> EVENT`: return the lines that need action: a red check, a `BOTREVIEW`, a human who requests changes or asks something, anything you cannot call noise. Hold greetings, label and coverage
->   chatter and a bare LGTM, and run again.
-> - `>> STALE` or `>> DONE`: return the line, with what you surfaced and what you held.
->
-> Do not read the PR or the diff. Terse, exact names and links.
+- `FAIL`: a red check or a merge conflict. Fix it (a conflict: rebase), push. The push resets the budget.
+- `BOTREVIEW`: an automated review. Answer it, unless the user said not to.
+- `QUIET`, or only noise (your own posts, a greeting, label or coverage chatter, a bare LGTM, a known-flaky check): say nothing.
+- `UNREAD`: GitHub could not be read. The watch tries again by itself; tell the user only when it stays.
+- `STALE`: one line to the user, never a question: `⚠️ PR #42 quiet 22m, 40m of budget left. pending: e2e (queued). My call: keep.`
 
 ## Draft PRs
 
-Review bots skip drafts. When you wait for their reviews on a draft, flick it once, at the same time as the watch:
+Review bots skip drafts. Waiting for their reviews on one? Flick it once, with the watch running:
 
 ```
 python3 <git-skill-dir>/scripts/pr-watch.py flick --pr <N> --repo <OWNER/REPO>     # --wip when a human may see the PR
