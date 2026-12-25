@@ -3,8 +3,8 @@
 What each skill costs an agent's context window. The [project README](../README.md) says what each one does.
 
 <p>
-  <img src="https://img.shields.io/badge/All%20SKILL.md-46%2C175%20tokens-2f80ed?style=flat-square" alt="All SKILL.md: 46,175 tokens" />
-  <img src="https://img.shields.io/badge/All%20Markdown-150%2C823%20tokens-2ea44f?style=flat-square" alt="All Markdown: 150,823 tokens" />
+  <img src="https://img.shields.io/badge/All%20SKILL.md-46%2C348%20tokens-2f80ed?style=flat-square" alt="All SKILL.md: 46,348 tokens" />
+  <img src="https://img.shields.io/badge/All%20Markdown-150%2C996%20tokens-2ea44f?style=flat-square" alt="All Markdown: 150,996 tokens" />
 </p>
 
 Token estimates use tiktoken's `o200k_base` encoding. `SKILL.md` is the entry prompt; the total adds every
@@ -16,7 +16,7 @@ than read, so they are left out.
 | [`afk`](afk/)                                               |    `313` |    `313` |
 | [`ai-disclosure`](ai-disclosure/)                           |  `1,543` |  `1,543` |
 | [`ask-me`](ask-me/)                                         |    `437` |    `437` |
-| [`capture`](capture/)                                       |  `3,427` |  `6,253` |
+| [`capture`](capture/)                                       |  `3,600` |  `6,426` |
 | [`cicd-fy`](cicd-fy/)                                       |  `1,875` | `17,367` |
 | [`coding`](coding/)                                         |  `2,672` |  `2,672` |
 | [`fast-feedback-mode`](fast-feedback-mode/)                 |    `433` |    `433` |
@@ -48,7 +48,7 @@ than read, so they are left out.
 | `afk`                        | [`SKILL.md`](afk/SKILL.md)                                                                         |   `313` |
 | `ai-disclosure`              | [`SKILL.md`](ai-disclosure/SKILL.md)                                                               | `1,543` |
 | `ask-me`                     | [`SKILL.md`](ask-me/SKILL.md)                                                                      |   `437` |
-| `capture`                    | [`SKILL.md`](capture/SKILL.md)                                                                     | `3,427` |
+| `capture`                    | [`SKILL.md`](capture/SKILL.md)                                                                     | `3,600` |
 | `capture`                    | [`references/compare.md`](capture/references/compare.md)                                           |   `404` |
 | `capture`                    | [`references/custom.md`](capture/references/custom.md)                                             |   `612` |
 | `capture`                    | [`references/film.md`](capture/references/film.md)                                                 | `1,286` |
