@@ -123,7 +123,9 @@ jobs:
       # Also after a red check: a lint failure must not hide a test failure.
       - name: Run tests
         if: ${{ !cancelled() }}
-        run: mise run test
+        env:
+          SCOPE: ${{ github.event_name == 'pull_request' && '--pr' || '' }} # main and the daily sweep run every test
+        run: mise run test ${SCOPE:+"$SCOPE"}
 
   sarif:
     name: sarif

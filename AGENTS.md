@@ -10,8 +10,9 @@ The terms the skills share (e.g. human-review-ready, slop) are in [`GLOSSARY.md`
 - **Work through mise.** `mise tasks` lists every task, `mise run <task> --help` its flags. A missing tool or script becomes a mise tool or task, so local runs, hooks, and CI stay in sync.
 - **Finish** with `mise run check --fix`, then `mise run check`. A failure names its fix. `mise run test` runs the tests.
 - **Leave the versions and the token tables out of your change.** The release workflow writes both on `main` ([Plugins and releases](#plugins-and-releases)).
-- **Hooks** ([hk](https://hk.jdx.dev)): a commit runs the commit gates on staged files, a push runs every gate on the whole branch (`mise run check --pr`, as CI does) and the tests. Fix a failing
-  step; `git commit --no-verify` is for a WIP commit the user asked for. The hooks live in git config (`hook.<name>.command`), so an empty `.git/hooks/` is normal.
+- **Hooks** ([hk](https://hk.jdx.dev)): a commit runs the commit gates on staged files, a push runs every gate on the whole branch (`mise run check --pr`, as CI does) and `mise run test --pr`, which
+  skips the slow capture tests when the branch changed nothing they read. `main` and the daily sweep run every test. Fix a failing step; `git commit --no-verify` is for a WIP commit the user asked
+  for. The hooks live in git config (`hook.<name>.command`), so an empty `.git/hooks/` is normal.
 - **Machine-owned files** change through their command, also when they conflict in a rebase:
 
   | Files                                                                             | Command                                                       |

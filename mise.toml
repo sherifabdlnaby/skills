@@ -145,6 +145,7 @@ run = [
 
 [tasks.test]
 description = "Run the tests: the hooks, the repo's own tooling in .config/, and the capture skill's script"
+usage = 'flag "--pr" help="skip the slow capture tests when the branch changed nothing they read"'
 wait_for = [
   "lint",
 ] # in `mise run lint test`, test after lint; alone, test runs only the tests
@@ -152,7 +153,13 @@ run = [
   "python -m unittest discover -s hooks/tests",
   "python -m unittest discover -s .config/tests",
   # each test runs the script, so the classes run side by side
-  '''sed -n 's/^class \([A-Za-z]*\)(Case).*/\1/p' skills/capture/tests/test_capture.py | xargs -P 5 -I{} uv run --no-project --python '>=3.10' --with 'pillow>=10.1' python -m unittest discover -s skills/capture/tests -k {}.''',
+  '''
+  if [ -n "${usage_pr}" ] && git diff --quiet origin/main...HEAD -- skills/capture mise.toml mise.lock .github/workflows/check.yml; then
+    echo "Skipped the capture tests: this branch changed nothing they read."
+    exit 0
+  fi
+  sed -n 's/^class \([A-Za-z]*\)(Case).*/\1/p' skills/capture/tests/test_capture.py | xargs -P 5 -I{} uv run --no-project --python '>=3.10' --with 'pillow>=10.1' python -m unittest discover -s skills/capture/tests -k {}.
+  ''',
 ]
 tools.python = "3.9" # the oldest python the hooks support
 

@@ -113,8 +113,15 @@ fail_fast = false
 local testGates: Mapping<String, Step> = new Mapping<String, Step> {
   ["test"] {
     glob =
-      List("hooks/**", "hooks.json", "skills/hooks.json", "skills/ai-disclosure/**", ".config/**")
-    check = "mise run test"
+      List(
+        "hooks/**",
+        "hooks.json",
+        "skills/hooks.json",
+        "skills/ai-disclosure/**",
+        "skills/capture/**",
+        ".config/**",
+      )
+    check = "mise run test --pr"
   }
 }
 
