@@ -10,51 +10,20 @@ metadata:
 
 # watch-pr
 
-Load the **git** skill, then read its watch and review-responses references before acting. Load the **review** skill to judge review comments.
-`<git-skill-dir>` below is the base directory the harness printed when the git skill loaded.
+Load the **git** skill and read its watch and review-responses pages, and load the **review** skill.
 
-Goal: get the PR to green with every review answered, without blocking your turn. Fix CI failures and merge conflicts,
-answer bot and human comments per the review skill, and escalate only what needs my
-input while you keep making progress on everything else (a thread that waits on my decision does not hold the others). Block waiting on me only once CI is green
-and every bot review is addressed.
+Get the PR green with every review answered, without blocking your turn.
 
-The user can type a narrower watch: `/watch-pr-ci` (CI only) or `/watch-pr-comments` (reviews only).
+`$ARGUMENTS`, in any order:
 
-## Target PR
+- **PR** number or URL. Default: the current branch's PR.
+- **Duration** (`1h`) -> `--max-total <seconds>`. Default: 30m. **`forever`** -> no `--max-total`, and `--until closed`.
+- **`humans`** -> make the decisions on review comments too, and post those replies as Agent Decided.
 
-`$ARGUMENTS` may name the PR (number or URL). If empty, resolve the PR for the current branch:
+## Steps
 
-```
-gh pr view --json number,url,headRefName,state,isDraft
-```
-
-## Start
-
-1. **Draft PR:** flick it once, per the watch reference's draft rules.
-2. **Existing review threads:** unresolved threads already on the PR are not news to the watch.
-   Fetch them per the **git** skill's review-responses Batching rules
-   and address them first.
-
-## The watch
-
-Use the harness's PR-watch tool when it has one, per the watch reference. Else:
-
-```
-python3 <git-skill-dir>/scripts/pr-watch.py watch --pr <N> --repo <OWNER/REPO> --watcher <id> --until quiet --max-total <s>
-```
-
-Run it in the background as the watch reference describes, and react per its verdicts.
-On `DONE`: digest and stop.
-
-## Time budget
-
-`$ARGUMENTS` may include a duration (`30m`, `1h`, `2h`, …) or `forever` / `indefinitely`.
-
-- **Duration** -> `--max-total <seconds>`. Default **30m** when neither a duration nor `forever` is given.
-- **`forever`** -> no `--max-total`, and for this skill `--until closed`, so settling does not end it;
-  the siblings keep their own `--until`.
-
-## Human comments
-
-Reviews and comments, bot or human, are judged per the review skill and posted per review-responses; a decision goes to me. With `humans` in
-`$ARGUMENTS`, make the decisions too and post the reply as Agent Decided.
+1. **Start the watch** with the `--until quiet` command. On a draft, flick it once.
+2. **Answer the unresolved threads** already on the PR: the watch does not report them.
+3. **On each wake**, fix what is red or in conflict, and answer each comment per the **review** skill.
+   A decision goes to me, and the rest goes on without it. Block on me only once CI is green and every bot review is answered.
+4. **On the end**, a short digest: what was fixed, answered and pushed back on, and what waits on me.

@@ -10,13 +10,7 @@ metadata:
 
 # watch-pr-comments
 
-Load the **watch-pr** skill. Same contract (target PR, time budget, the flick for drafts, the
-existing-threads pass, the background run, the `humans` word), narrowed to reviews. CI is not yours here:
-a red check does not wake you, and green is not a stop.
+Load the **watch-pr** skill and follow it for reviews only:
 
-```
-python3 <git-skill-dir>/scripts/pr-watch.py watch --pr <N> --repo <OWNER/REPO> --watcher <id> --until closed --on review,comment,state --max-total <s>
-```
-
-Address `BOTREVIEW` items as they land, human comments per the watch-pr rule. On `DONE`: digest of
-what was answered, what was pushed back on, what waits on me.
+- Watch with the `--until closed` command.
+- Leave CI alone: do not fix a red check or a merge conflict, and do not stop on green.
