@@ -23,7 +23,7 @@ The rules below hold for all code you write or change.
   rule asks in plain words, also in a **review** report. A retired ID is never reused.
 - **Levels and skips:** Breaking a rule on purpose is a **skip**, and an agent never approves its own. Rules marked `(firm)` protect against costly post-merge bugs and need the owner's (or a human
   reviewer's) explicit OK to skip, and so does any one-way door (stored data, a released API, flag, key or event). Rules marked `(loose)` are cheap to fix later: skip one when you say what the skip
-  costs, and do not ask. Unmarked rules need the owner's OK unless the user started the **afk-yolo** skill or left every decision to you.
+  costs, and do not ask. Unmarked rules need the owner's OK unless the user started the **afk** skill in `yolo` mode or left every decision to you.
 - **Human-review-ready:** The moment the owner gets work to review: opening a PR (a draft too), marking a draft ready, or saying the work is finished ([Human-review-ready](#human-review-ready)).
 
 ## Making changes
