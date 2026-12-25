@@ -4,6 +4,9 @@ Convert toward the target in [`reference-setup-and-patterns.md`](reference-setup
 project has little for it yet, so extending the pattern is the easy path. Make the project portable: never work around a problem in the user's global config. Copied assets must not mention this
 skill.
 
+**First, open a to-do list** with your harness's to-do or task tool; with none, write the checklist in the chat. One item per step below, and one per box of the [audit checklist](#audit-checklist).
+Close an item only with its proof: a command and its result, a file you read, or why it does not apply. An item you did not do stays open, and the final report names it.
+
 ## 1. Inventory
 
 - **How the project runs:** the development/contributing parts of README, AGENTS.md, CLAUDE.md, and what they reference.

@@ -2,6 +2,11 @@
 
 Guidance on converting a repo's CI/CD to the recommended shape, or auditing one that already is.
 
+**First, open a to-do list** with your harness's to-do or task tool; with none, write the checklist in the chat.
+One item per step of the [procedure](#procedure), and one per section of the [checklist](#checklist).
+Close an item only with its proof: a command and its result, a file you read, or why it does not apply.
+An item you did not do stays open, and the final report names it.
+
 ## Rules and best practices:
 
 1. **Know the target.** The ideal end-state is the [`assets/`](../assets/.github/workflows/) workflows
