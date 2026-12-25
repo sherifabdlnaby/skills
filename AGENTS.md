@@ -44,6 +44,9 @@ A skill is a folder with a `SKILL.md` that the `skills` list of a plugin manifes
 `evals/` holds one folder per case for `claude plugin eval`: `prompt.md` (what a user types, never the skill's name), `setup.sh` (builds the small workspace), and one grader per behavior in
 `graders/`. The method is in the **skill-fy** skill.
 
+- **Before you try to raise a skill's score, measure the skill on `main`.** At 0.90 or above, the cases are too easy to show a gain, so run no candidate against them. Make the eval harder until
+  the score falls below 0.90: add corner cases, and cases where two rules of the skill contradict each other. When the score stays at 0.90 or above on harder cases, report the skill as saturated
+  and stop. This does not hold for a trim, which needs passing cases to prove that a cut is safe.
 - **Run:** `claude plugin eval . --scaffold --allow-tools Write Edit --trust-plugin --no-publish`, with `--case <glob>`, `--tag <tag>`, `--runs <n>` or `--model <model>` to narrow it. Each
   run is a real model call: say what a large run costs before you start it, and cap it with `--max-cost-usd`.
 - **`--ablation none`** runs only the arm with the plugin and scores every grader. Use it to measure whether a skill loads (`tool_used` on `Skill`) and which page it opens (`tool_used` on
