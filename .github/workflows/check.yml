@@ -30,8 +30,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  check:
-    name: check
+  lint:
+    name: lint
     runs-on: ubuntu-latest
     timeout-minutes: 15
     # Runs PR code, so read-only; `fix-pr` does the writes.
@@ -120,18 +120,77 @@ jobs:
           path: ${{ runner.temp }}/hk.sarif
           retention-days: 1
 
-      # Also after a red check: a lint failure must not hide a test failure.
+  test:
+    name: test (${{ matrix.shard }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    if: ${{ !startsWith(github.head_ref, 'bot/ci/') }}
+    strategy:
+      fail-fast: false # show every failure, not only the first shard's
+      matrix:
+        shard: [1, 2, 3]
+
+    env:
+      MISE_LOCKED: "1" # every install honors mise.lock, also lazy/task tools `mise run` installs later
+      CLICOLOR_FORCE: "1"
+      FORCE_COLOR: "1"
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # full history so `test --pr` can diff against the default branch
+          # Fork PRs: head_ref only exists on the fork, so check out the merge ref that
+          # lives in this repo. Same-repo PRs and non-PR runs keep head_ref / ref_name.
+          ref: ${{ github.event.pull_request.head.repo.fork && format('refs/pull/{0}/merge', github.event.pull_request.number) || github.head_ref || github.ref_name }}
+          persist-credentials: false
+
+      # Cache downloads, not installs: `--locked` re-checks each download against mise.lock.
+      # TODO: drop for mise-action `cache: true` once it caches downloads-cas.
+      - name: Cache mise downloads
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/mise/downloads-cas
+          key: mise-cas-${{ runner.os }}-${{ hashFiles('mise.lock') }}
+          restore-keys: mise-cas-${{ runner.os }}-
+
+      - name: Setup mise
+        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        with:
+          version: "2026.12.14" # pin mise itself, not just the action
+          install: true
+          cache: false # see the step above
+          experimental: true
+        env:
+          GITHUB_TOKEN: ${{ github.token }} # so tool installs don't hit API rate limits
+
       - name: Run tests
-        if: ${{ !cancelled() }}
         env:
           SCOPE: ${{ github.event_name == 'pull_request' && '--pr' || '' }} # main and the daily sweep run every test
-        run: mise run test ${SCOPE:+"$SCOPE"}
+          SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}
+          GITHUB_TOKEN: ${{ github.token }} # mise-action keeps its token to its own step; lazy installs need one here
+        run: mise run test ${SCOPE:+"$SCOPE"} --shard "$SHARD"
+
+  # The required status of the ruleset. Skipped when all is green, which GitHub counts as passed:
+  # https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/collaborating-on-repositories-with-code-quality-features/troubleshooting-required-status-checks
+  check:
+    name: check
+    needs: [lint, test]
+    if: ${{ failure() || cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Fail
+        run: exit 1
 
   sarif:
     name: sarif
-    needs: check
+    needs: lint
     # Fork PRs get a read-only token, so they keep only the annotations.
-    if: ${{ !cancelled() && needs.check.outputs.sarif == '1' && !github.event.pull_request.head.repo.fork }}
+    if: ${{ !cancelled() && needs.lint.outputs.sarif == '1' && !github.event.pull_request.head.repo.fork }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -142,7 +201,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ needs.check.outputs.sha }} # the commit `check` linted
+          ref: ${{ needs.lint.outputs.sha }} # the commit `lint` checked
           persist-credentials: false
 
       - name: Download findings
@@ -156,16 +215,16 @@ jobs:
         with:
           sarif_file: ${{ runner.temp }}/hk.sarif
           category: hk
-          # `check` lints the PR head, not the merge commit GitHub would pick
-          sha: ${{ needs.check.outputs.sha }}
+          # `lint` checks the PR head, not the merge commit GitHub would pick
+          sha: ${{ needs.lint.outputs.sha }}
           ref: ${{ github.event_name == 'pull_request' && format('refs/pull/{0}/head', github.event.pull_request.number) || github.ref }}
 
-  # Applies `check`'s patch to bot/ci/<target> and syncs its PR + sticky comment. Runs nothing from the PR.
+  # Applies `lint`'s patch to bot/ci/<target> and syncs its PR + sticky comment. Runs nothing from the PR.
   fix-pr:
     name: fix-pr
-    needs: check
-    # Also after a red `check`; fork PRs get a read-only token, so they keep only the annotation.
-    if: ${{ !cancelled() && needs.check.outputs.fixed != '' && !github.event.pull_request.head.repo.fork }}
+    needs: lint
+    # Also after a red `lint`; fork PRs get a read-only token, so they keep only the annotation.
+    if: ${{ !cancelled() && needs.lint.outputs.fixed != '' && !github.event.pull_request.head.repo.fork }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     # Push the fix branch; open/close its PR and the sticky comment.
@@ -180,12 +239,12 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ needs.check.outputs.sha }} # the commit the patch was made on
+          ref: ${{ needs.lint.outputs.sha }} # the commit the patch was made on
           # intentional: keep the token to push the bot/ci/<target> fix branch
           persist-credentials: true
 
       - name: Download fixes
-        if: ${{ needs.check.outputs.fixed == '1' }}
+        if: ${{ needs.lint.outputs.fixed == '1' }}
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: autofix-patch
@@ -193,7 +252,7 @@ jobs:
 
       - name: Sync fix PR
         env:
-          FIXED: ${{ needs.check.outputs.fixed }}
+          FIXED: ${{ needs.lint.outputs.fixed }}
           TARGET: ${{ github.head_ref || github.ref_name }}
           IS_PR: ${{ github.event_name == 'pull_request' }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
