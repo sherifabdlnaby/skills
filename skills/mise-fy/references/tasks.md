@@ -5,7 +5,7 @@
 1. **Tasks are the one source of truth** for lint/test/build: local dev, hk and CI call the same names. Every repo exposes `setup`, `check` (alias `lint`) and `test`, and `build` and `dev` where
    they apply; building one of these, follow [`reference-setup-and-patterns.md`](reference-setup-and-patterns.md#standard-tasks) unless the project has its own pattern. `check` goes through hk
    when the repo uses it ([`hk.md`](hk.md)); a `dev` that starts services follows [`dev.md`](dev.md).
-2. **Namespace with colons** (`test:unit`); the bare group name runs the common, fast case.
+2. **Namespace with colons** (`test:unit`); the bare group name runs the common, fast case. Test tasks: [`tests.md`](tests.md).
 3. **Mind the lane** ([lane map](reference-setup-and-patterns.md#fast-path-vs-slow-path)): a fast-path task never `depends` on the slow path.
 4. **TOML only up to 5 lines of script; longer logic is an executable file task** in `.config/mise/tasks/` (not `.mise/`, to keep the root small), unless the repo already has a scripts dir. The
    [shared task file](reference-setup-and-patterns.md#shared-task-files) is the exception: its tasks stay in one TOML file, so a reader has one place to look.
@@ -34,6 +34,8 @@
 - **`cache = { enabled = true, sandbox = true }`** (2026.11.14+, experimental, Linux only) fails a task that reads outside `sources` or writes outside `outputs`; it also blocks network and `/tmp`.
 - **`--output summary`** (2026.11.2+) prints one line per passed task and the full output of a failed one, good for agents and CI; give long-running tasks `output = "interleave"`. `task.quiet` hides
   mise's own prefixes (the `quiet` mode is deprecated). `raw = true` bypasses secret redaction: never in a task that sees secrets.
+- **A cached task that `depends` on a task with `sources` and no cache runs each time that dependency ran** ("dependency completed without a cache key"). Make the dependency the first step of `run`:
+  `run = [{ task = "deps" }, "…"]`.
 - The Tera function `task_source_files` lists a task's `sources` ([templates](https://mise.jdx.dev/templates.html#additional-mise-functions)).
 
 ## Watch

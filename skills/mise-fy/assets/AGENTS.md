@@ -12,7 +12,7 @@ ad-hoc scripts; add a mise tool or task instead.
 
 ```sh
 mise run check          # all linters/formatters/validators (alias: lint); add --fix to auto-fix
-mise run test           # fast tests, no services
+mise run test           # fast tests, no services; skips what already passed on the same files (--all: the slow ones too)
 mise run dev            # start the local services in the background (safe to run again)
 mise tasks              # discover every task
 mise run <task> --help  # a task's flags

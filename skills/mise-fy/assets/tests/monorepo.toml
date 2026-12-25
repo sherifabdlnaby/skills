@@ -1,0 +1,26 @@
+# The test lines of a monorepo's root mise.toml, on top of ../monorepo/mise.toml. An app adds two lines to its own file:
+#   [tasks."test:unit"]
+#   run = "vitest run"
+
+[task_config]
+cascade = true
+
+# Root files that every app's tests depend on. Not `global_inputs`: that gives `sources` to every task, so `test`, `dev`
+# and `setup` skip themselves while these files stay the same.
+[task_config.input_groups]
+root = ["mise.toml", "mise.lock", "package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml"]
+
+[monorepo.task_defaults."test:unit"]
+# `^**`: the files of the packages this one depends on, read from the workspace manifests.
+# Exclusions come last: each one drops files only from the entries before it.
+sources = ["@group:root", "**", "^**", "!@gitignore", "!**/*.md", "!^**/*.md"]
+outputs = []
+cache = { enabled = true }
+
+[tasks.test]
+description = "Run the fast tests of every app; an app is skipped when its files and those it depends on already passed (--all: every kind)"
+usage = 'flag "--all" help="also run the slow kinds"'
+# one install at the root, before the apps' tests start side by side
+depends = ["deps"]
+# a pattern that matches no task fails: list a kind here once an app has it
+run = "mise run '//...:test:unit' ${usage_all:+::: '//...:test:e2e'}"

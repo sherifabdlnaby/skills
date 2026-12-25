@@ -1,6 +1,6 @@
 # Drives the project's own `mise run check` (the same task local dev + the pre-commit
 # hook use) and reports lint/format failures. On a PR it leaves one sticky comment
-# pointing the author at `mise run check --fix`. A second job runs `mise run test`.
+# pointing the author at `mise run check --fix`. The `tests` jobs run the project's test tasks.
 name: 🎨 Linters, Validators, and Formatters
 
 on:
@@ -63,7 +63,7 @@ jobs:
       - name: Setup mise
         uses: jdx/mise-action@6be3c7ed4c21d4f76b208d351d95aac273ebb76d # v5.2.4
         with:
-          version: "2026.11.10" # pin mise itself, not just the action
+          version: "2026.12.18" # pin mise itself, not just the action
           install: true
           cache: false # see the step above
           experimental: true
@@ -91,14 +91,22 @@ jobs:
             exit 1
           }
 
-  # The project's tests, through the same task as the pre-push hook. Delete this job in a project with no tests
-  # (the `test` task and the hook stay).
-  test:
-    name: test
+  # The project's tests, one machine per line of `run`, through the same tasks as a laptop. In a project with no tests,
+  # delete `tests` and `test` (the `test` task and the push hook stay).
+  tests:
+    name: ${{ matrix.run }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
       contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        run:
+          - test:unit
+          # split a kind only when its tests take longer than the setup, with the runner's own flag:
+          # - test:e2e --shard=1/2
+          # - test:e2e --shard=2/2
 
     env:
       MISE_LOCKED: "1"
@@ -116,10 +124,19 @@ jobs:
           key: mise-cas-${{ runner.os }}-${{ hashFiles('mise.lock') }}
           restore-keys: mise-cas-${{ runner.os }}-
 
+      # The passes that the `cache` key of a test task keeps: a few KB. A PR reads those of its base branch and its own,
+      # and GitHub keeps the ones it writes away from every other branch.
+      - name: Cache test results
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/mise/task-artifacts
+          key: tests-${{ runner.os }}-${{ strategy.job-index }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: tests-${{ runner.os }}-${{ strategy.job-index }}-
+
       - name: Setup mise
         uses: jdx/mise-action@6be3c7ed4c21d4f76b208d351d95aac273ebb76d # v5.2.4
         with:
-          version: "2026.11.10"
+          version: "2026.12.18"
           install: true
           cache: false
           experimental: true
@@ -129,7 +146,27 @@ jobs:
       - name: Run tests
         env:
           GITHUB_TOKEN: ${{ github.token }} # lazy installs need one here
-        run: mise run test
+          RUN: ${{ matrix.run }}
+          # a PR skips what already passed on the same files; the default branch and the daily sweep run every test
+          FORCE: ${{ github.event_name != 'pull_request' && '--force' || '' }}
+        run: |
+          # shellcheck disable=SC2086 # both hold words to split
+          mise run $FORCE $RUN
+
+  # The one check to require: its name stays when a line of the matrix changes.
+  test:
+    name: test
+    needs: tests
+    if: ${{ always() }} # without it a failed `tests` skips this job, and a skipped check counts as passed
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+
+    steps:
+      - name: Every test job passed
+        env:
+          RESULT: ${{ needs.tests.result }}
+        run: '[ "$RESULT" = success ]'
 
   # One sticky PR comment pointing at `--fix`: post/update it when the check fails,
   # delete it once the check passes. No inline suggestions; the author runs the fixer.

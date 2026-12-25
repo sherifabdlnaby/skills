@@ -47,6 +47,7 @@ a case, decide by them.
 - **`[env]` and `[vars]`** -> [`env.md`](references/env.md)
 - **Layer or audit `.env` files, or place a secret** (`.env.local`, modes, fnox) -> [`env-and-secrets.md`](references/env-and-secrets.md)
 - **Tasks** (TOML vs file tasks, caching, args, watch) -> [`tasks.md`](references/tasks.md)
+- **Tests** (unit, integration, end-to-end, live; skip what already passed, split over CI machines, Vitest, Playwright, cargo-nextest) -> [`tests.md`](references/tests.md)
 - **Local services** (databases, caches, app servers as `[daemons]`, an HTTPS `*.localhost` name and the next free port for each HTTP service, a stack per worktree) ->
   [`dev.md`](references/dev.md). It is the first level, and each next one adds to it: a container image or a compose file as a service -> also [`dev/compose.md`](references/dev/compose.md);
   a service that calls another service, in this repo or in another one (`<NAME>_URL`, certificates, a branch across repos) -> also [`dev/connect.md`](references/dev/connect.md); a container

@@ -1,6 +1,6 @@
 # Minimum `mise` version. If not matched, will guide user to update.
 # -> Remember to update when relying on newly introduced setting.
-min_version = "2026.12.17" # oldest mise that supports everything in this file
+min_version = "2026.12.18" # oldest mise that supports everything in this file
 
 # ── 🛠️ tools ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 [tools]
@@ -65,12 +65,25 @@ run = '''
 '''
 
 [tasks.test]
-description = "Run fast unit tests"
+description = "Run the fast tests; a kind that already passed on the same files is skipped (--all: every kind)"
+usage = 'flag "--all" help="also run the slow kinds"'
 # in `mise run lint ::: test`, test after lint; alone, test runs only the tests
 wait_for = ["lint"]
-# a fresh clone and CI have no node_modules yet; a no-op when they are fresh
-depends = ["deps"]
-run = "node --test {{vars.test_args}}"
+# one kind at a time: each runner already uses every core. A new kind goes in one of the two lists.
+run = "mise run -j1 test:unit ${usage_all:+::: test:integration}"
+
+[tasks."test:unit"]
+description = "Run the unit tests (no services)"
+# every file that git tracks or would track, so a new file counts. Drop the last entry when a test reads a .md file.
+sources = ["**", "!@gitignore", "!**/*.md"]
+outputs = []
+# a pass is kept per content of `sources`, for each worktree and branch; `mise run --force test:unit` ignores it
+cache = { enabled = true }
+# deps as a step, not `depends`: a dependency that ran makes the cache miss, which in CI is always
+run = [
+  { task = "deps" },
+  "node --test {{vars.test_args}} 'test/unit/**/*.test.js'",
+]
 
 [tasks."test:integration"]
 description = "Run integration tests against the local stack (starts it when needed)"

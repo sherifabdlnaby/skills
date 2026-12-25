@@ -1,0 +1,32 @@
+# The test tasks of a Node project with Vitest and Playwright. They replace the ones of ../mise.toml.
+
+[tasks.test]
+description = "Run the fast tests; a kind that already passed on the same files is skipped (--all: every kind)"
+usage = 'flag "--all" help="also run the slow kinds"'
+run = "mise run -j1 test:unit ${usage_all:+::: test:e2e}"
+
+[tasks."test:unit"]
+description = "Run the unit tests"
+sources = ["**", "!@gitignore", "!**/*.md", "!e2e/**"]
+outputs = []
+cache = { enabled = true }
+run = [{ task = "deps" }, "vitest run"]
+
+[tasks."test:e2e"]
+description = "Run the browser tests (CI splits them: test:e2e --shard=1/2)"
+sources = ["**", "!@gitignore", "!**/*.md", "!**/*.test.*"]
+outputs = []
+cache = { enabled = true }
+run = [
+  { task = "deps" },
+  # a no-op when the browser is there; on a CI machine add --with-deps
+  "playwright install chromium ${CI:+--with-deps}",
+  "playwright test",
+]
+
+# Only when the unit tests take too long to wait for while you edit. No `sources`: a partial run must never
+# count as a pass. Vitest follows imports, so it misses a file that a test reads from disk.
+[tasks."test:changed"]
+description = "Run the unit tests that import a file you changed since the default branch"
+depends = ["deps"]
+run = "vitest run --passWithNoTests --changed=origin/HEAD"

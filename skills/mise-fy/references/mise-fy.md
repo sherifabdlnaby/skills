@@ -19,6 +19,7 @@ Close an item only with its proof: a command and its result, a file you read, or
 - **Services:** compose files, Procfiles, `docker run` lines, `DATABASE_URL`/`REDIS_URL` in `.env.example`, "start Postgres" steps: each service's version and how the app finds it.
 - **Env and secrets:** per the [env audit](env-and-secrets.md#audit). Never print an env file, also not now: list key names only.
 - **Worktrees:** the git-ignored files that the project needs to run (`git status --short --ignored` in a working checkout), and any script or harness config that copies them today.
+- **Tests:** the runners, what each group of tests needs to run (nothing, services, a browser, a live API), and how long it takes.
 - **CI and hooks:** what runs today, and what to add ([`ci.md`](ci.md)). A `grep` check, a one-rule lint plugin or a "never use X" line in the docs may become an ast-grep rule
   ([Rules of your own](linters.md#rules-of-your-own-ast-grep)).
 
@@ -37,6 +38,8 @@ daemon. A monorepo gets one root `mise.toml`; a `mise.toml` per app folder only 
    ([`dev/connect-containers.md`](dev/connect-containers.md)): name it in the summary, and apply it only when the user asks.
 
 Name the levels the project did not take in the summary, so the user knows they exist.
+
+**Pick the kinds of tests and where each runs**, with the user and with measured times ([`tests.md`](tests.md#ask-then-measure)).
 
 ## 3. Convert
 
@@ -89,6 +92,7 @@ Hooks gate only future commits, so the old tree ambushes the next person to touc
       [`dev/connect.md`](dev/connect.md#checklist), and [`dev/connect-containers.md`](dev/connect-containers.md#checklist) where the user asked for that level
 - [ ] hk with a CI counterpart (annotations come by default; `--sarif` upload where Code Scanning is used; `diagnostic_format` maximized); `hk.pkl`, linter configs and the setup stamp under `.config/`
 - [ ] Each commit gate timed on a usual commit, and the slow or low-yield ones moved to `pushGates` ([what a commit runs](hk.md))
+- [ ] Tests: the [checklist](tests.md#checklist) of the tests page, its run boxes included
 - [ ] Retrospective lint run, baselined (and verified green with `mise run check --all`), or handed over
 - [ ] CI on `jdx/mise-action`, same tasks; auto-fix variant decided ([`ci/github.md`](ci/github.md#optional-auto-fix-prs))
 - [ ] `mise.local.toml` and `mise.local.lock` git-ignored; fresh-clone smoke test passes with no `mise trust` step

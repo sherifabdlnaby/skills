@@ -148,6 +148,7 @@ no scope flag it checks the last commit plus uncommitted and untracked files, so
 
 ### Test, build, dev
 
-`test`: the fast local tests, a no-op if there are none; it starts no services, and a test task that needs them (`test:integration`) uses `depends = ["dev"]`. A repo with no tests has the task all
-the same, and the push gate that runs it ([`hk.md`](hk.md)). `build`: with `sources` and `outputs`. `dev` (alias `dev:up`): with local services it starts them as `[daemons]` per
+`test`: the fast kinds of tests, a no-op if there are none; it starts no services, and `--all` adds the slow kinds ([`tests.md`](tests.md)). `test:integration`, which needs services, uses
+`depends = ["dev"]`. A repo with no tests has the `test` task all the same, and the push gate that runs it ([`hk.md`](hk.md)). `build`: with `sources` and `outputs`. `dev` (alias `dev:up`): with local
+services it starts them as `[daemons]` per
 [`dev.md`](dev.md).

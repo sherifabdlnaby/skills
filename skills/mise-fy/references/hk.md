@@ -17,6 +17,7 @@ from commit to push. When a push still does not fit, keep its gates, and tell th
 - **Estimate the finds:** how often the step fails in recent CI runs or hook output, and whether the author had already seen it from another run.
 - **Slow, or rarely finds something new -> `pushGates`.** CI and the push still run it. (why: T3 Code measured an unused-code check at 10 seconds a commit that flagged 3.2% of commits, and
   [took it out of the commit hook](https://github.com/pingdotgg/t3code/pull/49847).)
+- **The tests at push** follow the same idea, with about 30 seconds for the whole hook ([`tests.md`](tests.md#ask-then-measure)). They cost nothing when they already passed on the same files.
 - **A secret scan stays at commit** however rarely it finds one: after the push, the secret is out.
 
 ## Rules
@@ -25,8 +26,8 @@ from commit to push. When a push still does not fit, keep its gates, and tell th
 2. **Builtins first** (`hk builtins`), with their default settings. Custom linters and tests are mise tasks that a step calls; keep logic out of `hk.pkl`.
 3. **`hk.pkl` amends `hk:/Config.pkl` and imports `hk:/Builtins.pkl`** (hk 2.15.0+), served by the hk binary: offline, matching the installed hk, no edit on a bump. A
    `package://…/hk@<version>#/…` URL only for pkl-lsp 0.9.0 and older.
-4. **Put every step in its tier mapping** (`commitGates`, `pushGates`, or `testGates`; a second test step goes inside the `test` mise task, not a second `testGates` entry). Hooks compose those
-   tiers only.
+4. **Put every step in its tier mapping** (`commitGates`, `pushGates`, or `testGates`; another kind of tests goes in the list of the `test` mise task, not in a second `testGates` entry). Hooks compose
+   those tiers only.
 5. **`hk check` needs its own `check` hook** (no fallback to `pre-commit`). Define **no** `fix` hook (`hk fix` then fails, on purpose) and no top-level `steps` block, which hk 2 turns into implicit
    `check`/`fix`/`pre-commit` hooks. One `check` task forwards to `hk check` with an opt-in `--fix` ([`reference-setup-and-patterns.md`](reference-setup-and-patterns.md#check-lint)).
 6. **Linter configs live in `.config/`** ([how each tool finds it](linters.md#linter-config-lives-in-config-default)), and every one is proven to be read.
