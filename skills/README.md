@@ -3,8 +3,8 @@
 What each skill costs an agent's context window. The [project README](../README.md) says what each one does.
 
 <p>
-  <img src="https://img.shields.io/badge/All%20SKILL.md-45%2C930%20tokens-2f80ed?style=flat-square" alt="All SKILL.md: 45,930 tokens" />
-  <img src="https://img.shields.io/badge/All%20Markdown-149%2C921%20tokens-2ea44f?style=flat-square" alt="All Markdown: 149,921 tokens" />
+  <img src="https://img.shields.io/badge/All%20SKILL.md-45%2C946%20tokens-2f80ed?style=flat-square" alt="All SKILL.md: 45,946 tokens" />
+  <img src="https://img.shields.io/badge/All%20Markdown-149%2C959%20tokens-2ea44f?style=flat-square" alt="All Markdown: 149,959 tokens" />
 </p>
 
 Token estimates use tiktoken's `o200k_base` encoding. `SKILL.md` is the entry prompt; the total adds every
@@ -22,7 +22,7 @@ than read, so they are left out.
 | [`fast-feedback-mode`](fast-feedback-mode/)                 |    `433` |    `433` |
 | [`git`](git/)                                               |  `2,090` |  `7,127` |
 | [`grill-me`](grill-me/)                                     |    `678` |    `678` |
-| [`mise-fy`](mise-fy/)                                       |  `2,205` | `40,121` |
+| [`mise-fy`](mise-fy/)                                       |  `2,221` | `40,159` |
 | [`no-comments`](no-comments/)                               |    `707` |    `707` |
 | [`no-docs`](no-docs/)                                       |    `992` |    `992` |
 | [`no-tests`](no-tests/)                                     |  `1,312` |  `1,312` |
@@ -76,7 +76,7 @@ than read, so they are left out.
 | `git`                        | [`references/watch-flags.md`](git/references/watch-flags.md)                                       |   `576` |
 | `git`                        | [`references/watch.md`](git/references/watch.md)                                                   |   `778` |
 | `grill-me`                   | [`SKILL.md`](grill-me/SKILL.md)                                                                    |   `678` |
-| `mise-fy`                    | [`SKILL.md`](mise-fy/SKILL.md)                                                                     | `2,205` |
+| `mise-fy`                    | [`SKILL.md`](mise-fy/SKILL.md)                                                                     | `2,221` |
 | `mise-fy`                    | [`assets/AGENTS.md`](mise-fy/assets/AGENTS.md)                                                     | `1,400` |
 | `mise-fy`                    | [`assets/README.md`](mise-fy/assets/README.md)                                                     | `1,621` |
 | `mise-fy`                    | [`references/ci/github.md`](mise-fy/references/ci/github.md)                                       | `1,063` |
@@ -95,7 +95,7 @@ than read, so they are left out.
 | `mise-fy`                    | [`references/install.md`](mise-fy/references/install.md)                                           |   `205` |
 | `mise-fy`                    | [`references/mise-fy.md`](mise-fy/references/mise-fy.md)                                           | `2,371` |
 | `mise-fy`                    | [`references/reference-setup-and-patterns.md`](mise-fy/references/reference-setup-and-patterns.md) | `3,632` |
-| `mise-fy`                    | [`references/runtimes/node.md`](mise-fy/references/runtimes/node.md)                               |   `312` |
+| `mise-fy`                    | [`references/runtimes/node.md`](mise-fy/references/runtimes/node.md)                               |   `334` |
 | `mise-fy`                    | [`references/tasks.md`](mise-fy/references/tasks.md)                                               | `1,384` |
 | `mise-fy`                    | [`references/tools.md`](mise-fy/references/tools.md)                                               | `1,949` |
 | `no-comments`                | [`SKILL.md`](no-comments/SKILL.md)                                                                 |   `707` |
