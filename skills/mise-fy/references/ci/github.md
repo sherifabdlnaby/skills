@@ -25,9 +25,9 @@ chosen workflow and replace its mise `version:` with the version current at setu
 - **`--pr` needs `origin/HEAD`**, which the Actions checkout never sets; hk 2 then diffs against the empty tree and checks every file. Before the check, run
   `git remote set-head origin "$BASE_REF" >/dev/null 2>&1 || true`, with `BASE_REF` from `github.event.pull_request.base.ref || github.event.repository.default_branch` passed through `env`.
 - **Report only:** on failure, a `::error::` annotation tells the author to run `mise run check --fix`. A separate `comment` job keeps one sticky PR comment with that hint and deletes it when green.
-- **Maximize GitHub-native reporting across all linters:** always pass `--github-annotations` (hk 2.15.0+) in CI so every `diagnostic_format` step annotates its exact line in *Files changed*,
-  and offer `--sarif hk.sarif` uploaded via `github/codeql-action/upload-sarif` (needs `security-events: write`; skip fork PRs) to aggregate all `diagnostic_format` linters in the GitHub
-  Security tab alongside CodeQL and Trivy. Audit `diagnostic_format` coverage per [`../hk.md`](../hk.md#gotchas), and see
+- **Maximize GitHub-native reporting across all linters:** in GitHub Actions hk annotates each finding of a `diagnostic_format` step on its line in *Files changed* and writes a job summary (hk
+  2.19.0+, no flag; a problem matcher of your own then shows them twice), and offer `--sarif hk.sarif` uploaded via `github/codeql-action/upload-sarif` (needs `security-events: write`; skip fork PRs)
+  to aggregate all `diagnostic_format` linters in the GitHub Security tab alongside CodeQL and Trivy. Audit `diagnostic_format` coverage per [`../hk.md`](../hk.md#gotchas), and see
   [SBOM and supply-chain layers](../ci.md#sbom-and-supply-chain-layers) for feeding `mise sbom` into Trivy SARIF.
 
 ## Optional: auto-fix PRs
