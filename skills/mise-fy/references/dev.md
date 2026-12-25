@@ -76,7 +76,8 @@ mise x -- pitchfork list                                  # every repo's service
 1. **Simplest kind first.** An existing compose file stays, as one compose project: one compose daemon, or one per service that needs a name
    ([`dev/compose.md`](dev/compose.md#a-compose-stack)). Else a preset (mise installs it, keeps data, exports
    connection env), else a custom daemon on a mise tool, else a container daemon ([`dev/compose.md`](dev/compose.md#a-container-image)), else a compose daemon.
-2. **Names.** An address holds the service and the org, and never the repo, so a service can move to another repo and no caller changes.
+2. **Names.** An address holds the service and the org, and never the repo, so a service can move to another repo and keep its address. Only a
+   caller that lists its ID in `depends` changes.
    - **The label is the org** (`acme`), the same line in each of its repos. The namespace is `<org>-<repo>`: it keeps a service's ID, `<namespace>/<service>`, unique on the machine.
    - **An HTTP service's name is unique in the org**, never a generic word: `<system>-<component>` (`billing-api`, `billing-web`), or the system alone when it has one service (`search`). Two repos of
      the org with one name: neither answers, and `mise x -- pitchfork proxy status` lists it under Conflicts.
