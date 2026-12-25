@@ -1,7 +1,8 @@
 # Reference layout and standard tasks
 
 The canonical files are in [../assets](../assets). **Copy only what this project uses.** Leave out each tool, task, comment and docs part that does nothing here: a repo with no services takes no
-daemon, no `pitchfork`, no `dev:*` task and no "Local services" docs. (why: a task that cannot run here still shows in `mise tasks`, and fails.)
+daemon, no `pitchfork`, no `dev:*` task and no "Local services" docs. (why: a task that cannot run here still shows in `mise tasks`, and fails.) **What a rule gives to every repo, or to every repo
+with services, stays while it has no work yet:** `test` with no tests, `dev:reset` with no datastore. (why: the first test or datastore then needs no change to the setup.)
 
 ```text
 .
@@ -11,7 +12,7 @@ daemon, no `pitchfork`, no `dev:*` task and no "Local services" docs. (why: a ta
 │   ├── hk.pkl                 # git hooks and linters (linter configs beside it)
 │   └── mise/
 │       ├── .gitignore         # ignores the local setup stamp
-│       └── tasks/             # shared.toml (the shared tasks this repo uses) and the repo's file tasks
+│       └── tasks/             # shared.toml (the shared tasks) and the repo's file tasks
 ├── .worktreeinclude           # git-ignored files a new worktree needs
 ├── .github/workflows/
 │   ├── check.yml              # report-only lint on PRs
@@ -81,8 +82,8 @@ needs.
 
 ### Shared task files
 
-Tasks that do not differ between repos are in one TOML file, `.config/mise/tasks/shared.toml`. Copy from [the asset](../assets/.config/mise/tasks/shared.toml) its version line and the tasks this repo
-uses, each one whole and unchanged:
+Tasks that do not differ between repos are in one TOML file, `.config/mise/tasks/shared.toml`. Copy from [the asset](../assets/.config/mise/tasks/shared.toml) its version line and the tasks of each
+row below that fits this repo, each one whole and unchanged. The rows decide, not whether a task has work today: `dev:reset` comes with any daemon, and says so when none keeps data.
 
 - **Every repo:** `setup:stamp`, `doctor`, `doctor:setup`.
 - **With `[daemons]`:** also `dev`, `dev:down`, `dev:logs`, `dev:reset`.
@@ -100,7 +101,7 @@ folder.)
 - **Two more files come with a level:** `connect.toml` (`doctor:repos`) for a repo that calls another repo ([assets/connect](../assets/connect)), and `secrets.toml` (`doctor:secrets`) with fnox
   ([assets/secrets](../assets/secrets)), in the same folder.
 - **Each file holds a version line.** At the same version, `diff <asset> <copy>` in an audit shows only whole tasks left out: any other difference is an edit, a defect fixed by a new copy of that
-  task. A higher version in the asset is an update to offer. The audit also removes a task the repo cannot use, and adds one it needs and lacks.
+  task. A higher version in the asset is an update to offer. The audit also removes a task that no row above gives the repo, and adds one that a row gives and the copy lacks.
 - **No config file in `conf.d`, and no `include` of a config file, for this.** (why: nothing in `mise.toml` points to `conf.d`, and an included file cannot hold tasks, settings or checks.)
 
 ### Monorepo
@@ -147,5 +148,6 @@ no scope flag it checks the last commit plus uncommitted and untracked files, so
 
 ### Test, build, dev
 
-`test`: the fast local tests, a no-op if there are none; it starts no services, and a test task that needs them (`test:integration`) uses `depends = ["dev"]`. `build`: with `sources` and
-`outputs`. `dev` (alias `dev:up`): with local services it starts them as `[daemons]` per [`dev.md`](dev.md).
+`test`: the fast local tests, a no-op if there are none; it starts no services, and a test task that needs them (`test:integration`) uses `depends = ["dev"]`. A repo with no tests has the task all
+the same, and the push gate that runs it ([`hk.md`](hk.md)). `build`: with `sources` and `outputs`. `dev` (alias `dev:up`): with local services it starts them as `[daemons]` per
+[`dev.md`](dev.md).
