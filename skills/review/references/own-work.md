@@ -13,6 +13,8 @@ The files you were given, else the branch diff from its merge-base, working tree
   product does beyond the task, or when you reach a [limit on fixes](../SKILL.md#limits-on-fixes).
 - **Redesign first.** When a finding means a different approach, fix no line it would replace, except broken behavior. Present the redesign and wait.
 - **Run the tests again** for what you fixed, and the changed path once more when a fix touched behavior.
+- **Search again for the old facts**, with the search that found them, the words too, and read each hit that is left: one that still states the old fact as current gets its fix. (why: a second
+  search for the digits alone finds nothing, and passes over the old fact in words)
 - **Fixes stay in the working tree.** Commit or push only when the user asked, or when the task you are on opens the PR.
 - **Not the author's agent?** A subagent, or a cron run on someone else's branch, reports only.
 
