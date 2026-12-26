@@ -19,8 +19,8 @@ chosen workflow and replace its mise `version:` with the version current at setu
 
 ## The lint workflow
 
-- **Scope by event:** PRs run `mise run check --pr`; pushes to the default branch and the daily `schedule` run `--all`; `workflow_dispatch` defaults to `--all` with a `scope` input. Checkout with
-  `fetch-depth: 0`.
+- **Scope by event:** PRs run `mise run check --ci --pr`; pushes to the default branch and the daily `schedule` run `--ci --all`; `workflow_dispatch` defaults to `--all` with a `scope` input. Checkout
+  with `fetch-depth: 0`.
 - **`--pr` needs `origin/HEAD`**, which the Actions checkout never sets; hk 2 then diffs against the empty tree and checks every file. Before the check, run
   `git remote set-head origin "$BASE_REF" >/dev/null 2>&1 || true`, with `BASE_REF` from `github.event.pull_request.base.ref || github.event.repository.default_branch` passed through `env`.
 - **Report only:** on failure, a `::error::` annotation tells the author to run `mise run check --fix`. A separate `comment` job keeps one sticky PR comment with that hint and deletes it when green.

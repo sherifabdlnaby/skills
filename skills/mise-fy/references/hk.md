@@ -3,10 +3,20 @@
 Start from [assets/.config/hk.pkl](../assets/.config/hk.pkl) and the hk parts of [assets/mise.toml](../assets/mise.toml) (`hk` in `[tools]`, `[hooks] postinstall = "hk install --mise"`).
 This page is how checks run. Which linters to add, and their configs: [`linters.md`](linters.md).
 
-**Tier model:** steps belong to one of three named tier mappings by when they run: `commitGates` (fast linters at commit), `pushGates` (slower or branch-scoped checks, stubbed empty by default), and
-`testGates` (only `mise run test`, at push). Hooks only compose tiers (`check` = `commitGates` + `pushGates`; `pre-commit` = `commitGates`; `pre-push` = one step that runs
-`mise run check --pr`, then `testGates`). A step placed
-outside those tiers is invisible to CI.
+## Where a check goes
+
+Each check is defined once: a linter or a scan as a step in one tier of `hk.pkl`, a kind of tests as a task in `mise.toml` ([`tests.md`](tests.md)). Hooks and CI only compose them.
+
+| Tier in `hk.pkl` | What belongs there                            | Commit | Push | CI, `mise run ci`      |
+| ---------------- | --------------------------------------------- | ------ | ---- | ---------------------- |
+| `commitGates`    | fast linters, on staged files                 | yes    | yes  | yes                    |
+| `pushGates`      | slower, or needs the whole branch             |        | yes  | yes                    |
+| `ciGates`        | needs the network, or minutes (`mise audit`)  |        |      | yes                    |
+| `testGates`      | one step, `mise run test`                     |        | yes  | as its own jobs        |
+
+- **By hand:** `mise run check` runs the first two tiers, `--ci` adds `ciGates`, `--step <name>` runs one check of any tier. `--pr`, `--all` and `--fix` work with each.
+- **`mise run ci`** is `check --ci --pr`, then `test:all`: what CI finds on this branch, before a push. Nothing starts it for you.
+- **A step outside these tiers is invisible to CI.** `ciGates` are steps of the `check` hook under the hk profile `ci`, which the hook sets for the whole tier: never set `profiles` on a step.
 
 **Time targets**, for the whole hook on a usual change: a commit about 5 seconds, a push about 20, tests included. Over the target, optimize first: narrower files, a faster tool or flag, or a move
 from commit to push. When a push still does not fit, keep its gates, and tell the user how long a push takes and which step takes it.
@@ -26,8 +36,8 @@ from commit to push. When a push still does not fit, keep its gates, and tell th
 2. **Builtins first** (`hk builtins`), with their default settings. Custom linters and tests are mise tasks that a step calls; keep logic out of `hk.pkl`.
 3. **`hk.pkl` amends `hk:/Config.pkl` and imports `hk:/Builtins.pkl`** (hk 2.15.0+), served by the hk binary: offline, matching the installed hk, no edit on a bump. A
    `package://…/hk@<version>#/…` URL only for pkl-lsp 0.9.0 and older.
-4. **Put every step in its tier mapping** (`commitGates`, `pushGates`, or `testGates`; another kind of tests goes in the list of the `test` mise task, not in a second `testGates` entry). Hooks compose
-   those tiers only.
+4. **Put every step in its tier mapping** (`commitGates`, `pushGates`, `ciGates`, or `testGates`; another kind of tests goes in the list of the `test` mise task, not in a second `testGates` entry).
+   Hooks compose those tiers only.
 5. **`hk check` needs its own `check` hook** (no fallback to `pre-commit`). Define **no** `fix` hook (`hk fix` then fails, on purpose) and no top-level `steps` block, which hk 2 turns into implicit
    `check`/`fix`/`pre-commit` hooks. One `check` task forwards to `hk check` with an opt-in `--fix` ([`reference-setup-and-patterns.md`](reference-setup-and-patterns.md#check-lint)).
 6. **Linter configs live in `.config/`** ([how each tool finds it](linters.md#linter-config-lives-in-config-default)), and every one is proven to be read.

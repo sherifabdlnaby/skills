@@ -91,6 +91,7 @@ Hooks gate only future commits, so the old tree ambushes the next person to touc
 - [ ] Local services: the checklist of each level the project took, its run boxes included: [`dev.md`](dev.md#checklist), [`dev/compose.md`](dev/compose.md#checklist),
       [`dev/connect.md`](dev/connect.md#checklist), and [`dev/connect-containers.md`](dev/connect-containers.md#checklist) where the user asked for that level
 - [ ] hk with a CI counterpart (annotations come by default; `--sarif` upload where Code Scanning is used; `diagnostic_format` maximized); `hk.pkl`, linter configs and the setup stamp under `.config/`
+- [ ] Each check in one tier of `hk.pkl` ([where a check goes](hk.md#where-a-check-goes)); `mise run ci` passes, and `mise run check --step <name> --all` runs each CI gate
 - [ ] Each commit gate timed on a usual commit, and the slow or low-yield ones moved to `pushGates` ([what a commit runs](hk.md))
 - [ ] Tests: the [checklist](tests.md#checklist) of the tests page, its run boxes included
 - [ ] Retrospective lint run, baselined (and verified green with `mise run check --all`), or handed over

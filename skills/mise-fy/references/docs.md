@@ -38,7 +38,7 @@ What the README covers, plus how to work in and extend the setup, in one dense b
 - **Run via mise:** `mise run check` / `mise run test` outside the hooks; discovery as above.
 - **Hooks** (hk only): commits run the commit gates on staged files, a push runs every gate on the whole branch (`check --pr`, the scope CI runs) and the tests, so a green commit is not yet a green
   push. Fix a commit with `mise run check --fix` and a push with `mise run check --fix --pr`, never by disabling steps. Setup installs them; on Git 2.54+ they live in git config, so an empty
-  `.git/hooks/` doesn't mean none. Say when a new step is a commit gate and when a push gate ([what a commit runs](hk.md)).
+  `.git/hooks/` doesn't mean none. Say when a new step is a commit, a push or a CI gate ([where a check goes](hk.md#where-a-check-goes)).
 - **Reading results:** no `| tail` on a check, no `sleep` for a service.
 - **One step at a time:** `mise run check --step <name>` / `--skip-step <name>` for a shorter loop.
 - **Local services** (only with `[daemons]`): `mise run dev` first, and as the repair command; each service's address and connection through env, never a port or an address in code; `dev:status`,

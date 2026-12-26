@@ -86,7 +86,7 @@ jobs:
           # hk's --pr resolves the base via origin/HEAD, which the Actions checkout never sets; point it
           # at the PR base so hk diffs origin/<base>...HEAD (else it checks every file).
           [ "$scope" = pr ] && git remote set-head origin "$BASE_REF" >/dev/null 2>&1 || true
-          mise run check "--$scope" || {
+          mise run check --ci "--$scope" || {
             echo "::error::Lint & format failed on $REF_NAME, fix locally with 'mise run check --fix --$scope', then push. ('mise run setup' installs the pre-commit hook so this happens on every commit.)"
             exit 1
           }
@@ -102,7 +102,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        run:
+        run: # the kinds of `test:all`, so that `mise run ci` on a laptop finds what CI finds
           - test:unit
           # split a kind only when its tests take longer than the setup, with the runner's own flag:
           # - test:e2e --shard=1/2

@@ -13,6 +13,7 @@ ad-hoc scripts; add a mise tool or task instead.
 ```sh
 mise run check          # all linters/formatters/validators (alias: lint); add --fix to auto-fix
 mise run test           # fast tests, no services; skips what already passed on the same files (test:all: the slow ones too)
+mise run ci             # what CI runs on this branch: every check, then every kind of tests
 mise run dev            # start the local services in the background (safe to run again)
 mise tasks              # discover every task
 mise run <task> --help  # a task's flags
@@ -47,7 +48,8 @@ Commits run [hk](https://hk.jdx.dev) commit gates on staged files, and a push ru
 the hooks. Fix a failed commit with `mise run check --fix`, and a failed push with `mise run check --fix --pr`. Don't disable steps to push a commit through; `git commit --no-verify` skips hooks for a
 WIP commit the user asked for.
 
-**A new lint step** is a commit gate only when it is quick on a few staged files and often finds something. Else it is a push gate. `HK_TIMING_JSON=<file> mise run check` writes the time of each step.
+**A new lint step** is a commit gate only when it is quick on a few staged files and often finds something. Else it is a push gate, or a CI gate when it needs the network or minutes (`ciGates` in
+`.config/hk.pkl`; `mise run check --ci` runs them here). `HK_TIMING_JSON=<file> mise run check` writes the time of each step.
 
 ## Extending the setup
 

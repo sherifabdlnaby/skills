@@ -5,7 +5,8 @@ Platform-agnostic rules. GitHub Actions: [`ci/github.md`](ci/github.md).
 1. **Run the same tasks as locally** (`mise run check`, `mise run test`) through `mise run`/`mise x`; never re-encode commands in YAML.
 2. **`MISE_LOCKED=1` for the whole job**, with `mise.lock` committed: `--locked` on the install step alone misses lazy and task tools that `mise run` installs later.
 3. **A `GITHUB_TOKEN`** (or the provider's) against API rate limits on installs.
-4. **Supply-chain checks are CI-only**, never the commit gate: `mise audit` (2026.11.12+, OSV.dev) and `mise sbom` (2026.12.9+, CycloneDX 1.6). See
+4. **A supply-chain check is a CI gate** ([where a check goes](hk.md#where-a-check-goes)), never a commit or push gate: it needs the network. The asset has `mise audit` (2026.11.12+, OSV.dev); a
+   laptop runs it with `mise run check --step mise-audit --all`. `mise sbom` (2026.12.9+, CycloneDX 1.6) writes a file and checks nothing, so it stays a CI step. See
    [SBOM and supply-chain layers](#sbom-and-supply-chain-layers).
 5. **`mise run --report-file <path>`** (2026.11.2+) writes a JSON summary per task (status, exit code, duration), also on failure; one path per step. Useful for many small tasks, not for one that
    wraps a tool (`check` running hk).

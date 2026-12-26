@@ -11,9 +11,7 @@ Your project's tools, tasks, local services, and hooks, all in [mise](https://mi
 - **Pinned, locked tools.** Node, Python, Go, and every CLI the project needs, at one version for everyone.
 - **Standard tasks**: `setup`, `deps`, `check`, `test`, `build`, `dev`, with the same names locally, in hooks, and in CI.
 - **Tests that run once.** What already passed on the same files is skipped, on your laptop, in every worktree, and in CI. One command for the fast tests, one for all of them.
-- **Tests that run once.** What already passed on the same files is skipped, on your laptop, in every worktree, and in CI. One command for the fast tests, a flag for all of them.
-- **Git hooks and linters** through [hk](https://hk.jdx.dev), the same checks CI runs. A rule only your project has can become an [ast-grep](https://ast-grep.github.io) lint rule, with
-  autofix.
+- **Git hooks and linters** through [hk](https://hk.jdx.dev). Each check is defined once, in the group that says when it runs: commit, push, or CI. `mise run ci` runs them all on your laptop. A rule only your project has can become an [ast-grep](https://ast-grep.github.io) lint rule, with autofix.
 - **Local services**: Postgres, Redis, or your API as mise daemons, each with an HTTPS `*.localhost` name and a free port. Each worktree gets its own stack.
 - **Worktrees that work at once.** `mise run setup` brings the git-ignored files a new worktree needs, copy-on-write where the disk supports it.
 - **`.env` files layered by mode**, with secrets kept out of git.

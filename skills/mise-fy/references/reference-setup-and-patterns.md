@@ -27,7 +27,7 @@ workflows' mise `version:` with the current one.
 ## Standard tasks
 
 Every project starts with `setup`, `check` (alias `lint`), `test`, and `build` and `dev` where they apply. Root names run the common case; variants go under the namespace (`test:e2e`), and bare
-`test` runs the fast ones.
+`test` runs the fast ones. `ci` runs every check and every kind of tests on the branch, as CI does.
 
 ### Fast path vs slow path
 
@@ -143,7 +143,8 @@ and does nothing: commit the lockfile first.
 
 Every linter, formatter and static validator; never tests. It is the one command CI runs, and the git hooks run subsets of it, so a lint step outside it is invisible to CI. With hk, the task forwards
 to `hk check` (the asset's `check` task): opt-in `--fix`, `--all`/`--pr`, variadic `--step`/`--skip-step` completed from `hk check --plan --json`, no branching on subcommand ([`hk.md`](hk.md)). With
-no scope flag it checks the last commit plus uncommitted and untracked files, so a clean tree still checks something; `--pr` is the scope of CI and the pre-push hook. CI wiring:
+no scope flag it checks the last commit plus uncommitted and untracked files, so a clean tree still checks something; `--pr` is the scope of CI and the pre-push hook, and `--ci` adds the checks that
+no hook waits for ([where a check goes](hk.md#where-a-check-goes)). CI wiring:
 [check.yml](../assets/.github/workflows/check.yml).
 
 ### Test, build, dev
