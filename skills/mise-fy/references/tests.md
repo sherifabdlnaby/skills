@@ -35,10 +35,11 @@ Interactive: ask which kinds the project has and which ones guard a push, with t
 ## Rules for a cached kind
 
 1. **`min_version = "2026.12.18"` or later.** (why: before it, a task with `!@gitignore` in a worktree under a git-ignored folder, e.g. `.claude/worktrees/`, matches no file and a broken test passes
-   as "up-to-date".) The author has an older mise? Ask them to update, or leave out `sources`, `outputs` and `cache`: the kind then runs every time.
+   as "up-to-date".) The author has an older mise? Ask them to update, or leave out `sources`, `outputs` and `cache`: the kind then runs every time. One case is left on every version: a copy of the
+   repo with no `.git`, inside a git-ignored folder. Test a copy outside the repo, or in a real worktree.
 2. **`sources` start from every file, then exclude**: `["**", "!@gitignore", "!**/*.md"]`. A list of the folders you know misses the next one, and the test passes without running. Exclude only
    what no test of the kind can read; drop `!**/*.md` when a test reads a doc.
-3. **Exclusions go last.** Each one drops files only from the entries before it.
+3. **Exclusions go last.** Each one drops files only from the entries before it, and a folder named after `!@gitignore` makes mise walk `node_modules` on every run (a skip took 1s in place of 0.04s).
 4. **`!@gitignore` is not optional.** Without it `**` takes in `.git`, `node_modules` and `target`, and no other checkout ever matches.
 5. **`cache = { enabled = true }` with `outputs = []`**, under `experimental = true`. A file that a later step needs goes in `outputs` (`["coverage/**"]` for an upload in CI): a skipped run then
    brings it back.
@@ -49,6 +50,7 @@ Interactive: ask which kinds the project has and which ones guard a push, with t
    - **a runtime from outside mise** (rustup, a CI matrix, uv's own Python): `command_inputs = ["rustc -vV"]`, or its variable in `cache.env`.
    - **a variable that changes the result** (`RUSTFLAGS`, `PYTEST_ADDOPTS`): `cache.env`.
    - **git-ignored files** (`.env.local`): `mise run --force test:unit` after a change.
+   - **the installed packages of a repo with no lockfile**: a new release changes the result, and no file. Commit a lockfile, or say in the report that only the daily run catches it.
    - **the network and live services**: no `sources`. A test that downloads something is `test:live`, not `test:unit`, else a push fails when the network does.
 8. **A part of a kind never counts as the whole.** Arguments are in the hash, so `--shard=1/2` and `-k name` get their own record. A stray `.only` is not: make it fail on the laptop too
    ([Runners](#runners)). A task that narrows inside `run` (`test:changed`) has no `sources`.
@@ -106,7 +108,8 @@ The `tests` job of [check.yml](../assets/.github/workflows/check.yml): one matri
 - **Require the check `test`, not the matrix lines.** It passes only when every line did, and its name stays when you split a kind. (why: a renamed or removed required check blocks each PR, and a
   check that is skipped counts as passed.)
 - **PRs skip what already passed; the default branch and the daily run test everything**, with `MISE_TASK_CACHE=write-only`. The safety net for a `sources` list that misses a file, and for a flaky
-  pass. Not with `--force`: it does not reach a task that calls `mise run` itself, and the job then passes without a test. A runner with its own cache needs its own switch too (`go test -count=1`).
+  pass. Keep it when the user asks that nothing runs twice, and say why: without it, a wrong skip is never found. Not with `--force`: it does not reach a task that calls `mise run` itself, and the job
+  then passes without a test. A runner with its own cache needs its own switch too (`go test -count=1`).
 - **A kind that skips PRs** is a job of its own that `test` does not need, with `if: ${{ github.event_name == 'schedule' }}` for daily, or `!= 'pull_request'` to add the default branch.
 - **Split when the tests take longer than the setup.** Each machine pays for checkout and install again. Measure first, and add one line at a time.
 - **A slow kind in the matrix takes a machine even when it is skipped**, for the seconds of the setup. That is the price of having no job that plans the others.
