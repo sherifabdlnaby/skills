@@ -38,7 +38,8 @@ user how long it takes.
 4. **`!@gitignore` is not optional.** Without it `**` takes in `.git`, `node_modules` and `target`, and no other checkout ever matches.
 5. **`cache = { enabled = true }` with `outputs = []`**, under `experimental = true`. A file that a later step needs goes in `outputs` (`["coverage/**"]`): a skipped run then brings it back.
 6. **Install in `run`, not in `depends`**: `run = [{ task = "deps" }, "vitest run"]`. (why: a dependency that ran gives the test no cache key, and on a CI machine `deps` always runs.) Two kinds that
-   install must not start side by side: `test` lists them as steps, which run in order.
+   install must not start side by side: `test` lists them as steps, which run in order. A skipped kind installs nothing: a later CI step
+   that needs the packages calls `mise run deps` first.
 7. **What the hash cannot see is added to it, or the kind is not cached.** It holds file contents, mise's tools, the arguments, and the task's own `env`, but not:
    - **file permissions**: a kind that starts the repo's own scripts adds `command_inputs = ["find scripts hooks -type f -perm -u+x | sort"]` to `cache`.
    - **a runtime from outside mise** (rustup, uv's own Python): `command_inputs = ["rustc -vV"]`, or its variable in `cache.env`.
@@ -62,8 +63,9 @@ user how long it takes.
 
 ## Runners
 
-**Every kind splits with `--shard=1/2`**, whatever its runner calls it. A file or a name after the task runs only that: `mise run test:unit <file>`. Both go to the end of the last command of `run`; a
-runner that needs another flag, or needs it before its files, declares them in the task's `usage`, as the Node and Rust examples do. mise's own `--shard` is for a runner that cannot split.
+**Every kind whose runner can split takes `--shard=1/2`**, whatever the runner calls it; a type check stays whole. A file or a name after the task runs only that: `mise run test:unit <file>`. Both go
+to the end of the last command of `run`; a runner that needs another flag, or needs it before its files, declares them in the task's `usage`, as the Node and Rust examples do. mise's own `--shard` is
+for a runner that cannot split.
 
 | Runner        | Its own split                                             | Watch out                                                                                                                                                                                                                                                            |
 | ------------- | --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

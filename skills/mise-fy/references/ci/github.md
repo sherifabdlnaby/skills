@@ -52,7 +52,8 @@ include:
 - **PRs skip what already passed; the default branch and the daily run test everything**, with `MISE_TASK_CACHE=write-only`: the safety net for a `sources` list that misses a file, and for a flaky
   pass. Not with `--force`, which does not reach a nested `mise run`. The user wants no repeat there either? Their call: say that a wrong skip then stays unnoticed.
 - **Split a kind when its tests take longer than the setup**, one line per share. Each machine pays for checkout and install again.
-- **Another version** needs its entry in `[tools]` (`node = ["24", "22"]`, the first is the default): one that `mise.lock` lacks fails under `MISE_LOCKED`. **Another system**: an `os` on every line,
+- **Another version** needs its entry in `[tools]` (`node = ["24", "22"]`, the first is the default): one that `mise.lock` lacks fails under `MISE_LOCKED`. **Another version of a package** (React 18
+  and 19): a task that takes the version, installs it in a temporary copy of the repo and tests there, so a laptop's checkout stays clean. **Another system**: an `os` on every line,
   `runs-on: ${{ matrix.os }}`, and on macOS the cache paths under `~/Library/Caches/mise`.
 - **A merge queue** needs `merge_group:` under `on:`, else the required check never reports. **A job in a container** needs `libnss-myhostname`, else names under `*.localhost` do not resolve.
 

@@ -7,11 +7,11 @@ This page is how checks run. Which linters to add, and their configs: [`linters.
 
 Each check is defined once: a linter or a scan as a step in one tier of `hk.pkl`, a kind of tests as a task in `mise.toml` ([`tests.md`](tests.md)). Hooks and CI only compose them.
 
-| Tier in `hk.pkl` | What belongs there                            | Commit | Push | CI, `mise run ci`      |
-| ---------------- | --------------------------------------------- | ------ | ---- | ---------------------- |
-| `commitGates`    | fast linters, on staged files                 | yes    | yes  | yes                    |
-| `pushGates`      | slower, or needs the whole branch             |        | yes  | yes                    |
-| `ciGates`        | needs the network, or minutes (`mise audit`)  |        |      | yes                    |
+| Tier in `hk.pkl` | What belongs there                               | Commit | Push | CI, `mise run ci` |
+| ---------------- | ------------------------------------------------ | ------ | ---- | ----------------- |
+| `commitGates`    | fast linters, on staged files                    | yes    | yes  | yes               |
+| `pushGates`      | slower, or needs the whole branch (a type check) |        | yes  | yes               |
+| `ciGates`        | needs the network, or minutes (`mise audit`)     |        |      | yes               |
 
 - **The tier says when a check runs**, not what it is (lint, format, security) nor how slow it is: a hook asks only what to run now. Slowness is a reason to move a check, not a group.
 - **Tests have no tier.** `pre-push` runs `mise run test` beside the checks, and CI has jobs for them. Fast and slow tests are the lists `test` and `test:all` in `mise.toml`.
