@@ -15,8 +15,8 @@ local commonIgnores =
   )
 
 // Gates by moment; each step lives in exactly one tier, hooks below only compose tiers.
-// `check` mounts the lint union: every lint gate, and the only hook CI runs. Tests stay out (testGates).
-// commit: commitGates | push: commitGates + pushGates, then testGates | CI and `mise run ci`: those + ciGates
+// `check` mounts the lint union: every lint gate, and the only hook CI runs. Tests stay out: mise.toml groups them.
+// commit: commitGates | push: commitGates + pushGates, then `mise run test` | CI and `mise run ci`: those + ciGates
 
 // Commit gates: run on every commit. File-scoped, auto-fixable, and worth their seconds: a slow step, or one that rarely
 // finds something, is a push gate.
@@ -47,11 +47,6 @@ local ciGates: Mapping<String, Step> = new Mapping<String, Step> {
     glob = List("mise.toml", "mise.lock")
     check = "mise audit --no-global"
   }
-}
-
-// Test gates: run before a push. Tests are not lint, so they stay out of `check`; CI runs `mise run test` itself.
-local testGates: Mapping<String, Step> = new Mapping<String, Step> {
-  ["test"] { check = "mise run test" }
 }
 
 exclude = commonIgnores
@@ -94,7 +89,8 @@ hooks {
   ["pre-push"] {
     steps {
       ["check"] { check = "mise run check --pr" }
-      ...testGates
+      // no glob: hk passes no deleted files, and mise skips the tests that already passed
+      ["test"] { check = "mise run test" }
     }
   }
 
