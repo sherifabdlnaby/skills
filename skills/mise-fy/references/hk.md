@@ -27,7 +27,7 @@ from commit to push. When a push still does not fit, keep its gates, and tell th
 - **Estimate the finds:** how often the step fails in recent CI runs or hook output, and whether the author had already seen it from another run.
 - **Slow, or rarely finds something new -> `pushGates`.** CI and the push still run it. (why: T3 Code measured an unused-code check at 10 seconds a commit that flagged 3.2% of commits, and
   [took it out of the commit hook](https://github.com/pingdotgg/t3code/pull/49847).)
-- **The tests at push** follow the same idea, with about 30 seconds for the whole hook ([`tests.md`](tests.md#ask-then-measure)). They cost nothing when they already passed on the same files.
+- **The tests at push** cost nothing when they already passed on the same files ([`tests.md`](tests.md#ask-then-measure)).
 - **A secret scan stays at commit** however rarely it finds one: after the push, the secret is out.
 
 ## Rules

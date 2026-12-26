@@ -28,8 +28,8 @@ A project has only the kinds it has tests for: one kind and one `test` task is a
 
 Interactive: ask which kinds the project has and which ones guard a push, with the measured time of each in the question. Unattended: the table above, and the times in the report.
 
-- **A commit stays under about 3 seconds**, so no test runs there. **A push stays under about 30 seconds**: checks and fast kinds together, on a usual change.
-- **Over the budget**, in this order: spread the tests over the cores, move the slow tests to a slow kind, then take the kind out of the push. CI runs it in every case.
+- **No test runs at commit, and the fast kinds run at push**, inside the [time target of the whole push](hk.md#where-a-check-goes), which the linters share.
+- **Over the target**, in this order: spread the tests over the cores, then move the slow tests to a slow kind. Still over: keep the kind at push, and tell the user how long it takes.
 - **Under it with integration tests?** Offer them for the push: put the kind in the fast list.
 
 ## Rules for a cached kind
@@ -87,7 +87,7 @@ needs another flag, or needs it before its files, declares `--shard` in the task
 - **Split with the runner's flag, not with mise's.** `mise run --shard 1/4` deals out whole files by name. On six random layouts of 24 Playwright files the slowest of four machines took 3.6s with
   Playwright's split and 4.0 to 6.2s with mise's; with Vitest, which also splits by file, the two were level. mise's experimental `shard` key is for a runner that has no split.
 - **Rust: one kind for the whole workspace.** Running only the touched crates saved about 0.4 of 1.5 seconds on 8 small crates, for one more thing to maintain. Look at it again when a warm run of the
-  whole workspace takes longer than the push budget.
+  whole workspace takes longer than the push target.
 - **A flaky test is fixed or skipped with an issue, not retried in general.** (why: a pass is kept, so a lucky one hides the failure until the next daily run.)
 
 ## Monorepo
