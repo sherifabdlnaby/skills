@@ -60,8 +60,8 @@ from commit to push. When a push still does not fit, keep its gates, and tell th
   the common ones.
 - **User config** is `~/.config/hk/config.pkl` (`.hkrc.pkl`, `hk.toml`, `UserConfig.pkl` are gone in hk 2). `hk check --plan --json` prints the plan, e.g. for step completion.
 - **Findings** (Actions annotations, `--sarif`, `--format json`) come only from steps with a `diagnostic_format`; others fail without findings. Audit coverage with
-  `mise x pkl -- pkl eval --external-module-reader 'hk=hk read' -f json .config/hk.pkl | jq '.hooks.check.steps | map_values(.diagnostic_format)'` (`null` = none). Your own step can set one
-  (`"gcc"` for `file:line:col: message`). Use `--no-fail-fast`: a cancelled step reports nothing. For existing debt, `hk check --all --update-baseline` (hk 2.18.0+) records current findings from
+  `mise x pkl -- pkl eval --external-module-reader 'hk=hk read' -f json .config/hk.pkl | jq '.hooks.check.steps | map_values(.diagnostic_format)'` (`null` = none). Your own step can set one (`"gcc"`
+  for `file:line:col: message`). Use `--no-fail-fast`: a cancelled step reports nothing. For existing debt, `hk check --all --profile ci --update-baseline` (hk 2.18.0+) records current findings from
   `diagnostic_format` steps in `hk-baseline.json` (put it in `.config/` via root `baseline = ".config/hk-baseline.json"`) so only new findings fail.
 - **Pre-push runs `mise run check --pr`, not the push gates on hk's range.** hk's pre-push range holds only the commits new to the remote branch (the whole branch only on its first push), so a
   commit that skipped its hooks passes every later push. A hook cannot set its own range: `--from-ref` is a flag of the command that `hk install` writes, and `HK_FROM_REF` does nothing. `--pr`

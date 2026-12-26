@@ -67,16 +67,17 @@ README and AGENTS.md per [`docs.md`](docs.md), its [Keep them true](docs.md#keep
 
 ## 6. Retrospective lint
 
-Hooks gate only future commits, so the old tree ambushes the next person to touch it. Show the scope with `mise run check --all` (report only). Never `--fix` blindly.
+Hooks gate only future commits, so the old tree ambushes the next person to touch it. Show the scope with `mise run check --ci --all` (report only). Never `--fix` blindly.
 
 - **Small, safe fixes:** commit safe `--all --fix` output separately and fill `typos`/`betterleaks` ignore configs with confirmed false positives.
-- **Hard-to-fix or large backlogs -> baseline (hk 2.18.0+):** for steps with a `diagnostic_format`, suggest baselining existing findings (`hk check --all --update-baseline`, placed at
+- **Hard-to-fix or large backlogs -> baseline (hk 2.18.0+):** for steps with a `diagnostic_format`, suggest baselining existing findings (`hk check --all --profile ci --update-baseline`, placed at
   `.config/hk-baseline.json` via root `baseline = ".config/hk-baseline.json"` when linter configs live in `.config/`). PR checks (`--pr`) and `--all` sweeps then stay green and fail only on new
-  findings; verify `mise run check --all` passes after creating the baseline.
+  findings; verify `mise run check --ci --all` passes after creating the baseline.
+- **A known vulnerability is not lint debt:** update the package or the tool. Baseline only one that has no fix yet, and name each in the report.
 - **Interactive:** ask the user per bucket whether to fix now (subagent triage or hand-off prompt), baseline existing debt, or leave `--all` red until cleaned up.
-- **Unattended:** baseline hard or large `diagnostic_format` debt directly (`hk check --all --update-baseline`), commit the baseline, verify `mise run check --all` passes (reporting any remaining
-  non-`diagnostic_format` failures that cannot be baselined), and include exact commands in the final report for the user to verify (`mise run check --all`), prune fixed items
-  (`hk check --all --prune-baseline`), or inspect the full backlog (`hk check --all --no-baseline`).
+- **Unattended:** baseline hard or large `diagnostic_format` debt directly (`hk check --all --profile ci --update-baseline`), commit the baseline, verify `mise run check --ci --all` passes (reporting
+  any remaining non-`diagnostic_format` failures that cannot be baselined), and include exact commands in the final report for the user to verify (`mise run check --ci --all`), prune fixed items
+  (`hk check --all --profile ci --prune-baseline`), or inspect the full backlog (`hk check --all --profile ci --no-baseline`).
 
 ## Audit checklist
 
@@ -94,7 +95,7 @@ Hooks gate only future commits, so the old tree ambushes the next person to touc
 - [ ] Each check in one tier of `hk.pkl` ([where a check goes](hk.md#where-a-check-goes)); `mise run ci` passes, and `mise run check --step <name> --all` runs each CI gate
 - [ ] Each commit gate timed on a usual commit, and the slow or low-yield ones moved to `pushGates` ([what a commit runs](hk.md))
 - [ ] Tests: the [checklist](tests.md#checklist) of the tests page, its run boxes included
-- [ ] Retrospective lint run, baselined (and verified green with `mise run check --all`), or handed over
+- [ ] Retrospective lint run, baselined (and verified green with `mise run check --ci --all`), or handed over
 - [ ] CI on `jdx/mise-action`; every `run:` is plumbing or a `mise run` line that passes as typed on a laptop ([the same commands](ci.md#the-same-commands)); auto-fix variant decided
       ([`ci/github.md`](ci/github.md#optional-auto-fix-prs))
 - [ ] `mise.local.toml` and `mise.local.lock` git-ignored; fresh-clone smoke test passes with no `mise trust` step
