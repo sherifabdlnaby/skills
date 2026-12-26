@@ -110,10 +110,12 @@ npx skills add sherifabdlnaby/skills --skill git
 | [`watch-pr`](skills/watch-pr/README.md)         | Background PR watcher that monitors CI, fixes failing checks, and handles routine review comments until the PR is green.                                                                                                                                                                                                             | ![On mention][trigger-mention]<br>![454 tokens](https://img.shields.io/badge/tokens-454-57606a?style=flat-square&labelColor=24292f) |
 | [Vendored](skills/vendor/README.md)<sup>*</sup> | [`ast-grep`](skills/vendor/ast-grep/SKILL.md), [`ast-grep-outline`](skills/vendor/ast-grep-outline/SKILL.md), [`domain-modeling`](skills/vendor/domain-modeling/SKILL.md), [`gh-pr-artifact`](skills/vendor/gh-pr-artifact/SKILL.md), [`gh-stack`](skills/vendor/gh-stack/SKILL.md), [`humanizer`](skills/vendor/humanizer/SKILL.md) | ![16,332 tokens](https://img.shields.io/badge/tokens-16%2C332-57606a?style=flat-square&labelColor=24292f)                           |
 
-![Auto][trigger-auto] Model-invocable when relevant. ![On mention][trigger-mention] Model-invocable on mention or via `/skill`. ![Manual][trigger-manual] Model invocation disabled (`/skill` only).
-
-<sup>†</sup> Forked and modified (see [Credits](#credits)). <sup>*</sup> Vendored from upstream (see [skills/vendor/](skills/vendor/README.md)). Token counts show `SKILL.md`; see
-[skills/](skills/README.md) for full counts across every file.
+- ![Auto][trigger-auto] Model-invocable when relevant.
+- ![On mention][trigger-mention] Model-invocable on mention or via `/skill`.
+- ![Manual][trigger-manual] Model invocation disabled (`/skill` only).
+- <sup>†</sup> Forked and modified (see [Credits](#credits)).
+- <sup>*</sup> Vendored from upstream (see [skills/vendor/](skills/vendor/README.md)).
+- Token counts show `SKILL.md`; see [skills/](skills/README.md) for full counts across every file.
 
 ## Plugins
 
