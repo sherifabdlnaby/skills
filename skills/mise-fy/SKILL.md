@@ -27,7 +27,8 @@ a case, decide by them.
 1. **Declare, don't script.** The project states what it needs as keys in `mise.toml`: tools, env, services, checks, a task's `sources` and `outputs`. Use a script only for what no key can say.
 2. **Idempotent everywhere.** Each step reads the state and changes only what differs, so a second run changes nothing. This is what makes `setup` and `dev` the repair commands. `dev` starts what is
    down and leaves a running service as it is: a change to a service's own block needs `dev:down` first ([`dev.md`](references/dev.md#the-dev-tasks)).
-3. **One name per intent.** `setup`, `check`, `test`, `build`, `dev` run the same on a laptop, in git hooks and in CI ([`tasks.md`](references/tasks.md)).
+3. **One name per intent, and what CI runs, a laptop runs.** `setup`, `check`, `test`, `build`, `dev` run the same on a laptop, in git hooks and in CI. No exceptions: every check, test, scan and build
+   in CI is a `mise run` line that works as typed on a laptop ([`ci.md`](references/ci.md#the-same-commands)).
 4. **The fast path reports, the slow path repairs.** The **fast path** runs many times a day (`check`, `test`, `build`, `dev`, hooks): cheap, offline-safe, non-interactive. The **slow path** is
    one-time or on-demand setup (`setup`), and may be slow, online and interactive. A fast-path task never depends on the slow path: it nags, or stops with the command to run. The
    [lane map](references/reference-setup-and-patterns.md#fast-path-vs-slow-path) lists every member.
@@ -47,6 +48,7 @@ a case, decide by them.
 - **`[env]` and `[vars]`** -> [`env.md`](references/env.md)
 - **Layer or audit `.env` files, or place a secret** (`.env.local`, modes, fnox) -> [`env-and-secrets.md`](references/env-and-secrets.md)
 - **Tasks** (TOML vs file tasks, caching, args, watch) -> [`tasks.md`](references/tasks.md)
+- **Tests** (unit, integration, end-to-end, live; skip what already passed, split over CI machines, Vitest, Playwright, cargo-nextest) -> [`tests.md`](references/tests.md)
 - **Local services** (databases, caches, app servers as `[daemons]`, an HTTPS `*.localhost` name and the next free port for each HTTP service, a stack per worktree) ->
   [`dev.md`](references/dev.md). It is the first level, and each next one adds to it: a container image or a compose file as a service -> also [`dev/compose.md`](references/dev/compose.md);
   a service that calls another service, in this repo or in another one (`<NAME>_URL`, certificates, a branch across repos) -> also [`dev/connect.md`](references/dev/connect.md); a container

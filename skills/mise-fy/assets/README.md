@@ -131,7 +131,9 @@ The flag reaches every process that mise starts in this checkout, tasks and test
 | Command                                  | What it does                                                          |
 | ---------------------------------------- | --------------------------------------------------------------------- |
 | `mise run check` (alias `mise run lint`) | Run all linters, formatters, and validators. Add `--fix` to auto-fix. |
-| `mise run test`                          | Run the fast test suite (no services).                                |
+| `mise run test`                          | Run the fast tests (no services); skips what already passed.          |
+| `mise run test:all`                      | Run every test, the slow ones too.                                    |
+| `mise run ci`                            | Run what CI runs on your branch: all checks and all tests.            |
 | `mise run test:integration`              | Run the integration tests; starts the local services when needed.     |
 | `mise tasks`                             | List every available task.                                            |
 

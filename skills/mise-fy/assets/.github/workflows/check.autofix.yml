@@ -68,7 +68,7 @@ jobs:
       - name: Setup mise
         uses: jdx/mise-action@6be3c7ed4c21d4f76b208d351d95aac273ebb76d # v5.2.4
         with:
-          version: "2026.11.10" # pin mise itself, not just the action
+          version: "2026.12.18" # pin mise itself, not just the action
           install: true
           cache: false # see the step above
           experimental: true
@@ -90,7 +90,7 @@ jobs:
           # hk's --pr resolves the base via origin/HEAD, which the Actions checkout never sets; point it
           # at the default branch so hk diffs origin/<default>...HEAD (else it checks every file).
           [ "$scope" = pr ] && git remote set-head origin "$DEFAULT_BRANCH" >/dev/null 2>&1 || true
-          rc=0; mise run check --fix "--$scope" || rc=$?
+          rc=0; mise run check --fix --ci "--$scope" || rc=$?
           git add -A && git diff --cached --binary > "$RUNNER_TEMP/autofix.patch"
           [ -s "$RUNNER_TEMP/autofix.patch" ] && fixed=1 || fixed=0
           echo "fixed=$fixed" >> "$GITHUB_OUTPUT"

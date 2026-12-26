@@ -5,7 +5,7 @@
 1. **Tasks are the one source of truth** for lint/test/build: local dev, hk and CI call the same names. Every repo exposes `setup`, `check` (alias `lint`) and `test`, and `build` and `dev` where
    they apply; building one of these, follow [`reference-setup-and-patterns.md`](reference-setup-and-patterns.md#standard-tasks) unless the project has its own pattern. `check` goes through hk
    when the repo uses it ([`hk.md`](hk.md)); a `dev` that starts services follows [`dev.md`](dev.md).
-2. **Namespace with colons** (`test:unit`); the bare group name runs the common, fast case.
+2. **Namespace with colons** (`test:unit`); the bare group name runs the common, fast case. Test tasks: [`tests.md`](tests.md).
 3. **Mind the lane** ([lane map](reference-setup-and-patterns.md#fast-path-vs-slow-path)): a fast-path task never `depends` on the slow path.
 4. **TOML only up to 5 lines of script; longer logic is an executable file task** in `.config/mise/tasks/` (not `.mise/`, to keep the root small), unless the repo already has a scripts dir. The
    [shared task file](reference-setup-and-patterns.md#shared-task-files) is the exception: its tasks stay in one TOML file, so a reader has one place to look.
@@ -24,6 +24,15 @@
 10. **A grouping task lists its important steps in its own `depends`**, transitive ones too, so a reader sees what runs: `dev:setup` lists `db:migrate`, `jobs:setup` and `db:seed`, though the last
     two already depend on `db:migrate`. A minor transitive step may stay out; one that changes what the others see may not.
 
+## Several tasks in one call
+
+`mise run lint ::: build` runs both side by side in one mise run. Nice to have for a person, a script or a CI step that needs more than one task:
+
+- **It is faster than two calls**, and a dependency that both name in `depends` runs once (`deps` installs one time, before both).
+- **Order still holds:** `wait_for = ["lint"]` makes `test` wait only when `lint` is in the same call.
+- **Flags go to the task before the next `:::`:** `mise run check --all ::: build`.
+- **Not for two tasks that call `deps` as a step of `run`**, as the cached test tasks do: a step is not shared, so both install at the same time. Use `test:all`, which runs them in order.
+
 ## Gotchas
 
 - **`{{usage.X}}` only in run-time fields** (`run`, `confirm`, `sources`/`outputs`, `depends` args). In `description` it fails ``Variable `usage` is not defined`` and breaks `mise run` and
@@ -34,6 +43,10 @@
 - **`cache = { enabled = true, sandbox = true }`** (2026.11.14+, experimental, Linux only) fails a task that reads outside `sources` or writes outside `outputs`; it also blocks network and `/tmp`.
 - **`--output summary`** (2026.11.2+) prints one line per passed task and the full output of a failed one, good for agents and CI; give long-running tasks `output = "interleave"`. `task.quiet` hides
   mise's own prefixes (the `quiet` mode is deprecated). `raw = true` bypasses secret redaction: never in a task that sees secrets.
+- **A cached task that `depends` on a task with `sources` and no cache runs each time that dependency ran** ("dependency completed without a cache key"). Make the dependency the first step of `run`:
+  `run = [{ task = "deps" }, "…"]`.
+- **`--force` and `--task-cache` do not reach a `mise run` inside a script:** the inner tasks are skipped as up to date, and the run passes. Call a task as a step (`{ task = "test:unit" }`), or set
+  `MISE_TASK_CACHE=write-only`, which every level reads.
 - The Tera function `task_source_files` lists a task's `sources` ([templates](https://mise.jdx.dev/templates.html#additional-mise-functions)).
 
 ## Watch

@@ -10,8 +10,9 @@ Your project's tools, tasks, local services, and hooks, all in [mise](https://mi
 
 - **Pinned, locked tools.** Node, Python, Go, and every CLI the project needs, at one version for everyone.
 - **Standard tasks**: `setup`, `deps`, `check`, `test`, `build`, `dev`, with the same names locally, in hooks, and in CI.
-- **Git hooks and linters** through [hk](https://hk.jdx.dev), the same checks CI runs. A rule only your project has can become an [ast-grep](https://ast-grep.github.io) lint rule, with
-  autofix.
+- **Tests that run once.** What already passed on the same files is skipped, on your laptop, in every worktree, and in CI. One command for the fast tests, one for all of them.
+- **Git hooks and linters** through [hk](https://hk.jdx.dev). Each check is defined once, in the group that says when it runs: commit, push, or CI. `mise run ci` runs them all on your laptop. A rule
+  only your project has can become an [ast-grep](https://ast-grep.github.io) lint rule, with autofix.
 - **Local services**: Postgres, Redis, or your API as mise daemons, each with an HTTPS `*.localhost` name and a free port. Each worktree gets its own stack.
 - **Worktrees that work at once.** `mise run setup` brings the git-ignored files a new worktree needs, copy-on-write where the disk supports it.
 - **`.env` files layered by mode**, with secrets kept out of git.
@@ -25,7 +26,7 @@ A fresh clone reaches green with one command, and every command but `dev:reset`,
 
 1. **Declare, don't script.** What the project needs is in `mise.toml`, not in scripts.
 2. **Idempotent everywhere.** A second run changes nothing, so `setup` and `dev` are also the repair commands. After you change a service's config, stop it with `dev:down` before you run `dev`.
-3. **One name per intent.** `setup`, `check`, `test`, `build`, `dev` run the same on your laptop, in git hooks, and in CI.
+3. **What CI runs, your laptop runs.** `setup`, `check`, `test`, `build`, `dev` have one name everywhere, and nothing runs only in CI.
 4. **The fast path reports, the slow path repairs.** Daily commands are quick and offline, and name the fix. Only `setup` changes your machine.
 5. **Env is the contract.** Code reads addresses from env, never a port or a host.
 6. **Each checkout is its own world.** Every worktree has its own names, ports, and data.

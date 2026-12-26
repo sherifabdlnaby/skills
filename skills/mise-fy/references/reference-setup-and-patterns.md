@@ -16,7 +16,8 @@ with services, stays while it has no work yet:** `test` with no tests, `dev:rese
 ├── .worktreeinclude           # git-ignored files a new worktree needs
 ├── .github/workflows/
 │   ├── check.yml              # report-only lint on PRs
-│   └── check.autofix.yml      # opt-in variant that pushes fixes
+│   ├── check.autofix.yml      # in place of check.yml: also pushes fixes
+│   └── test.yml               # the tests, one machine per line
 ├── AGENTS.md
 └── README.md
 ```
@@ -27,7 +28,7 @@ workflows' mise `version:` with the current one.
 ## Standard tasks
 
 Every project starts with `setup`, `check` (alias `lint`), `test`, and `build` and `dev` where they apply. Root names run the common case; variants go under the namespace (`test:e2e`), and bare
-`test` runs the fast ones.
+`test` runs the fast ones. `ci` runs every check and every kind of tests on the branch, as CI does.
 
 ### Fast path vs slow path
 
@@ -143,11 +144,13 @@ and does nothing: commit the lockfile first.
 
 Every linter, formatter and static validator; never tests. It is the one command CI runs, and the git hooks run subsets of it, so a lint step outside it is invisible to CI. With hk, the task forwards
 to `hk check` (the asset's `check` task): opt-in `--fix`, `--all`/`--pr`, variadic `--step`/`--skip-step` completed from `hk check --plan --json`, no branching on subcommand ([`hk.md`](hk.md)). With
-no scope flag it checks the last commit plus uncommitted and untracked files, so a clean tree still checks something; `--pr` is the scope of CI and the pre-push hook. CI wiring:
+no scope flag it checks the last commit plus uncommitted and untracked files, so a clean tree still checks something; `--pr` is the scope of CI and the pre-push hook, and `--ci` adds the checks that
+no hook waits for ([where a check goes](hk.md#where-a-check-goes)). CI wiring:
 [check.yml](../assets/.github/workflows/check.yml).
 
 ### Test, build, dev
 
-`test`: the fast local tests, a no-op if there are none; it starts no services, and a test task that needs them (`test:integration`) uses `depends = ["dev"]`. A repo with no tests has the task all
-the same, and the push gate that runs it ([`hk.md`](hk.md)). `build`: with `sources` and `outputs`. `dev` (alias `dev:up`): with local services it starts them as `[daemons]` per
+`test`: the fast kinds of tests, a no-op if there are none; it starts no services, and `test:all` runs every kind ([`tests.md`](tests.md)). `test:integration`, which needs services, uses
+`depends = ["dev"]`. A repo with no tests has the `test` task all the same, and the push hook runs it ([`hk.md`](hk.md)). `build`: with `sources` and `outputs`. `dev` (alias `dev:up`): with local
+services it starts them as `[daemons]` per
 [`dev.md`](dev.md).
