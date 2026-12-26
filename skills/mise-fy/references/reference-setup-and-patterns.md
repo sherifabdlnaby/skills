@@ -16,7 +16,8 @@ with services, stays while it has no work yet:** `test` with no tests, `dev:rese
 ├── .worktreeinclude           # git-ignored files a new worktree needs
 ├── .github/workflows/
 │   ├── check.yml              # report-only lint on PRs
-│   └── check.autofix.yml      # opt-in variant that pushes fixes
+│   ├── check.autofix.yml      # in place of check.yml: also pushes fixes
+│   └── test.yml               # the tests, one machine per line
 ├── AGENTS.md
 └── README.md
 ```

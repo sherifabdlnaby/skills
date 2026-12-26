@@ -14,7 +14,7 @@ Each check is defined once: a linter or a scan as a step in one tier of `hk.pkl`
 | `ciGates`        | needs the network, or minutes (`mise audit`)  |        |      | yes                    |
 
 - **The tier says when a check runs**, not what it is (lint, format, security) nor how slow it is: a hook asks only what to run now. Slowness is a reason to move a check, not a group.
-- **Tests have no tier.** `pre-push` calls `mise run test` as a step of its own, and CI has jobs for them. Fast and slow tests are the lists `test` and `test:all` in `mise.toml`.
+- **Tests have no tier.** `pre-push` runs `mise run test` beside the checks, and CI has jobs for them. Fast and slow tests are the lists `test` and `test:all` in `mise.toml`.
 - **By hand:** `mise run check` runs the first two tiers, `--ci` adds `ciGates`, `--step <name>` runs one check of any tier. `--pr`, `--all` and `--fix` work with each.
 - **CI runs the same commands, no exceptions** ([the same commands](ci.md#the-same-commands)): `check --ci` as one job, the tests as a matrix that can split them
   ([the test jobs](ci/github.md#the-test-jobs)). `mise run ci` is all of it on a laptop: `check --ci --pr`, then `test:all`. Nothing starts it for you.

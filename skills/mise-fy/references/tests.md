@@ -12,14 +12,14 @@ Start from the `test` tasks of [assets/mise.toml](../assets/mise.toml) (Node's o
   never kept.
 - **mise decides whether a kind runs; the test runner finds, spreads and splits its tests.** hk only starts `mise run test` at push ([where a check goes](hk.md#where-a-check-goes)).
 
-| Kind                    | Needs                          | `test`, push | `test:all`, PR  | Default branch, daily |
-| ----------------------- | ------------------------------ | ------------ | --------------- | --------------------- |
-| `test:unit`             | nothing                        | yes          | yes             | yes                   |
-| `test:integration`      | the local services             |              | yes             | yes                   |
-| `test:e2e`              | the built app, a browser       |              | yes             | yes                   |
-| `test:slow`             | minutes                        |              | only `test:all` | yes                   |
-| `test:live`             | a real API, a secret, or money |              |                 | daily, or by hand     |
-| `test:fuzz`, benchmarks | hours, or no clear end         |              |                 | daily, or by hand     |
+| Kind                    | Needs                          | `test`, push | `test:all`, `ci` | PR  | Default branch, daily |
+| ----------------------- | ------------------------------ | ------------ | ---------------- | --- | --------------------- |
+| `test:unit`             | nothing                        | yes          | yes              | yes | yes                   |
+| `test:integration`      | the local services             |              | yes              | yes | yes                   |
+| `test:e2e`              | the built app, a browser       |              | yes              | yes | yes                   |
+| `test:slow`             | minutes                        |              | yes              |     | yes                   |
+| `test:live`             | a real API, a secret, or money |              |                  |     | daily, or by hand     |
+| `test:fuzz`, benchmarks | hours, or no clear end         |              |                  |     | daily, or by hand     |
 
 A project has only the kinds it has tests for: one kind and one `test` task is a complete setup. A new kind is a task, a step in `test:all` (and in `test` when it is fast), and a line in the matrix.
 
@@ -62,17 +62,17 @@ user how long it takes.
 
 ## Runners
 
-**Every kind splits with `--shard=1/2`**, whatever its runner calls it. Arguments after the task name go to the end of the last command of `run`; a runner that needs another flag, or needs it before
-its files, declares `--shard` in the task's `usage`, as the Node and Rust examples do. mise's own `--shard` is for a runner that cannot split.
+**Every kind splits with `--shard=1/2`**, whatever its runner calls it. A file or a name after the task runs only that: `mise run test:unit <file>`. Both go to the end of the last command of `run`; a
+runner that needs another flag, or needs it before its files, declares them in the task's `usage`, as the Node and Rust examples do. mise's own `--shard` is for a runner that cannot split.
 
-| Runner        | Its own split                                             | Watch out                                                                                                                                                                                  |
-| ------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `node --test` | `--test-shard=1/2`, ignored when it comes after the files | with no path it runs every folder named `test`, `test/integration` too: give each kind its glob                                                                                            |
-| Vitest        | `--shard=1/2`                                             | `--allowOnly=false`: outside CI a stray `.only` passes. `--changed` misses a file that a test reads from disk: for a quick look, never in CI. No test yet: `--passWithNoTests`             |
-| Playwright    | `--shard=1/2`                                             | `forbidOnly: true`, and `fullyParallel: true`, else it splits by file. `trace: "retain-on-failure"` for CI to upload. Against a deployed preview: no `sources`, the app is not in the hash |
-| cargo-nextest | `--partition slice:1/2`                                   | runs no doctests: `test:doc` is its own kind. Exits 4 when a filter matches nothing (`--no-tests=pass`). One kind for the whole workspace                                                  |
-| `go test`     | none                                                      | `sources` and `cache` as any other kind. Go remembers passes too: a forced run needs `-count=1`                                                                                            |
-| pytest        | `pytest-split`                                            | `-n auto` (pytest-xdist) once the tests share no state. Read `addopts` in its config: it may leave tests out                                                                               |
+| Runner        | Its own split                                             | Watch out                                                                                                                                                                                                                                                            |
+| ------------- | --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `node --test` | `--test-shard=1/2`, ignored when it comes after the files | with no path it runs every folder named `test`, `test/integration` too: give each kind its glob                                                                                                                                                                      |
+| Vitest        | `--shard=1/2`                                             | `--allowOnly=false`: outside CI a stray `.only` passes. `--changed` misses a file that a test reads from disk: for a quick look, never in CI. No test yet: `--passWithNoTests`                                                                                       |
+| Playwright    | `--shard=1/2`                                             | runs `*.test.*` files too, so its `sources` exclude unit tests by folder. `forbidOnly: true`, and `fullyParallel: true`, else it splits by file. `trace: "retain-on-failure"` for CI to upload. Against a deployed preview: no `sources`, the app is not in the hash |
+| cargo-nextest | `--partition slice:1/2`                                   | runs no doctests: `test:doc` is its own kind. Exits 4 when a filter matches nothing (`--no-tests=pass`). One kind for the whole workspace                                                                                                                            |
+| `go test`     | none                                                      | `sources` and `cache` as any other kind. Go remembers passes too: a forced run needs `-count=1`                                                                                                                                                                      |
+| pytest        | `pytest-split`                                            | `-n auto` (pytest-xdist) once the tests share no state. Read `addopts` in its config: it may leave tests out                                                                                                                                                         |
 
 **A flaky test is fixed or skipped with an issue, not retried in general.** (why: a pass is kept, so a lucky one hides the failure until the next daily run.)
 
@@ -82,7 +82,8 @@ its files, declares `--shard` in the task's `usage`, as the Node and Rust exampl
 on: a change in `ui` runs `ui` and the apps that use it. A link that no manifest shows (a client that reads the API's schema) goes in that app's own `sources`:
 `["@group:root", "**", "^**", "../api/openapi.json", "!@gitignore"]`.
 
-- **The repo already has Nx or Turborepo? Keep it, inside the kind:** `run = "nx run-many -t test"`. Never `nx affected` or `turbo --affected` there, which its package scripts often call.
+- **The repo already has Nx or Turborepo? Keep it, inside the kind:** `run = "nx run-many -t test"`, with `sources` and `cache` as any other: mise skips the whole, Nx the packages that did not change.
+  Never `nx affected` or `turbo --affected` there, which its package scripts often call.
 - **`mise run --affected 'test:*'`** picks by git diff instead: only when experimental features are out of the question. A root `package.json` with a `name` then owns every root file, so a change to
   `mise.toml` selects nothing.
 

@@ -35,7 +35,8 @@ run = "cargo test --workspace --locked --doc"
 
 [tasks."test:slow"]
 description = "Run the tests marked #[ignore]"
+usage = 'flag "--shard <shard>" help="one share of the tests, e.g. 1/2"'
 sources = ["**", "!@gitignore", "!**/*.md"]
 outputs = []
 cache = { enabled = true, env = ["RUSTFLAGS"] }
-run = "cargo nextest run --workspace --locked --run-ignored only"
+run = "cargo nextest run --workspace --locked --run-ignored only ${usage_shard:+--partition slice:$usage_shard}"

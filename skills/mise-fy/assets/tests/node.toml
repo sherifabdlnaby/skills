@@ -18,12 +18,13 @@ run = [{ task = "deps" }, "vitest run --allowOnly=false"]
 
 [tasks."test:e2e"]
 description = "Run the browser tests (CI splits them: test:e2e --shard=1/2)"
-sources = ["**", "!@gitignore", "!**/*.md", "!**/*.test.*"]
+# only the unit tests beside the code: Playwright runs *.test.* files too, so `!**/*.test.*` would skip a broken one
+sources = ["**", "!@gitignore", "!**/*.md", "!src/**/*.test.*"]
 outputs = []
 cache = { enabled = true }
 run = [
   { task = "deps" },
-  # a no-op when the browser is there; a CI machine also needs the system libraries
+  # a no-op when the browser is there. A CI machine also needs the system libraries; a laptop without them is told what to run.
   "playwright install chromium ${CI:+--with-deps}",
   "playwright test",
 ]

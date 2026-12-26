@@ -84,8 +84,11 @@ run = [{ task = "test:unit" }, { task = "test:integration" }, { task = "test:e2e
 
 [tasks."test:unit"]
 description = "Run the unit tests (no services)"
-# declared, as node ignores a flag that comes after its files; Vitest and Playwright take --shard as it is
-usage = 'flag "--shard <shard>" help="one share of the test files, e.g. 1/2"'
+# declared, as node ignores a flag that comes after its files; Vitest and Playwright take both as they are
+usage = '''
+    flag "--shard <shard>" help="one share of the test files, e.g. 1/2"
+    arg "[files]" var=#true help="only these test files"
+'''
 # every file that git tracks or would track, so a new file counts. Drop the last entry when a test reads a .md file.
 sources = ["**", "!@gitignore", "!**/*.md"]
 outputs = []
@@ -94,24 +97,29 @@ cache = { enabled = true }
 # deps as a step, not `depends`: a dependency that ran makes the cache miss, which in CI is always
 run = [
   { task = "deps" },
-  "node --test {{vars.test_args}} ${usage_shard:+--test-shard=$usage_shard} 'test/unit/**/*.test.js'",
+  "node --test {{vars.test_args}} ${usage_shard:+--test-shard=$usage_shard} ${usage_files:-'test/unit/**/*.test.js'}",
 ]
 
 [tasks."test:integration"]
 description = "Run integration tests against the local stack (starts it when needed)"
+usage = '''
+    flag "--shard <shard>" help="one share of the test files, e.g. 1/2"
+    arg "[files]" var=#true help="only these test files"
+'''
 # not `daemons = [...]`: that starts the daemons before `deps`, so a new worktree fails
 depends = ["dev"]
 # the tests call the api by APP_API_URL, which is HTTPS: Node reads the proxy's CA from here
 env.NODE_EXTRA_CA_CERTS = "{{ env.PITCHFORK_STATE_DIR | default(value=xdg_state_home ~ '/pitchfork') }}/proxy/ca.pem"
-run = "node --test 'test/integration/**/*.test.js'"
+run = "node --test ${usage_shard:+--test-shard=$usage_shard} ${usage_files:-'test/integration/**/*.test.js'}"
 
 [tasks."test:e2e"]
 description = "Run the browser tests against the local stack (CI splits them: test:e2e --shard=1/2)"
 # no `sources` here nor above: the state of the services is not in a hash, so these kinds run every time.
 # Playwright starts the app by itself? Then take test:e2e of tests/node.toml, which skips what already passed.
+# In playwright.config: `baseURL: process.env.APP_API_URL`, and `ignoreHTTPSErrors: true`, as Linux does not trust the proxy's CA.
 depends = ["dev"]
 run = [
-  # a no-op when the browser is there; a CI machine also needs the system libraries
+  # a no-op when the browser is there. A CI machine also needs the system libraries; a laptop without them is told what to run.
   "playwright install chromium ${CI:+--with-deps}",
   "playwright test",
 ]

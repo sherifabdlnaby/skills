@@ -1,8 +1,9 @@
 # CI: GitHub Actions
 
-Two workflow assets exist: **report-only** ([check.yml](../../assets/.github/workflows/check.yml), the default: fails with annotations and a sticky PR comment telling the author to run
-`mise run check --fix`) and **auto-fix PR** ([check.autofix.yml](../../assets/.github/workflows/check.autofix.yml), opt-in: opens/updates a `bot/ci/<target>` PR with fixes). Copy and adapt the
-chosen workflow and replace its mise `version:` with the version current at setup time. Both use `jdx/mise-action@v5`, which installs mise and runs `mise install`.
+Two lint workflows exist, take one: **report-only** ([check.yml](../../assets/.github/workflows/check.yml), the default: fails with annotations and a sticky PR comment telling the author to run
+`mise run check --fix`) and **auto-fix PR** ([check.autofix.yml](../../assets/.github/workflows/check.autofix.yml), opt-in: opens/updates a `bot/ci/<target>` PR with fixes). A project with tests adds
+[test.yml](../../assets/.github/workflows/test.yml) beside it ([the test jobs](#the-test-jobs)). Copy, adapt, and replace the mise `version:` with the version current at setup time. All use
+`jdx/mise-action@v5`, which installs mise and runs `mise install`.
 
 ## Rules
 
@@ -30,7 +31,7 @@ chosen workflow and replace its mise `version:` with the version current at setu
 
 ## The test jobs
 
-In [check.yml](../../assets/.github/workflows/check.yml), one line of the `tests` matrix is one machine, and its `run` goes to `mise run` as it is. The kinds, and what a skipped test means:
+In [test.yml](../../assets/.github/workflows/test.yml), one line of the matrix is one machine, and its `run` goes to `mise run` as it is. The kinds, and what a skipped test means:
 [`../tests.md`](../tests.md).
 
 ```yaml
@@ -43,15 +44,16 @@ include:
   - run: --tool node@22 test:unit
 ```
 
-- **The matrix lists the kinds of `test:all`.** A project with no tests deletes `tests` and `test`, and only them: the `test` task and the push hook stay.
+- **The matrix lists the kinds of `test:all`**, but a kind that is too slow for a PR (`test:slow`): that one is a job of its own that `test` does not need, with
+  `if: ${{ github.event_name == 'schedule' }}` for daily.
+- **A project with no tests leaves the file out.** The `test` task and the push hook stay.
 - **Require the check `test`, not the matrix lines.** It passes only when every line did, and its name stays when you split a kind. (why: a renamed or removed required check blocks each PR, and a
   check that is skipped counts as passed.) Moving a repo here: keep a job name that a ruleset requires, or name the new one in the report.
 - **PRs skip what already passed; the default branch and the daily run test everything**, with `MISE_TASK_CACHE=write-only`: the safety net for a `sources` list that misses a file, and for a flaky
   pass. Not with `--force`, which does not reach a nested `mise run`. The user wants no repeat there either? Their call: say that a wrong skip then stays unnoticed.
 - **Split a kind when its tests take longer than the setup**, one line per share. Each machine pays for checkout and install again.
 - **Another version** needs its entry in `[tools]` (`node = ["24", "22"]`, the first is the default): one that `mise.lock` lacks fails under `MISE_LOCKED`. **Another system**: an `os` on every line,
-  and `runs-on: ${{ matrix.os }}`.
-- **A kind that skips PRs** is a job of its own that `test` does not need, with `if: ${{ github.event_name == 'schedule' }}` for daily.
+  `runs-on: ${{ matrix.os }}`, and on macOS the cache paths under `~/Library/Caches/mise`.
 - **A merge queue** needs `merge_group:` under `on:`, else the required check never reports. **A job in a container** needs `libnss-myhostname`, else names under `*.localhost` do not resolve.
 
 ## Optional: auto-fix PRs

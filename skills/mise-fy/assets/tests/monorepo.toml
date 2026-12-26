@@ -1,6 +1,8 @@
 # The test lines of a monorepo's root mise.toml, on top of ../monorepo/mise.toml. An app adds two lines to its own file:
 #   [tasks."test:unit"]
 #   run = "vitest run --allowOnly=false"
+# This is for one lockfile at the root: `mise run test` installs once, and one app alone in a new checkout needs
+# `mise run deps` first. An app with its own lockfile installs in its own list: run = [{ task = "deps" }, "vitest run …"]
 
 [task_config]
 cascade = true

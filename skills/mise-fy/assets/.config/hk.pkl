@@ -16,7 +16,7 @@ local commonIgnores =
 
 // Gates by moment; each step lives in exactly one tier, hooks below only compose tiers.
 // `check` mounts the lint union: every lint gate, and the only hook CI runs. Tests stay out: mise.toml groups them.
-// commit: commitGates | push: commitGates + pushGates, then `mise run test` | CI and `mise run ci`: those + ciGates
+// commit: commitGates | push: commitGates + pushGates, and `mise run test` | CI and `mise run ci`: those + ciGates
 
 // Commit gates: run on every commit. File-scoped, auto-fixable, and worth their seconds: a slow step, or one that rarely
 // finds something, is a push gate.
@@ -83,7 +83,7 @@ hooks {
   }
 
   // `git push`: every lint gate on every file the branch changed vs the default branch, as CI runs
-  // them, then the tests. hk's own pre-push range holds only the commits new to the remote branch,
+  // them, and the tests beside them. hk's own pre-push range holds only the commits new to the remote branch,
   // so a commit that skipped its hooks would pass every later push. Best-effort locally
   // (`--no-verify` skips); CI is the authoritative gate.
   ["pre-push"] {

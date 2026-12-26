@@ -1,6 +1,6 @@
 # Drives the project's own `mise run check` (the same task local dev + the pre-commit
 # hook use) and reports lint/format failures. On a PR it leaves one sticky comment
-# pointing the author at `mise run check --fix`. The `tests` jobs run the project's test tasks.
+# pointing the author at `mise run check --fix`.
 name: 🎨 Linters, Validators, and Formatters
 
 on:
@@ -90,108 +90,6 @@ jobs:
             echo "::error::Lint & format failed on $REF_NAME, fix locally with 'mise run check --fix --$scope', then push. ('mise run setup' installs the pre-commit hook so this happens on every commit.)"
             exit 1
           }
-
-  # The project's tests, one machine per line of `run`, through the same tasks as a laptop. In a project with no tests,
-  # delete `tests` and `test` (the `test` task and the push hook stay).
-  tests:
-    name: ${{ matrix.run }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    permissions:
-      contents: read
-    strategy:
-      fail-fast: false
-      matrix:
-        # The kinds of `test:all`, so that `mise run ci` on a laptop finds what CI finds. `run` goes to `mise run` as it is.
-        include:
-          - run: test:unit
-          # `setup`: this kind needs the local services
-          - run: test:integration
-            setup: true
-          - run: test:e2e
-            setup: true
-          # slower than the setup? One line per share, in place of the one above:
-          # - run: test:e2e --shard=1/2
-          #   setup: true
-          # - run: test:e2e --shard=2/2
-          #   setup: true
-          # another version, once [tools] lists it (`node = ["24", "22"]`), so that mise.lock holds it:
-          # - run: --tool node@22 test:unit
-
-    env:
-      MISE_LOCKED: "1"
-      # A PR skips what already passed on the same files; the default branch and the daily sweep run every test.
-      # A variable, not `--force`: it also reaches a task that starts mise again.
-      MISE_TASK_CACHE: ${{ github.event_name == 'pull_request' && 'read-write' || 'write-only' }}
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Cache mise downloads
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.cache/mise/downloads-cas
-          key: mise-cas-${{ runner.os }}-${{ hashFiles('mise.lock') }}
-          restore-keys: mise-cas-${{ runner.os }}-
-
-      # The passes that the `cache` key of a test task keeps: a few KB. A PR reads those of its base branch and its own,
-      # and GitHub keeps the ones it writes away from every other branch.
-      - name: Cache test results
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.cache/mise/task-artifacts
-          key: tests-${{ runner.os }}-${{ strategy.job-index }}-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: tests-${{ runner.os }}-${{ strategy.job-index }}-
-
-      - name: Setup mise
-        uses: jdx/mise-action@6be3c7ed4c21d4f76b208d351d95aac273ebb76d # v5.2.4
-        with:
-          version: "2026.12.18"
-          install: true
-          cache: false
-          experimental: true
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Set up the services
-        if: ${{ matrix.setup }}
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        run: mise run setup
-
-      - name: Run tests
-        env:
-          GITHUB_TOKEN: ${{ github.token }} # lazy installs need one here
-          RUN: ${{ matrix.run }}
-        run: |
-          # shellcheck disable=SC2086 # a task and its flags: words to split
-          mise run $RUN
-
-      - name: Keep the traces of failed browser tests
-        if: ${{ failure() && contains(matrix.run, 'test:e2e') }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: browser-tests-${{ strategy.job-index }}
-          path: test-results
-          retention-days: 7
-
-  # The one check to require: its name stays when a line of the matrix changes.
-  test:
-    name: test
-    needs: tests
-    if: ${{ always() }} # without it a failed `tests` skips this job, and a skipped check counts as passed
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions: {}
-
-    steps:
-      - name: Every test job passed
-        env:
-          RESULT: ${{ needs.tests.result }}
-        run: '[ "$RESULT" = success ]'
 
   # One sticky PR comment pointing at `--fix`: post/update it when the check fails,
   # delete it once the check passes. No inline suggestions; the author runs the fixer.
