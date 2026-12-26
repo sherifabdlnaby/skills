@@ -7,8 +7,8 @@ names the frontmatter keys that [`skills-overrides.json`](../../skills-overrides
 agent loads the skill when we want it to.
 
 <p>
-  <img src="https://img.shields.io/badge/All%20SKILL.md-17%2C684%20tokens-2f80ed?style=flat-square" alt="All SKILL.md: 17,684 tokens" />
-  <img src="https://img.shields.io/badge/All%20Markdown-36%2C872%20tokens-2ea44f?style=flat-square" alt="All Markdown: 36,872 tokens" />
+  <img src="https://img.shields.io/badge/All%20SKILL.md-17%2C096%20tokens-2f80ed?style=flat-square" alt="All SKILL.md: 17,096 tokens" />
+  <img src="https://img.shields.io/badge/All%20Markdown-36%2C284%20tokens-2ea44f?style=flat-square" alt="All Markdown: 36,284 tokens" />
 </p>
 
 Token estimates use tiktoken's `o200k_base` encoding. `SKILL.md` is the entry prompt; the total adds every
@@ -19,13 +19,11 @@ than read, so they are left out.
 | --------------------------------------- | ---------------------------------------------------------------------------------------------------------- | ----------------------------------------- | -------: | -------: |
 | [`ast-grep`](ast-grep/)                 | [ast-grep/agent-skill](https://github.com/ast-grep/agent-skill/tree/HEAD/ast-grep/skills/ast-grep)         | none                                      |  `3,994` |  `6,748` |
 | [`ast-grep-outline`](ast-grep-outline/) | [ast-grep/agent-skill](https://github.com/ast-grep/agent-skill/tree/HEAD/ast-grep/skills/ast-grep-outline) | none                                      |    `968` |    `968` |
-| [`correct`](correct/)                   | [cursor/plugins](https://github.com/cursor/plugins/tree/HEAD/harness/pstack/claude-code/skills/correct)    | `description`                             |    `499` |    `499` |
 | [`domain-modeling`](domain-modeling/)   | [mattpocock/skills](https://github.com/mattpocock/skills/tree/HEAD/skills/engineering/domain-modeling)     | none                                      |    `867` |  `2,133` |
 | [`gh-pr-artifact`](gh-pr-artifact/)     | [github/gh-pr-artifact](https://github.com/github/gh-pr-artifact/tree/HEAD/skills/gh-pr-artifact)          | none                                      |  `3,485` |  `3,485` |
 | [`gh-stack`](gh-stack/)                 | [github/gh-stack](https://github.com/github/gh-stack/tree/HEAD/skills/gh-stack)                            | none                                      |  `2,282` |  `8,014` |
 | [`humanizer`](humanizer/)               | [blader/humanizer](https://github.com/blader/humanizer)                                                    | `disable-model-invocation`, `description` |  `4,736` | `14,172` |
 | [`show-me`](show-me/)                   | [humanlayer/skills](https://github.com/humanlayer/skills/tree/HEAD/plugins/show-me/skills/show-me)         | `disable-model-invocation`, `description` |    `764` |    `764` |
-| [`why`](why/)                           | [cursor/plugins](https://github.com/cursor/plugins/tree/HEAD/harness/pstack/claude-code/skills/why)        | `disable-model-invocation`, `description` |     `89` |     `89` |
 
 ### Files
 
@@ -34,7 +32,6 @@ than read, so they are left out.
 | `ast-grep`         | [`SKILL.md`](ast-grep/SKILL.md)                                           | `3,994` |
 | `ast-grep`         | [`references/rule_reference.md`](ast-grep/references/rule_reference.md)   | `2,754` |
 | `ast-grep-outline` | [`SKILL.md`](ast-grep-outline/SKILL.md)                                   |   `968` |
-| `correct`          | [`SKILL.md`](correct/SKILL.md)                                            |   `499` |
 | `domain-modeling`  | [`ADR-FORMAT.md`](domain-modeling/ADR-FORMAT.md)                          |   `678` |
 | `domain-modeling`  | [`GLOSSARY-FORMAT.md`](domain-modeling/GLOSSARY-FORMAT.md)                |   `588` |
 | `domain-modeling`  | [`SKILL.md`](domain-modeling/SKILL.md)                                    |   `867` |
@@ -49,4 +46,3 @@ than read, so they are left out.
 | `humanizer`        | [`skills/humanizer/SKILL.md`](humanizer/skills/humanizer/SKILL.md)        | `4,788` |
 | `humanizer`        | [`tests/edits.md`](humanizer/tests/edits.md)                              | `1,193` |
 | `show-me`          | [`SKILL.md`](show-me/SKILL.md)                                            |   `764` |
-| `why`              | [`SKILL.md`](why/SKILL.md)                                                |    `89` |

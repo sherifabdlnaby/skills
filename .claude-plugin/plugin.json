@@ -2,7 +2,7 @@
   "name": "sheriff",
   "displayName": "Sheriff",
   "description": "Opinionated skills, plus hooks.",
-  "version": "0.64.6",
+  "version": "0.64.7",
   "author": {
     "name": "Sherif Abdel-Naby",
     "email": "sherifabdlnaby@gmail.com"
