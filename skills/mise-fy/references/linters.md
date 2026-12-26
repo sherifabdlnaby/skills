@@ -10,6 +10,7 @@ check_merge_conflict, check_symlinks, destroyed_symlinks, check_executables_have
 those only as a fallback, e.g. on hk < 2.18.0); structure: `ryl`, `taplo` (alt:
 `tombi`); `lychee`. Confirm with the user first, each noisy and given a scaffolded config: `betterleaks`, `typos`, `rumdl`, `ryl_format`.
 
+- **ast-grep** (optional): lints the project's own rules, with autofix. Suggest it only when a rule already waits for it: [Rules of your own](#rules-of-your-own-ast-grep).
 - **`arbitre`** (hk 2.18.0+) covers workflow correctness (with `shellcheck` pinned for `run:` blocks), security audits, and SHA-pinning policy offline (`--online` for GitHub API checks;
   `arbitre update` refreshes pins). Replaces `jactionlint`, `zizmor`, and `pinact`.
 - **mise:** formats and lints the mise config (`mise fmt`). It splits an array or an inline table when the line, with its end-of-line comment, passes 80 columns: put that comment on the line
@@ -70,3 +71,66 @@ local function withFlag(spec: CommandSpec, bin: String, flag: String): CommandSp
 
 **Prove every route.** A config the tool can't find falls back to defaults and the step stays green: test a case only the config changes (an accepted word for typos, a rule for ryl, `👻 Excluded`
 counts for lychee), or a broken file that must fail the step.
+
+## Rules of your own (ast-grep)
+
+[ast-grep](https://ast-grep.github.io) matches code by its syntax tree, so a YAML file per rule bans a pattern and can rewrite it. An option, not a default: with no rule to write, leave it out.
+
+**Recommend it when a rule would:**
+
+- **fix something that comes back:** a repeated review correction, a bug pattern that returned, an old API that a migration must keep out;
+- **replace another way of doing the same:** a `grep` script in CI or a hook, a custom plugin for one lint rule, a "never use X" line in AGENTS.md. Remove the old way in the same change.
+
+First look for the rule in the linter the project has (e.g. `no-restricted-imports`, ruff's `banned-api`): turning it on is cheaper. ast-grep sees no types: a rule that needs them stays in a
+type-aware linter.
+
+**Set up:** `ast-grep` in `[tools]`, and in `.config/ast-grep/` a `sgconfig.yml`, a `rules/` and a `tests/` folder. hk has no builtin for it, so mount two commit gates:
+
+```yaml
+# .config/ast-grep/sgconfig.yml
+ruleDirs: [rules]
+testConfigs:
+  - testDir: tests
+```
+
+```pkl
+["ast-grep"] {
+  glob = "**/*.ts" // every language that has a rule
+  check = "ast-grep scan --config=.config/ast-grep/sgconfig.yml --format=sarif {{files}}"
+  fix = "ast-grep scan --config=.config/ast-grep/sgconfig.yml --update-all {{files}}"
+  diagnostic_format = "sarif"
+}
+["ast-grep-rules"] {
+  glob = ".config/ast-grep/**"
+  check = "ast-grep test --config=.config/ast-grep/sgconfig.yml"
+}
+```
+
+**Write a rule** with the **ast-grep** skill, if installed (`npx skills add ast-grep/agent-skill --skill ast-grep`): it has the pattern syntax. A rule and its test:
+
+```yaml
+# .config/ast-grep/rules/no-fetch-user.yml
+id: no-fetch-user
+language: TypeScript
+severity: error
+message: db.fetchUser() skips the cache. Use db.getUser().
+rule: { pattern: db.fetchUser($ID) }
+fix: db.getUser($ID)
+```
+
+```yaml
+# .config/ast-grep/tests/no-fetch-user-test.yml
+id: no-fetch-user
+valid: ["db.getUser(id)"]
+invalid: ["db.fetchUser(id)"]
+```
+
+- **Set `severity: error`.** The default is `hint`, and everything below `error` exits 0: the step passes.
+- **One rule per language.** `TypeScript` does not read `.tsx` (`Tsx`) or `.js` (`JavaScript`), and skips those files without a word.
+- **`message` says why, and names the replacement:** the author of a failed commit reads it, not the rule.
+- **Add `fix` only when the rewrite is always right.** It runs in every commit with nobody watching, and adds no import. Otherwise leave `fix` out: the step then only reports.
+- **`files` and `ignores` match from the folder the command runs in** while the config sits in `.config/`: write them from the repo root, with no `./`, and run ast-grep there, as hk does.
+- **Record the test snapshot** with `ast-grep test --config=.config/ast-grep/sgconfig.yml --update-all` and commit it: it holds the output of `fix`, and the test fails without it.
+- **After you add or change a rule, run `mise run check --all --step ast-grep`:** a commit scans only its own files. Fix or baseline what it finds
+  ([retrospective lint](mise-fy.md#6-retrospective-lint)).
+- **An exception** is `// ast-grep-ignore: <rule-id>` on the line above. Always name the rule: without an id, the comment turns off every rule.

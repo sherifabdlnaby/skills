@@ -19,7 +19,8 @@ Close an item only with its proof: a command and its result, a file you read, or
 - **Services:** compose files, Procfiles, `docker run` lines, `DATABASE_URL`/`REDIS_URL` in `.env.example`, "start Postgres" steps: each service's version and how the app finds it.
 - **Env and secrets:** per the [env audit](env-and-secrets.md#audit). Never print an env file, also not now: list key names only.
 - **Worktrees:** the git-ignored files that the project needs to run (`git status --short --ignored` in a working checkout), and any script or harness config that copies them today.
-- **CI and hooks:** what runs today, and what to add ([`ci.md`](ci.md)).
+- **CI and hooks:** what runs today, and what to add ([`ci.md`](ci.md)). A `grep` check, a one-rule lint plugin or a "never use X" line in the docs may become an ast-grep rule
+  ([Rules of your own](linters.md#rules-of-your-own-ast-grep)).
 
 ## 2. Plan
 

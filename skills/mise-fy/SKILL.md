@@ -16,7 +16,7 @@ Before you plan, read every reference below that matches the goal (at least one)
 `which`. Trust your own knowledge for the rest, and open online docs only when a page links them for a key or flag it doesn't show; experimental features (`[daemons]`, secrets) are thin in your
 training. `--help` and the current docs win over a page.
 
-**Versions.** Checked against mise 2026.12.18, hk 2.19.0, pitchfork 2.41.0 and fnox 1.55.0 on 2026-12-25. To update this line, read the newer release notes for the changes in
+**Versions.** Checked against mise 2026.12.18, hk 2.19.0, pitchfork 2.41.0, fnox 1.55.0 and ast-grep 0.51.4 on 2026-12-25. To update this line, read the newer release notes for the changes in
 [`references/dev/upstream.md`](references/dev/upstream.md).
 
 ## Doctrine
@@ -52,7 +52,7 @@ a case, decide by them.
   a service that calls another service, in this repo or in another one (`<NAME>_URL`, certificates, a branch across repos) -> also [`dev/connect.md`](references/dev/connect.md); a container
   that calls services on the host, only when the user asks for it -> also [`dev/connect-containers.md`](references/dev/connect-containers.md)
 - **mise hooks** (`enter`/`cd`, `postinstall`) -> [`hooks.md`](references/hooks.md); **git hooks and the check pipeline (hk)** -> [`hk.md`](references/hk.md)
-- **Add or configure a linter** -> [`linters.md`](references/linters.md), and [`hk.md`](references/hk.md) for its step
+- **Add or configure a linter, or write a lint rule of your own** (ast-grep) -> [`linters.md`](references/linters.md), and [`hk.md`](references/hk.md) for its step
 - **CI** (running mise, caching, SBOM and supply-chain layers) -> [`ci.md`](references/ci.md); GitHub Actions -> [`ci/github.md`](references/ci/github.md)
 - **mise-fy or audit a project** -> [`mise-fy.md`](references/mise-fy.md)
 - **README and AGENTS.md** -> [`docs.md`](references/docs.md)
