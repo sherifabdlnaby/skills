@@ -108,7 +108,7 @@ The `tests` job of [check.yml](../assets/.github/workflows/check.yml): one matri
 - **Require the check `test`, not the matrix lines.** It passes only when every line did, and its name stays when you split a kind. (why: a renamed or removed required check blocks each PR, and a
   check that is skipped counts as passed.)
 - **PRs skip what already passed; the default branch and the daily run test everything**, with `MISE_TASK_CACHE=write-only`. The safety net for a `sources` list that misses a file, and for a flaky
-  pass. Keep it when the user asks that nothing runs twice, and say why: without it, a wrong skip is never found. Not with `--force`: it does not reach a task that calls `mise run` itself, and the job
+  pass. The user wants no repeat there either? Their call: say that a wrong skip then stays unnoticed. Not with `--force`: it does not reach a task that calls `mise run` itself, and the job
   then passes without a test. A runner with its own cache needs its own switch too (`go test -count=1`).
 - **A kind that skips PRs** is a job of its own that `test` does not need, with `if: ${{ github.event_name == 'schedule' }}` for daily, or `!= 'pull_request'` to add the default branch.
 - **Split when the tests take longer than the setup.** Each machine pays for checkout and install again. Measure first, and add one line at a time.
