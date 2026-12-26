@@ -24,6 +24,15 @@
 10. **A grouping task lists its important steps in its own `depends`**, transitive ones too, so a reader sees what runs: `dev:setup` lists `db:migrate`, `jobs:setup` and `db:seed`, though the last
     two already depend on `db:migrate`. A minor transitive step may stay out; one that changes what the others see may not.
 
+## Several tasks in one call
+
+`mise run lint ::: build` runs both side by side in one mise run. Nice to have for a person, a script or a CI step that needs more than one task:
+
+- **It is faster than two calls**, and a dependency that both name in `depends` runs once (`deps` installs one time, before both).
+- **Order still holds:** `wait_for = ["lint"]` makes `test` wait only when `lint` is in the same call.
+- **Flags go to the task before the next `:::`:** `mise run check --all ::: build`.
+- **Not for two tasks that call `deps` as a step of `run`**, as the cached test tasks do: a step is not shared, so both install at the same time. Use `test:all`, which runs them in order.
+
 ## Gotchas
 
 - **`{{usage.X}}` only in run-time fields** (`run`, `confirm`, `sources`/`outputs`, `depends` args). In `description` it fails ``Variable `usage` is not defined`` and breaks `mise run` and
