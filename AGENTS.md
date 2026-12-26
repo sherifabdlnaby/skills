@@ -101,13 +101,14 @@ A skill is a folder with a `SKILL.md` that the `skills` list of a plugin manifes
 
 What enforces each rule. When a correction repeats, move its rule from "nothing" to a check in the same change:
 
-| Rule                                                                   | Enforced by                                                                                     |
-| ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| every manifest of every plugin holds the same version                  | the release workflow, which writes all of them                                                  |
-| a change to shipped content raises the version                         | the release workflow, after the merge                                                           |
-| every marketplace lists the same plugins, each with its manifests      | `mise run skills:check` (commit gate, CI)                                                       |
-| a relative link and its `#anchor` resolve, in every file of ours       | `lychee` step, on the whole tree and `.github/`, no other dot folder (commit and push gate, CI) |
-| a section of another skill named in prose exists                       | `mise run skills:check` (commit and push gate, CI)                                              |
+| Rule                                                                                         | Enforced by                                                                                     |
+| -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| every manifest of every plugin holds the same version                                        | the release workflow, which writes all of them                                                  |
+| a change to shipped content raises the version                                               | the release workflow, after the merge                                                           |
+| every marketplace lists the same plugins, each with its manifests                            | `mise run skills:check` (commit gate, CI)                                                       |
+| every shipped skill (own and vendored) is listed in `README.md`, and removed skills are gone | `mise run skills:check` (commit gate, CI)                                                       |
+| a relative link and its `#anchor` resolve, in every file of ours                             | `lychee` step, on the whole tree and `.github/`, no other dot folder (commit and push gate, CI) |
+| a section of another skill named in prose exists                                             | `mise run skills:check` (commit and push gate, CI)                                              |
 
 ## Tooling
 

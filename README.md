@@ -4,7 +4,7 @@
 
 <h1 align="center">Sherif's Stack</h1>
 
-<p align="center"><em>Agent skills and hooks for dev loops, CI/CD, coding and UI craft, diff reviews, PR captures, AI disclosure, and session controls.</em></p>
+<p align="center"><em>Agent <a href="#skills">skills</a> and hooks for dev loops, CI/CD, coding and UI craft, diff reviews, PR captures, AI disclosure, and session controls.</em></p>
 
 <p align="center">
   <a href="https://skills.sh/sherifabdlnaby/skills"><img src="https://skills.sh/b/sherifabdlnaby/skills" alt="skills.sh" /></a>
@@ -119,10 +119,10 @@ npx skills add sherifabdlnaby/skills --skill git
 
 Install `sheriff` for everything, or install an individual plugin on its own (`<plugin>@sherif-plugins` in Claude Code).
 
-| Plugin          | Includes                                                                         | Plugin folder                                      |
-| --------------- | -------------------------------------------------------------------------------- | -------------------------------------------------- |
-| `sheriff`       | Every skill in this repo (own and vendored) and hooks.                           | [`.claude-plugin/`](.claude-plugin/)               |
-| `ai-disclosure` | Only [`ai-disclosure`](skills/ai-disclosure/README.md) and its GitHub post hook. | [`skills/.claude-plugin/`](skills/.claude-plugin/) |
+| Plugin          | Includes                                                                         | Folder                                           |
+| --------------- | -------------------------------------------------------------------------------- | ------------------------------------------------ |
+| `sheriff`       | Every skill in this repo (own and vendored) and hooks.                           | [`skills/`](skills/README.md)                    |
+| `ai-disclosure` | Only [`ai-disclosure`](skills/ai-disclosure/README.md) and its GitHub post hook. | [`skills/ai-disclosure/`](skills/ai-disclosure/) |
 
 ## Credits
 
