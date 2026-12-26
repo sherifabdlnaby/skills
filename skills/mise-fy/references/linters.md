@@ -5,44 +5,71 @@ Which linters to add, and how to configure each one. A linter is a tool in `[too
 
 ## Recommended linters
 
-Suggest the project's runtime linters, plus: `mise` (see below); file hygiene (newlines, trailing_whitespace, mixed_line_ending, byte_order_marker, check_added_large_files, check_case_conflict,
-check_merge_conflict, check_symlinks, destroyed_symlinks, check_executables_have_shebangs, detect_private_key); GitHub Actions: `arbitre` (replaces `jactionlint`, `zizmor`, and `pinact`; offer
-those only as a fallback, e.g. on hk < 2.18.0); structure: `ryl`, `taplo` (alt:
-`tombi`); `lychee`. Confirm with the user first, each noisy and given a scaffolded config: `betterleaks`, `typos`, `rumdl`, `ryl_format`.
+Each one is a commit gate while the whole commit hook stays under about 5 seconds; a step that does not fit goes to the push gates, whose hook stays under about 20 ([time targets](hk.md)).
 
-- **ast-grep** (optional): lints the project's own rules, with autofix. Suggest it only when a rule already waits for it: [Rules of your own](#rules-of-your-own-ast-grep).
-- **`arbitre`** (hk 2.18.0+) covers workflow correctness (with `shellcheck` pinned for `run:` blocks), security audits, and SHA-pinning policy offline (`--online` for GitHub API checks;
-  `arbitre update` refreshes pins). Replaces `jactionlint`, `zizmor`, and `pinact`.
+| Linter                                                               | For                                                      | Add it                                            |
+| -------------------------------------------------------------------- | -------------------------------------------------------- | ------------------------------------------------- |
+| the runtime's own linters and formatters                             | the project's languages                                  | by default                                        |
+| `mise`                                                               | the mise config                                          | by default                                        |
+| [file hygiene](#file-hygiene)                                        | whitespace, line endings, large files, symlinks          | by default                                        |
+| `arbitre` (hk 2.18.0+)                                               | GitHub Actions: correctness, security audits, SHA pins   | by default                                        |
+| `ryl`, `taplo` (alt: `tombi`)                                        | YAML and TOML structure                                  | by default                                        |
+| [`lychee`](#lychee)                                                  | dead local links                                         | by default                                        |
+| [`betterleaks`](#betterleaks), `typos`, `rumdl`, `ryl_format`        | secrets, spelling, Markdown and YAML style               | after the user agrees: noisy, scaffold its config |
+| [`ast-grep`](#rules-of-your-own-ast-grep)                            | the project's own rules, with autofix                    | only when a rule already waits for it             |
+| `jactionlint`, `zizmor`, `pinact`                                    | GitHub Actions                                           | only as a fallback for `arbitre` (hk < 2.18.0)    |
+
+- **arbitre:** pin `shellcheck` for the `run:` blocks. It works offline; `--online` adds GitHub API checks, and `arbitre update` refreshes pins.
 - **mise:** formats and lints the mise config (`mise fmt`). It splits an array or an inline table when the line, with its end-of-line comment, passes 80 columns: put that comment on the line
   above, as [`assets/mise.toml`](../assets/mise.toml) does. Keep `mise.toml` out of another formatter's files (e.g. oxfmt): the two disagree.
-- **lychee:** local links only (`offline = true` in `.config/lychee.toml`); online links after the user agrees. Set `include_fragments = "anchor-only"` (an enum: `true` fails to parse), or a link to a
-  renamed heading passes. Do not mount `Builtins.lychee`: it reads only the changed files, so a renamed heading or a deleted page passes while it breaks links in files the change never touched. Read
-  the whole tree in `commitGates`; offline it takes well under a second on hundreds of pages:
-
-  ```pkl
-  // No glob: hk passes no deleted files, so a glob would skip the change that only deletes a page.
-  ["lychee"] {
-    check = "lychee --config=.config/lychee.toml --no-progress --exclude-path '(^|/)vendor/' . .github"
-  }
-  ```
-
-  `.` honors `.gitignore` and skips dot folders: name each one that holds docs, and only folders that exist (lychee stops with an error on a missing `.github`). It reads git submodules: exclude them
-  as the vendored files, and drop the exclude when there is neither. When another step's `fix` generates links, make that step `exclusive = true` and mount lychee below it: otherwise a commit that
-  deletes a page fails on the old generated file. `--exclude-path` takes regexes on the whole path (`.mise` matches `/mise`): anchor them. A run with no files exits 0 with `0 OK`: confirm a non-zero
-  `OK` count, and that renaming a linked heading fails `hk check --step lychee <the renamed file>`.
 - **rumdl:** add `rumdl` to `[tools]`; scaffold `.config/rumdl.toml`. Ask whether they want table formatting: `extend-enable = ["MD060"]` plus `[MD060] style = "aligned"`. `MD013` fixes only with
   `[MD013] reflow = true`, after the user agrees (`200` is a good start). `[global] cache = false` avoids `.rumdl_cache/`.
 - **ruff:** step `env { ["RUFF_NO_CACHE"] = "true" }` (not `"1"`, which fails every ruff step) avoids a root `.ruff_cache/`.
 - **typos:** scaffold `.config/typos.toml` with commented `extend-exclude`, `extend-words`, `extend-identifiers`, `extend-ignore-re` examples.
 - **ryl:** pin `"aqua:owenlamont/ryl" = "0.26"`. With no config it exits 2, so scaffold `.config/ryl.toml`, structural rules only (`ryl_format` owns style):
   `[lint.rules]` with `anchors`, `indentation`, `key-duplicates` = `"enable"`.
-- **betterleaks:** scaffold `.config/betterleaks.toml` with `[extend] useDefault = true` and a fully commented-out `[allowlist]` (an empty block is a config error; uncomment the block with an
-  entry). It never loads a config or ignore file by default: set `config = ".config/betterleaks.toml"` (hk 2.18.0+; pass an ignore file via `extra_args = List("--ignore-file=…")`), and prove it
-  with a malformed file that fails the step. The builtin targets betterleaks 2 by default (hk 2.18.0+; v1 needs `version = "1"`). In `pre-push`, mount
-  `(Builtins.betterleaks) { scan = "commits"; config = ".config/betterleaks.toml" }` to catch a secret a later commit removed; it needs a ref range, so `check` keeps the file scan.
 - **pinact (fallback only, when not using `arbitre`):** `--verify-comment` makes one GitHub API call per pin, and the anonymous limit (60/hour) blocks commits. Wrap it with a `sh -c` prefix so
   local runs without `GITHUB_TOKEN` pass `--no-api --fix=false` (checks for SHAs only); CI sets the token. To pin a new action locally, `GITHUB_TOKEN=<token> mise run check --fix`. Never pass
   `gh auth token` (full account access), and never commit or share a token in `[env]`.
+
+### File hygiene
+
+Builtins: newlines, trailing_whitespace, mixed_line_ending, byte_order_marker, check_added_large_files, check_case_conflict, check_merge_conflict, check_symlinks, destroyed_symlinks,
+check_executables_have_shebangs, detect_private_key.
+
+### lychee
+
+Local links only, over the whole tree, in `commitGates`:
+
+```toml
+# .config/lychee.toml
+offline = true
+include_fragments = "anchor-only" # an enum: `true` fails to parse. Without it, a link to a renamed heading passes
+```
+
+```pkl
+// No glob: hk passes no deleted files, so a glob would skip the change that only deletes a page.
+["lychee"] {
+  check = "lychee --config=.config/lychee.toml --no-progress --exclude-path '(^|/)vendor/' . .github"
+}
+```
+
+- **Do not mount `Builtins.lychee`, and add no changed-files step:** a renamed heading or a deleted page breaks links in files the change never touched. The whole tree is cheap offline: 5,000 pages
+  take about 0.6 seconds, 20,000 about 2.3. When it takes too much of the commit's 5 seconds, move this same step to `pushGates`.
+- **Online links** only after the user agrees, and in no hook: they are slow, and fail for reasons outside the change.
+- **Name each dot folder that holds docs.** `.` honors `.gitignore` and skips dot folders. Name only folders that exist: lychee stops with an error on a missing `.github`.
+- **Exclude git submodules** as the vendored files; drop the exclude when there is neither. `--exclude-path` takes regexes on the whole path (`.mise` matches `/mise`): anchor them.
+- **When another step's `fix` generates links**, make that step `exclusive = true` and mount lychee below it: otherwise a commit that deletes a page fails on the old generated file.
+- **Prove it:** a run with no files exits 0 with `0 OK`. Confirm a non-zero `OK` count, and that renaming a linked heading fails `hk check --step lychee <the renamed file>`.
+
+### betterleaks
+
+- **Scaffold `.config/betterleaks.toml`** with `[extend] useDefault = true` and a fully commented-out `[allowlist]` (an empty block is a config error; uncomment the block with an entry).
+- **Point the step at it:** `config = ".config/betterleaks.toml"` (hk 2.18.0+); it never loads a config or ignore file by default. An ignore file goes in
+  `extra_args = List("--ignore-file=…")`. Prove it with a malformed file that fails the step.
+- **Version:** the builtin targets betterleaks 2 by default (hk 2.18.0+; v1 needs `version = "1"`).
+- **In `pre-push`, also mount** `(Builtins.betterleaks) { scan = "commits"; config = ".config/betterleaks.toml" }`, to catch a secret a later commit removed. It needs a ref range, so `check` keeps
+  the file scan.
 
 ## Linter config lives in `.config/` (default)
 

@@ -8,9 +8,12 @@ This page is how checks run. Which linters to add, and their configs: [`linters.
 `mise run check --pr`, then `testGates`). A step placed
 outside those tiers is invisible to CI.
 
+**Time targets**, for the whole hook on a usual change: a commit about 5 seconds, a push about 20, tests included. Over the target, optimize first: narrower files, a faster tool or flag, or a move
+from commit to push. When a push still does not fit, keep its gates, and tell the user how long a push takes and which step takes it.
+
 **What a commit runs.** A commit gate costs its seconds on every commit, so weigh them against what it finds:
 
-- **Measure the seconds** on a usual commit: `HK_TIMING_JSON=<file> hk check <a few changed files>`, then `jq '.steps | map_values(.wall_time_ms)' <file>`. Keep the whole hook under about 3 seconds.
+- **Measure the seconds** on a usual commit: `HK_TIMING_JSON=<file> hk check <a few changed files>`, then `jq '.steps | map_values(.wall_time_ms)' <file>`.
 - **Estimate the finds:** how often the step fails in recent CI runs or hook output, and whether the author had already seen it from another run.
 - **Slow, or rarely finds something new -> `pushGates`.** CI and the push still run it. (why: T3 Code measured an unused-code check at 10 seconds a commit that flagged 3.2% of commits, and
   [took it out of the commit hook](https://github.com/pingdotgg/t3code/pull/49847).)
