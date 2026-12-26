@@ -51,7 +51,8 @@ a case, decide by them.
   [`dev.md`](references/dev.md). It is the first level, and each next one adds to it: a container image or a compose file as a service -> also [`dev/compose.md`](references/dev/compose.md);
   a service that calls another service, in this repo or in another one (`<NAME>_URL`, certificates, a branch across repos) -> also [`dev/connect.md`](references/dev/connect.md); a container
   that calls services on the host, only when the user asks for it -> also [`dev/connect-containers.md`](references/dev/connect-containers.md)
-- **mise hooks** (`enter`/`cd`, `postinstall`) -> [`hooks.md`](references/hooks.md); **git hooks and linters (hk)** -> [`hk.md`](references/hk.md)
+- **mise hooks** (`enter`/`cd`, `postinstall`) -> [`hooks.md`](references/hooks.md); **git hooks and the check pipeline (hk)** -> [`hk.md`](references/hk.md)
+- **Add or configure a linter** -> [`linters.md`](references/linters.md), and [`hk.md`](references/hk.md) for its step
 - **CI** (running mise, caching, SBOM and supply-chain layers) -> [`ci.md`](references/ci.md); GitHub Actions -> [`ci/github.md`](references/ci/github.md)
 - **mise-fy or audit a project** -> [`mise-fy.md`](references/mise-fy.md)
 - **README and AGENTS.md** -> [`docs.md`](references/docs.md)

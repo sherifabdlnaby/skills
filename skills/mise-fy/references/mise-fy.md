@@ -24,8 +24,8 @@ Close an item only with its proof: a command and its result, a file you read, or
 ## 2. Plan
 
 Ask the user how open they are to a big-bang change versus a gradual one (mise beside the old managers for a while), and settle per area what converts and how. With no one to ask: gradual, old
-managers kept, open decisions listed at the end. Suggest additions (hk, linters) where they fit. Services map per [`dev.md`](dev.md): an existing compose file stays as one compose daemon. A monorepo
-gets one root `mise.toml`; a `mise.toml` per app folder only where the apps have their own tools or setup steps, or the user asks for it
+managers kept, open decisions listed at the end. Suggest additions (hk, [linters](linters.md)) where they fit. Services map per [`dev.md`](dev.md): an existing compose file stays as one compose
+daemon. A monorepo gets one root `mise.toml`; a `mise.toml` per app folder only where the apps have their own tools or setup steps, or the user asks for it
 ([Monorepo](reference-setup-and-patterns.md#monorepo)).
 
 **Pick how far the services go**, with the user. Each level adds to the one before, so a repo that stops early needs no rework later:
