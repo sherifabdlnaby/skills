@@ -14,13 +14,6 @@
       "source": "ast-grep/agent-skill",
       "sourceType": "github"
     },
-    "correct": {
-      "commit": "3f7f415a493a0d5d42c8a178469f0146e8e7f6a1",
-      "computedHash": "63f55b279f1298d3cabe91999063920cdc2a2f16a671cb8fbd87ddecc7fde216",
-      "skillPath": "harness/pstack/claude-code/skills/correct/SKILL.md",
-      "source": "cursor/plugins",
-      "sourceType": "github"
-    },
     "domain-modeling": {
       "commit": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
       "computedHash": "e528181cc3ef908ba6267c47ec9877d4ac904fa5e74e7fdd106d4b067a687116",
@@ -54,13 +47,6 @@
       "computedHash": "0904362ca0f13fc69d88822bb1e7a72f27fd80b992b57ef89ef8a12c3fecce35",
       "skillPath": "plugins/show-me/skills/show-me/SKILL.md",
       "source": "humanlayer/skills",
-      "sourceType": "github"
-    },
-    "why": {
-      "commit": "3f7f415a493a0d5d42c8a178469f0146e8e7f6a1",
-      "computedHash": "2050d10fff1d0fa6e19c0a96552a641af6a24f012614955a6dcf3763bf54ac3c",
-      "skillPath": "harness/pstack/claude-code/skills/why/SKILL.md",
-      "source": "cursor/plugins",
       "sourceType": "github"
     }
   },
