@@ -627,14 +627,14 @@ def red_key(snap: dict) -> str:
 # ------------------------------------------------------------------------ flick
 
 
-def bot_items_on_head(snap: dict) -> int:
-    """Bot reviews and inline comments made against the current head."""
-    n = sum(
-        1
+def bot_reviewed_head(snap: dict) -> bool:
+    """Every inline comment belongs to a review, so the reviews alone tell. A comment's
+    own commit does not: GitHub moves its `commit_id` along with later pushes.
+    https://docs.github.com/en/rest/pulls/comments"""
+    return any(
+        r.get("is_bot") and r.get("sha") == snap["head_sha"]
         for r in snap["reviews"].values()
-        if r.get("is_bot") and r.get("sha") == snap["head_sha"]
     )
-    return n + sum(1 for c in snap["review_comments"].values() if c.get("is_bot"))
 
 
 def revert_flick(pr: int, repo: str, marker: dict, ready: bool = True) -> list[str]:
@@ -739,7 +739,7 @@ def cmd_flick(a) -> int:
         return noflick("PR merged/closed. nothing to flick.")
     if not before["draft"]:
         return noflick("not a draft; review bots already had their chance.")
-    if bot_items_on_head(before) or pending_bot_reviews(before):
+    if bot_reviewed_head(before) or pending_bot_reviews(before):
         return noflick("a bot review already exists or is pending on this head.")
     if before["head_sha"] in data["flicked"]:
         return noflick(
