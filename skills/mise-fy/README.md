@@ -10,7 +10,8 @@ Your project's tools, tasks, local services, and hooks, all in [mise](https://mi
 
 - **Pinned, locked tools.** Node, Python, Go, and every CLI the project needs, at one version for everyone.
 - **Standard tasks**: `setup`, `deps`, `check`, `test`, `build`, `dev`, with the same names locally, in hooks, and in CI.
-- **Git hooks and linters** through [hk](https://hk.jdx.dev), the same checks CI runs.
+- **Git hooks and linters** through [hk](https://hk.jdx.dev), the same checks CI runs. A rule only your project has can become an [ast-grep](https://ast-grep.github.io) lint rule, with
+  autofix.
 - **Local services**: Postgres, Redis, or your API as mise daemons, each with an HTTPS `*.localhost` name and a free port. Each worktree gets its own stack.
 - **Worktrees that work at once.** `mise run setup` brings the git-ignored files a new worktree needs, copy-on-write where the disk supports it.
 - **`.env` files layered by mode**, with secrets kept out of git.
@@ -48,4 +49,5 @@ It loads itself when the agent changes mise, hk, or their CI setup. Ask to "mise
 npx skills add sherifabdlnaby/skills --skill mise-fy
 ```
 
-Pairs with [`cicd-fy`](../cicd-fy/README.md) for the pipeline side. `SKILL.md` says which mise, hk, pitchfork, and fnox releases it was checked against.
+Pairs with [`cicd-fy`](../cicd-fy/README.md) for the pipeline side, and with the [`ast-grep`](../vendor/ast-grep/SKILL.md) skill for the syntax of your own lint rules. `SKILL.md` says which release
+of each tool it was checked against.

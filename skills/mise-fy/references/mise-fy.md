@@ -19,13 +19,14 @@ Close an item only with its proof: a command and its result, a file you read, or
 - **Services:** compose files, Procfiles, `docker run` lines, `DATABASE_URL`/`REDIS_URL` in `.env.example`, "start Postgres" steps: each service's version and how the app finds it.
 - **Env and secrets:** per the [env audit](env-and-secrets.md#audit). Never print an env file, also not now: list key names only.
 - **Worktrees:** the git-ignored files that the project needs to run (`git status --short --ignored` in a working checkout), and any script or harness config that copies them today.
-- **CI and hooks:** what runs today, and what to add ([`ci.md`](ci.md)).
+- **CI and hooks:** what runs today, and what to add ([`ci.md`](ci.md)). A `grep` check, a one-rule lint plugin or a "never use X" line in the docs may become an ast-grep rule
+  ([Rules of your own](linters.md#rules-of-your-own-ast-grep)).
 
 ## 2. Plan
 
 Ask the user how open they are to a big-bang change versus a gradual one (mise beside the old managers for a while), and settle per area what converts and how. With no one to ask: gradual, old
-managers kept, open decisions listed at the end. Suggest additions (hk, linters) where they fit. Services map per [`dev.md`](dev.md): an existing compose file stays as one compose daemon. A monorepo
-gets one root `mise.toml`; a `mise.toml` per app folder only where the apps have their own tools or setup steps, or the user asks for it
+managers kept, open decisions listed at the end. Suggest additions (hk, [linters](linters.md)) where they fit. Services map per [`dev.md`](dev.md): an existing compose file stays as one compose
+daemon. A monorepo gets one root `mise.toml`; a `mise.toml` per app folder only where the apps have their own tools or setup steps, or the user asks for it
 ([Monorepo](reference-setup-and-patterns.md#monorepo)).
 
 **Pick how far the services go**, with the user. Each level adds to the one before, so a repo that stops early needs no rework later:

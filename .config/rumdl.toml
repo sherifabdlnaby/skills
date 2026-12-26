@@ -1,5 +1,5 @@
 # rumdl — Markdown linter/formatter. Discovered natively at .config/rumdl.toml (no wiring).
-# See skills/mise-fy/references/hk.md.
+# See skills/mise-fy/references/linters.md.
 # Scoped to a hand-picked rule set: this is a prose-heavy docs repo, so the full
 # markdownlint set is too noisy. `enable` REPLACES the default set — only these run.
 
