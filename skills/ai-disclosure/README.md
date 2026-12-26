@@ -10,7 +10,7 @@ were is the least you owe the people who spend their time on it. Start with your
 
 ```markdown
 Fixed in a1b2c3d.
-<sub>&emsp;╰</sub> _<sub>🤝 Human Guided: Claude Code · Opus 5.5 (high)</sub>_
+<sub><sub> ╰</sub> _<sub>🤝 Human Guided: Claude Code · Opus 5.5 (high)</sub>_</sub>
 ```
 
 ## Tiers
