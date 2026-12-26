@@ -108,11 +108,13 @@ jobs:
           # `setup`: this kind needs the local services
           - run: test:integration
             setup: true
-          # split a kind only when its tests take longer than the setup, with the runner's own flag
-          - run: test:e2e --shard=1/2
+          - run: test:e2e
             setup: true
-          - run: test:e2e --shard=2/2
-            setup: true
+          # slower than the setup? One line per share, in place of the one above:
+          # - run: test:e2e --shard=1/2
+          #   setup: true
+          # - run: test:e2e --shard=2/2
+          #   setup: true
           # another version, once [tools] lists it (`node = ["24", "22"]`), so that mise.lock holds it:
           # - run: --tool node@22 test:unit
 

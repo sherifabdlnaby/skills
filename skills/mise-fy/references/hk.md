@@ -16,7 +16,8 @@ Each check is defined once: a linter or a scan as a step in one tier of `hk.pkl`
 - **The tier says when a check runs**, not what it is (lint, format, security) nor how slow it is: a hook asks only what to run now. Slowness is a reason to move a check, not a group.
 - **Tests have no tier.** `pre-push` calls `mise run test` as a step of its own, and CI has jobs for them. Fast and slow tests are the lists `test` and `test:all` in `mise.toml`.
 - **By hand:** `mise run check` runs the first two tiers, `--ci` adds `ciGates`, `--step <name>` runs one check of any tier. `--pr`, `--all` and `--fix` work with each.
-- **`mise run ci`** is `check --ci --pr`, then `test:all`: what CI finds on this branch, before a push. Nothing starts it for you.
+- **CI runs the same commands, no exceptions** ([the same commands](ci.md#the-same-commands)): `check --ci` as one job, the tests as a matrix that can split them
+  ([the test jobs](ci/github.md#the-test-jobs)). `mise run ci` is all of it on a laptop: `check --ci --pr`, then `test:all`. Nothing starts it for you.
 - **A step outside these tiers is invisible to CI.** `ciGates` are steps of the `check` hook under the hk profile `ci`, which the hook sets for the whole tier: never set `profiles` on a step.
 
 **Time targets**, for the whole hook on a usual change: a commit about 5 seconds, a push about 20, tests included. Over the target, optimize first: narrower files, a faster tool or flag, or a move
@@ -28,7 +29,7 @@ from commit to push. When a push still does not fit, keep its gates, and tell th
 - **Estimate the finds:** how often the step fails in recent CI runs or hook output, and whether the author had already seen it from another run.
 - **Slow, or rarely finds something new -> `pushGates`.** CI and the push still run it. (why: T3 Code measured an unused-code check at 10 seconds a commit that flagged 3.2% of commits, and
   [took it out of the commit hook](https://github.com/pingdotgg/t3code/pull/49847).)
-- **The tests at push** cost nothing when they already passed on the same files ([`tests.md`](tests.md#ask-then-measure)).
+- **The tests at push** cost nothing when they already passed on the same files ([`tests.md`](tests.md#the-model)).
 - **A secret scan stays at commit** however rarely it finds one: after the push, the secret is out.
 
 ## Rules

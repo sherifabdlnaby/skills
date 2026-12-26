@@ -39,7 +39,7 @@ daemon. A monorepo gets one root `mise.toml`; a `mise.toml` per app folder only 
 
 Name the levels the project did not take in the summary, so the user knows they exist.
 
-**Pick the kinds of tests and where each runs**, with the user and with measured times ([`tests.md`](tests.md#ask-then-measure)).
+**Pick the kinds of tests and where each runs**, with the user and with measured times ([`tests.md`](tests.md#the-model)).
 
 ## 3. Convert
 
@@ -95,7 +95,8 @@ Hooks gate only future commits, so the old tree ambushes the next person to touc
 - [ ] Each commit gate timed on a usual commit, and the slow or low-yield ones moved to `pushGates` ([what a commit runs](hk.md))
 - [ ] Tests: the [checklist](tests.md#checklist) of the tests page, its run boxes included
 - [ ] Retrospective lint run, baselined (and verified green with `mise run check --all`), or handed over
-- [ ] CI on `jdx/mise-action`, same tasks; auto-fix variant decided ([`ci/github.md`](ci/github.md#optional-auto-fix-prs))
+- [ ] CI on `jdx/mise-action`; every `run:` is plumbing or a `mise run` line that passes as typed on a laptop ([the same commands](ci.md#the-same-commands)); auto-fix variant decided
+      ([`ci/github.md`](ci/github.md#optional-auto-fix-prs))
 - [ ] `mise.local.toml` and `mise.local.lock` git-ignored; fresh-clone smoke test passes with no `mise trust` step
 - [ ] **Run:** `git worktree add`, then `mise run setup` and `mise run test` in it, pass with no file copied by hand ([Worktrees](reference-setup-and-patterns.md#worktrees))
 - [ ] README and AGENTS.md per [`docs.md`](docs.md), read line by line against the repo ([Keep them true](docs.md#keep-them-true)); no `CLAUDE.md` added

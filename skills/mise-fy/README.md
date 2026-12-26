@@ -26,7 +26,7 @@ A fresh clone reaches green with one command, and every command but `dev:reset`,
 
 1. **Declare, don't script.** What the project needs is in `mise.toml`, not in scripts.
 2. **Idempotent everywhere.** A second run changes nothing, so `setup` and `dev` are also the repair commands. After you change a service's config, stop it with `dev:down` before you run `dev`.
-3. **One name per intent.** `setup`, `check`, `test`, `build`, `dev` run the same on your laptop, in git hooks, and in CI.
+3. **What CI runs, your laptop runs.** `setup`, `check`, `test`, `build`, `dev` have one name everywhere, and nothing runs only in CI.
 4. **The fast path reports, the slow path repairs.** Daily commands are quick and offline, and name the fix. Only `setup` changes your machine.
 5. **Env is the contract.** Code reads addresses from env, never a port or a host.
 6. **Each checkout is its own world.** Every worktree has its own names, ports, and data.
