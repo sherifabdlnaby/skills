@@ -4,7 +4,7 @@
 
 <h1 align="center">Skills</h1>
 
-<p align="center"><em>Agent skills and hooks for Claude Code, Cursor, Codex, and Antigravity: coding and UI standards, diff reviews, annotated PR captures, AI disclosure, and session commands.</em></p>
+<p align="center"><em>Agent skills and hooks for Claude Code, Cursor, Codex, and Antigravity: dev loops and CI/CD, coding and UI standards, diff reviews, annotated PR captures, AI disclosure, and session commands.</em></p>
 
 <p align="center">
   <a href="https://skills.sh/sherifabdlnaby/skills"><img src="https://skills.sh/b/sherifabdlnaby/skills" alt="skills.sh" /></a>
@@ -13,13 +13,13 @@
 
 ## Install
 
-Install the `sheriff` plugin for every skill and hook below. Install `ai-disclosure` instead for only [ai-disclosure](skills/ai-disclosure/README.md) and its GitHub post hook.
+Install the `sheriff` plugin for every skill and hook in this repository, or pick an individual plugin from [Plugins](#plugins) below.
 
 ### <img src="https://cdn.simpleicons.org/claude" alt="" width="18" /> Claude Code
 
 ```bash
 /plugin marketplace add sherifabdlnaby/skills
-/plugin install sheriff@sherif-plugins   # or ai-disclosure@sherif-plugins
+/plugin install sheriff@sherif-plugins   # or any plugin from below
 ```
 
 <details>
@@ -65,71 +65,81 @@ npx skills add sherifabdlnaby/skills --skill git
 
 ## Skills
 
-Open any skill for its full README (or `SKILL.md` for vendored skills). The `SKILL.md` column shows entry prompt tokens; see [skills/](skills/README.md) for full counts across every file.
-
-<sup>†</sup> Forked and modified (see [Credits](#credits)). <sup>*</sup> Vendored from upstream (see [skills/vendor/](skills/vendor/README.md)).
-
 ### Engineering Taste, Craft, and AI/DevEx
 
-| Skill                                   | When to use it                                                                                                            | `SKILL.md` |
-| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ---------: |
-| [`coding`](skills/coding/README.md)     | Automatic during code, test, comment, and doc edits. Keeps diffs small, tests behavior, and cuts comment noise.           |    `2,675` |
-| [`ui`](skills/ui/README.md)             | Automatic for frontend work, or run `/ui finish` or `/ui audit`. Enforces keyboard, state, data, copy, and layout checks. |    `2,035` |
-| [`git`](skills/git/README.md)           | Automatic for git and GitHub work. Keeps commits clean, opens draft PRs, rebases safely, and handles review threads.      |    `2,090` |
-| [`mise-fy`](skills/mise-fy/README.md)   | Say "mise-fy this project" to set up or audit pinned tools, tasks, git hooks, `.env` layers, and local services.          |    `2,371` |
-| [`cicd-fy`](skills/cicd-fy/README.md)   | Say "cicd-fy this repo" to build or audit locked-down CI checks, label-driven releases, and signed artifacts.             |    `1,875` |
-| [`skill-fy`](skills/skill-fy/README.md) | Automatic when editing a skill, or say "skill-fy this skill" to write, audit, and evaluate one.                           |    `2,276` |
+| Skill                                   | What it is                                                                                                                                                                              | Trigger               | `SKILL.md` |
+| --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- | ---------: |
+| [`mise-fy`](skills/mise-fy/README.md)   | Dev loop and AI/DevEx playbook built on `mise`, `hk`, `pitchfork`, `fnox`, and `ast-grep`: pinned tools, shared tasks, git hooks, isolated worktree services, and layered `.env` files. | ![Auto][trigger-auto] |    `2,371` |
+| [`cicd-fy`](skills/cicd-fy/README.md)   | CI/CD playbook for SHA-pinned GitHub Actions, laptop-identical checks, label-driven releases, signed artifacts, and SBOMs.                                                              | ![Auto][trigger-auto] |    `1,875` |
+| [`skill-fy`](skills/skill-fy/README.md) | Skill-authoring playbook for writing, auditing, and evaluating agent skills with lean entry prompts, on-demand references, and eval-backed trims.                                       | ![Auto][trigger-auto] |    `2,276` |
+| [`ui`](skills/ui/README.md)             | Frontend engineering and design standards covering keyboard flows, loading and error states, data formats, copy, and visual polish.                                                     | ![Auto][trigger-auto] |    `2,035` |
+| [`coding`](skills/coding/README.md)     | Coding instructions that guide frontier agents toward small idiomatic diffs, root-cause fixes, behavior tests, and minimal comment noise.                                               | ![Auto][trigger-auto] |    `2,675` |
+| [`git`](skills/git/README.md)           | Git and GitHub conventions for clean atomic commits, draft PRs, safe rebases with recovery points, and inline review replies.                                                           | ![Auto][trigger-auto] |    `2,090` |
 
 ### Review and Anti-Slop
 
-| Skill                                         | When to use it                                                                                                               | `SKILL.md` |
-| --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ---------: |
-| [`review`](skills/review/README.md)           | Run `/review` on your branch or `/review #123` on a PR. Fixes your work, drafts reviews for others, and answers PR comments. |    `2,567` |
-| [`no-comments`](skills/no-comments/README.md) | Automatic when writing comments, or run `/no-comments` to strip needless comments from a diff.                               |      `798` |
-| [`no-docs`](skills/no-docs/README.md)         | Automatic when writing docs, or run `/no-docs` to trim fluff, history, and stale text from a diff.                           |    `1,078` |
-| [`no-tests`](skills/no-tests/README.md)       | Automatic when writing tests, or run `/no-tests` to remove tests that do not catch real breaks.                              |    `1,391` |
-| [`no-ui-slop`](skills/no-ui-slop/README.md)   | Run `/no-ui-slop` to clean common AI UI mistakes, copy tells, and generated-looking layouts from a diff.                     |      `396` |
+| Skill                                         | What it is                                                                                                                                  | Trigger                        | `SKILL.md` |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ | ---------: |
+| [`review`](skills/review/README.md)           | Diff and PR reviewer backed by `coding` rules: fixes issues on your branch, drafts reviews for others' PRs, and answers PR review comments. | ![Auto][trigger-auto]          |    `2,567` |
+| [`no-comments`](skills/no-comments/README.md) | Comment hygiene rules and diff cleanup pass that strips narration, history, and redundant code comments.                                    | ![Auto][trigger-auto]          |      `798` |
+| [`no-docs`](skills/no-docs/README.md)         | Docs and UI copy rules and cleanup pass that trims filler, stale statements, and AI phrasing.                                               | ![Auto][trigger-auto]          |    `1,078` |
+| [`no-tests`](skills/no-tests/README.md)       | Test quality rules and cleanup pass that cuts or repairs mock echoes, mirror assertions, and tests that catch no real breaks.               | ![Auto][trigger-auto]          |    `1,391` |
+| [`no-ui-slop`](skills/no-ui-slop/README.md)   | UI cleanup pass that removes AI layout defaults, generic copy tells, and decorative noise from a diff.                                      | ![On mention][trigger-mention] |      `396` |
 
 ### Presenting Changes for Review
 
-| Skill                                             | When to use it                                                                                                  | `SKILL.md` |
-| ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | ---------: |
-| [`capture`](skills/capture/README.md)             | Ask for a screenshot or clip, or run `/capture`. Makes annotated before/after images, callouts, and flow clips. |    `3,600` |
-| [`ai-disclosure`](skills/ai-disclosure/README.md) | Automatic on GitHub posts. Adds one line to every PR, issue, and comment stating how much was human vs. AI.     |    `1,543` |
+| Skill                                             | What it is                                                                                                                                 | Trigger               | `SKILL.md` |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | --------------------- | ---------: |
+| [`capture`](skills/capture/README.md)             | Screenshot and video annotation tool that turns raw captures or recordings into styled callouts, before/after comparisons, and flow clips. | ![Auto][trigger-auto] |    `3,600` |
+| [`ai-disclosure`](skills/ai-disclosure/README.md) | GitHub transparency rule and hook that appends one human-vs-AI attribution line to every PR, issue, and comment.                           | ![Auto][trigger-auto] |    `1,543` |
 
 ### Commands and Interactions
 
-| Skill                                                       | When to use it                                                                                                | `SKILL.md` |
-| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | ---------: |
-| [`afk`](skills/afk/README.md)                               | Run `/afk` before stepping away. Keeps the agent working within safe bounds and summarizes what waits on you. |      `527` |
-| [`ask-me`](skills/ask-me/README.md)<sup>†</sup>             | Automatic when the agent has questions, or say "grill me" to pressure-test a plan in structured rounds.       |      `655` |
-| [`fast-feedback-mode`](skills/fast-feedback-mode/README.md) | Run `/fast-feedback-mode` to try each change right away while tests, docs, and commits wait for `finalize`.   |      `433` |
-| [`recap`](skills/recap/README.md)<sup>†</sup>               | Run `/recap` after returning to a busy chat to see what changed and which decisions wait on you.              |      `490` |
-| [`stop-asking`](skills/stop-asking/README.md)               | Run `/stop-asking` to pause all questions and grilling until you say `resume`.                                |      `223` |
-| [`wait-what`](skills/wait-what/README.md)<sup>†</sup>       | Run `/wait-what` when a reply is unclear to get the same point shorter and plainer.                           |      `186` |
+| Skill                                                       | What it is                                                                                                                        | Trigger                        | `SKILL.md` |
+| ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ | ---------: |
+| [`afk`](skills/afk/README.md)                               | Unattended work mode with careful, standard, and yolo bounds that keeps the agent moving and summarizes decisions waiting on you. | ![On mention][trigger-mention] |      `527` |
+| [`ask-me`](skills/ask-me/README.md)<sup>†</sup>             | Structured question and plan-grilling mode that collects answers in short, clear rounds.                                          | ![Auto][trigger-auto]          |      `655` |
+| [`fast-feedback-mode`](skills/fast-feedback-mode/README.md) | Rapid iteration mode that lets you try each change right away while tests, docs, and commits wait for `finalize`.                 | ![Manual][trigger-manual]      |      `433` |
+| [`recap`](skills/recap/README.md)<sup>†</sup>               | Read-only catch-up summary of what changed in a busy thread and which decisions still wait on you.                                | ![Manual][trigger-manual]      |      `490` |
+| [`stop-asking`](skills/stop-asking/README.md)               | Session toggle that pauses all agent questions and grilling until you say `resume`.                                               | ![Manual][trigger-manual]      |      `223` |
+| [`wait-what`](skills/wait-what/README.md)<sup>†</sup>       | Clarification command that restates an unclear reply shorter and in plainer words.                                                | ![On mention][trigger-mention] |      `186` |
 
 #### Vendored
 
-| Skill                                                   | `SKILL.md` |
-| ------------------------------------------------------- | ---------: |
-| [`show-me`](skills/vendor/show-me/SKILL.md)<sup>*</sup> |      `764` |
+| Skill                                                   | Trigger                        | `SKILL.md` |
+| ------------------------------------------------------- | ------------------------------ | ---------: |
+| [`show-me`](skills/vendor/show-me/SKILL.md)<sup>*</sup> | ![On mention][trigger-mention] |      `764` |
 
 ### Utilities and Miscellaneous
 
-| Skill                                   | When to use it                                                                                                           | `SKILL.md` |
-| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ | ---------: |
-| [`watch-pr`](skills/watch-pr/README.md) | Run `/watch-pr` to monitor a PR in the background, fix failing CI, and answer routine review comments until it is green. |      `454` |
+| Skill                                   | What it is                                                                                                               | Trigger                        | `SKILL.md` |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ | ------------------------------ | ---------: |
+| [`watch-pr`](skills/watch-pr/README.md) | Background PR watcher that monitors CI, fixes failing checks, and handles routine review comments until the PR is green. | ![On mention][trigger-mention] |      `454` |
 
 #### Vendored
 
-| Skill                                                                     | `SKILL.md` |
-| ------------------------------------------------------------------------- | ---------: |
-| [`ast-grep`](skills/vendor/ast-grep/SKILL.md)<sup>*</sup>                 |    `3,994` |
-| [`ast-grep-outline`](skills/vendor/ast-grep-outline/SKILL.md)<sup>*</sup> |      `968` |
-| [`domain-modeling`](skills/vendor/domain-modeling/SKILL.md)<sup>*</sup>   |      `867` |
-| [`gh-pr-artifact`](skills/vendor/gh-pr-artifact/SKILL.md)<sup>*</sup>     |    `3,485` |
-| [`gh-stack`](skills/vendor/gh-stack/SKILL.md)<sup>*</sup>                 |    `2,282` |
-| [`humanizer`](skills/vendor/humanizer/SKILL.md)<sup>*</sup>               |    `4,736` |
+| Skill                                                                     | Trigger                   | `SKILL.md` |
+| ------------------------------------------------------------------------- | ------------------------- | ---------: |
+| [`ast-grep`](skills/vendor/ast-grep/SKILL.md)<sup>*</sup>                 | ![Auto][trigger-auto]     |    `3,994` |
+| [`ast-grep-outline`](skills/vendor/ast-grep-outline/SKILL.md)<sup>*</sup> | ![Auto][trigger-auto]     |      `968` |
+| [`domain-modeling`](skills/vendor/domain-modeling/SKILL.md)<sup>*</sup>   | ![Auto][trigger-auto]     |      `867` |
+| [`gh-pr-artifact`](skills/vendor/gh-pr-artifact/SKILL.md)<sup>*</sup>     | ![Auto][trigger-auto]     |    `3,485` |
+| [`gh-stack`](skills/vendor/gh-stack/SKILL.md)<sup>*</sup>                 | ![Auto][trigger-auto]     |    `2,282` |
+| [`humanizer`](skills/vendor/humanizer/SKILL.md)<sup>*</sup>               | ![Manual][trigger-manual] |    `4,736` |
+
+![Auto][trigger-auto] Model-invocable when relevant. ![On mention][trigger-mention] Model-invocable on mention or via `/skill`. ![Manual][trigger-manual] Model invocation disabled (`/skill` only).
+
+<sup>†</sup> Forked and modified (see [Credits](#credits)). <sup>*</sup> Vendored from upstream (see [skills/vendor/](skills/vendor/README.md)). Token counts show `SKILL.md`; see
+[skills/](skills/README.md) for full counts across every file.
+
+## Plugins
+
+Install `sheriff` for everything, or install an individual plugin on its own (`<plugin>@sherif-plugins` in Claude Code).
+
+| Plugin          | Includes                                                                         | Plugin folder                                      |
+| --------------- | -------------------------------------------------------------------------------- | -------------------------------------------------- |
+| `sheriff`       | Every skill in this repo (own and vendored) and hooks.                           | [`.claude-plugin/`](.claude-plugin/)               |
+| `ai-disclosure` | Only [`ai-disclosure`](skills/ai-disclosure/README.md) and its GitHub post hook. | [`skills/.claude-plugin/`](skills/.claude-plugin/) |
 
 ## Credits
 
@@ -144,3 +154,7 @@ Each skill's README names its upstream sources.
 ## Contributing
 
 See [CONTRIBUTING.md](.github/CONTRIBUTING.md).
+
+[trigger-auto]: https://img.shields.io/badge/auto-2ea44f?style=flat-square
+[trigger-mention]: https://img.shields.io/badge/on%20mention-0969da?style=flat-square
+[trigger-manual]: https://img.shields.io/badge/manual-6e7781?style=flat-square
