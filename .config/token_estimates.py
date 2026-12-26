@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
@@ -15,6 +16,8 @@ import layout
 DEFAULT_ROOT = Path(__file__).resolve().parents[1]
 DIFF_MARKER = "<!-- token-estimates:diff -->"
 ENCODING_NAME = "o200k_base"
+TABLE_LINK = re.compile(r"\]\(<?([^)\s>#]+)>?(?:\s+\"[^\"]*\")?\)")
+SEPARATOR_CELL = re.compile(r"^:?-+:?$")
 
 SKILLS_HEADER = """# Skills
 
@@ -326,6 +329,90 @@ def diff_comment(
     )
 
 
+def split_table_row(line: str) -> list[str]:
+    inner = line.strip()
+    if inner.startswith("|"):
+        inner = inner[1:]
+    if inner.endswith("|"):
+        inner = inner[:-1]
+    return [cell.strip() for cell in re.split(r"(?<!\\)\|", inner)]
+
+
+def linked_skill_tokens(cell: str, root: Path, by_dir: dict[Path, int]) -> int | None:
+    for target in TABLE_LINK.findall(cell):
+        if re.match(r"^[a-z][a-z0-9+.-]*:", target, re.IGNORECASE):
+            continue
+        resolved = (root / target).resolve()
+        if resolved in by_dir:
+            return by_dir[resolved]
+        if resolved.name in ("README.md", "SKILL.md") and resolved.parent in by_dir:
+            return by_dir[resolved.parent]
+    return None
+
+
+def update_root_readme(root: Path, estimates: tuple[SkillEstimate, ...]) -> str:
+    by_dir = {
+        estimate.directory.resolve(): estimate.skill_tokens for estimate in estimates
+    }
+    text = (root / "README.md").read_text(encoding="utf-8")
+    lines = text.splitlines()
+    out: list[str] = []
+    index = 0
+
+    while index < len(lines):
+        if not lines[index].startswith("|"):
+            out.append(lines[index])
+            index += 1
+            continue
+
+        start = index
+        while index < len(lines) and lines[index].startswith("|"):
+            index += 1
+        block = lines[start:index]
+
+        if len(block) < 3:
+            out.extend(block)
+            continue
+
+        parsed = [split_table_row(line) for line in block]
+        width = len(parsed[0])
+        if (
+            width < 2
+            or any(len(row) != width for row in parsed)
+            or not all(SEPARATOR_CELL.match(cell) for cell in parsed[1])
+        ):
+            out.extend(block)
+            continue
+
+        right = {
+            col
+            for col, cell in enumerate(parsed[1])
+            if cell.endswith(":") and not cell.startswith(":")
+        }
+        if (width - 1) not in right:
+            out.extend(block)
+            continue
+
+        matched = False
+        rows: list[tuple[str, ...]] = []
+        for row in parsed[2:]:
+            tokens = linked_skill_tokens(row[0], root, by_dir)
+            if tokens is not None:
+                matched = True
+                rows.append((*row[:-1], count(tokens)))
+            else:
+                rows.append(tuple(row))
+
+        if not matched:
+            out.extend(block)
+            continue
+
+        out.extend(markdown_table(tuple(parsed[0]), rows, right).splitlines())
+
+    suffix = "\n" if text.endswith("\n") else ""
+    return "\n".join(out) + suffix
+
+
 def write_reports(
     root: Path, estimates: tuple[SkillEstimate, ...], *, fix: bool
 ) -> int:
@@ -337,6 +424,8 @@ def write_reports(
         root / "skills" / "README.md": skills_readme(owned, vendored, root / "skills"),
         vendor_dir / "README.md": vendor_readme(vendored, vendor_dir),
     }
+    if (root / "README.md").is_file():
+        expected[root / "README.md"] = update_root_readme(root, estimates)
     stale = [
         path
         for path, content in expected.items()

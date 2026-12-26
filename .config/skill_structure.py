@@ -82,12 +82,12 @@ def root_readme_lists(root: Path) -> Iterator[Violation]:
     readme = root / "README.md"
     targets = set(links(readme))
     for skill in own_skills(root):
-        if skill.resolve() not in targets:
+        if not targets & {skill.resolve(), (skill / "README.md").resolve()}:
             rel = skill.relative_to(root).as_posix()
             yield (
                 readme,
                 f"no link to {rel}/",
-                f"add [{skill.name}]({rel}/) to the skill list",
+                f"add [{skill.name}]({rel}/README.md) to the skill list",
             )
 
 

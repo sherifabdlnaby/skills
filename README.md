@@ -4,7 +4,7 @@
 
 <h1 align="center">Skills</h1>
 
-<p align="center"><em>Sherif's stack: the agent skills and hooks I use every day.</em></p>
+<p align="center"><em>Agent skills and hooks for Claude Code, Cursor, Codex, and Antigravity: coding and UI standards, diff reviews, annotated PR captures, AI disclosure, and session commands.</em></p>
 
 <p align="center">
   <a href="https://skills.sh/sherifabdlnaby/skills"><img src="https://skills.sh/b/sherifabdlnaby/skills" alt="skills.sh" /></a>
@@ -13,13 +13,13 @@
 
 ## Install
 
-Install the skills combined as a plugin, or one at a time.
+Install the `sheriff` plugin for every skill and hook below. Install `ai-disclosure` instead for only [ai-disclosure](skills/ai-disclosure/README.md) and its GitHub post hook.
 
 ### <img src="https://cdn.simpleicons.org/claude" alt="" width="18" /> Claude Code
 
 ```bash
 /plugin marketplace add sherifabdlnaby/skills
-/plugin install sheriff@sherif-plugins   # or another plugin, see Plugins below
+/plugin install sheriff@sherif-plugins   # or ai-disclosure@sherif-plugins
 ```
 
 <details>
@@ -63,51 +63,83 @@ npx skills add sherifabdlnaby/skills --skill git
 
 ---
 
-## Plugins
-
-| Plugin          | You get                                                         |
-| --------------- | --------------------------------------------------------------- |
-| `sheriff`       | every skill below, and the hooks                                |
-| `ai-disclosure` | only the [disclosure](skills/ai-disclosure/) skill and its hook |
-
 ## Skills
 
-| Skill                                                                                                                          | What it does                                                                                                                                                                  |
-| ------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [coding](skills/coding/)                                                                                                       | My rules for code, tests, comments, and docs. Loads itself before the agent writes any.                                                                                       |
-| [review](skills/review/)                                                                                                       | Reviews a diff against `coding`: fixes your own branch, drafts a review of someone else's PR, and answers the comments on yours. `/review`, or `/review #123`.                |
-| [no-comments](skills/no-comments/), [no-docs](skills/no-docs/), [no-tests](skills/no-tests/), [no-ui-slop](skills/no-ui-slop/) | What not to write in comments, docs, tests, and UI. Also cleans up a diff. `/no-comments`, `/no-docs`, `/no-tests`, `/no-ui-slop`.                                            |
-| [git](skills/git/)                                                                                                             | My git and GitHub conventions: commits, branches, PRs, rebases, review replies. Loads itself.                                                                                 |
-| [watch-pr](skills/watch-pr/)                                                                                                   | Watches a PR, fixes red CI, and answers review comments until it is green and quiet. `/watch-pr 123 1h`; add `ci` or `comments` to watch only that.                           |
-| [mise-fy](skills/mise-fy/)                                                                                                     | Sets up a project's tools, tasks, and git hooks with mise. Loads itself on mise config changes; "mise-fy this project" converts a whole repo.                                 |
-| [cicd-fy](skills/cicd-fy/)                                                                                                     | Builds or audits CI/CD: checks, label-driven releases, signed artifacts. "cicd-fy this repo".                                                                                 |
-| [skill-fy](skills/skill-fy/)                                                                                                   | Writes and audits skills in my shape. Loads itself when the agent edits a skill; "skill-fy this skill" audits one.                                                            |
-| [afk](skills/afk/)                                                                                                             | Keeps the agent working while you are away, then sums up what it did and what waits on you. `/afk`; add `careful` to decide less, `yolo` to decide more, `soon` to ask first. |
-| [ask-me](skills/ask-me/)                                                                                                       | Makes the agent ask in rounds, through the question tool, with a recommended answer. Loads itself; say "grill me" to be interviewed about a plan.                             |
-| [stop-asking](skills/stop-asking/)                                                                                             | Pauses all questions, a grilling session too, until you say `resume`. `/stop-asking`.                                                                                         |
-| [fast-feedback-mode](skills/fast-feedback-mode/)                                                                               | Builds just enough of each change for you to try it; tests, docs, and commits wait. `/fast-feedback-mode`, then `finalize`.                                                   |
-| [ui](skills/ui/)                                                                                                               | Design and frontend rules before and after UI work: states, data, keyboard, text, layout, motion. Loads itself; `/ui finish` checks your changes, `/ui audit` a screen.       |
-| [ai-disclosure](skills/ai-disclosure/)                                                                                         | Adds a line to every GitHub post the agent makes as you, saying how much of it was you. Loads itself.                                                                         |
-| [capture](skills/capture/)                                                                                                     | Annotated screenshots and clips from presets: labels, before and after, close-ups, clips of a flow. Loads itself; `/capture`.                                                 |
-| **Modified**                                                                                                                   |                                                                                                                                                                               |
-| [recap](skills/recap/)                                                                                                         | Catches you up on what changed since your last message, and what waits on you. `/recap`.                                                                                      |
-| [wait-what](skills/wait-what/)                                                                                                 | Says the agent's last message again, plainer. `/wait-what`.                                                                                                                   |
-| **Vendored**                                                                                                                   |                                                                                                                                                                               |
-| [all of them](skills/vendor/README.md)                                                                                         | e.g. gh-stack, humanizer, domain-modeling, and show-me                                                                                                                        |
+Open any skill for its full README (or `SKILL.md` for vendored skills). The `SKILL.md` column shows entry prompt tokens; see [skills/](skills/README.md) for full counts across every file.
+
+<sup>†</sup> Forked and modified (see [Credits](#credits)). <sup>*</sup> Vendored from upstream (see [skills/vendor/](skills/vendor/README.md)).
+
+### Engineering Taste, Craft, and AI/DevEx
+
+| Skill                                   | When to use it                                                                                                            | `SKILL.md` |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ---------: |
+| [`coding`](skills/coding/README.md)     | Automatic during code, test, comment, and doc edits. Keeps diffs small, tests behavior, and cuts comment noise.           |    `2,675` |
+| [`ui`](skills/ui/README.md)             | Automatic for frontend work, or run `/ui finish` or `/ui audit`. Enforces keyboard, state, data, copy, and layout checks. |    `2,035` |
+| [`git`](skills/git/README.md)           | Automatic for git and GitHub work. Keeps commits clean, opens draft PRs, rebases safely, and handles review threads.      |    `2,090` |
+| [`mise-fy`](skills/mise-fy/README.md)   | Say "mise-fy this project" to set up or audit pinned tools, tasks, git hooks, `.env` layers, and local services.          |    `2,371` |
+| [`cicd-fy`](skills/cicd-fy/README.md)   | Say "cicd-fy this repo" to build or audit locked-down CI checks, label-driven releases, and signed artifacts.             |    `1,875` |
+| [`skill-fy`](skills/skill-fy/README.md) | Automatic when editing a skill, or say "skill-fy this skill" to write, audit, and evaluate one.                           |    `2,276` |
+
+### Review and Anti-Slop
+
+| Skill                                         | When to use it                                                                                                               | `SKILL.md` |
+| --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ---------: |
+| [`review`](skills/review/README.md)           | Run `/review` on your branch or `/review #123` on a PR. Fixes your work, drafts reviews for others, and answers PR comments. |    `2,567` |
+| [`no-comments`](skills/no-comments/README.md) | Automatic when writing comments, or run `/no-comments` to strip needless comments from a diff.                               |      `798` |
+| [`no-docs`](skills/no-docs/README.md)         | Automatic when writing docs, or run `/no-docs` to trim fluff, history, and stale text from a diff.                           |    `1,078` |
+| [`no-tests`](skills/no-tests/README.md)       | Automatic when writing tests, or run `/no-tests` to remove tests that do not catch real breaks.                              |    `1,391` |
+| [`no-ui-slop`](skills/no-ui-slop/README.md)   | Run `/no-ui-slop` to clean common AI UI mistakes, copy tells, and generated-looking layouts from a diff.                     |      `396` |
+
+### Presenting Changes for Review
+
+| Skill                                             | When to use it                                                                                                  | `SKILL.md` |
+| ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | ---------: |
+| [`capture`](skills/capture/README.md)             | Ask for a screenshot or clip, or run `/capture`. Makes annotated before/after images, callouts, and flow clips. |    `3,600` |
+| [`ai-disclosure`](skills/ai-disclosure/README.md) | Automatic on GitHub posts. Adds one line to every PR, issue, and comment stating how much was human vs. AI.     |    `1,543` |
+
+### Commands and Interactions
+
+| Skill                                                       | When to use it                                                                                                | `SKILL.md` |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | ---------: |
+| [`afk`](skills/afk/README.md)                               | Run `/afk` before stepping away. Keeps the agent working within safe bounds and summarizes what waits on you. |      `527` |
+| [`ask-me`](skills/ask-me/README.md)<sup>†</sup>             | Automatic when the agent has questions, or say "grill me" to pressure-test a plan in structured rounds.       |      `655` |
+| [`fast-feedback-mode`](skills/fast-feedback-mode/README.md) | Run `/fast-feedback-mode` to try each change right away while tests, docs, and commits wait for `finalize`.   |      `433` |
+| [`recap`](skills/recap/README.md)<sup>†</sup>               | Run `/recap` after returning to a busy chat to see what changed and which decisions wait on you.              |      `490` |
+| [`stop-asking`](skills/stop-asking/README.md)               | Run `/stop-asking` to pause all questions and grilling until you say `resume`.                                |      `223` |
+| [`wait-what`](skills/wait-what/README.md)<sup>†</sup>       | Run `/wait-what` when a reply is unclear to get the same point shorter and plainer.                           |      `186` |
+
+#### Vendored
+
+| Skill                                                   | `SKILL.md` |
+| ------------------------------------------------------- | ---------: |
+| [`show-me`](skills/vendor/show-me/SKILL.md)<sup>*</sup> |      `764` |
+
+### Utilities and Miscellaneous
+
+| Skill                                   | When to use it                                                                                                           | `SKILL.md` |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ | ---------: |
+| [`watch-pr`](skills/watch-pr/README.md) | Run `/watch-pr` to monitor a PR in the background, fix failing CI, and answer routine review comments until it is green. |      `454` |
+
+#### Vendored
+
+| Skill                                                                     | `SKILL.md` |
+| ------------------------------------------------------------------------- | ---------: |
+| [`ast-grep`](skills/vendor/ast-grep/SKILL.md)<sup>*</sup>                 |    `3,994` |
+| [`ast-grep-outline`](skills/vendor/ast-grep-outline/SKILL.md)<sup>*</sup> |      `968` |
+| [`domain-modeling`](skills/vendor/domain-modeling/SKILL.md)<sup>*</sup>   |      `867` |
+| [`gh-pr-artifact`](skills/vendor/gh-pr-artifact/SKILL.md)<sup>*</sup>     |    `3,485` |
+| [`gh-stack`](skills/vendor/gh-stack/SKILL.md)<sup>*</sup>                 |    `2,282` |
+| [`humanizer`](skills/vendor/humanizer/SKILL.md)<sup>*</sup>               |    `4,736` |
 
 ## Credits
 
-Some skills build on other people's work. Each skill's README names its sources and says which kind it is:
+Each skill's README names its upstream sources.
 
-- **Distilled**: our own text, written from ideas in other projects. [coding](skills/coding/), [no-comments](skills/no-comments/), [no-docs](skills/no-docs/), [no-tests](skills/no-tests/),
-  [ui](skills/ui/).
-- **Modified**: starts from another project's skill, changed by us. the grilling part of [ask-me](skills/ask-me/) from [mattpocock/skills](https://github.com/mattpocock/skills), [recap](skills/recap/)
-  from [cursor/plugins](https://github.com/cursor/plugins), [wait-what](skills/wait-what/) from both.
-- **Vendored**: copied as is, at most with changed frontmatter. The [vendored index](skills/vendor/README.md) links each one to its upstream and lists what we changed.
-
-## Dependencies
-
-Skills depend on each other: `review` applies the rules of `coding`, and `watch-pr` builds on `git`. Plugins are standalone and include all their dependencies.
+- **Distilled**: written from scratch around ideas from other projects ([coding](skills/coding/README.md), [no-comments](skills/no-comments/README.md), [no-docs](skills/no-docs/README.md),
+  [no-tests](skills/no-tests/README.md), [ui](skills/ui/README.md)).
+- **Forked and modified (<sup>†</sup>)**: adapted from upstream skills ([ask-me](skills/ask-me/README.md) from [mattpocock/skills](https://github.com/mattpocock/skills),
+  [recap](skills/recap/README.md) from [cursor/plugins](https://github.com/cursor/plugins), [wait-what](skills/wait-what/README.md) from both).
+- **Vendored (<sup>*</sup>)**: upstream skills bundled as is; see [skills/vendor/](skills/vendor/README.md) for sources and any loading changes.
 
 ## Contributing
 

@@ -15,11 +15,11 @@ The terms the skills share (e.g. human-review-ready, slop) are in [`GLOSSARY.md`
   for. The hooks live in git config (`hook.<name>.command`), so an empty `.git/hooks/` is normal.
 - **Machine-owned files** change through their command, also when they conflict in a rebase:
 
-  | Files                                                                             | Command                                                       |
-  | --------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-  | `skills/README.md`, `skills/vendor/README.md` (the only homes of token estimates) | the release workflow; `mise run skills:sync` also writes them |
-  | `skills/vendor/`, `skills-lock.json`                                              | the `skills:*` tasks, see [Vendored skills](#vendored-skills) |
-  | `mise.lock`                                                                       | `mise lock`, after any `[tools]` change                       |
+  | Files                                                                                         | Command                                                                                  |
+  | --------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+  | `skills/README.md`, `skills/vendor/README.md`, and the `SKILL.md` token column in `README.md` | the release workflow; `mise run tokens --fix` and `mise run skills:sync` also write them |
+  | `skills/vendor/`, `skills-lock.json`                                                          | the `skills:*` tasks, see [Vendored skills](#vendored-skills)                            |
+  | `mise.lock`                                                                                   | `mise lock`, after any `[tools]` change                                                  |
 
 ## Skills of ours
 
@@ -31,15 +31,16 @@ A skill is a folder with a `SKILL.md` that the `skills` list of a plugin manifes
 - **Skills reach each other by name, never by file path.** A file the agent reads (`SKILL.md`, `references/`) links only to files inside its own skill folder; a path into another skill
   breaks when that skill is installed alone. To use another skill, name it so the agent loads it, which means the target must be model-invocable. To name a section too, write
   ``the **<skill>** skill, under <Heading>.`` with one exact heading of its `SKILL.md`: `mise run skills:check` finds only that wording. A README is for humans and may link anywhere.
-- **Two kinds of skill**, defined in [`GLOSSARY.md`](GLOSSARY.md). A knowledge skill is model-invocable. A command skill is short, and may be model-invocable or not.
+- **Five skill groups**, defined in [`GLOSSARY.md`](GLOSSARY.md). Every skill belongs to one group in the root `README.md`.
 - **Pick how hard a skill tries to load**, and write its description for that:
-  - **By itself**, for a knowledge skill whose work goes wrong without it (`git`, `coding`): the description names the work, small cases too.
+  - **By itself**, when the work goes wrong without it (`git`, `coding`): the description names the work, small cases too.
   - **On the user's words**, so that "review this skill" works as well as the slash command: what it does in a few words, plus `Load when the user says "<phrase>"` with the short ways they say it.
-    It does not push to load at other times. This fits most command skills, and a knowledge skill that is only needed on request or when another skill loads it (`no-ui-slop`).
+    It does not push to load at other times. This fits most **Commands and Interactions** skills, and any skill that is only needed on request or when another skill loads it (`no-ui-slop`).
   - **Typed only** (`disable-model-invocation: true`): one neutral line. Only for a command that no skill loads and that must not start from plain words.
 - **`README.md` beside each `SKILL.md`**, for humans who decide whether and how to use the skill: how to use it (the command, or when it loads itself), what you get, and what it needs, in a
   few lines. Detail stays in `SKILL.md`; no prompt text, no token counts. It links to `SKILL.md` (the canonical agent instructions) and up to the nearest folder above it that holds a `README.md`.
-- **The root `README.md`** lists each skill by hand.
+- **The root `README.md`** lists each skill by hand in its group, linking to each skill's `README.md` (or `SKILL.md` for vendored skills), while `mise run tokens --fix` keeps its `SKILL.md` token
+  column current.
 - **Versions line.** A skill that teaches third-party tools (e.g. mise-fy) says in `SKILL.md` which release of each tool it was checked against, and when. Update the line only when a
   change comes from reading newer release notes.
 
