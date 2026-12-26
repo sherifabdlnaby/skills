@@ -2,9 +2,9 @@
   <img src="assets/logo.svg" alt="A gold sheriff star" width="160" />
 </p>
 
-<h1 align="center">Skills</h1>
+<h1 align="center">Sherif's Stack</h1>
 
-<p align="center"><em>Agent skills and hooks for Claude Code, Cursor, Codex, and Antigravity: dev loops and CI/CD, coding and UI standards, diff reviews, annotated PR captures, AI disclosure, and session commands.</em></p>
+<p align="center"><em>Agent skills and hooks for dev loops, CI/CD, coding and UI craft, diff reviews, PR captures, AI disclosure, and session controls.</em></p>
 
 <p align="center">
   <a href="https://skills.sh/sherifabdlnaby/skills"><img src="https://skills.sh/b/sherifabdlnaby/skills" alt="skills.sh" /></a>
@@ -61,71 +61,54 @@ npx skills add sherifabdlnaby/skills --skill git
 
 </details>
 
----
-
 ## Skills
 
 ### Engineering Taste, Craft, and AI/DevEx
 
-| Skill                                   | What it is                                                                                                                                                                              | Trigger               | `SKILL.md` |
-| --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- | ---------: |
-| [`mise-fy`](skills/mise-fy/README.md)   | Dev loop and AI/DevEx playbook built on `mise`, `hk`, `pitchfork`, `fnox`, and `ast-grep`: pinned tools, shared tasks, git hooks, isolated worktree services, and layered `.env` files. | ![Auto][trigger-auto] |    `2,371` |
-| [`cicd-fy`](skills/cicd-fy/README.md)   | CI/CD playbook for SHA-pinned GitHub Actions, laptop-identical checks, label-driven releases, signed artifacts, and SBOMs.                                                              | ![Auto][trigger-auto] |    `1,875` |
-| [`skill-fy`](skills/skill-fy/README.md) | Skill-authoring playbook for writing, auditing, and evaluating agent skills with lean entry prompts, on-demand references, and eval-backed trims.                                       | ![Auto][trigger-auto] |    `2,276` |
-| [`ui`](skills/ui/README.md)             | Frontend engineering and design standards covering keyboard flows, loading and error states, data formats, copy, and visual polish.                                                     | ![Auto][trigger-auto] |    `2,035` |
-| [`coding`](skills/coding/README.md)     | Coding instructions that guide frontier agents toward small idiomatic diffs, root-cause fixes, behavior tests, and minimal comment noise.                                               | ![Auto][trigger-auto] |    `2,675` |
-| [`git`](skills/git/README.md)           | Git and GitHub conventions for clean atomic commits, draft PRs, safe rebases with recovery points, and inline review replies.                                                           | ![Auto][trigger-auto] |    `2,090` |
+| Skill                                   | What it is                                                                                                                                                                              | Details                                                                                                                          |
+| --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| [`mise-fy`](skills/mise-fy/README.md)   | Dev loop and AI/DevEx playbook built on `mise`, `hk`, `pitchfork`, `fnox`, and `ast-grep`: pinned tools, shared tasks, git hooks, isolated worktree services, and layered `.env` files. | ![Auto][trigger-auto]<br>![2,371 tokens](https://img.shields.io/badge/tokens-2%2C371-57606a?style=flat-square&labelColor=24292f) |
+| [`cicd-fy`](skills/cicd-fy/README.md)   | CI/CD playbook for SHA-pinned GitHub Actions, laptop-identical checks, label-driven releases, signed artifacts, and SBOMs.                                                              | ![Auto][trigger-auto]<br>![1,875 tokens](https://img.shields.io/badge/tokens-1%2C875-57606a?style=flat-square&labelColor=24292f) |
+| [`skill-fy`](skills/skill-fy/README.md) | Skill-authoring playbook for writing, auditing, and evaluating agent skills with lean entry prompts, on-demand references, and eval-backed trims.                                       | ![Auto][trigger-auto]<br>![2,276 tokens](https://img.shields.io/badge/tokens-2%2C276-57606a?style=flat-square&labelColor=24292f) |
+| [`ui`](skills/ui/README.md)             | Frontend engineering and design standards covering keyboard flows, loading and error states, data formats, copy, and visual polish.                                                     | ![Auto][trigger-auto]<br>![2,035 tokens](https://img.shields.io/badge/tokens-2%2C035-57606a?style=flat-square&labelColor=24292f) |
+| [`coding`](skills/coding/README.md)     | Coding instructions that guide frontier agents toward small idiomatic diffs, root-cause fixes, behavior tests, and minimal comment noise.                                               | ![Auto][trigger-auto]<br>![2,675 tokens](https://img.shields.io/badge/tokens-2%2C675-57606a?style=flat-square&labelColor=24292f) |
+| [`git`](skills/git/README.md)           | Git and GitHub conventions for clean atomic commits, draft PRs, safe rebases with recovery points, and inline review replies.                                                           | ![Auto][trigger-auto]<br>![2,090 tokens](https://img.shields.io/badge/tokens-2%2C090-57606a?style=flat-square&labelColor=24292f) |
 
 ### Review and Anti-Slop
 
-| Skill                                         | What it is                                                                                                                                  | Trigger                        | `SKILL.md` |
-| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ | ---------: |
-| [`review`](skills/review/README.md)           | Diff and PR reviewer backed by `coding` rules: fixes issues on your branch, drafts reviews for others' PRs, and answers PR review comments. | ![Auto][trigger-auto]          |    `2,567` |
-| [`no-comments`](skills/no-comments/README.md) | Comment hygiene rules and diff cleanup pass that strips narration, history, and redundant code comments.                                    | ![Auto][trigger-auto]          |      `798` |
-| [`no-docs`](skills/no-docs/README.md)         | Docs and UI copy rules and cleanup pass that trims filler, stale statements, and AI phrasing.                                               | ![Auto][trigger-auto]          |    `1,078` |
-| [`no-tests`](skills/no-tests/README.md)       | Test quality rules and cleanup pass that cuts or repairs mock echoes, mirror assertions, and tests that catch no real breaks.               | ![Auto][trigger-auto]          |    `1,391` |
-| [`no-ui-slop`](skills/no-ui-slop/README.md)   | UI cleanup pass that removes AI layout defaults, generic copy tells, and decorative noise from a diff.                                      | ![On mention][trigger-mention] |      `396` |
+| Skill                                         | What it is                                                                                                                                  | Details                                                                                                                             |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| [`review`](skills/review/README.md)           | Diff and PR reviewer backed by `coding` rules: fixes issues on your branch, drafts reviews for others' PRs, and answers PR review comments. | ![Auto][trigger-auto]<br>![2,567 tokens](https://img.shields.io/badge/tokens-2%2C567-57606a?style=flat-square&labelColor=24292f)    |
+| [`no-comments`](skills/no-comments/README.md) | Comment hygiene rules and diff cleanup pass that strips narration, history, and redundant code comments.                                    | ![Auto][trigger-auto]<br>![798 tokens](https://img.shields.io/badge/tokens-798-57606a?style=flat-square&labelColor=24292f)          |
+| [`no-docs`](skills/no-docs/README.md)         | Docs and UI copy rules and cleanup pass that trims filler, stale statements, and AI phrasing.                                               | ![Auto][trigger-auto]<br>![1,078 tokens](https://img.shields.io/badge/tokens-1%2C078-57606a?style=flat-square&labelColor=24292f)    |
+| [`no-tests`](skills/no-tests/README.md)       | Test quality rules and cleanup pass that cuts or repairs mock echoes, mirror assertions, and tests that catch no real breaks.               | ![Auto][trigger-auto]<br>![1,391 tokens](https://img.shields.io/badge/tokens-1%2C391-57606a?style=flat-square&labelColor=24292f)    |
+| [`no-ui-slop`](skills/no-ui-slop/README.md)   | UI cleanup pass that removes AI layout defaults, generic copy tells, and decorative noise from a diff.                                      | ![On mention][trigger-mention]<br>![396 tokens](https://img.shields.io/badge/tokens-396-57606a?style=flat-square&labelColor=24292f) |
 
 ### Presenting Changes for Review
 
-| Skill                                             | What it is                                                                                                                                 | Trigger               | `SKILL.md` |
-| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | --------------------- | ---------: |
-| [`capture`](skills/capture/README.md)             | Screenshot and video annotation tool that turns raw captures or recordings into styled callouts, before/after comparisons, and flow clips. | ![Auto][trigger-auto] |    `3,600` |
-| [`ai-disclosure`](skills/ai-disclosure/README.md) | GitHub transparency rule and hook that appends one human-vs-AI attribution line to every PR, issue, and comment.                           | ![Auto][trigger-auto] |    `1,543` |
+| Skill                                             | What it is                                                                                                                                 | Details                                                                                                                          |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
+| [`capture`](skills/capture/README.md)             | Screenshot and video annotation tool that turns raw captures or recordings into styled callouts, before/after comparisons, and flow clips. | ![Auto][trigger-auto]<br>![3,600 tokens](https://img.shields.io/badge/tokens-3%2C600-57606a?style=flat-square&labelColor=24292f) |
+| [`ai-disclosure`](skills/ai-disclosure/README.md) | GitHub transparency rule and hook that appends one human-vs-AI attribution line to every PR, issue, and comment.                           | ![Auto][trigger-auto]<br>![1,543 tokens](https://img.shields.io/badge/tokens-1%2C543-57606a?style=flat-square&labelColor=24292f) |
 
 ### Commands and Interactions
 
-| Skill                                                       | What it is                                                                                                                        | Trigger                        | `SKILL.md` |
-| ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ | ---------: |
-| [`afk`](skills/afk/README.md)                               | Unattended work mode with careful, standard, and yolo bounds that keeps the agent moving and summarizes decisions waiting on you. | ![On mention][trigger-mention] |      `527` |
-| [`ask-me`](skills/ask-me/README.md)<sup>†</sup>             | Structured question and plan-grilling mode that collects answers in short, clear rounds.                                          | ![Auto][trigger-auto]          |      `655` |
-| [`fast-feedback-mode`](skills/fast-feedback-mode/README.md) | Rapid iteration mode that lets you try each change right away while tests, docs, and commits wait for `finalize`.                 | ![Manual][trigger-manual]      |      `433` |
-| [`recap`](skills/recap/README.md)<sup>†</sup>               | Read-only catch-up summary of what changed in a busy thread and which decisions still wait on you.                                | ![Manual][trigger-manual]      |      `490` |
-| [`stop-asking`](skills/stop-asking/README.md)               | Session toggle that pauses all agent questions and grilling until you say `resume`.                                               | ![Manual][trigger-manual]      |      `223` |
-| [`wait-what`](skills/wait-what/README.md)<sup>†</sup>       | Clarification command that restates an unclear reply shorter and in plainer words.                                                | ![On mention][trigger-mention] |      `186` |
-
-#### Vendored
-
-| Skill                                                   | Trigger                        | `SKILL.md` |
-| ------------------------------------------------------- | ------------------------------ | ---------: |
-| [`show-me`](skills/vendor/show-me/SKILL.md)<sup>*</sup> | ![On mention][trigger-mention] |      `764` |
+| Skill                                                       | What it is                                                                                                                        | Details                                                                                                                             |
+| ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| [`afk`](skills/afk/README.md)                               | Unattended work mode with careful, standard, and yolo bounds that keeps the agent moving and summarizes decisions waiting on you. | ![On mention][trigger-mention]<br>![527 tokens](https://img.shields.io/badge/tokens-527-57606a?style=flat-square&labelColor=24292f) |
+| [`ask-me`](skills/ask-me/README.md)<sup>†</sup>             | Structured question and plan-grilling mode that collects answers in short, clear rounds.                                          | ![Auto][trigger-auto]<br>![655 tokens](https://img.shields.io/badge/tokens-655-57606a?style=flat-square&labelColor=24292f)          |
+| [`fast-feedback-mode`](skills/fast-feedback-mode/README.md) | Rapid iteration mode that lets you try each change right away while tests, docs, and commits wait for `finalize`.                 | ![Manual][trigger-manual]<br>![433 tokens](https://img.shields.io/badge/tokens-433-57606a?style=flat-square&labelColor=24292f)      |
+| [`recap`](skills/recap/README.md)<sup>†</sup>               | Read-only catch-up summary of what changed in a busy thread and which decisions still wait on you.                                | ![Manual][trigger-manual]<br>![490 tokens](https://img.shields.io/badge/tokens-490-57606a?style=flat-square&labelColor=24292f)      |
+| [`stop-asking`](skills/stop-asking/README.md)               | Session toggle that pauses all agent questions and grilling until you say `resume`.                                               | ![Manual][trigger-manual]<br>![223 tokens](https://img.shields.io/badge/tokens-223-57606a?style=flat-square&labelColor=24292f)      |
+| [`wait-what`](skills/wait-what/README.md)<sup>†</sup>       | Clarification command that restates an unclear reply shorter and in plainer words.                                                | ![On mention][trigger-mention]<br>![186 tokens](https://img.shields.io/badge/tokens-186-57606a?style=flat-square&labelColor=24292f) |
+| [Vendored](skills/vendor/README.md)<sup>*</sup>             | [`show-me`](skills/vendor/show-me/SKILL.md)                                                                                       | ![764 tokens](https://img.shields.io/badge/tokens-764-57606a?style=flat-square&labelColor=24292f)                                   |
 
 ### Utilities and Miscellaneous
 
-| Skill                                   | What it is                                                                                                               | Trigger                        | `SKILL.md` |
-| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ | ------------------------------ | ---------: |
-| [`watch-pr`](skills/watch-pr/README.md) | Background PR watcher that monitors CI, fixes failing checks, and handles routine review comments until the PR is green. | ![On mention][trigger-mention] |      `454` |
-
-#### Vendored
-
-| Skill                                                                     | Trigger                   | `SKILL.md` |
-| ------------------------------------------------------------------------- | ------------------------- | ---------: |
-| [`ast-grep`](skills/vendor/ast-grep/SKILL.md)<sup>*</sup>                 | ![Auto][trigger-auto]     |    `3,994` |
-| [`ast-grep-outline`](skills/vendor/ast-grep-outline/SKILL.md)<sup>*</sup> | ![Auto][trigger-auto]     |      `968` |
-| [`domain-modeling`](skills/vendor/domain-modeling/SKILL.md)<sup>*</sup>   | ![Auto][trigger-auto]     |      `867` |
-| [`gh-pr-artifact`](skills/vendor/gh-pr-artifact/SKILL.md)<sup>*</sup>     | ![Auto][trigger-auto]     |    `3,485` |
-| [`gh-stack`](skills/vendor/gh-stack/SKILL.md)<sup>*</sup>                 | ![Auto][trigger-auto]     |    `2,282` |
-| [`humanizer`](skills/vendor/humanizer/SKILL.md)<sup>*</sup>               | ![Manual][trigger-manual] |    `4,736` |
+| Skill                                           | What it is                                                                                                                                                                                                                                                                                                                           | Details                                                                                                                             |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
+| [`watch-pr`](skills/watch-pr/README.md)         | Background PR watcher that monitors CI, fixes failing checks, and handles routine review comments until the PR is green.                                                                                                                                                                                                             | ![On mention][trigger-mention]<br>![454 tokens](https://img.shields.io/badge/tokens-454-57606a?style=flat-square&labelColor=24292f) |
+| [Vendored](skills/vendor/README.md)<sup>*</sup> | [`ast-grep`](skills/vendor/ast-grep/SKILL.md), [`ast-grep-outline`](skills/vendor/ast-grep-outline/SKILL.md), [`domain-modeling`](skills/vendor/domain-modeling/SKILL.md), [`gh-pr-artifact`](skills/vendor/gh-pr-artifact/SKILL.md), [`gh-stack`](skills/vendor/gh-stack/SKILL.md), [`humanizer`](skills/vendor/humanizer/SKILL.md) | ![16,332 tokens](https://img.shields.io/badge/tokens-16%2C332-57606a?style=flat-square&labelColor=24292f)                           |
 
 ![Auto][trigger-auto] Model-invocable when relevant. ![On mention][trigger-mention] Model-invocable on mention or via `/skill`. ![Manual][trigger-manual] Model invocation disabled (`/skill` only).
 

@@ -54,17 +54,14 @@ class TokenEstimatesTest(unittest.TestCase):
                 (
                     "# Intro",
                     "",
-                    "| Other | Value |",
-                    "| --- | --- |",
-                    "| keep | unchanged |",
+                    "| Plugin | Includes | Folder |",
+                    "| --- | --- | --- |",
+                    "| `p` | Only [`alpha`](skills/alpha/README.md). | [`.claude-plugin/`](.claude-plugin/) |",
                     "",
-                    "| Skill | When to use it | `SKILL.md` |",
-                    "| --- | --- | ---: |",
-                    "| [`alpha`](skills/alpha/README.md) | Use alpha. | `999` |",
-                    "",
-                    "| Skill | `SKILL.md` |",
-                    "| --- | ---: |",
-                    "| [`beta`](skills/vendor/beta/SKILL.md)<sup>*</sup> | `888` |",
+                    "| Skill | What it is | Details |",
+                    "| --- | --- | --- |",
+                    "| [`alpha`](skills/alpha/README.md) | Use alpha. | ![Auto][a]<br>![999 tokens](https://img.shields.io/badge/tokens-999-57606a?style=flat-square&labelColor=24292f) |",
+                    "| [Vendored](skills/vendor/README.md)<sup>*</sup> | [`beta`](skills/vendor/beta/SKILL.md) | ![888 tokens](https://img.shields.io/badge/tokens-888-57606a?style=flat-square&labelColor=24292f) |",
                     "",
                 )
             ),
@@ -97,13 +94,16 @@ class TokenEstimatesTest(unittest.TestCase):
         self.assertEqual(fix.returncode, 0, fix.stdout + fix.stderr)
 
         updated = (self.root / "README.md").read_text(encoding="utf-8")
-        self.assertIn("| keep | unchanged |", updated)
         self.assertIn(
-            "| [`alpha`](skills/alpha/README.md) | Use alpha.     |        `9` |",
+            "| `p` | Only [`alpha`](skills/alpha/README.md). | [`.claude-plugin/`](.claude-plugin/) |",
             updated,
         )
         self.assertIn(
-            "| [`beta`](skills/vendor/beta/SKILL.md)<sup>*</sup> |       `13` |",
+            "![Auto][a]<br>![9 tokens](https://img.shields.io/badge/tokens-9-57606a?style=flat-square&labelColor=24292f)",
+            updated,
+        )
+        self.assertIn(
+            "![13 tokens](https://img.shields.io/badge/tokens-13-57606a?style=flat-square&labelColor=24292f)",
             updated,
         )
 

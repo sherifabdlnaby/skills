@@ -18,6 +18,7 @@ DIFF_MARKER = "<!-- token-estimates:diff -->"
 ENCODING_NAME = "o200k_base"
 TABLE_LINK = re.compile(r"\]\(<?([^)\s>#]+)>?(?:\s+\"[^\"]*\")?\)")
 SEPARATOR_CELL = re.compile(r"^:?-+:?$")
+TOKEN_BADGE = re.compile(r"!\[[^\]]*\]\(https://img\.shields\.io/badge/tokens-[^)]+\)")
 
 SKILLS_HEADER = """# Skills
 
@@ -338,16 +339,30 @@ def split_table_row(line: str) -> list[str]:
     return [cell.strip() for cell in re.split(r"(?<!\\)\|", inner)]
 
 
-def linked_skill_tokens(cell: str, root: Path, by_dir: dict[Path, int]) -> int | None:
+def token_badge(tokens: int) -> str:
+    encoded = quote(f"{tokens:,}", safe="")
+    url = f"https://img.shields.io/badge/tokens-{encoded}-57606a?style=flat-square&labelColor=24292f"
+    return f"![{tokens:,} tokens]({url})"
+
+
+def linked_skill_tokens(cell: str, root: Path, by_dir: dict[Path, int]) -> list[int]:
+    found: list[int] = []
+    seen: set[Path] = set()
     for target in TABLE_LINK.findall(cell):
         if re.match(r"^[a-z][a-z0-9+.-]*:", target, re.IGNORECASE):
             continue
         resolved = (root / target).resolve()
-        if resolved in by_dir:
-            return by_dir[resolved]
-        if resolved.name in ("README.md", "SKILL.md") and resolved.parent in by_dir:
-            return by_dir[resolved.parent]
-    return None
+        folder = (
+            resolved
+            if resolved in by_dir
+            else resolved.parent
+            if resolved.name in ("README.md", "SKILL.md") and resolved.parent in by_dir
+            else None
+        )
+        if folder is not None and folder not in seen:
+            seen.add(folder)
+            found.append(by_dir[folder])
+    return found
 
 
 def update_root_readme(root: Path, estimates: tuple[SkillEstimate, ...]) -> str:
@@ -389,19 +404,27 @@ def update_root_readme(root: Path, estimates: tuple[SkillEstimate, ...]) -> str:
             for col, cell in enumerate(parsed[1])
             if cell.endswith(":") and not cell.startswith(":")
         }
-        if (width - 1) not in right:
-            out.extend(block)
-            continue
 
         matched = False
         rows: list[tuple[str, ...]] = []
         for row in parsed[2:]:
-            tokens = linked_skill_tokens(row[0], root, by_dir)
-            if tokens is not None:
+            primary = linked_skill_tokens(row[0], root, by_dir)
+            if TOKEN_BADGE.search(row[-1]):
+                tokens = primary or (
+                    linked_skill_tokens(row[1], root, by_dir) if width > 2 else []
+                )
+                if tokens:
+                    matched = True
+                    updated_cell = TOKEN_BADGE.sub(
+                        token_badge(sum(tokens)), row[-1], count=1
+                    )
+                    rows.append((*row[:-1], updated_cell))
+                    continue
+            elif (width - 1) in right and primary:
                 matched = True
-                rows.append((*row[:-1], count(tokens)))
-            else:
-                rows.append(tuple(row))
+                rows.append((*row[:-1], count(sum(primary))))
+                continue
+            rows.append(tuple(row))
 
         if not matched:
             out.extend(block)
