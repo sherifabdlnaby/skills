@@ -23,15 +23,25 @@ _Avoid_: AI slop, cruft
 **Yolo run**: A run where the **Owner** started the `afk` skill in `yolo` mode, or told the agent in this task to decide everything itself. An afk run in another mode, a cron run, and a run told only
 "get it done" are not yolo runs. _Avoid_: autonomous run, unattended run (those include runs that are not yolo)
 
-**Knowledge skill**:
-A skill that says how the **Owner** wants a kind of work done, e.g. `git`, `coding`, `no-comments`. The work or another skill calls for it, so the agent loads it itself. The **Owner** can start
-it by name too.
-_Avoid_: reference skill, core skill
-
-**Command skill**:
-A short skill that the **Owner** starts by name or in plain words, e.g. `afk`, `recap`, `watch-pr`. It changes how the agent works until it ends (a mode), or does one job (an action).
-_Avoid_: helper skill, utility skill
-
 **Handoff**:
 A document for a reader who was not in the session, e.g. a PR body.
 _Avoid_: using it for **Human-review-ready**
+
+## Skill groups
+
+Every skill belongs to one group in the root `README.md`.
+
+**Engineering Taste, Craft, and AI/DevEx**:
+Skills that encode how the **Owner** builds code, UI, git history, local dev environments, CI/CD pipelines, and other skills, e.g. `coding`, `ui`, `mise-fy`.
+
+**Review and Anti-Slop**:
+Skills that audit diffs and remove **Slop** from code, comments, docs, tests, and UI, e.g. `review`, `no-comments`, `no-ui-slop`.
+
+**Presenting Changes for Review**:
+Skills for packaging, visualizing, and disclosing work handed to a human reviewer, e.g. `capture`, `ai-disclosure`.
+
+**Commands and Interactions**:
+Short skills the **Owner** starts by name or plain words to steer how the agent asks, works, or explains things in chat, e.g. `afk`, `ask-me`, `recap`.
+
+**Utilities and Miscellaneous**:
+Focused tools, watchers, and standalone helpers that do one job, e.g. `watch-pr`, `ast-grep`, `humanizer`.

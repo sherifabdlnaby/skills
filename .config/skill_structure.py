@@ -81,14 +81,44 @@ def readme_links(root: Path) -> Iterator[Violation]:
 def root_readme_lists(root: Path) -> Iterator[Violation]:
     readme = root / "README.md"
     targets = set(links(readme))
-    for skill in own_skills(root):
-        if skill.resolve() not in targets:
+    shipped = {skill.resolve() for skill in layout.skills(root)}
+    containers = layout.skill_containers(root)
+
+    for skill in layout.skills(root):
+        resolved = skill.resolve()
+        is_vendor = layout.is_vendored(root, skill)
+        expected_doc = "SKILL.md" if is_vendor else "README.md"
+        if not targets & {resolved, (skill / expected_doc).resolve()}:
             rel = skill.relative_to(root).as_posix()
+            where = "a Vendored row" if is_vendor else "the skill list"
             yield (
                 readme,
                 f"no link to {rel}/",
-                f"add [{skill.name}]({rel}/) to the skill list",
+                f"add [{skill.name}]({rel}/{expected_doc}) to {where}",
             )
+
+    seen_stale: set[Path] = set()
+    for target in sorted(targets):
+        if target.name in ("README.md", "SKILL.md"):
+            candidate = target.parent
+        elif not target.suffix:
+            candidate = target
+        else:
+            continue
+        if (
+            candidate in shipped
+            or candidate in containers
+            or candidate in seen_stale
+            or candidate.parent not in containers
+        ):
+            continue
+        seen_stale.add(candidate)
+        rel = candidate.relative_to(root).as_posix()
+        yield (
+            readme,
+            f"links to removed skill {rel}/",
+            f"remove the link to {rel}/ from README.md",
+        )
 
 
 def name_matches_folder(root: Path) -> Iterator[Violation]:

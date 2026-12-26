@@ -15,6 +15,19 @@ def plugins(root: Path) -> list[Path]:
     return [(root / plugin["source"]).resolve() for plugin in marketplace["plugins"]]
 
 
+def skill_containers(root: Path) -> set[Path]:
+    """Folders a plugin manifest declares as holding skill folders (excluding single-skill entries)."""
+    found: set[Path] = set()
+    for plugin in plugins(root):
+        manifest = json.loads((plugin / MANIFEST).read_text(encoding="utf-8"))
+        paths = manifest.get("skills", [])
+        for path in [paths] if isinstance(paths, str) else paths:
+            folder = (plugin / path).resolve()
+            if not (folder / "SKILL.md").is_file():
+                found.add(folder)
+    return found
+
+
 def skills(root: Path) -> list[Path]:
     """Each skill folder a plugin ships, once. A manifest's `skills` entry is a skill
     folder or a folder of skill folders."""

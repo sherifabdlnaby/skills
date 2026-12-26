@@ -89,7 +89,7 @@ class SkillStructureTest(unittest.TestCase):
         self.assert_fails(
             "packs/extra/delta/README.md", "add a link to [All skills](../)"
         )
-        self.assert_fails("README.md", "add [delta](packs/extra/delta/)")
+        self.assert_fails("README.md", "add [delta](packs/extra/delta/README.md)")
 
     def test_manifest_path_to_a_single_skill_is_checked(self) -> None:
         write(self.root / "solo/gamma/SKILL.md", "---\nname: gamma\n---\n")
@@ -102,10 +102,36 @@ class SkillStructureTest(unittest.TestCase):
         result = self.run_check()
         self.assertEqual(result.stdout.count("skills/alpha/README.md: missing"), 1)
 
-    def test_vendored_skill_is_ignored(self) -> None:
+    def test_vendored_skill_is_ignored_for_internal_rules(self) -> None:
         write(self.root / "skills/vendor/gamma/SKILL.md", "---\nname: other\n---\n")
         write(self.root / "skills/vendor/gamma/references/orphan.md", "# Orphan\n")
+        write(
+            self.root / "README.md",
+            "[alpha](skills/alpha/) | [beta](skills/variants/beta/) | [gamma](skills/vendor/gamma/SKILL.md)\n",
+        )
         self.assertEqual(self.run_check().returncode, 0)
+
+    def test_vendored_skill_missing_from_root_readme_fails(self) -> None:
+        write(self.root / "skills/vendor/gamma/SKILL.md", "---\nname: gamma\n---\n")
+        self.assert_fails(
+            "README.md", "add [gamma](skills/vendor/gamma/SKILL.md) to a Vendored row"
+        )
+
+    def test_removed_skill_in_root_readme_fails(self) -> None:
+        write(
+            self.root / "README.md",
+            "[alpha](skills/alpha/README.md) | [beta](skills/variants/beta/README.md) | [gone](skills/gone/README.md)\n",
+        )
+        self.assert_fails("README.md", "remove the link to skills/gone/ from README.md")
+
+    def test_removed_vendored_skill_in_root_readme_fails(self) -> None:
+        write(
+            self.root / "README.md",
+            "[alpha](skills/alpha/README.md) | [beta](skills/variants/beta/README.md) | [gone](skills/vendor/gone/SKILL.md)\n",
+        )
+        self.assert_fails(
+            "README.md", "remove the link to skills/vendor/gone/ from README.md"
+        )
 
     def test_skill_without_readme_fails(self) -> None:
         (self.root / "skills/alpha/README.md").unlink()
@@ -125,7 +151,15 @@ class SkillStructureTest(unittest.TestCase):
 
     def test_skill_missing_from_root_readme_fails(self) -> None:
         write(self.root / "README.md", "[alpha](skills/alpha/)\n")
-        self.assert_fails("README.md", "add [beta](skills/variants/beta/)")
+        self.assert_fails("README.md", "add [beta](skills/variants/beta/README.md)")
+
+    def test_root_readme_links_to_skill_readme_pass(self) -> None:
+        write(
+            self.root / "README.md",
+            "[alpha](skills/alpha/README.md) | [beta](skills/variants/beta/README.md)\n",
+        )
+        result = self.run_check()
+        self.assertEqual((result.returncode, result.stdout), (0, ""))
 
     def test_name_unlike_folder_fails(self) -> None:
         write(
