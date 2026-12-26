@@ -102,11 +102,19 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        run: # the kinds of `test:all`, so that `mise run ci` on a laptop finds what CI finds
-          - test:unit
-          # split a kind only when its tests take longer than the setup, with the runner's own flag:
-          # - test:e2e --shard=1/2
-          # - test:e2e --shard=2/2
+        # The kinds of `test:all`, so that `mise run ci` on a laptop finds what CI finds. `run` goes to `mise run` as it is.
+        include:
+          - run: test:unit
+          # `setup`: this kind needs the local services
+          - run: test:integration
+            setup: true
+          # split a kind only when its tests take longer than the setup, with the runner's own flag
+          - run: test:e2e --shard=1/2
+            setup: true
+          - run: test:e2e --shard=2/2
+            setup: true
+          # another version, once [tools] lists it (`node = ["24", "22"]`), so that mise.lock holds it:
+          # - run: --tool node@22 test:unit
 
     env:
       MISE_LOCKED: "1"
@@ -146,6 +154,12 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Set up the services
+        if: ${{ matrix.setup }}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: mise run setup
+
       - name: Run tests
         env:
           GITHUB_TOKEN: ${{ github.token }} # lazy installs need one here
@@ -153,6 +167,14 @@ jobs:
         run: |
           # shellcheck disable=SC2086 # a task and its flags: words to split
           mise run $RUN
+
+      - name: Keep the traces of failed browser tests
+        if: ${{ failure() && contains(matrix.run, 'test:e2e') }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: browser-tests-${{ strategy.job-index }}
+          path: test-results
+          retention-days: 7
 
   # The one check to require: its name stays when a line of the matrix changes.
   test:

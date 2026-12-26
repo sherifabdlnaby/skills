@@ -67,21 +67,22 @@ Interactive: ask which kinds the project has and which ones guard a push, with t
 3. **Break one test of each kind, and see it fail**, with the old command too. (why: in one library the type tests could not fail, because the `tsconfig.json` in use did not include them.) One that
    cannot fail is a finding for the user.
 4. **Read the skipped tests.** A test that skips itself when a program is missing passes on the machine that lacks it: put the program in `[tools]`.
-5. **Keep the version matrix.** Each CI line runs the same task with another version, which must reach the hash: `mise run --tool python@3.12 test:unit`, or the version's variable in the task's `env`.
+5. **Keep the version matrix** ([More cases](#more-cases)). The version must reach the hash: through mise's `[tools]`, or as a variable in the task's `env`.
 6. **Keep the job names that a ruleset may require**, or say in the report which name to require now.
 
 ## Runners
 
-The runner owns the tests inside a kind. Arguments after the task name go to the last command of `run`, so its own flags need no wiring.
+The runner owns the tests inside a kind. **Every kind splits with `--shard=1/2`**, whatever its runner calls it. Arguments after the task name go to the end of the last command of `run`; a runner that
+needs another flag, or needs it before its files, declares `--shard` in the task's `usage`, as the Node and Rust examples do.
 
-| Runner        | One slice                                     | Only what a change touches                                                                                                      | Watch out                                                                                                                                                            |
-| ------------- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `node --test` | `--test-shard=1/2`                            | none                                                                                                                            | with no path it runs every folder named `test`, `test/integration` too: give each kind its glob                                                                      |
-| Vitest        | `--shard=1/2`, by file                        | `--changed=<base>`, follows imports, so it misses a file that a test reads from disk: for a quick look on a laptop, never in CI | `--allowOnly=false`: outside CI a stray `.only` passes. `--typecheck` checks only the files of its `tsconfig`. Fails when there is no test yet (`--passWithNoTests`) |
-| Playwright    | `--shard=1/2`                                 | `--only-changed`, a guess per its docs                                                                                          | `forbidOnly: true` and `fullyParallel: true` in the config; without the second it splits by file. Don't cache its browsers, the download is as fast as the restore   |
-| cargo-nextest | `--partition slice:1/2`                       | none                                                                                                                            | runs no doctests: `test:doc` is its own kind. Exits 4 when a filter matches nothing (`--no-tests=pass`)                                                              |
-| `go test`     | none                                          | its own cache, per package                                                                                                      | the kind takes `sources` and `cache` as any other, for a skip that starts no compiler. Go remembers passes too: a forced run needs `-count=1`                        |
-| pytest        | `pytest-split`, or mise's `shard` (see below) | none that is safe                                                                                                               | `-n auto` (pytest-xdist) uses every core, once the tests share no state. Read `addopts` in its config: it may leave tests out                                        |
+| Runner        | One slice                                                                               | Only what a change touches                                                                                                      | Watch out                                                                                                                                                            |
+| ------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `node --test` | `--test-shard=1/2`, before the files: a flag after them is ignored, and every test runs | none                                                                                                                            | with no path it runs every folder named `test`, `test/integration` too: give each kind its glob                                                                      |
+| Vitest        | `--shard=1/2`, by file                                                                  | `--changed=<base>`, follows imports, so it misses a file that a test reads from disk: for a quick look on a laptop, never in CI | `--allowOnly=false`: outside CI a stray `.only` passes. `--typecheck` checks only the files of its `tsconfig`. Fails when there is no test yet (`--passWithNoTests`) |
+| Playwright    | `--shard=1/2`                                                                           | `--only-changed`, a guess per its docs                                                                                          | `forbidOnly: true` and `fullyParallel: true` in the config; without the second it splits by file. Don't cache its browsers, the download is as fast as the restore   |
+| cargo-nextest | `--partition slice:1/2`                                                                 | none                                                                                                                            | runs no doctests: `test:doc` is its own kind. Exits 4 when a filter matches nothing (`--no-tests=pass`)                                                              |
+| `go test`     | none                                                                                    | its own cache, per package                                                                                                      | the kind takes `sources` and `cache` as any other, for a skip that starts no compiler. Go remembers passes too: a forced run needs `-count=1`                        |
+| pytest        | `pytest-split`, or mise's `shard` (see below)                                           | none that is safe                                                                                                               | `-n auto` (pytest-xdist) uses every core, once the tests share no state. Read `addopts` in its config: it may leave tests out                                        |
 
 - **Split with the runner's flag, not with mise's.** `mise run --shard 1/4` deals out whole files by name. On six random layouts of 24 Playwright files the slowest of four machines took 3.6s with
   Playwright's split and 4.0 to 6.2s with mise's; with Vitest, which also splits by file, the two were level. mise's experimental `shard` key is for a runner that has no split.
@@ -112,7 +113,25 @@ The `tests` job of [check.yml](../assets/.github/workflows/check.yml): one matri
   then passes without a test. A runner with its own cache needs its own switch too (`go test -count=1`).
 - **A kind that skips PRs** is a job of its own that `test` does not need, with `if: ${{ github.event_name == 'schedule' }}` for daily, or `!= 'pull_request'` to add the default branch.
 - **Split when the tests take longer than the setup.** Each machine pays for checkout and install again. Measure first, and add one line at a time.
+- **`test:all` and the matrix list the same kinds.** `mise run ci` on a laptop runs the first, CI the second.
 - **A slow kind in the matrix takes a machine even when it is skipped**, for the seconds of the setup. That is the price of having no job that plans the others.
+
+### More cases
+
+The answer is a line of the matrix, a flag or a task: never a second script for CI.
+
+| Case                                     | Do                                                                                                                                                                 |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Split a slow kind                        | one line per share: `test:e2e --shard=1/2`, `test:e2e --shard=2/2`                                                                                                 |
+| Another version                          | `node = ["24", "22"]` in `[tools]` (the first is the default), and the line `--tool node@22 test:unit`. A version that `mise.lock` lacks fails under `MISE_LOCKED` |
+| Another system                           | an `os` on every line, `runs-on: ${{ matrix.os }}`                                                                                                                 |
+| A kind needs the local services          | `setup: true` on its line: the job runs `mise run setup` first                                                                                                     |
+| CI runs in a container                   | names under `*.localhost` do not resolve there: install `libnss-myhostname`                                                                                        |
+| Only one test, on a laptop               | Vitest, Playwright, nextest: `mise run test:unit <file or name>`                                                                                                   |
+| Browser tests against a deployed preview | its address in a variable, and no `sources`: the app under test is not in the hash                                                                                 |
+| A failed browser test in CI              | `trace: "retain-on-failure"` in the Playwright config; the job uploads `test-results`                                                                              |
+| A merge queue                            | `merge_group:` under `on:`, else the required check never reports. It runs everything, as the default branch does                                                  |
+| A new kind                               | a task `test:<kind>`, a step in `test:all` (and in `test` when it is fast), a line in the matrix                                                                   |
 
 ### What to cache
 

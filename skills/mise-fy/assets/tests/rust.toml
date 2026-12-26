@@ -14,12 +14,16 @@ description = "Run every kind of tests, the slow ones too"
 run = [{ task = "test:unit" }, { task = "test:doc" }, { task = "test:slow" }]
 
 [tasks."test:unit"]
-description = "Run the tests of the whole workspace (CI can split them: test:unit --partition slice:1/2)"
+description = "Run the tests of the whole workspace, or the ones whose name holds a filter"
+usage = '''
+    flag "--shard <shard>" help="one share of the tests, e.g. 1/2"
+    arg "[filter]" var=#true help="part of a test name"
+'''
 sources = ["**", "!@gitignore", "!**/*.md"]
 outputs = []
 # other flags give another result; add RUSTDOCFLAGS or CARGO_BUILD_TARGET when the project sets them
 cache = { enabled = true, env = ["RUSTFLAGS"] }
-run = "cargo nextest run --workspace --locked"
+run = "cargo nextest run --workspace --locked ${usage_shard:+--partition slice:$usage_shard} ${usage_filter:-}"
 
 [tasks."test:doc"]
 description = "Run the doctests"
