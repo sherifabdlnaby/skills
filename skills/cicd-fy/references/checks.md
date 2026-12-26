@@ -29,8 +29,8 @@ Ship **one** of the two check shapes, not both (mechanics in
 - [`check.autofix.yml`](../assets/.github/workflows/check.autofix.yml) is the auto-fix PR: it pushes fixes to a
   self-closing bot PR; needs write access, no fork support by design.
 
-Both files are the mise-fy skill's check workflows, copied unchanged. They need a check task that takes `--pr`, `--all` and `--fix` (the mise-fy one does). Set the push branch to the repo's default
-branch.
+Both files are the mise-fy skill's check workflows, copied unchanged. They need a check task that takes `--pr`, `--all`, `--fix` and `--ci` (the mise-fy one does; `--ci` adds the checks that no git
+hook waits for). Set the push branch to the repo's default branch.
 
 A test workflow is the same thin shape: checkout -> tools -> `mise run test`. An image's build/test/scan
 gate is [`build-test-scan.yml`](../assets/.github/workflows/build-test-scan.yml)

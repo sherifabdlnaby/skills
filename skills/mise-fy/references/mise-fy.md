@@ -19,6 +19,7 @@ Close an item only with its proof: a command and its result, a file you read, or
 - **Services:** compose files, Procfiles, `docker run` lines, `DATABASE_URL`/`REDIS_URL` in `.env.example`, "start Postgres" steps: each service's version and how the app finds it.
 - **Env and secrets:** per the [env audit](env-and-secrets.md#audit). Never print an env file, also not now: list key names only.
 - **Worktrees:** the git-ignored files that the project needs to run (`git status --short --ignored` in a working checkout), and any script or harness config that copies them today.
+- **Tests:** the runners, what each group of tests needs to run (nothing, services, a browser, a live API), and how long it takes.
 - **CI and hooks:** what runs today, and what to add ([`ci.md`](ci.md)). A `grep` check, a one-rule lint plugin or a "never use X" line in the docs may become an ast-grep rule
   ([Rules of your own](linters.md#rules-of-your-own-ast-grep)).
 
@@ -37,6 +38,8 @@ daemon. A monorepo gets one root `mise.toml`; a `mise.toml` per app folder only 
    ([`dev/connect-containers.md`](dev/connect-containers.md)): name it in the summary, and apply it only when the user asks.
 
 Name the levels the project did not take in the summary, so the user knows they exist.
+
+**Pick the kinds of tests and where each runs**, with the user and with measured times ([`tests.md`](tests.md#the-model)).
 
 ## 3. Convert
 
@@ -64,16 +67,17 @@ README and AGENTS.md per [`docs.md`](docs.md), its [Keep them true](docs.md#keep
 
 ## 6. Retrospective lint
 
-Hooks gate only future commits, so the old tree ambushes the next person to touch it. Show the scope with `mise run check --all` (report only). Never `--fix` blindly.
+Hooks gate only future commits, so the old tree ambushes the next person to touch it. Show the scope with `mise run check --ci --all` (report only). Never `--fix` blindly.
 
 - **Small, safe fixes:** commit safe `--all --fix` output separately and fill `typos`/`betterleaks` ignore configs with confirmed false positives.
-- **Hard-to-fix or large backlogs -> baseline (hk 2.18.0+):** for steps with a `diagnostic_format`, suggest baselining existing findings (`hk check --all --update-baseline`, placed at
+- **Hard-to-fix or large backlogs -> baseline (hk 2.18.0+):** for steps with a `diagnostic_format`, suggest baselining existing findings (`hk check --all --profile ci --update-baseline`, placed at
   `.config/hk-baseline.json` via root `baseline = ".config/hk-baseline.json"` when linter configs live in `.config/`). PR checks (`--pr`) and `--all` sweeps then stay green and fail only on new
-  findings; verify `mise run check --all` passes after creating the baseline.
+  findings; verify `mise run check --ci --all` passes after creating the baseline.
+- **A known vulnerability is not lint debt:** update the package or the tool. Baseline only one that has no fix yet, and name each in the report.
 - **Interactive:** ask the user per bucket whether to fix now (subagent triage or hand-off prompt), baseline existing debt, or leave `--all` red until cleaned up.
-- **Unattended:** baseline hard or large `diagnostic_format` debt directly (`hk check --all --update-baseline`), commit the baseline, verify `mise run check --all` passes (reporting any remaining
-  non-`diagnostic_format` failures that cannot be baselined), and include exact commands in the final report for the user to verify (`mise run check --all`), prune fixed items
-  (`hk check --all --prune-baseline`), or inspect the full backlog (`hk check --all --no-baseline`).
+- **Unattended:** baseline hard or large `diagnostic_format` debt directly (`hk check --all --profile ci --update-baseline`), commit the baseline, verify `mise run check --ci --all` passes (reporting
+  any remaining non-`diagnostic_format` failures that cannot be baselined), and include exact commands in the final report for the user to verify (`mise run check --ci --all`), prune fixed items
+  (`hk check --all --profile ci --prune-baseline`), or inspect the full backlog (`hk check --all --profile ci --no-baseline`).
 
 ## Audit checklist
 
@@ -88,9 +92,12 @@ Hooks gate only future commits, so the old tree ambushes the next person to touc
 - [ ] Local services: the checklist of each level the project took, its run boxes included: [`dev.md`](dev.md#checklist), [`dev/compose.md`](dev/compose.md#checklist),
       [`dev/connect.md`](dev/connect.md#checklist), and [`dev/connect-containers.md`](dev/connect-containers.md#checklist) where the user asked for that level
 - [ ] hk with a CI counterpart (annotations come by default; `--sarif` upload where Code Scanning is used; `diagnostic_format` maximized); `hk.pkl`, linter configs and the setup stamp under `.config/`
+- [ ] Each check in one tier of `hk.pkl` ([where a check goes](hk.md#where-a-check-goes)); `mise run ci` passes, and `mise run check --step <name> --all` runs each CI gate
 - [ ] Each commit gate timed on a usual commit, and the slow or low-yield ones moved to `pushGates` ([what a commit runs](hk.md))
-- [ ] Retrospective lint run, baselined (and verified green with `mise run check --all`), or handed over
-- [ ] CI on `jdx/mise-action`, same tasks; auto-fix variant decided ([`ci/github.md`](ci/github.md#optional-auto-fix-prs))
+- [ ] Tests: the [checklist](tests.md#checklist) of the tests page, its run boxes included
+- [ ] Retrospective lint run, baselined (and verified green with `mise run check --ci --all`), or handed over
+- [ ] CI on `jdx/mise-action`; every `run:` is plumbing or a `mise run` line that passes as typed on a laptop ([the same commands](ci.md#the-same-commands)); auto-fix variant decided
+      ([`ci/github.md`](ci/github.md#optional-auto-fix-prs))
 - [ ] `mise.local.toml` and `mise.local.lock` git-ignored; fresh-clone smoke test passes with no `mise trust` step
 - [ ] **Run:** `git worktree add`, then `mise run setup` and `mise run test` in it, pass with no file copied by hand ([Worktrees](reference-setup-and-patterns.md#worktrees))
 - [ ] README and AGENTS.md per [`docs.md`](docs.md), read line by line against the repo ([Keep them true](docs.md#keep-them-true)); no `CLAUDE.md` added

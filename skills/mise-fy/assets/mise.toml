@@ -1,6 +1,6 @@
 # Minimum `mise` version. If not matched, will guide user to update.
 # -> Remember to update when relying on newly introduced setting.
-min_version = "2026.12.17" # oldest mise that supports everything in this file
+min_version = "2026.12.18" # oldest mise that supports everything in this file
 
 # ── 🛠️ tools ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 [tools]
@@ -47,38 +47,82 @@ usage = '''
     flag "--fix"              help="apply fixes instead of only reporting"
     flag "--all"              help="run on all files (default: the last commit and uncommitted changes)"
     flag "--pr"               help="every file the branch changed vs the default branch, as CI and the pre-push hook do (conflicts with --all)"
+    flag "--ci"               help="also run the CI gates of hk.pkl (network, slow)"
     flag "--fail-fast"        help="stop at the first failing step (default: run all, report every failure)"
     flag "--step <step>"      var=#true help="run only these step(s)"
     flag "--skip-step <step>" var=#true help="skip these step(s)"
     flag "--sarif <path>"     help="also write the findings as SARIF (e.g. for GitHub code scanning)"
-    complete "step" run="hk check --plan --all --json --no-progress 2>/dev/null | jq -r '.steps[].name'"
+    complete "step" run="hk check --plan --all --profile ci --json --no-progress 2>/dev/null | jq -r '.steps[].name'"
 '''
 # default scope: the last commit plus uncommitted and untracked files, so a clean tree still checks something.
 # With no HEAD~1 (a first commit, a shallow clone), the empty tree stands in: every tracked file is checked.
 # An untracked path that ends in / is a nested git repo (a worktree under the checkout): skip it.
+# A CI gate that is named with --step runs without --ci: hk would skip it, and pass.
 run = '''
 [ -n "${usage_all}${usage_pr}" ] || scope=--files0-from=-
+[ -z "${usage_ci}${usage_step}" ] || profile="--profile ci"
 { [ -z "$scope" ] || { git diff -z --name-only --diff-filter=d "$(git rev-parse -q --verify HEAD~1 || git hash-object -t tree /dev/null)"; git ls-files -zo --exclude-standard | grep -zv '/$'; }; } |
-  hk check ${scope:-} ${usage_fail_fast:+--fail-fast} ${usage_fix:+--fix} ${usage_all:+--all} ${usage_pr:+--pr} \
+  hk check ${scope:-} ${usage_fail_fast:+--fail-fast} ${usage_fix:+--fix} ${usage_all:+--all} ${usage_pr:+--pr} ${profile:-} \
   ${usage_step:+$(printf -- '--step %s ' $usage_step)} ${usage_skip_step:+$(printf -- '--skip-step %s ' $usage_skip_step)} \
   ${usage_sarif:+--sarif "$usage_sarif"}
 '''
 
+[tasks.ci]
+description = "Run what CI runs on this branch: every check, then every kind of tests"
+run = [{ task = "check", args = ["--ci", "--pr"] }, { task = "test:all" }]
+
 [tasks.test]
-description = "Run fast unit tests"
+description = "Run the fast tests; a kind that already passed on the same files is skipped"
 # in `mise run lint ::: test`, test after lint; alone, test runs only the tests
 wait_for = ["lint"]
-# a fresh clone and CI have no node_modules yet; a no-op when they are fresh
-depends = ["deps"]
-run = "node --test {{vars.test_args}}"
+# task steps, not `mise run test:unit`: `--force` does not reach a nested mise. In order: each runner uses every core.
+run = [{ task = "test:unit" }]
+
+[tasks."test:all"]
+description = "Run every kind of tests, the slow ones too"
+run = [{ task = "test:unit" }, { task = "test:integration" }, { task = "test:e2e" }]
+
+[tasks."test:unit"]
+description = "Run the unit tests (no services)"
+# declared, as node ignores a flag that comes after its files; Vitest and Playwright take both as they are
+usage = '''
+    flag "--shard <shard>" help="one share of the test files, e.g. 1/2"
+    arg "[files]" var=#true help="only these test files"
+'''
+# every file that git tracks or would track, so a new file counts. Drop the last entry when a test reads a .md file.
+sources = ["**", "!@gitignore", "!**/*.md"]
+outputs = []
+# a pass is kept per content of `sources`, for each worktree and branch; `mise run --force test:unit` ignores it
+cache = { enabled = true }
+# deps as a step, not `depends`: a dependency that ran makes the cache miss, which in CI is always
+run = [
+  { task = "deps" },
+  "node --test {{vars.test_args}} ${usage_shard:+--test-shard=$usage_shard} ${usage_files:-'test/unit/**/*.test.js'}",
+]
 
 [tasks."test:integration"]
 description = "Run integration tests against the local stack (starts it when needed)"
+usage = '''
+    flag "--shard <shard>" help="one share of the test files, e.g. 1/2"
+    arg "[files]" var=#true help="only these test files"
+'''
 # not `daemons = [...]`: that starts the daemons before `deps`, so a new worktree fails
 depends = ["dev"]
 # the tests call the api by APP_API_URL, which is HTTPS: Node reads the proxy's CA from here
 env.NODE_EXTRA_CA_CERTS = "{{ env.PITCHFORK_STATE_DIR | default(value=xdg_state_home ~ '/pitchfork') }}/proxy/ca.pem"
-run = "node --test 'test/integration/**/*.test.js'"
+run = "node --test ${usage_shard:+--test-shard=$usage_shard} ${usage_files:-'test/integration/**/*.test.js'}"
+
+[tasks."test:e2e"]
+description = "Run the browser tests against the local stack (CI splits them: test:e2e --shard=1/2)"
+# no `sources` here nor above: the state of the services is not in a hash, so these kinds run every time.
+# Playwright starts the app by itself? Then take test:e2e of tests/node.toml, which skips what already passed.
+# In playwright.config: `baseURL: process.env.APP_API_URL`, and `ignoreHTTPSErrors: true`, as Linux does not trust the proxy's CA.
+depends = ["dev"]
+run = [
+  # a no-op when the browser is there. A CI machine also needs the system libraries; a laptop without them is told what to run.
+  "playwright install chromium ${CI:+--with-deps}",
+  "playwright test",
+]
 
 [tasks.setup] # one-time, idempotent bootstrap; `dev` stops until it ran
 description = "One-time, idempotent project bootstrap: install tools and runtime deps, turn on the local names, then check the result"

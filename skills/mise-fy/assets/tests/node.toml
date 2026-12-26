@@ -1,0 +1,37 @@
+# The test tasks of a Node project with Vitest and Playwright. They replace the ones of ../mise.toml.
+
+[tasks.test]
+description = "Run the fast tests; a kind that already passed on the same files is skipped"
+run = [{ task = "test:unit" }]
+
+[tasks."test:all"]
+description = "Run every kind of tests, the slow ones too"
+run = [{ task = "test:unit" }, { task = "test:e2e" }]
+
+[tasks."test:unit"]
+description = "Run the unit tests"
+sources = ["**", "!@gitignore", "!**/*.md", "!e2e/**"]
+outputs = []
+cache = { enabled = true }
+# --allowOnly=false: a stray `.only` fails here as in CI, else a run of one test counts as a pass
+run = [{ task = "deps" }, "vitest run --allowOnly=false"]
+
+[tasks."test:e2e"]
+description = "Run the browser tests (CI splits them: test:e2e --shard=1/2)"
+# only the unit tests beside the code: Playwright runs *.test.* files too, so `!**/*.test.*` would skip a broken one
+sources = ["**", "!@gitignore", "!**/*.md", "!src/**/*.test.*"]
+outputs = []
+cache = { enabled = true }
+run = [
+  { task = "deps" },
+  # a no-op when the browser is there. A CI machine also needs the system libraries; a laptop without them is told what to run.
+  "playwright install chromium ${CI:+--with-deps}",
+  "playwright test",
+]
+
+# Only when the unit tests take too long to wait for while you edit. No `sources`: a partial run must never
+# count as a pass. Vitest follows imports, so it misses a file that a test reads from disk.
+[tasks."test:changed"]
+description = "Run the unit tests that import a file you changed since the default branch"
+depends = ["deps"]
+run = "vitest run --passWithNoTests --changed=origin/HEAD"

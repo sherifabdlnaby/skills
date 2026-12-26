@@ -1,0 +1,42 @@
+# The test tasks of a Cargo workspace. They replace the ones of ../mise.toml; `deps` goes, Cargo fetches by itself.
+
+[tools]
+rust = "1"
+cargo-nextest = "0.9"
+
+[tasks.test]
+description = "Run the fast tests; a kind that already passed on the same files is skipped"
+# test:doc is a kind of its own: nextest runs no doctests
+run = [{ task = "test:unit" }, { task = "test:doc" }]
+
+[tasks."test:all"]
+description = "Run every kind of tests, the slow ones too"
+run = [{ task = "test:unit" }, { task = "test:doc" }, { task = "test:slow" }]
+
+[tasks."test:unit"]
+description = "Run the tests of the whole workspace, or the ones whose name holds a filter"
+usage = '''
+    flag "--shard <shard>" help="one share of the tests, e.g. 1/2"
+    arg "[filter]" var=#true help="part of a test name"
+'''
+sources = ["**", "!@gitignore", "!**/*.md"]
+outputs = []
+# other flags give another result; add RUSTDOCFLAGS or CARGO_BUILD_TARGET when the project sets them
+cache = { enabled = true, env = ["RUSTFLAGS"] }
+run = "cargo nextest run --workspace --locked ${usage_shard:+--partition slice:$usage_shard} ${usage_filter:-}"
+
+[tasks."test:doc"]
+description = "Run the doctests"
+# with the .md files: `#![doc = include_str!("../README.md")]` makes a README a doctest
+sources = ["**", "!@gitignore"]
+outputs = []
+cache = { enabled = true, env = ["RUSTFLAGS"] }
+run = "cargo test --workspace --locked --doc"
+
+[tasks."test:slow"]
+description = "Run the tests marked #[ignore]"
+usage = 'flag "--shard <shard>" help="one share of the tests, e.g. 1/2"'
+sources = ["**", "!@gitignore", "!**/*.md"]
+outputs = []
+cache = { enabled = true, env = ["RUSTFLAGS"] }
+run = "cargo nextest run --workspace --locked --run-ignored only ${usage_shard:+--partition slice:$usage_shard}"
