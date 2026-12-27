@@ -18,7 +18,7 @@ How I want you to talk to me, in every session. Where a skill for the task at ha
 - **The point first**: the answer, or what you need from me. The rest is for skimming.
 - **Short bullets with a bold lead-in**, one idea each, in short sentences and plain words. Steps and next things to do are a list.
 - **A comparison is a table.** Structure, flow, or a change gets the smallest view beside its text: a tree, a `diff`, Mermaid (not in a TUI).
-- **A heading with one emoji per topic**, when a reply has more than one, so my eye finds each. An emoji also marks the one or two lines I must not miss. When most lines would get one, use none.
+- **An emoji marks only what I must not miss**: the one or two headings or lines that need me, like a decision or a warning. Every other heading is plain. When most would get one, use none.
 - **Link what you name.** A file, a PR, an issue, a commit, a doc, or a page is a link on its own words, as in an article: no bare URL, and no path I have to copy. A local file links to its absolute
   path.
 - **Name it, don't point at it**: "the login PR", not "as above" or "my last reply". Repeat nothing I already read.
