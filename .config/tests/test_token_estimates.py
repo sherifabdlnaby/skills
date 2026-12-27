@@ -30,7 +30,20 @@ class TokenEstimatesTest(unittest.TestCase):
         write(
             self.root / "skills/alpha/SKILL.md", "---\nname: alpha\n---\nHello world.\n"
         )
-        write(self.root / "skills/alpha/README.md", "# alpha\n")
+        write(
+            self.root / "skills/alpha/README.md",
+            "\n".join(
+                (
+                    "# alpha",
+                    "",
+                    "![Auto][trigger-auto] ![999 tokens][tokens-skill]",
+                    "",
+                    "[trigger-auto]: https://img.shields.io/badge/auto-2ea44f",
+                    "[tokens-skill]: https://img.shields.io/badge/tokens-999-57606a",
+                    "",
+                )
+            ),
+        )
         write(
             self.root / "skills/vendor/beta/SKILL.md",
             "---\nname: beta\n---\nOne two three four five six.\n",
@@ -92,6 +105,7 @@ class TokenEstimatesTest(unittest.TestCase):
         check = self.run_tokens()
         self.assertEqual(check.returncode, 1, check.stdout + check.stderr)
         self.assertIn("README.md", check.stderr)
+        self.assertIn("skills/alpha/README.md", check.stderr)
 
         fix = self.run_tokens("--fix")
         self.assertEqual(fix.returncode, 0, fix.stdout + fix.stderr)
@@ -110,6 +124,15 @@ class TokenEstimatesTest(unittest.TestCase):
         self.assertIn(
             "[tokens-vendor]: https://img.shields.io/badge/tokens-13-57606a?style=flat-square&labelColor=24292f&logo=",
             updated,
+        )
+
+        skill_readme = (self.root / "skills/alpha/README.md").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("![Auto][trigger-auto] ![9 tokens][tokens-skill]", skill_readme)
+        self.assertIn(
+            "[tokens-skill]: https://img.shields.io/badge/tokens-9-57606a?style=flat-square&labelColor=24292f&logo=",
+            skill_readme,
         )
 
         again = self.run_tokens()

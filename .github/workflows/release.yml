@@ -14,7 +14,7 @@
 #   - It is a secret of the `release` environment, which only `main` can use: no PR can read it.
 #   - Only the job `release` sees it, in its last step. That job installs nothing and runs only git, gh,
 #     jq, ssh and the bump script. The tools with dependencies run in `prepare`, which cannot write.
-#   - From `prepare` it takes three Markdown files, never a patch.
+#   - From `prepare` it takes Markdown files, never a patch.
 name: 🏷️ Release
 
 on:
@@ -173,6 +173,7 @@ jobs:
             README.md
             skills/README.md
             skills/vendor/README.md
+            skills/*/README.md
           if-no-files-found: error
           retention-days: 1
 
@@ -207,7 +208,9 @@ jobs:
         run: |
           set -euo pipefail
           tag="v$(.config/mise/tasks/version/bump)"
-          for f in README.md skills/README.md skills/vendor/README.md; do cat "$RUNNER_TEMP/tables/$f" > "$f"; done
+          for f in README.md skills/README.md skills/vendor/README.md skills/*/README.md; do
+            [ -f "$RUNNER_TEMP/tables/$f" ] && cat "$RUNNER_TEMP/tables/$f" > "$f"
+          done
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           # Nothing to commit when `main` holds this version and these tables already.

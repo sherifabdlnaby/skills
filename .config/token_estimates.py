@@ -474,6 +474,31 @@ def update_root_readme(root: Path, estimates: tuple[SkillEstimate, ...]) -> str:
     return "\n".join(out) + suffix
 
 
+def update_skill_readme(estimate: SkillEstimate) -> str | None:
+    readme = estimate.directory / "README.md"
+    if not readme.is_file():
+        return None
+    text = readme.read_text(encoding="utf-8")
+    lines = text.splitlines()
+    ref_ids: set[str] = set()
+    tokens = estimate.skill_tokens
+
+    def replace_ref(match: re.Match[str]) -> str:
+        ref_id = match.group(1)
+        ref_ids.add(ref_id)
+        return f"![{tokens:,} tokens][{ref_id}]"
+
+    out = [TOKEN_REF_BADGE.sub(replace_ref, line) for line in lines]
+    if ref_ids:
+        for i, line in enumerate(out):
+            match = REF_DEF.match(line)
+            if match is not None and match.group(1) in ref_ids:
+                out[i] = f"[{match.group(1)}]: {token_badge_url(tokens)}"
+
+    suffix = "\n" if text.endswith("\n") else ""
+    return "\n".join(out) + suffix
+
+
 def write_reports(
     root: Path, estimates: tuple[SkillEstimate, ...], *, fix: bool
 ) -> int:
@@ -487,6 +512,10 @@ def write_reports(
     }
     if (root / "README.md").is_file():
         expected[root / "README.md"] = update_root_readme(root, estimates)
+    for estimate in owned:
+        updated = update_skill_readme(estimate)
+        if updated is not None:
+            expected[estimate.directory / "README.md"] = updated
     stale = [
         path
         for path, content in expected.items()
