@@ -1,0 +1,5 @@
+interface:
+  display_name: "My Cracked Friend"
+  short_description: "Find the 10x improvement my friend spotted"
+policy:
+  allow_implicit_invocation: false

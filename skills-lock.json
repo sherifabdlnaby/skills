@@ -42,6 +42,13 @@
       "source": "blader/humanizer",
       "sourceType": "github"
     },
+    "my-cracked-friend": {
+      "commit": "e8e691fcdb087d9e9065b7762882502c46c4c305",
+      "computedHash": "02e381e8fc4f36a9c0e5fbe7d41713b60600fd4f9fbc8ff7f125ddb9590449ae",
+      "skillPath": "skills/my-cracked-friend/SKILL.md",
+      "source": "altryne/vstack",
+      "sourceType": "github"
+    },
     "show-me": {
       "commit": "4d69d20f6e9b57b4fcf0d501ccfb1be961f0f329",
       "computedHash": "0904362ca0f13fc69d88822bb1e7a72f27fd80b992b57ef89ef8a12c3fecce35",
