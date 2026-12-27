@@ -94,7 +94,7 @@ npx skills add sherifabdlnaby/skills --skill git
 | [`recap`](skills/recap/README.md)<sup>†</sup>               | Read-only catch-up summary of what changed in a busy thread and which decisions still wait on you.                                | ![Manual][trigger-manual]<br>![490 tokens][tokens-recap]              |
 | [`stop-asking`](skills/stop-asking/README.md)               | Session toggle that pauses all agent questions and grilling until you say `resume`.                                               | ![Manual][trigger-manual]<br>![223 tokens][tokens-stop-asking]        |
 | [`wait-what`](skills/wait-what/README.md)<sup>†</sup>       | Clarification command that restates an unclear reply shorter and in plainer words.                                                | ![On mention][trigger-mention]<br>![186 tokens][tokens-wait-what]     |
-| [Vendored](skills/vendor/README.md)<sup>*</sup>             | [`show-me`](skills/vendor/show-me/SKILL.md)                                                                                       | ![764 tokens][tokens-vendor-commands]                                 |
+| [Vendored](skills/vendor/README.md)<sup>*</sup>             | [`my-cracked-friend`](skills/vendor/my-cracked-friend/SKILL.md), [`show-me`](skills/vendor/show-me/SKILL.md)                      | ![764 tokens][tokens-vendor-commands]                                 |
 
 ### Presenting Changes for Review
 
