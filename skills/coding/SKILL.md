@@ -26,6 +26,16 @@ The rules below hold for all code you write or change.
   costs, and do not ask. Unmarked rules need the owner's OK unless the user started the **afk** skill in `yolo` mode or left every decision to you.
 - **Human-review-ready:** The moment the owner gets work to review: opening a PR (a draft too), marking a draft ready, or saying the work is finished ([Human-review-ready](#human-review-ready)).
 
+## Taste
+
+What the rules below serve:
+
+- **A design so simple that the right behavior falls out of it**, with few conditions, flags and special cases.
+- **When the logic gets complicated, add no branch.** Step back, find the real constraint, and look for the design where the special cases disappear.
+- **Aim high on the result and low on the machinery.** Build what the task needs today.
+- **A simpler design than the one that is there?** Propose it. Do not refactor beyond the task unless the user says so.
+- **Before you push, read the whole diff against what the user asked for.** Cut what does not serve it, and look once more for a simpler way. When the change has outgrown the task, stop and ask.
+
 ## Making changes
 
 - `M1` **Guard at the boundary, trust inside** (firm): parse raw data into domain types where it enters; inside, no second validation and no nil check. Trimming, defaults or coercion that the spec
