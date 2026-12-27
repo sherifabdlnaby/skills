@@ -10,11 +10,12 @@ Say "grill me" with a plan, design, or idea to be interviewed about it.
 - The agent asks little: only the questions that shape the rest of the work. It takes the decisions that are cheap to change, and names them.
 - Questions come through the harness's question tool, recommended answer first. You can always answer in your own words.
 - You read before you decide: an explanation ends the turn, and the question comes after you replied.
+- A question from you is a question, not a go: the agent answers it and changes nothing because of it.
 - "Wait", "not sure", or a question back stops the questions until you say to go on.
 - "Should I start?" comes last, with a "Let me keep talking" option. Pick it, and the agent says OK, answers what is pending, and waits.
 
 **Grill me:** the agent maps your plan as a tree of decisions and asks every open one, round after round, until none is left and you confirm. It does not start the work.
-[`/stop-asking`](../stop-asking/README.md) pauses the questions; `resume` picks them up again. [`/just-answer`](../just-answer/README.md) makes the agent answer only what you ask.
+[`/stop-asking`](../stop-asking/README.md) pauses the questions; `resume` picks them up again.
 
 **Install:** `npx skills add sherifabdlnaby/skills --skill ask-me`
 

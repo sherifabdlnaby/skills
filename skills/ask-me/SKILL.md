@@ -31,6 +31,7 @@ user: the tool call, and the last text of the turn.
 
 ## When the user is not ready
 
+- **A question from the user is a question, not a go.** Answer it, and change nothing because of it: no edit and no next step until they say so.
 - **An answer that is no decision stops the questions.** "Wait", "not sure", ".", or a question back: the user is still working it out. Answer what they asked, hold the questions you have left, and
   ask again only when they say to go on.
 - **The question that starts the work** ("Should I start?") is a question of its own, the last one, never a part of another question. One of its options hands the chat back: "Let me keep talking".
