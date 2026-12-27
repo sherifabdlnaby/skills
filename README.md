@@ -53,7 +53,7 @@ agy plugin install https://github.com/sherifabdlnaby/skills
 </details>
 
 <details>
-<summary>One skill at a time, in any agent</summary>
+<summary>Install skills individually</summary>
 
 ```bash
 npx skills add sherifabdlnaby/skills --skill git
@@ -74,6 +74,29 @@ npx skills add sherifabdlnaby/skills --skill git
 | [`coding`](skills/coding/README.md)     | Coding instructions that guide frontier agents toward small idiomatic diffs, root-cause fixes, behavior tests, and minimal comment noise.                                               | ![Auto][trigger-auto]<br>![2,838 tokens][tokens-coding]   |
 | [`git`](skills/git/README.md)           | Git and GitHub conventions for clean atomic commits, draft PRs, safe rebases with recovery points, and inline review replies.                                                           | ![Auto][trigger-auto]<br>![2,090 tokens][tokens-git]      |
 
+### Presenting Changes for Review
+
+| Skill                                             | What it is                                                                                                                                 | Details                                                        |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------- |
+| [`capture`](skills/capture/README.md)             | Screenshot and video annotation tool that turns raw captures or recordings into styled callouts, before/after comparisons, and flow clips. | ![Auto][trigger-auto]<br>![3,600 tokens][tokens-capture]       |
+| [`ai-disclosure`](skills/ai-disclosure/README.md) | GitHub transparency rule and hook that appends one human-vs-AI attribution line to every PR, issue, and comment.                           | ![Auto][trigger-auto]<br>![1,543 tokens][tokens-ai-disclosure] |
+
+### Commands and Interactions
+
+| Skill                                                       | What it is                                                                                                                        | Details                                                               |
+| ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| [`afk`](skills/afk/README.md)                               | Unattended work mode with careful, standard, and yolo bounds that keeps the agent moving and summarizes decisions waiting on you. | ![On mention][trigger-mention]<br>![527 tokens][tokens-afk]           |
+| [`ask-me`](skills/ask-me/README.md)                         | Question rules that ask little, let you read before you decide, and stop when you are not ready. Grills a plan on request.        | ![Auto][trigger-auto]<br>![775 tokens][tokens-ask-me]                 |
+| [`baseline`](skills/baseline/README.md)                     | Reply rules for every session: skimmable, linked, short answers that do not push.                                                 | ![Auto][trigger-auto]<br>![714 tokens][tokens-baseline]               |
+| [`fast-feedback-mode`](skills/fast-feedback-mode/README.md) | Rapid iteration mode that lets you try each change right away while tests, docs, and commits wait for `finalize`.                 | ![Manual][trigger-manual]<br>![433 tokens][tokens-fast-feedback-mode] |
+| [`pack-it`](skills/pack-it/README.md)                       | Hand-off run that takes the work to a draft PR that is reviewed, green, and ready for your merge.                                 | ![On mention][trigger-mention]<br>![464 tokens][tokens-pack-it]       |
+| [`recap`](skills/recap/README.md)                           | Read-only catch-up from the last thing you knew: what changed, where each branch stands, and which decisions wait on you.         | ![On mention][trigger-mention]<br>![673 tokens][tokens-recap]         |
+| [`ship-it`](skills/ship-it/README.md)                       | The `pack-it` run, then the merge of the commit that passed its gate.                                                             | ![Manual][trigger-manual]<br>![239 tokens][tokens-ship-it]            |
+| [`so-far`](skills/so-far/README.md)                         | Checkpoint that restates where a chat stands: the goal, what is decided, the approach, and what is open or deferred.              | ![On mention][trigger-mention]<br>![368 tokens][tokens-so-far]        |
+| [`stop-asking`](skills/stop-asking/README.md)               | Session toggle that pauses all agent questions and grilling until you say `resume`.                                               | ![Manual][trigger-manual]<br>![223 tokens][tokens-stop-asking]        |
+| [`wait-what`](skills/wait-what/README.md)                   | Clarification command that restates an unclear reply shorter and in plainer words.                                                | ![On mention][trigger-mention]<br>![186 tokens][tokens-wait-what]     |
+| [Vendored](skills/vendor/README.md)<sup>*</sup>             | [`my-cracked-friend`](skills/vendor/my-cracked-friend/SKILL.md), [`show-me`](skills/vendor/show-me/SKILL.md)                      | ![861 tokens][tokens-vendor-commands]                                 |
+
 ### Review and Anti-Slop
 
 | Skill                                         | What it is                                                                                                                                  | Details                                                            |
@@ -84,29 +107,6 @@ npx skills add sherifabdlnaby/skills --skill git
 | [`no-tests`](skills/no-tests/README.md)       | Test quality rules and cleanup pass that cuts or repairs mock echoes, mirror assertions, and tests that catch no real breaks.               | ![Auto][trigger-auto]<br>![1,391 tokens][tokens-no-tests]          |
 | [`no-ui-slop`](skills/no-ui-slop/README.md)   | UI cleanup pass that removes AI layout defaults, generic copy tells, and decorative noise from a diff.                                      | ![On mention][trigger-mention]<br>![396 tokens][tokens-no-ui-slop] |
 
-### Commands and Interactions
-
-| Skill                                                       | What it is                                                                                                                        | Details                                                               |
-| ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| [`afk`](skills/afk/README.md)                               | Unattended work mode with careful, standard, and yolo bounds that keeps the agent moving and summarizes decisions waiting on you. | ![On mention][trigger-mention]<br>![527 tokens][tokens-afk]           |
-| [`ask-me`](skills/ask-me/README.md)<sup>†</sup>             | Question rules that ask little, let you read before you decide, and stop when you are not ready. Grills a plan on request.        | ![Auto][trigger-auto]<br>![775 tokens][tokens-ask-me]                 |
-| [`baseline`](skills/baseline/README.md)                     | Reply rules for every session: skimmable, linked, short answers that do not push.                                                 | ![Auto][trigger-auto]<br>![714 tokens][tokens-baseline]               |
-| [`fast-feedback-mode`](skills/fast-feedback-mode/README.md) | Rapid iteration mode that lets you try each change right away while tests, docs, and commits wait for `finalize`.                 | ![Manual][trigger-manual]<br>![433 tokens][tokens-fast-feedback-mode] |
-| [`pack-it`](skills/pack-it/README.md)<sup>†</sup>           | Hand-off run that takes the work to a draft PR that is reviewed, green, and ready for your merge.                                 | ![On mention][trigger-mention]<br>![464 tokens][tokens-pack-it]       |
-| [`recap`](skills/recap/README.md)<sup>†</sup>               | Read-only catch-up from the last thing you knew: what changed, where each branch stands, and which decisions wait on you.         | ![On mention][trigger-mention]<br>![673 tokens][tokens-recap]         |
-| [`ship-it`](skills/ship-it/README.md)<sup>†</sup>           | The `pack-it` run, then the merge of the commit that passed its gate.                                                             | ![Manual][trigger-manual]<br>![239 tokens][tokens-ship-it]            |
-| [`so-far`](skills/so-far/README.md)<sup>†</sup>             | Checkpoint that restates where a chat stands: the goal, what is decided, the approach, and what is open or deferred.              | ![On mention][trigger-mention]<br>![368 tokens][tokens-so-far]        |
-| [`stop-asking`](skills/stop-asking/README.md)               | Session toggle that pauses all agent questions and grilling until you say `resume`.                                               | ![Manual][trigger-manual]<br>![223 tokens][tokens-stop-asking]        |
-| [`wait-what`](skills/wait-what/README.md)<sup>†</sup>       | Clarification command that restates an unclear reply shorter and in plainer words.                                                | ![On mention][trigger-mention]<br>![186 tokens][tokens-wait-what]     |
-| [Vendored](skills/vendor/README.md)<sup>*</sup>             | [`my-cracked-friend`](skills/vendor/my-cracked-friend/SKILL.md), [`show-me`](skills/vendor/show-me/SKILL.md)                      | ![861 tokens][tokens-vendor-commands]                                 |
-
-### Presenting Changes for Review
-
-| Skill                                             | What it is                                                                                                                                 | Details                                                        |
-| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------- |
-| [`capture`](skills/capture/README.md)             | Screenshot and video annotation tool that turns raw captures or recordings into styled callouts, before/after comparisons, and flow clips. | ![Auto][trigger-auto]<br>![3,600 tokens][tokens-capture]       |
-| [`ai-disclosure`](skills/ai-disclosure/README.md) | GitHub transparency rule and hook that appends one human-vs-AI attribution line to every PR, issue, and comment.                           | ![Auto][trigger-auto]<br>![1,543 tokens][tokens-ai-disclosure] |
-
 ### Utilities and Miscellaneous
 
 | Skill                                           | What it is                                                                                                                                                                                                                                                                                                                           | Details                                                          |
@@ -114,12 +114,8 @@ npx skills add sherifabdlnaby/skills --skill git
 | [`watch-pr`](skills/watch-pr/README.md)         | Background PR watcher that monitors CI, fixes failing checks, and handles routine review comments until the PR is green.                                                                                                                                                                                                             | ![On mention][trigger-mention]<br>![454 tokens][tokens-watch-pr] |
 | [Vendored](skills/vendor/README.md)<sup>*</sup> | [`ast-grep`](skills/vendor/ast-grep/SKILL.md), [`ast-grep-outline`](skills/vendor/ast-grep-outline/SKILL.md), [`domain-modeling`](skills/vendor/domain-modeling/SKILL.md), [`gh-pr-artifact`](skills/vendor/gh-pr-artifact/SKILL.md), [`gh-stack`](skills/vendor/gh-stack/SKILL.md), [`humanizer`](skills/vendor/humanizer/SKILL.md) | ![16,332 tokens][tokens-vendor-utilities]                        |
 
-- ![Auto][trigger-auto] Model-invocable when relevant.
-- ![On mention][trigger-mention] Model-invocable on mention or via `/skill`.
-- ![Manual][trigger-manual] Model invocation disabled (`/skill` only).
-- <sup>†</sup> Forked and modified (see [Credits](#credits)).
+- ![Auto][trigger-auto] Model-invocable when relevant · ![On mention][trigger-mention] on mention or via `/skill` · ![Manual][trigger-manual] `/skill` only.
 - <sup>*</sup> Vendored from upstream (see [skills/vendor/](skills/vendor/README.md)).
-- Token counts show `SKILL.md`; see [skills/](skills/README.md) for full counts across every file.
 
 ## Plugins
 
@@ -136,7 +132,7 @@ Each skill's README names its upstream sources.
 
 - **Distilled**: written from scratch around ideas from other projects ([coding](skills/coding/README.md), [no-comments](skills/no-comments/README.md), [no-docs](skills/no-docs/README.md),
   [no-tests](skills/no-tests/README.md), [ui](skills/ui/README.md)).
-- **Forked and modified (<sup>†</sup>)**: adapted from upstream skills ([ask-me](skills/ask-me/README.md) from [mattpocock/skills](https://github.com/mattpocock/skills),
+- **Inspired by**: adapted from upstream skills ([ask-me](skills/ask-me/README.md) from [mattpocock/skills](https://github.com/mattpocock/skills),
   [recap](skills/recap/README.md) and [so-far](skills/so-far/README.md) from [cursor/plugins](https://github.com/cursor/plugins), [wait-what](skills/wait-what/README.md) from both,
   [pack-it](skills/pack-it/README.md) and [ship-it](skills/ship-it/README.md) from [t3dotgg/tstack](https://github.com/t3dotgg/tstack)).
 - **Vendored (<sup>*</sup>)**: upstream skills bundled as is; see [skills/vendor/](skills/vendor/README.md) for sources and any loading changes.

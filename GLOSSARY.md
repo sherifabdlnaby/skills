@@ -34,14 +34,14 @@ Every skill belongs to one group in the root `README.md`.
 **Engineering Taste, Craft, and AI/DevEx**:
 Skills that encode how the **Owner** builds code, UI, git history, local dev environments, CI/CD pipelines, and other skills, e.g. `coding`, `ui`, `mise-fy`.
 
-**Review and Anti-Slop**:
-Skills that audit diffs and remove **Slop** from code, comments, docs, tests, and UI, e.g. `review`, `no-comments`, `no-ui-slop`.
+**Presenting Changes for Review**:
+Skills for packaging, visualizing, and disclosing work handed to a human reviewer, e.g. `capture`, `ai-disclosure`.
 
 **Commands and Interactions**:
 Short skills the **Owner** starts by name or plain words to steer how the agent asks, works, or explains things in chat, e.g. `afk`, `ask-me`, `recap`.
 
-**Presenting Changes for Review**:
-Skills for packaging, visualizing, and disclosing work handed to a human reviewer, e.g. `capture`, `ai-disclosure`.
+**Review and Anti-Slop**:
+Skills that audit diffs and remove **Slop** from code, comments, docs, tests, and UI, e.g. `review`, `no-comments`, `no-ui-slop`.
 
 **Utilities and Miscellaneous**:
 Focused tools, watchers, and standalone helpers that do one job, e.g. `watch-pr`, `ast-grep`, `humanizer`.
