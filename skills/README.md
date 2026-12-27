@@ -3,8 +3,8 @@
 What each skill costs an agent's context window. The [project README](../README.md) says what each one does.
 
 <p>
-  <img src="https://img.shields.io/badge/All%20SKILL.md-46%2C387%20tokens-2f80ed?style=flat-square" alt="All SKILL.md: 46,387 tokens" />
-  <img src="https://img.shields.io/badge/All%20Markdown-158%2C350%20tokens-2ea44f?style=flat-square" alt="All Markdown: 158,350 tokens" />
+  <img src="https://img.shields.io/badge/All%20SKILL.md-47%2C090%20tokens-2f80ed?style=flat-square" alt="All SKILL.md: 47,090 tokens" />
+  <img src="https://img.shields.io/badge/All%20Markdown-159%2C053%20tokens-2ea44f?style=flat-square" alt="All Markdown: 159,053 tokens" />
 </p>
 
 Token estimates use tiktoken's `o200k_base` encoding. `SKILL.md` is the entry prompt; the total adds every
@@ -27,8 +27,10 @@ than read, so they are left out.
 | [`no-docs`](no-docs/)                       |  `1,078` |  `1,078` |
 | [`no-tests`](no-tests/)                     |  `1,391` |  `1,391` |
 | [`no-ui-slop`](no-ui-slop/)                 |    `396` |    `396` |
+| [`pack-it`](pack-it/)                       |    `464` |    `464` |
 | [`recap`](recap/)                           |    `673` |    `673` |
 | [`review`](review/)                         |  `2,567` |  `4,655` |
+| [`ship-it`](ship-it/)                       |    `239` |    `239` |
 | [`skill-fy`](skill-fy/)                     |  `2,276` |  `5,108` |
 | [`so-far`](so-far/)                         |    `368` |    `368` |
 | [`stop-asking`](stop-asking/)               |    `223` |    `223` |
@@ -101,11 +103,13 @@ than read, so they are left out.
 | `no-docs`            | [`SKILL.md`](no-docs/SKILL.md)                                                                     | `1,078` |
 | `no-tests`           | [`SKILL.md`](no-tests/SKILL.md)                                                                    | `1,391` |
 | `no-ui-slop`         | [`SKILL.md`](no-ui-slop/SKILL.md)                                                                  |   `396` |
+| `pack-it`            | [`SKILL.md`](pack-it/SKILL.md)                                                                     |   `464` |
 | `recap`              | [`SKILL.md`](recap/SKILL.md)                                                                       |   `673` |
 | `review`             | [`SKILL.md`](review/SKILL.md)                                                                      | `2,567` |
 | `review`             | [`references/others-pr.md`](review/references/others-pr.md)                                        |   `851` |
 | `review`             | [`references/own-work.md`](review/references/own-work.md)                                          |   `649` |
 | `review`             | [`references/replies.md`](review/references/replies.md)                                            |   `588` |
+| `ship-it`            | [`SKILL.md`](ship-it/SKILL.md)                                                                     |   `239` |
 | `skill-fy`           | [`SKILL.md`](skill-fy/SKILL.md)                                                                    | `2,276` |
 | `skill-fy`           | [`assets/SKILL-skeleton.md`](skill-fy/assets/SKILL-skeleton.md)                                    |   `348` |
 | `skill-fy`           | [`references/evals.md`](skill-fy/references/evals.md)                                              | `1,132` |
