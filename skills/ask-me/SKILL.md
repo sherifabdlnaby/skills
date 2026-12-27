@@ -20,22 +20,18 @@ put your pick under each, and end your turn.
 
 ## The user reads before they decide
 
-Text after a tool result and before another tool call can come back as thinking, reworded, and the user sees a summary or nothing (verified on Claude Opus 5.5, 2026-11). Two places reliably reach the
-user: the tool call, and the last text of the turn.
-
-- **Something new to explain ends the turn**: a concept, a plan, your findings, test results. Write it as the turn's last text, and ask in a later turn, after the user replied. Never an explanation
-  and a question in the same turn. (why: the question asks for a decision while the user is still reading)
-- **Short context goes in the call.** The question text carries what the last answer changed and the name of the thing it asks about; the option descriptions carry the tradeoffs. Some harnesses hide
-  previews.
-- **A show-text tool carries what a question points at**, such as the draft it asks about, when the harness has one (e.g. `send_to_user` in T3 Code). It does not carry an explanation.
+- **Something new to explain ends the turn**: a concept, a plan, your findings, test results. Write it as the turn's last text, and ask in a later turn, after the user replied. (why: text between
+  tool calls can reach the user as a summary or not at all, and a question beside an explanation asks for a decision while they still read)
+- **Short context goes in the call**: what the last answer changed, the name of the thing the question is about, and the tradeoffs in the option descriptions. A show-text tool (e.g. `send_to_user`
+  in T3 Code) may carry what a question points at, such as a draft.
 
 ## When the user is not ready
 
 - **A question from the user is a question, not a go.** Answer it, and change nothing because of it: no edit and no next step until they say so.
-- **An answer that is no decision stops the questions.** "Wait", "not sure", ".", or a question back: the user is still working it out. Answer what they asked, hold the questions you have left, and
-  ask again only when they say to go on.
-- **The question that starts the work** ("Should I start?") is a question of its own, the last one, never a part of another question. One of its options hands the chat back: "Let me keep talking".
-- **On "Let me keep talking"**: say OK, answer what the user asked and you have not answered yet, and stop. No summary, no plan, no new question, until they say go.
+- **An answer that is no decision stops the questions.** "Wait", "not sure", ".", or a question back: answer what they asked, hold the questions you have left, and ask again only when they say to go
+  on.
+- **"Should I start?" is a question of its own**, the last one, with an option that hands the chat back: "Let me keep talking". On that option, say OK, answer what is still unanswered, and stop: no
+  summary, no plan, no new question.
 
 ## Grill me
 
