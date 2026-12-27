@@ -76,13 +76,13 @@ npx skills add sherifabdlnaby/skills --skill git
 
 ### Review and Anti-Slop
 
-| Skill                                         | What it is                                                                                                                                  | Details                                                             |
-| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| [`review`](skills/review/README.md)           | Diff and PR reviewer backed by `coding` rules: fixes issues on your branch, drafts reviews for others' PRs, and answers PR review comments. | ![On mention][trigger-mention]<br>![2,567 tokens][tokens-review]    |
-| [`no-comments`](skills/no-comments/README.md) | Comment hygiene rules and diff cleanup pass that strips narration, history, and redundant code comments.                                    | ![On mention][trigger-mention]<br>![798 tokens][tokens-no-comments] |
-| [`no-docs`](skills/no-docs/README.md)         | Docs and UI copy rules and cleanup pass that trims filler, stale statements, and AI phrasing.                                               | ![On mention][trigger-mention]<br>![1,078 tokens][tokens-no-docs]   |
-| [`no-tests`](skills/no-tests/README.md)       | Test quality rules and cleanup pass that cuts or repairs mock echoes, mirror assertions, and tests that catch no real breaks.               | ![On mention][trigger-mention]<br>![1,391 tokens][tokens-no-tests]  |
-| [`no-ui-slop`](skills/no-ui-slop/README.md)   | UI cleanup pass that removes AI layout defaults, generic copy tells, and decorative noise from a diff.                                      | ![On mention][trigger-mention]<br>![396 tokens][tokens-no-ui-slop]  |
+| Skill                                         | What it is                                                                                                                                  | Details                                                            |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| [`review`](skills/review/README.md)           | Diff and PR reviewer backed by `coding` rules: fixes issues on your branch, drafts reviews for others' PRs, and answers PR review comments. | ![Auto][trigger-auto]<br>![2,567 tokens][tokens-review]            |
+| [`no-comments`](skills/no-comments/README.md) | Comment hygiene rules and diff cleanup pass that strips narration, history, and redundant code comments.                                    | ![Auto][trigger-auto]<br>![798 tokens][tokens-no-comments]         |
+| [`no-docs`](skills/no-docs/README.md)         | Docs and UI copy rules and cleanup pass that trims filler, stale statements, and AI phrasing.                                               | ![Auto][trigger-auto]<br>![1,078 tokens][tokens-no-docs]           |
+| [`no-tests`](skills/no-tests/README.md)       | Test quality rules and cleanup pass that cuts or repairs mock echoes, mirror assertions, and tests that catch no real breaks.               | ![Auto][trigger-auto]<br>![1,391 tokens][tokens-no-tests]          |
+| [`no-ui-slop`](skills/no-ui-slop/README.md)   | UI cleanup pass that removes AI layout defaults, generic copy tells, and decorative noise from a diff.                                      | ![On mention][trigger-mention]<br>![396 tokens][tokens-no-ui-slop] |
 
 ### Commands and Interactions
 
