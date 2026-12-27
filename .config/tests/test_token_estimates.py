@@ -60,8 +60,11 @@ class TokenEstimatesTest(unittest.TestCase):
                     "",
                     "| Skill | What it is | Details |",
                     "| --- | --- | --- |",
-                    "| [`alpha`](skills/alpha/README.md) | Use alpha. | ![Auto][a]<br>![999 tokens](https://img.shields.io/badge/tokens-999-57606a?style=flat-square&labelColor=24292f) |",
-                    "| [Vendored](skills/vendor/README.md)<sup>*</sup> | [`beta`](skills/vendor/beta/SKILL.md) | ![888 tokens](https://img.shields.io/badge/tokens-888-57606a?style=flat-square&labelColor=24292f) |",
+                    "| [`alpha`](skills/alpha/README.md) | Use alpha. | ![Auto][a]<br>![999 tokens][tokens-alpha] |",
+                    "| [Vendored](skills/vendor/README.md)<sup>*</sup> | [`beta`](skills/vendor/beta/SKILL.md) | ![888 tokens][tokens-vendor] |",
+                    "",
+                    "[tokens-alpha]: https://img.shields.io/badge/tokens-999-57606a",
+                    "[tokens-vendor]: https://img.shields.io/badge/tokens-888-57606a",
                     "",
                 )
             ),
@@ -98,12 +101,14 @@ class TokenEstimatesTest(unittest.TestCase):
             "| `p` | Only [`alpha`](skills/alpha/README.md). | [`.claude-plugin/`](.claude-plugin/) |",
             updated,
         )
+        self.assertIn("![Auto][a]<br>![9 tokens][tokens-alpha]", updated)
+        self.assertIn("![13 tokens][tokens-vendor]", updated)
         self.assertIn(
-            "![Auto][a]<br>![9 tokens](https://img.shields.io/badge/tokens-9-57606a?style=flat-square&labelColor=24292f)",
+            "[tokens-alpha]: https://img.shields.io/badge/tokens-9-57606a?style=flat-square&labelColor=24292f&logo=",
             updated,
         )
         self.assertIn(
-            "![13 tokens](https://img.shields.io/badge/tokens-13-57606a?style=flat-square&labelColor=24292f)",
+            "[tokens-vendor]: https://img.shields.io/badge/tokens-13-57606a?style=flat-square&labelColor=24292f&logo=",
             updated,
         )
 

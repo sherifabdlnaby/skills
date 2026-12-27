@@ -19,6 +19,15 @@ ENCODING_NAME = "o200k_base"
 TABLE_LINK = re.compile(r"\]\(<?([^)\s>#]+)>?(?:\s+\"[^\"]*\")?\)")
 SEPARATOR_CELL = re.compile(r"^:?-+:?$")
 TOKEN_BADGE = re.compile(r"!\[[^\]]*\]\(https://img\.shields\.io/badge/tokens-[^)]+\)")
+TOKEN_REF_BADGE = re.compile(r"!\[[^\]]*\]\[(tokens-[a-z0-9-]+)\]")
+REF_DEF = re.compile(r"^\[([a-z0-9-]+)\]:\s+\S+\s*$")
+TOKENS_ICON_LOGO = (
+    "data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAw"
+    "MC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Ut"
+    "d2lkdGg9IjIuMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48"
+    "Y2lyY2xlIGN4PSI4IiBjeT0iOCIgcj0iNiIvPjxwYXRoIGQ9Ik0xOC4wOSAxMC4zN0E2IDYgMCAxIDEg"
+    "MTAuMzQgMTgiLz48cGF0aCBkPSJNNyA2aDF2NCIvPjwvc3ZnPg%3D%3D"
+)
 
 SKILLS_HEADER = """# Skills
 
@@ -339,10 +348,16 @@ def split_table_row(line: str) -> list[str]:
     return [cell.strip() for cell in re.split(r"(?<!\\)\|", inner)]
 
 
-def token_badge(tokens: int) -> str:
+def token_badge_url(tokens: int) -> str:
     encoded = quote(f"{tokens:,}", safe="")
-    url = f"https://img.shields.io/badge/tokens-{encoded}-57606a?style=flat-square&labelColor=24292f"
-    return f"![{tokens:,} tokens]({url})"
+    return (
+        f"https://img.shields.io/badge/tokens-{encoded}-57606a"
+        f"?style=flat-square&labelColor=24292f&logo={TOKENS_ICON_LOGO}"
+    )
+
+
+def token_badge(tokens: int) -> str:
+    return f"![{tokens:,} tokens]({token_badge_url(tokens)})"
 
 
 def linked_skill_tokens(cell: str, root: Path, by_dir: dict[Path, int]) -> list[int]:
@@ -372,6 +387,7 @@ def update_root_readme(root: Path, estimates: tuple[SkillEstimate, ...]) -> str:
     text = (root / "README.md").read_text(encoding="utf-8")
     lines = text.splitlines()
     out: list[str] = []
+    ref_tokens: dict[str, int] = {}
     index = 0
 
     while index < len(lines):
@@ -409,7 +425,22 @@ def update_root_readme(root: Path, estimates: tuple[SkillEstimate, ...]) -> str:
         rows: list[tuple[str, ...]] = []
         for row in parsed[2:]:
             primary = linked_skill_tokens(row[0], root, by_dir)
-            if TOKEN_BADGE.search(row[-1]):
+            ref_match = TOKEN_REF_BADGE.search(row[-1])
+            if ref_match is not None:
+                tokens = primary or (
+                    linked_skill_tokens(row[1], root, by_dir) if width > 2 else []
+                )
+                if tokens:
+                    matched = True
+                    total = sum(tokens)
+                    ref_id = ref_match.group(1)
+                    ref_tokens[ref_id] = total
+                    updated_cell = TOKEN_REF_BADGE.sub(
+                        f"![{total:,} tokens][{ref_id}]", row[-1], count=1
+                    )
+                    rows.append((*row[:-1], updated_cell))
+                    continue
+            elif TOKEN_BADGE.search(row[-1]):
                 tokens = primary or (
                     linked_skill_tokens(row[1], root, by_dir) if width > 2 else []
                 )
@@ -431,6 +462,13 @@ def update_root_readme(root: Path, estimates: tuple[SkillEstimate, ...]) -> str:
             continue
 
         out.extend(markdown_table(tuple(parsed[0]), rows, right).splitlines())
+
+    if ref_tokens:
+        for i, line in enumerate(out):
+            match = REF_DEF.match(line)
+            if match is not None and match.group(1) in ref_tokens:
+                ref_id = match.group(1)
+                out[i] = f"[{ref_id}]: {token_badge_url(ref_tokens[ref_id])}"
 
     suffix = "\n" if text.endswith("\n") else ""
     return "\n".join(out) + suffix
