@@ -10,6 +10,7 @@
 - **Links on everything the agent names**: a file, a PR, a commit, or a doc is a link on its own words.
 - **Answers that fit the question.** A confirmation gets one line. When you quote parts of a reply, each answer opens with what you asked and carries one point.
 - **No push**: the agent answers and stops, with no plan or summary you did not ask for.
+- **A question stays a question**: the agent answers it and changes nothing because of it, until you say go.
 - **A thread worth reading later**: findings and finished parts, not a play-by-play, sent where the harness shows them to you.
 - **Sherif's taste for work**: simple designs, small diffs, and the [`coding`](../coding/README.md), [`git`](../git/README.md) and [`review`](../review/README.md) skills at the right moments.
 
