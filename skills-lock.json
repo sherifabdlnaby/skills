@@ -15,7 +15,7 @@
       "sourceType": "github"
     },
     "domain-modeling": {
-      "commit": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
+      "commit": "558baad362af1352fb24c7998d758ba15ed8d581",
       "computedHash": "e528181cc3ef908ba6267c47ec9877d4ac904fa5e74e7fdd106d4b067a687116",
       "skillPath": "skills/engineering/domain-modeling/SKILL.md",
       "source": "mattpocock/skills",
@@ -36,8 +36,8 @@
       "sourceType": "github"
     },
     "humanizer": {
-      "commit": "772ddef05eaca885ea74a24eb3ff56c96a200a3b",
-      "computedHash": "5ecbacbfa039a4549479be8cf2e9c52ad051d6d8b615be862aa706e3d9c5c380",
+      "commit": "897c4c2d4ba6af94e842382c0a1df9fea419e121",
+      "computedHash": "9ff4b24ec9cb57bfe76ac7d378a954de88d338a15a6cb6869ed9942f870c52f2",
       "skillPath": "SKILL.md",
       "source": "blader/humanizer",
       "sourceType": "github"
