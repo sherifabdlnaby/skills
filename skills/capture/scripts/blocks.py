@@ -351,6 +351,7 @@ def steps(args) -> None:
     else:
         texts.append("Result")
     redact(args, pages)
+    first = "Click the ring to go on" if aims[0][1] else "Press Next to go on"
     views, said = [], []
     for i, (page, text) in enumerate(zip(pages, texts)):
         region = end if i == len(aims) else aims[i][1]
@@ -367,7 +368,7 @@ def steps(args) -> None:
     bar = (
         f'<button type="button" aria-disabled="true" data-by="-1" onclick="{TURN}">Back</button>'
         f'<button type="button" aria-disabled="false" data-by="1" onclick="{TURN}">Next</button>'
-        f"<output>1 of {len(pages)}</output>{hint('Click the ring to go on')}"
+        f"<output>1 of {len(pages)}</output>{hint(first)}"
     )
     text = block(args, pages[0], "Steps", bar, "".join(views), listing("steps", texts), oninput=TURNED)  # fmt: skip
     written(args, text, f"{len(args.do)} steps", since, pages)
