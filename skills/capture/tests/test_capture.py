@@ -263,6 +263,89 @@ class Find(Case):
 
 
 class Shot(Case):
+    def test_a_hardware_frame_shows_the_whole_shot_and_a_place_for_its_marks(
+        self,
+    ) -> None:
+        for frame, view in (
+            ("iphone", (390, 844)),
+            ("android", (412, 915)),
+            ("laptop", (1040, 640)),
+            ("monitor", (1040, 640)),
+        ):
+            with self.subTest(frame):
+                foot = node("i", (0, view[1] - 60, view[0], 30), "", color=RED)
+                button = node("b", (120, 300, 160, 40), "Pay", color=BLUE)
+                source = self.shot("a.png", [button, foot], view=view)
+                image, said = self.made(
+                    "shot", source, "--style", "ink", "--frame", frame, "--point", "text=Pay:New"
+                )  # fmt: skip
+                self.assertIn(f"ink, {frame}", said)
+                self.assertIn("check: ok. 1 mark", said)
+                self.assertTrue(holds(image, RED) and holds(image, BLUE))
+
+    def test_the_camera_covers_nothing_of_the_shot(self) -> None:
+        top = node("i", (150, 6, 90, 30), "", color=RED)
+        clock = node("p", (20, 14, 50, 20), "9:41")
+        for name, parts, taller in (
+            ("a page below the camera", [], True),
+            ("a page with its own status bar", [clock], False),
+            ("a page with a button in the way", [clock, top], True),
+        ):
+            with self.subTest(name):
+                source = self.shot("a.png", parts, view=(390, 844))
+                plain, image = (
+                    self.made("shot", source, "--style", "ink", "--frame", name)[0]
+                    for name in ("phone", "iphone")
+                )
+                ratio = image.height / image.width - plain.height / plain.width
+                self.assertEqual(ratio > 0.08, taller)
+                if top in parts:
+                    self.assertAlmostEqual(
+                        count(image, RED), count(plain, RED), delta=900
+                    )
+
+    def test_a_bare_phone_page_has_no_frame_and_refuses_one(self) -> None:
+        source = self.shot("a.png", [], view=(390, 844), ground=RED)
+        image, _ = self.made("shot", source, "--bare")
+        solid = image.crop(
+            image.getchannel("A").point(lambda v: 255 * (v == 255)).getbbox()
+        )
+        self.assertEqual(solid.getpixel((8, solid.height // 2))[:3], RED)
+        said = self.refused("shot", source, "--bare", "--frame", "iphone", name="b.png")
+        self.assertIn("no frame", said)
+
+    def test_only_a_framed_web_page_has_a_browser_bar(self) -> None:
+        source = self.shot("a.png", team())
+        for how, bar in (
+            (("--style", "ink"), True),
+            (("--style", "ink", "--frame", "none"), False),
+            (("--bare",), False),
+        ):
+            with self.subTest(how):
+                image, _ = self.made("shot", source, *how)
+                self.assertEqual(count(image, (255, 95, 87)) > 50, bar)
+        bare = self.image("plain.png", {})
+        said = self.refused(
+            "shot", bare, "--style", "ink", "--frame", "browser", name="b.png"
+        )
+        self.assertIn("--address", said)
+
+    def test_a_title_can_be_read_on_a_backdrop_of_its_own(self) -> None:
+        source = self.shot("a.png", team())
+        image, _ = self.made(
+            "shot", source, "--style", "ink", "--backdrop", "night", "--title", "IIIIII"
+        )  # fmt: skip
+        head = image.crop((0, 0, image.width, 150)).convert("L")
+        self.assertGreater(head.getextrema()[1], 200)
+
+    def test_a_shot_of_another_shape_than_the_screen_is_refused(self) -> None:
+        phone = self.shot("a.png", [], view=(390, 844))
+        page = self.shot("b.png", team())
+        for source, frame in ((phone, "laptop"), (phone, "monitor"), (page, "iphone")):
+            with self.subTest(frame):
+                said = self.refused("shot", source, "--style", "ink", "--frame", frame)
+                self.assertIn("Take it in a window of about", said)
+
     def test_a_page_asks_for_its_screenshot(self) -> None:
         self.assertIn("screenshot", self.refused("shot", "https://team.test", "--bare"))
 
@@ -483,7 +566,7 @@ class Shot(Case):
     def test_a_finished_picture_is_not_taken_for_a_shot(self) -> None:
         self.made("shot", self.shot("a.png", team()), "--bare", name="done.png")
         _, said = self.made("shot", self.dir / "done.png", "--bare", name="again.png")
-        self.assertIn("Mark the shot that it was made from", said)
+        self.assertIn("Mark the screenshot that it was made from", said)
 
 
 class Approved(Case):

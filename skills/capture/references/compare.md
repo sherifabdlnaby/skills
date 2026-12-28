@@ -10,7 +10,7 @@ capture compare DIR/before.png DIR/after.png -o compare.html --title "Billing: u
 
 ## Take both sides the same way
 
-Color in the Difference view where the change does not reach means that one side is wrong. Fix the shot, never the picture.
+Color in the Difference view where the change does not reach means that one side is wrong. Fix the screenshot, never the picture.
 
 - **Same machine and same build mode.** Text renders differently on another machine.
 - **Same data and clock:** the same seed data, a frozen time, the same locale and time zone.

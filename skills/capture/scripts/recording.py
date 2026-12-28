@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from PIL import Image
 
 import clips
+from frames import must_be_bare
 from output import Fail, warn
 from page import Page, read
 from stage import KINDS, must_look, read_mark
@@ -83,6 +84,7 @@ class Timeline:
 def clip(args) -> None:
     since = time.perf_counter()
     must_look(args)
+    must_be_bare(args)
     fps = encoding(args).fps
     seconds, told = clips.facts(args.recording)
     wide, tall = clips.size(told)
@@ -99,7 +101,7 @@ def clip(args) -> None:
         part = Span.read(f"{args.part}:", seconds)
         if part.what:
             raise Fail(f"--part {args.part} is no time. Write it as START-END.")
-    args.phone = args.phone or (tall > 1.6 * wide)
+    args.frame = args.frame or ("phone" if tall > 1.6 * wide else None)
     marks = [
         (name, Span.read(spec, seconds))
         for name in KINDS

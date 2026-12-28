@@ -24,22 +24,24 @@ It writes only the files that you name with `-o` and `--look`.
 
 ## Concepts
 
-- **Shot:** a `.png` of a UI, from any tool or from the user.
-- **Names:** `NAME.json` beside `NAME.png`, from a browser or a simulator. It says what stands where, so that you point at things by their text and need not read the shot. Optional.
+- **Screenshot:** a `.png` of a UI, from any tool or from the user.
+- **Names:** `NAME.json` beside `NAME.png`, from a browser or a simulator. It says what stands where, so that you point at things by their text and need not read the screenshot. Optional.
 - **Region:** where a mark goes. The first match counts:
   - `text=Roll back`: the element with that text or label. An exact match wins.
   - `tr:has-text("10476")`: the row that holds a text. `text=Deck shoes >> b` is the `b` in that element or next to it.
   - `text=Rope & text=Deck shoes`: everything from the one to the other.
   - Any CSS selector.
-  - `X,Y,W,H` for a shot without names, or for a canvas: pixels of the shot, or of a sheet when you add `--sheet`.
-- **Sheet:** one small picture of many shots or outputs, from `capture look a.png b.png -o sheet.png`, or from `--look sheet.png` on a command. Read it in place of the files, for a fraction of the
-  tokens.
+  - `X,Y,W,H` for a screenshot without names, or for a canvas: pixels of the screenshot, or of a sheet when you add `--sheet`.
+- **Sheet:** one small picture of many screenshots or outputs, from `capture look a.png b.png -o sheet.png`, or from `--look sheet.png` on a command. Read it in place of the files, for a fraction of
+  the tokens.
 - **Mark:** `REGION:TEXT`, for example `--point "text=Save:Saves at once"`. The text says what is new or what to see, in four words or less, not the name of the control. The script numbers two or
   more marks itself: write no number in a text.
-- **Style:** the finished look. There is no default: choose it.
-- **Bare:** round corners and a shadow, with no backdrop.
+- **Style:** the look of the marks and the texts. There is no default: choose it.
+- **Backdrop:** the ground behind the screenshot and its frame. You choose it apart from the style, by its use and never by a look: [Pick the backdrop](#pick-the-backdrop).
+- **Frame:** what is drawn around the screenshot, a browser or hardware. A web page gets a browser bar and a narrow page a phone, by themselves: [Pick the frame](#pick-the-frame).
+- **Bare:** only the screenshot, with round corners and a shadow: no backdrop and no frame.
 
-## Get the shots
+## Get the screenshots
 
 | You have                              | Do                                                                                                                                                       |
 | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -47,17 +49,18 @@ It writes only the files that you name with `-o` and `--look`.
 | A web page and a browser tool         | Save the page and take the screenshot, as below. Then use names.                                                                                         |
 | A simulator, with a tool on the shell | `agent-device snapshot --json > a.json` and `agent-device screenshot a.png --pixel-density 3`, or `idb ui describe-all --json > a.json`. Then use names. |
 
-- **Never read a shot itself**, one that you took or one that you got: a sheet shows it for a tenth of the tokens. With names, and a request that names the thing, read neither: point at its text.
+- **Never read a screenshot itself**, one that you took or one that you got: a sheet shows it for a tenth of the tokens. With names, and a request that names the thing, read neither: point at its
+  text.
 - **The script converts the scale of the sheet.** Do no math, and take no position from another picture.
 - **Another tool that knows where things are:** write `a.json` yourself, with only what you point at: `[{"text": "Pay", "x": 20, "y": 200, "width": 100, "height": 40}]`.
 - **Take the box of the whole control**, not a point in it. The arrow stops at its edge.
-- **All shots of one feature in one message**, in one window: act, save, shoot, act, save, shoot.
+- **All screenshots of one feature in one message**, in one window: act, save, shoot, act, save, shoot.
 
 ### In a browser
 
 Use the browser you have, with its session. Start the app when it does not run. Read its source only to learn the steps of a flow.
 
-1. **In one message:** choose a folder for the shots (`DIR` below) and copy `page.js` into it, load your browser tools, and read what you need of the project. Then open the page.
+1. **In one message:** choose a folder for the screenshots (`DIR` below) and copy `page.js` into it, load your browser tools, and read what you need of the project. Then open the page.
    `DIR=$(mktemp -d); cp <this-skill-dir>/scripts/page.js "$DIR"; echo "$DIR"` works for most browser tools: many may write only to the project and to the folder for temporary files.
 2. **In one message, in this order:** set the window, act on the page, save the page, take the screenshot, run the command and read its `--look` file. The calls run one after the other, so nothing
    here needs a turn of its own.
@@ -102,8 +105,9 @@ Use the browser you have, with its session. Start the app when it does not run. 
   vague, run it once more with a `--point` for each. Keep a grid with `--layout grid`: with fewer than four points the script picks another layout. A `warning` about changes with no mark names what
   the picture leaves out.
 - **A picture shows the first window of the page**, and more when a mark sits lower. A page that must show to its end gets `--full`.
-- **The old side** is the old build on a second port, or a shot from before you changed the code. Take both in the same window.
-- **`film` needs one shot before the first step and one after each step**, all in one window. It draws the pointer, the clicks, the typing and the camera itself. More: [`film.md`](references/film.md).
+- **The old side** is the old build on a second port, or a screenshot from before you changed the code. Take both in the same window.
+- **`film` needs one screenshot before the first step and one after each step**, all in one window. It draws the pointer, the clicks, the typing and the camera itself. More:
+  [`film.md`](references/film.md).
 - **Every other flag:** `--redact REGION` (private data, one flag for each), `--brace REGION:TEXT` (a group), `--bracket REGION:TEXT` (an area, such as two bars of a chart),
   `--underline REGION:TEXT` (a word), `--subtitle`, `--address`, `--marks S`. For `change`: `--names "Free,Pro"` in place of Before and After.
 - **Real app, fake data.** Never a mock shown as the real page.
@@ -135,7 +139,32 @@ END
 | `frost`     | A launch, a changelog, a post                                         |
 | `--bare`    | A single plain screen that is only there to be read, or many in a row |
 
-The user names a style: use it. **One or two pictures that lead** a PR, a post or a page get a style. So does a picture made of several shots.
+The user names a style: use it. **One or two pictures that lead** a PR, a post or a page get a style. So does a picture made of several screenshots.
+
+## Pick the frame
+
+| `--frame`           | Use it for                                                                                                                       |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `browser`           | A web page, by itself. `--address` changes its text, and gives a screenshot without a saved page its bar                         |
+| `phone`             | A narrow page, by itself                                                                                                         |
+| `iphone`, `android` | A narrow page or an app, when you know the platform                                                                              |
+| `laptop`, `monitor` | **Only when the user asks for one**, also not for a launch: they make the text smaller. A web page keeps its browser bar in them |
+| `none`              | A backdrop with only the screenshot on it                                                                                        |
+
+- **A laptop or a monitor takes one shape of screenshot:** set the window to `1280x800` or `1440x810` first.
+- **`change` takes the phones and `none`.** It adds the browser bar itself where the layout has room.
+
+## Pick the backdrop
+
+Leave `--backdrop` out and the picture gets the one that suits its style. Name one when the picture is for something else than its style:
+
+| `--backdrop` | Use it for                                                                |
+| ------------ | ------------------------------------------------------------------------- |
+| `tint`       | A review: one calm color, taken from the page. Comes with `ink`           |
+| `dots`       | Docs and guides: dotted paper. Comes with `paper`                         |
+| `grid`       | How something works: blueprint lines. Comes with `blueprint`              |
+| `blur`       | A launch or a post: the page itself, blurred. Comes with `frost`          |
+| `night`      | A light page that must stand out: dark gray. Never for a dark page        |
 
 ## Check it
 

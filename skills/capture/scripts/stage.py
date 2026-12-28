@@ -16,6 +16,7 @@ from PIL import (
     UnidentifiedImageError,
 )
 
+from frames import BEZEL, HARDWARE, paint_camera
 from draw import (
     Box,
     Canvas,
@@ -44,7 +45,13 @@ STYLES = {
     "blueprint": "how something works: an API, a setup, an internal tool",
     "frost": "a launch, a changelog, a post",
 }
-BACKDROPS = ("tint", "dots", "grid", "night")
+BACKDROPS = {
+    "tint": "one calm color from the page, for a review",
+    "dots": "dotted paper, for docs and guides",
+    "grid": "blueprint lines, for how something works",
+    "night": "dark gray, to make a light page stand out. A dark page gets lost on it",
+    "blur": "the page itself, blurred, for a launch or a post",
+}
 MARK_SIZES = {"S": 0.8, "M": 1, "L": 1.3}
 WHITE, INK, PALE = color("#ffffff"), color("#17191e"), color("#f3f4f6")
 HARD = (
@@ -138,8 +145,11 @@ LOOKS = {
 }  # fmt: skip
 
 
-def look_of(style: str, page: Page, accent: str | None = None) -> Look:
+def look_of(
+    style: str, page: Page, accent: str | None = None, backdrop: str | None = None
+) -> Look:
     found = LOOKS[style][page.dark]
+    found = replace(found, backdrop=backdrop or found.backdrop)
     if not accent:
         return found
     own = color(accent)
@@ -192,6 +202,8 @@ class View:
     top: float = 0
     handheld: bool = False
     frame: Box | None = None
+    radius: float = 0
+    camera: Box | None = None
 
     @property
     def inside(self) -> Box:
@@ -250,7 +262,8 @@ class Plan:
     changes: list[dict] = field(default_factory=list)
     names: tuple[str, str] = ("Before", "After")
     stacked: bool = False
-    phone: bool = False
+    frame: str | None = None
+    strip: bool = False
     bare: bool = False
     scale: float = 1
 
@@ -273,12 +286,13 @@ class Stage:
         radius: float = 11,
         edge: Shadow | None = EDGE,
         flat: bool = False,
+        strip: float = 0,
     ) -> tuple[View, Part]:
         crop = Box(*crop) if crop else Box(0, 0, *page.size)
         x, y, w = self.snap(x), self.snap(y), self.snap(w)
         s = w / crop.w
-        h, top = self.snap(crop.h * s), BAR if bar else 0
-        view = View(page, x, y, w, h + top, s, crop, top)
+        h, top = self.snap(crop.h * s), BAR if bar else self.snap(strip)
+        view = View(page, x, y, w, h + top, s, crop, top, radius=radius)
         whole = Box(x, y, w, h + top)
 
         def paint(on: Canvas) -> None:
@@ -287,30 +301,53 @@ class Stage:
             if bar:
                 on.rect(whole, color("#26292e" if page.dark else "#f6f6f7"), radius)
                 paint_bar(on, page, x, y, w)
+            elif top:
+                on.rect(whole, top_color(page), radius)
             shown = Box(*(v * page.scale for v in crop))
-            on.picture(page.image, view.inside, shown, (0 if bar else radius, radius))
+            on.picture(page.image, view.inside, shown, (0 if top else radius, radius))
 
         return view, Part(whole, paint)
 
-    def device(self, page: Page, x: float, y: float, w: float) -> tuple[View, Part]:
-        rim = w * 0.03
+    def hardware(
+        self, name: str, page: Page, x: float, y: float, w: float, strip: bool = False
+    ) -> tuple[View, Part]:
+        kind = HARDWARE[name]
+        wide = w * kind.body
+        left, rim, corner = x + (w - wide) / 2, wide * kind.rim, wide * kind.corner
         view, screen = self.view(
-            page, x + rim, y + rim, w - 2 * rim, radius=w * 0.125, flat=True
+            page,
+            left + rim,
+            y + rim,
+            wide - 2 * rim,
+            bar=bool(page.address) and not kind.handheld,
+            radius=corner - rim,
+            flat=True,
+            strip=wide * kind.status_bar if strip else 0,
         )
-        body = Box(x, y, w, view.h + 2 * rim)
-        view.handheld, view.frame = True, body
+        body = Box(left, y, wide, view.h + 2 * rim)
+        across, tall = (share * w for share in kind.foot)
+        foot = Box(x + (w - across) / 2, body.bottom, across, tall)
+        view.handheld = kind.handheld
+        view.frame = body.around(foot) if tall else body
+        if kind.camera:
+            cw, ch, down = (share * view.w for share in kind.camera)
+            view.camera = Box(view.x + (view.w - cw) / 2, view.y + down, cw, ch)
 
         def paint(on: Canvas) -> None:
-            on.shadows(body, w * 0.153, WINDOW)
-            on.rect(body, color("#5d6066"), w * 0.153)
-            on.rect(body.grown(-1.5), color("#141517"), w * 0.153 - 1.5)
+            on.shadows(body, corner, WINDOW)
+            if kind.buttons:
+                kind.buttons(on, body, kind.edge)
+            if kind.paint_foot:
+                kind.paint_foot(on, foot)
+            on.rect(body, kind.edge, corner)
+            on.rect(body.grown(-1.5), BEZEL, corner - 1.5)
             screen.paint(on)
+            if view.camera:
+                paint_camera(on, view.camera)
 
-        return view, Part(body, paint)
+        return view, Part(view.frame, paint)
 
-    def draw(
-        self, plan: Plan, look: Look, backdrop: str | None, ground: Page
-    ) -> tuple[Image.Image, Made]:
+    def draw(self, plan: Plan, look: Look, ground: Page) -> tuple[Image.Image, Made]:
         made = getattr(self, plan.layout)(plan, look)
         around = (18, 6, 18, 34) if plan.bare else (PAD,) * 4
         boxes = [p.box for p in made.parts if p.box]
@@ -323,7 +360,7 @@ class Stage:
         if plan.bare:
             image = Image.new("RGBA", size, (255, 255, 255, 0))
         else:
-            image = paint_backdrop(backdrop or look.backdrop, ground, w, h, d)
+            image = paint_backdrop(look.backdrop, ground, w, h, d)
         on = Canvas(image, d, (x, y))
         for part in made.parts:
             part.paint(on)
@@ -471,15 +508,19 @@ class Stage:
         more = heading.lines(plan.title, W - 2 * side)[1:] if plan.title else []
         lower = len(more) * heading.size * 1.3
         head = (78 if plan.subtitle else 50) + lower if plan.title else 0
-        view, shown = self.view(
-            page, side, (6 if plan.bare else PAD) + head, W - 2 * side,
-            bar=bool(page.address), edge=GRAY_EDGE if plan.bare else EDGE,
-        )  # fmt: skip
+        top = (6 if plan.bare else PAD) + head
+        if plan.frame in HARDWARE:
+            view, shown = self.hardware(plan.frame, page, side, top, W - 2 * side)
+        else:
+            view, shown = self.view(
+                page, side, top, W - 2 * side,
+                bar=plan.frame == "browser", edge=GRAY_EDGE if plan.bare else EDGE,
+            )  # fmt: skip
         listed = len(marks) > 3
         below = 20 + math.ceil(len(marks) / 3) * 38 if listed else 0
         H = view.bottom + (34 if plan.bare else PAD) + below
         parts = [shown]
-        dark = page.dark and look.backdrop != "tint" and not plan.bare
+        dark = not plan.bare and dark_ground(look.backdrop, page)
         ink = PALE if dark else INK
         if plan.title:
             wide = W - 2 * side
@@ -569,11 +610,11 @@ class Stage:
     def pair(self, plan: Plan, look: Look) -> Made:
         W, gap, (was, now) = WIDTH, 22, plan.names
         before, after, taken = plan.before, plan.page, []
-        if plan.phone:
+        if plan.frame in HARDWARE:
             w = 290
             left, right = (34, 340) if plan.marks else (128, 482)
-            a, one = self.device(before, left, 78, w)
-            b, two_ = self.device(after, right, 78, w)
+            a, one = self.hardware(plan.frame, before, left, 78, w, plan.strip)
+            b, two_ = self.hardware(plan.frame, after, right, 78, w, plan.strip)
             parts = [one, two_]
             for x, name, new in ((left, was, False), (right, now, True)):
                 wide = chip_size(name, 17)[0]
@@ -619,7 +660,7 @@ class Stage:
     def zoompair(self, plan: Plan, look: Look) -> Made:
         gap, after = 22, plan.page
         view, whole = self.view(
-            after, PAD, PAD, WIDTH - 2 * PAD, plan.context, bar=bool(after.address)
+            after, PAD, PAD, WIDTH - 2 * PAD, plan.context, bar=plan.frame == "browser"
         )
         w, y = (WIDTH - 2 * PAD - gap) / 2, view.bottom + 50
         _, one = self.view(plan.before, PAD, y, w, plan.crop)
@@ -642,7 +683,9 @@ class Stage:
 
     def grid(self, plan: Plan, look: Look) -> Made:
         W, gap, after = WIDTH, 14, plan.page
-        view, whole = self.view(after, PAD, PAD, W - 2 * PAD, bar=bool(after.address))
+        view, whole = self.view(
+            after, PAD, PAD, W - 2 * PAD, bar=plan.frame == "browser"
+        )
         cells = in_order(plan.changes, lambda c: view.at(c["region"]))
         targets = [view.at(c["region"]) for c in cells]
         busy = Busy(W, view.bottom + PAD, [view])
@@ -684,7 +727,12 @@ class Stage:
 
     def phone(self, plan: Plan, look: Look) -> Made:
         W, zoom, page = WIDTH, plan.zoom, plan.page
-        view, body = self.device(page, 70 if zoom else 285, PAD, 290 if zoom else 330)
+        x, w = (70, 290) if zoom else (285, 330)
+        if plan.frame:
+            view, body = self.hardware(plan.frame, page, x, PAD, w, plan.strip)
+        else:
+            view, body = self.view(page, x, PAD, w, radius=w * 0.06, edge=GRAY_EDGE)
+            view.handheld = True
         H, views, parts = view.bottom + 40, [view], [body]
         if plan.drawing:
             parts.append(own(plan.drawing, view, look))
@@ -1072,6 +1120,12 @@ ICONS = {
 }
 
 
+def top_color(page: Page) -> Color:
+    row = page.image.crop((0, 0, page.image.width, 1))
+    _, tone = max(row.getcolors(row.width))
+    return (*tone, 1)
+
+
 def paint_bar(on: Canvas, page: Page, x: float, y: float, w: float) -> None:
     quiet = color("#9aa1ab" if page.dark else "#666d78")
 
@@ -1125,6 +1179,10 @@ def favicon(page: Page) -> Image.Image | None:
         return None
     under = Image.new("RGBA", found.size, "white")
     return Image.alpha_composite(under, found).convert("RGB")
+
+
+def dark_ground(name: str, page: Page) -> bool:
+    return name == "night" or (page.dark and name != "tint")
 
 
 def paint_backdrop(name: str, page: Page, w: float, h: float, d: float) -> Image.Image:

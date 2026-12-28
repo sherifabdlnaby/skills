@@ -235,7 +235,7 @@ def opened(source: str, scale: float | None, address: str | None) -> Page:
     page = read(source, image, scale, address)
     if finished:
         page.note(
-            f"{source} is a finished picture with its own frame and padding. Mark the shot that it was made from."
+            f"{source} is a finished picture with its own frame and padding. Mark the screenshot that it was made from."
         )
     return page
 
