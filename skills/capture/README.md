@@ -95,8 +95,11 @@ It can also show the states of a screen, a flow step by step, notes on a screen,
 
 <img src="../../assets/capture/blocks.webp" alt="Four HTML pages: a before and after slider with a button for each screen, a flow with a ring around the next click, a screen where the picked note lights up its part, and a player with frame buttons." width="720" />
 
-**Try them:** [the pull request that added them](https://github.com/sherifabdlnaby/skills/pull/232) has all of them
-[on its Artifacts tab](https://github.com/sherifabdlnaby/skills/pull/232/artifacts/1), as a reviewer sees them. The tab is a GitHub preview feature.
+**Try them** on the Artifacts tab of [the pull request that added them](https://github.com/sherifabdlnaby/skills/pull/232), as a reviewer sees them:
+[before and after](https://github.com/sherifabdlnaby/skills/pull/232/artifacts/3), [before and after for each state](https://github.com/sherifabdlnaby/skills/pull/232/artifacts/2),
+[states](https://github.com/sherifabdlnaby/skills/pull/232/artifacts/6), [steps](https://github.com/sherifabdlnaby/skills/pull/232/artifacts/7),
+[hotspots](https://github.com/sherifabdlnaby/skills/pull/232/artifacts/4), [player](https://github.com/sherifabdlnaby/skills/pull/232/artifacts/5), and
+[all of them joined in one page](https://github.com/sherifabdlnaby/skills/pull/232/artifacts/1). The tab is a GitHub preview feature.
 
 ## Details
 
