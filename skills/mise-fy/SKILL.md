@@ -16,7 +16,7 @@ Before you plan, read every reference below that matches the goal (at least one)
 `which`. Trust your own knowledge for the rest, and open online docs only when a page links them for a key or flag it doesn't show; experimental features (`[daemons]`, secrets) are thin in your
 training. `--help` and the current docs win over a page.
 
-**Versions.** Checked against mise 2026.12.18, hk 2.19.0, pitchfork 2.41.0, fnox 1.55.0 and ast-grep 0.51.4 on 2026-12-25. To update this line, read the newer release notes for the changes in
+**Versions.** Checked against mise 2026.12.20, hk 2.19.0, pitchfork 2.41.0, fnox 1.55.0 and ast-grep 0.51.4 on 2026-12-27. To update this line, read the newer release notes for the changes in
 [`references/dev/upstream.md`](references/dev/upstream.md).
 
 ## Doctrine
@@ -69,7 +69,8 @@ The floor for every change, on top of the doctrine, a one-tool edit included:
 1. **Trust.** A `mise.toml` with `[env]`, hooks, templates or task logic errors as a whole until trusted, and an untrusted file's `[settings]` (e.g. `disable_backends`,
    `minimum_release_age`) are silently ignored. Outside CI, `mise run`/`install`/`exec` record trust themselves (from 2026.12.9 dry runs and `--help` do not, and `mise use`/`set` trust only the
    file they write), so setup docs need no `mise trust` step. Until then `mise env` without a terminal errors and the shell hook skips the file; set `MISE_PROMPT=0` (2026.12.13+) to fail fast
-   instead of prompting in a PTY. CI trusts every config (except in paranoid mode). `trusted_config_paths` takes only absolute or `~/` paths.
+   instead of prompting in a PTY. CI trusts every config, except in paranoid mode and, from 2026.12.20, for `mise mcp` and the env that an agent
+   plugin loads. `trusted_config_paths` takes only absolute or `~/` paths.
 2. **Some features need `[settings] experimental = true`.** If a documented key or flag errors, check whether it is gated.
 3. **`min_version`** (root key): the oldest release that supports every feature the config uses, never below `2026.10.13` (known-vulnerable), never above what the author has installed. Check it
    on every change.

@@ -47,7 +47,7 @@
   `run = [{ task = "deps" }, "…"]`.
 - **`--force` and `--task-cache` do not reach a `mise run` inside a script:** the inner tasks are skipped as up to date, and the run passes. Call a task as a step (`{ task = "test:unit" }`), or set
   `MISE_TASK_CACHE=write-only`, which every level reads.
-- The Tera function `task_source_files` lists a task's `sources` ([templates](https://mise.jdx.dev/templates.html#additional-mise-functions)).
+- The Tera function `task_source_files` lists a task's `sources` ([templates](https://mise.jdx.dev/templates.html#task-source-files)).
 
 ## Watch
 
