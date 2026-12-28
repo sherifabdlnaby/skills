@@ -12,7 +12,7 @@
 - **A PR that stays a draft.** The agent marks it ready only for the few seconds the review bots need to start. It never merges.
 - **A gate before it stops**: every change proven, the required checks green, the bot reviews answered, nobody asking for changes, and the branch current with the trunk.
 - **No questions on the way.** The agent takes the option that is easiest to undo and lists each call. It asks only when it is blocked.
-- **A short report**: the PR, what needs you, what it decided for you, and the gate.
+- **A short report**: the PR, what needs you, what it decided for you, and the gate. It ends with **📦 Packed ✅** and a small summary, and only when the PR is ready.
 
 ## Use it
 

@@ -11,6 +11,7 @@
 - **Everything [`/pack-it`](../pack-it/README.md) does**, to a PR that passed its gate.
 - **Then the merge**, of the exact commit that passed the gate, with the repo's usual merge method. The agent never bypasses a branch rule or a required check.
 - **A stop where a person must approve.** In a repo that requires an approval, the agent marks the PR ready, says who can approve, and stops.
+- **A clear end**: the report closes with **🚢 Shipped 🎉** and a small summary, once the PR is merged.
 
 ## Use it
 
