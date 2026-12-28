@@ -38,7 +38,8 @@ It writes only the files that you name with `-o` and `--look`.
   more marks itself: write no number in a text.
 - **Style:** the look of the marks and the texts. There is no default: choose it.
 - **Backdrop:** the ground behind the screenshot and its frame. You choose it apart from the style, by its use and never by a look: [Pick the backdrop](#pick-the-backdrop).
-- **Frame:** what is drawn around the screenshot, a browser or hardware. A web page gets a browser bar and a narrow page a phone, by themselves: [Pick the frame](#pick-the-frame).
+- **Frame:** what is drawn around the screenshot, a browser or hardware. A page that was saved in a browser gets a browser bar, and a narrow one a phone, by themselves:
+  [Pick the frame](#pick-the-frame).
 - **Bare:** only the screenshot, with round corners and a shadow: no backdrop and no frame.
 
 ## Get the screenshots
@@ -143,15 +144,16 @@ The user names a style: use it. **One or two pictures that lead** a PR, a post o
 
 ## Pick the frame
 
-| `--frame`           | Use it for                                                                                                                       |
-| ------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `browser`           | A web page, by itself. `--address` changes its text, and gives a screenshot without a saved page its bar                         |
-| `phone`             | A narrow page, by itself                                                                                                         |
-| `iphone`, `android` | A narrow page or an app, when you know the platform                                                                              |
-| `laptop`, `monitor` | **Only when the user asks for one**, also not for a launch: they make the text smaller. A web page keeps its browser bar in them |
-| `none`              | A backdrop with only the screenshot on it                                                                                        |
+| `--frame`           | Use it for                                                                                                                         |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `browser`           | A page saved in a browser, by itself. `--address` changes its text, and gives a screenshot without a saved page its bar            |
+| `phone`             | A narrow page, by itself                                                                                                           |
+| `iphone`, `android` | A narrow page or an app, when you know the platform                                                                                |
+| `laptop`, `monitor` | **Only when the user asks for one**, also not for a launch: they make the text smaller. A saved page keeps its browser bar in them |
+| `none`              | A backdrop with only the screenshot on it                                                                                          |
 
 - **A laptop or a monitor takes one shape of screenshot:** set the window to `1280x800` or `1440x810` first.
+- **`--no-browser`** leaves the browser bar out, also on a laptop or a monitor: for a full-screen app or a desktop app.
 - **`change` takes the phones and `none`.** It adds the browser bar itself where the layout has room.
 
 ## Pick the backdrop

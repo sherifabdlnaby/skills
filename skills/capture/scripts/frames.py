@@ -4,6 +4,8 @@ import re
 from collections.abc import Callable
 from dataclasses import dataclass
 
+from PIL import Image
+
 from draw import Box, Canvas, Color, Shadow, circle, color
 from output import Fail
 from page import Page
@@ -11,7 +13,7 @@ from page import Page
 BEZEL, CAMERA, LENS = color("#141517"), color("#050506"), color("#23283a")
 METAL, SHADE, UNDER = color("#c9cbd0"), color("#9599a0"), color("#85888f")
 FLOOR = (Shadow(0, 0, 0.5, 0.35), Shadow(6, 7, -3, 0.34))
-SEEN = 24
+SEEN, BLACK = 24, 40
 CLOCK = re.compile(r"\d{1,2}:\d\d")
 
 
@@ -106,9 +108,9 @@ HARDWARE = {
 }  # fmt: skip
 HANDHELD = tuple(name for name, one in HARDWARE.items() if one.handheld)
 NARROW = 500
-TALLEST_STATUS_BAR, CLEAR = 0.16, 0.36
+TALLEST_STATUS_BAR, CLEAR, HOLE_ROOM = 0.16, 0.4, 0.05
 FRAMES = {
-    "browser": "a web page, by itself. --address changes its text",
+    "browser": "a page that was saved in a browser, by itself. --address changes its text",
     **{name: one.use for name, one in HARDWARE.items()},
     "none": "no browser bar and no phone, on a backdrop",
 }
@@ -125,12 +127,19 @@ def frame_of(args, page: Page) -> str | None:
         return args.frame
     if is_narrow(page):
         return "phone"
-    return "browser" if page.address else None
+    return "browser" if page.address and not args.no_browser else None
 
 
 def screen_width(name: str, wide: float) -> float:
     one = HARDWARE[name]
     return wide * one.body * (1 - 2 * one.rim)
+
+
+def must_agree(args) -> None:
+    if args.no_browser and (args.address or args.frame == "browser"):
+        raise Fail(
+            "--no-browser leaves the browser bar out, and --address and --frame browser ask for it. Leave out one of the two."
+        )
 
 
 def must_be_bare(args) -> None:
@@ -156,22 +165,39 @@ def must_fit(name: str | None, page: Page) -> None:
         )
 
 
+def has_camera(name: str | None) -> bool:
+    return name in HARDWARE and HARDWARE[name].camera is not None
+
+
+def spread(tones: Image.Image) -> int:
+    low, high = tones.getextrema()
+    return high - low
+
+
 def needs_strip(name: str | None, *pages: Page) -> bool:
     """A web page has no status bar, and an app draws its own around the camera."""
-    if name not in HARDWARE or not HARDWARE[name].camera:
+    if not has_camera(name):
         return False
-    _, tall, top = HARDWARE[name].camera
+    wide, tall, top = HARDWARE[name].camera
 
     def covers(page: Page) -> bool:
         across = page.image.width
-        box = (
-            (0.5 - CLEAR / 2) * across,
-            top * across,
-            (0.5 + CLEAR / 2) * across,
-            (top + tall) * across,
-        )
-        low, high = page.image.crop(tuple(map(round, box))).convert("L").getextrema()
-        return high - low > SEEN
+
+        def tones(share: float, trim: float = 0) -> Image.Image:
+            left, right = (0.5 - share / 2) * across, (0.5 + share / 2) * across
+            low, high = (top + trim) * across, (top + tall - trim) * across
+            return page.image.crop(tuple(map(round, (left, low, right, high)))).convert(
+                "L"
+            )
+
+        band = tones(CLEAR)
+        if spread(band) <= SEEN:
+            return False
+        solid_black = tones(wide / 2, tall / 4).getextrema()[1] < BLACK
+        beside = band.copy()
+        hole = round((CLEAR - wide - HOLE_ROOM) / 2 * across)
+        beside.paste(band.getpixel((0, 0)), (hole, 0, band.width - hole, band.height))
+        return not (solid_black and spread(beside) <= SEEN)
 
     def has_clock(page: Page) -> bool:
         end = TALLEST_STATUS_BAR * page.size[0]

@@ -14,7 +14,7 @@ from PIL import Image
 import changes
 import clips
 import look
-from frames import HARDWARE, frame_of, must_fit, needs_strip, paint_camera
+from frames import HARDWARE, frame_of, must_agree, must_fit, needs_strip, paint_camera
 from draw import Box, Canvas, Color, Type, circle, color, corner_mask, faded, flattened
 from output import Fail, kb, warn, writing
 from page import Page, covered, open_page
@@ -159,6 +159,7 @@ def act(pages: list[Page], lines: list[str], zoomed: bool) -> Reel:
 def film(args) -> None:
     since = time.perf_counter()
     must_look(args)
+    must_agree(args)
     how = encoding(args)
     if len(args.do) != len(args.stills) - 1:
         raise Fail(
@@ -267,7 +268,12 @@ POINTER = "M4 2.5V19.5L8.6 15.3L11.5 21.8L14.5 20.5L11.6 14.1L17.9 13.7Z"
 
 class Film:
     def __init__(
-        self, pages: list[Page], reel: Reel, args, hidden: list[Box] = ()
+        self,
+        pages: list[Page],
+        reel: Reel,
+        args,
+        hidden: list[Box] = (),
+        moments: list[Page] = (),
     ) -> None:
         page = pages[0]
         self.reel, self.pages, d = reel, pages, DENSITY
@@ -287,7 +293,13 @@ class Film:
             must_fit(name, page)
             if name in HARDWARE:
                 view, shell = stage.hardware(
-                    name, page, x, TOP, held, needs_strip(name, *pages)
+                    name,
+                    page,
+                    x,
+                    TOP,
+                    held,
+                    needs_strip(name, *pages, *moments),
+                    not args.no_browser,
                 )
             else:
                 view, shell = stage.view(page, x, TOP, held, bar=name == "browser")

@@ -305,6 +305,30 @@ class Shot(Case):
                         count(image, RED), count(plain, RED), delta=900
                     )
 
+    def test_a_camera_in_the_shot_gets_no_second_one(self) -> None:
+        for frame, hole in (
+            ("iphone", (132, 11, 126, 37)),
+            ("android", (181, 9, 28, 28)),
+        ):
+            with self.subTest(frame):
+                plain = self.image("a.png", {}, size=(390, 844))
+                holed = self.image("b.png", {hole: (0, 0, 0)}, size=(390, 844))
+                one, other = (
+                    self.made("shot", source, "--style", "ink", "--frame", frame, "--scale", "1")[0]
+                    for source in (plain, holed)
+                )  # fmt: skip
+                self.assertEqual(one.size, other.size)
+
+    def test_a_redacted_part_does_not_show_in_the_size_of_the_picture(self) -> None:
+        sizes = {
+            self.made(
+                *("shot", self.image("a.png", blocks, size=(390, 844)), "--scale", "1"),
+                *("--style", "ink", "--frame", "iphone", "--redact", "120,0,150,60"),
+            )[0].size
+            for blocks in ({}, {(150, 16, 85, 22): RED})
+        }
+        self.assertEqual(len(sizes), 1)
+
     def test_a_bare_phone_page_has_no_frame_and_refuses_one(self) -> None:
         source = self.shot("a.png", [], view=(390, 844), ground=RED)
         image, _ = self.made("shot", source, "--bare")
@@ -320,6 +344,9 @@ class Shot(Case):
         for how, bar in (
             (("--style", "ink"), True),
             (("--style", "ink", "--frame", "none"), False),
+            (("--style", "ink", "--frame", "monitor"), True),
+            (("--style", "ink", "--frame", "monitor", "--no-browser"), False),
+            (("--style", "ink", "--no-browser"), False),
             (("--bare",), False),
         ):
             with self.subTest(how):
@@ -929,6 +956,27 @@ class Clip(Case):
         self.assertTrue(near(shown_at(out, 0.2, 1440), RED))
         self.assertLess(count(shown_at(out, 0.2, 1440), INK), 100)
         self.assertGreater(count(shown_at(out, 1.6, 1440), INK), 300)
+
+    def test_the_camera_covers_nothing_that_a_recording_shows_later(self) -> None:
+        source, out = self.dir / "in.mp4", self.dir / "out.mp4"
+        late = "drawbox=x=156:y=12:w=80:h=24:color=0xdc1e1e:t=fill:enable='gte(t,2)'"
+        subprocess.run(
+            [
+                *(clips.ffmpeg(), "-v", "error", "-y", "-f", "lavfi"),
+                *("-i", "color=c=white:s=390x844:d=4:r=30", "-vf", late),
+                *("-pix_fmt", "yuv420p", source),
+            ],
+            check=True,
+        )
+        done = self.run_it(
+            "clip", source, "-o", out, "--style", "ink", "--frame", "iphone"
+        )
+        self.assertEqual(done.returncode, 0, done.stderr)
+        last = shown_at(out, seconds(out) - 0.3, 1440).convert("RGB")
+        red = sum(
+            r > 150 and g < 90 and b < 90 for r, g, b in last.get_flattened_data()
+        )
+        self.assertGreater(red, 1500)
 
     def test_the_check_picture_of_a_gif_shows_its_marks(self) -> None:
         source = self.recording()

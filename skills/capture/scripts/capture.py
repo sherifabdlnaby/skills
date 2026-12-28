@@ -30,6 +30,7 @@ from frames import (
     HARDWARE,
     frame_of,
     is_narrow,
+    must_agree,
     must_be_bare,
     must_fit,
     needs_strip,
@@ -212,6 +213,7 @@ def density_for(css_width: float, shown: float, scale: float) -> float:
 def shot(args: argparse.Namespace) -> None:
     since = time.perf_counter()
     must_look(args)
+    must_agree(args)
     must_be_bare(args)
     picture_out(args)
     leave_out([args.title, args.subtitle])
@@ -228,7 +230,6 @@ def shot(args: argparse.Namespace) -> None:
     drawing = own_drawing(page, args.draw) if args.draw else None
     page.cut(aims, args.full)
     must_fit(frame, page)
-    strip = needs_strip(frame, page)
     zoom = read_zoom(page, args.zoom, phone) if args.zoom else None
     page.redact(hidden)
     wide = WIDTH - 2 * (BARE if args.bare else PAD)
@@ -244,7 +245,8 @@ def shot(args: argparse.Namespace) -> None:
         subtitle=args.subtitle,
         drawing=drawing,
         frame=frame,
-        strip=strip,
+        strip=needs_strip(frame, page),
+        browser=not args.no_browser,
         bare=args.bare,
         scale=MARK_SIZES[args.marks],
     )
@@ -351,6 +353,7 @@ def own_drawing(page: Page, path: Path) -> list[dict]:
 def change(args: argparse.Namespace) -> None:
     since = time.perf_counter()
     must_look(args)
+    must_agree(args)
     picture_out(args)
     before, after = both(args)
     frame = frame_of(args, after)
@@ -390,6 +393,8 @@ def change(args: argparse.Namespace) -> None:
     if themes and not args.names and not marks:
         args.names = ["Dark", "Light"] if before.dark else ["Light", "Dark"]
     more = SIDES[layout](before, after, marks, groups, at, found)
+    for page in (before, after):
+        page.redact(hidden)
     if layout == "phone":
         must_fit(frame, after)
         more["strip"] = needs_strip(frame, before, after)
@@ -407,8 +412,6 @@ def change(args: argparse.Namespace) -> None:
     whole = layout in ("phone", "grid", "zoom")
     wide = after.size[0] if whole else plan.crop.w
     density = density_for(wide, shown if whole or plan.stacked else 405, after.scale)
-    for page in (before, after):
-        page.redact(hidden)
     look_ = look_of(args.style, after, args.accent, args.backdrop)
     image, made = Stage(density).draw(plan, look_, shared_ground(args, after))
     save_image(image, args.out, made.spots)
@@ -749,6 +752,11 @@ def parser() -> argparse.ArgumentParser:
             const="phone",
             dest="frame",
             help="short for --frame phone",
+        )
+        given.add_argument(
+            "--no-browser",
+            action="store_true",
+            help="no browser bar, also not on the screen of a laptop or a monitor",
         )
         return given
 

@@ -264,6 +264,7 @@ class Plan:
     stacked: bool = False
     frame: str | None = None
     strip: bool = False
+    browser: bool = True
     bare: bool = False
     scale: float = 1
 
@@ -309,7 +310,14 @@ class Stage:
         return view, Part(whole, paint)
 
     def hardware(
-        self, name: str, page: Page, x: float, y: float, w: float, strip: bool = False
+        self,
+        name: str,
+        page: Page,
+        x: float,
+        y: float,
+        w: float,
+        strip: bool = False,
+        browser: bool = True,
     ) -> tuple[View, Part]:
         kind = HARDWARE[name]
         wide = w * kind.body
@@ -319,7 +327,7 @@ class Stage:
             left + rim,
             y + rim,
             wide - 2 * rim,
-            bar=bool(page.address) and not kind.handheld,
+            bar=browser and bool(page.address) and not kind.handheld,
             radius=corner - rim,
             flat=True,
             strip=wide * kind.status_bar if strip else 0,
@@ -510,7 +518,9 @@ class Stage:
         head = (78 if plan.subtitle else 50) + lower if plan.title else 0
         top = (6 if plan.bare else PAD) + head
         if plan.frame in HARDWARE:
-            view, shown = self.hardware(plan.frame, page, side, top, W - 2 * side)
+            view, shown = self.hardware(
+                plan.frame, page, side, top, W - 2 * side, browser=plan.browser
+            )
         else:
             view, shown = self.view(
                 page, side, top, W - 2 * side,
