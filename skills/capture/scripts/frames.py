@@ -106,6 +106,7 @@ HARDWARE = {
 }  # fmt: skip
 HANDHELD = tuple(name for name, one in HARDWARE.items() if one.handheld)
 NARROW = 500
+TALLEST_STATUS_BAR, CLEAR = 0.16, 0.36
 FRAMES = {
     "browser": "a web page, by itself. --address changes its text",
     **{name: one.use for name, one in HARDWARE.items()},
@@ -159,21 +160,21 @@ def needs_strip(name: str | None, *pages: Page) -> bool:
     """A web page has no status bar, and an app draws its own around the camera."""
     if name not in HARDWARE or not HARDWARE[name].camera:
         return False
-    wide, tall, top = HARDWARE[name].camera
+    _, tall, top = HARDWARE[name].camera
 
     def covers(page: Page) -> bool:
         across = page.image.width
         box = (
-            (0.5 - wide / 2) * across,
+            (0.5 - CLEAR / 2) * across,
             top * across,
-            (0.5 + wide / 2) * across,
+            (0.5 + CLEAR / 2) * across,
             (top + tall) * across,
         )
         low, high = page.image.crop(tuple(map(round, box))).convert("L").getextrema()
         return high - low > SEEN
 
     def has_clock(page: Page) -> bool:
-        end = HARDWARE[name].status_bar * page.size[0]
+        end = TALLEST_STATUS_BAR * page.size[0]
         return any(
             e.box.bottom <= end
             and isinstance(part, str)

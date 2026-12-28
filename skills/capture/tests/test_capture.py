@@ -285,7 +285,7 @@ class Shot(Case):
 
     def test_the_camera_covers_nothing_of_the_shot(self) -> None:
         top = node("i", (150, 6, 90, 30), "", color=RED)
-        clock = node("p", (20, 14, 50, 20), "9:41")
+        clock = node("p", (20, 20, 50, 30), "9:41")
         for name, parts, taller in (
             ("a page below the camera", [], True),
             ("a page with its own status bar", [clock], False),
@@ -293,12 +293,13 @@ class Shot(Case):
         ):
             with self.subTest(name):
                 source = self.shot("a.png", parts, view=(390, 844))
-                plain, image = (
+                plain, android, image = (
                     self.made("shot", source, "--style", "ink", "--frame", name)[0]
-                    for name in ("phone", "iphone")
+                    for name in ("phone", "android", "iphone")
                 )
-                ratio = image.height / image.width - plain.height / plain.width
-                self.assertEqual(ratio > 0.08, taller)
+                for one in (android, image):
+                    ratio = one.height / one.width - plain.height / plain.width
+                    self.assertEqual(ratio > 0.06, taller)
                 if top in parts:
                     self.assertAlmostEqual(
                         count(image, RED), count(plain, RED), delta=900
