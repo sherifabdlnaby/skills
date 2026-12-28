@@ -14,6 +14,7 @@ from PIL import Image
 import changes
 import clips
 import look
+from frames import HARDWARE, frame_of, must_agree, must_fit, needs_strip, paint_camera
 from draw import Box, Canvas, Color, Type, circle, color, corner_mask, faded, flattened
 from output import Fail, kb, warn, writing
 from page import Page, covered, open_page
@@ -27,6 +28,7 @@ from stage import (
     Stage,
     View,
     area,
+    dark_ground,
     look_of,
     must_look,
     paint_backdrop,
@@ -157,6 +159,7 @@ def act(pages: list[Page], lines: list[str], zoomed: bool) -> Reel:
 def film(args) -> None:
     since = time.perf_counter()
     must_look(args)
+    must_agree(args)
     how = encoding(args)
     if len(args.do) != len(args.stills) - 1:
         raise Fail(
@@ -265,28 +268,41 @@ POINTER = "M4 2.5V19.5L8.6 15.3L11.5 21.8L14.5 20.5L11.6 14.1L17.9 13.7Z"
 
 class Film:
     def __init__(
-        self, pages: list[Page], reel: Reel, args, hidden: list[Box] = ()
+        self,
+        pages: list[Page],
+        reel: Reel,
+        args,
+        hidden: list[Box] = (),
+        moments: list[Page] = (),
     ) -> None:
         page = pages[0]
         self.reel, self.pages, d = reel, pages, DENSITY
         self.states = [p.image for p in pages]
         self.scale = page.scale
-        look_ = look_of(args.style or "ink", page, args.accent)
+        look_ = look_of(args.style or "ink", page, args.accent, args.backdrop)
         stage = Stage(d)
         across, down = page.size
-        phone = args.phone or (bool(page.finder) and across <= 500)
+        name = frame_of(args, page)
         side, wide = SIDE, W - 2 * SIDE
         if args.bare:
             side, wide = 0, W
             view, shell = stage.view(page, 0, 0, W, radius=0, edge=None)
-        elif phone:
-            tall = TALLEST * across / down
-            view, shell = stage.device(page, (W - tall) / 2, TOP, tall)
         else:
             held = min(wide, TALLEST * across / down)
-            view, shell = stage.view(
-                page, (W - held) / 2, TOP, held, bar=bool(page.address)
-            )
+            x = (W - held) / 2
+            must_fit(name, page)
+            if name in HARDWARE:
+                view, shell = stage.hardware(
+                    name,
+                    page,
+                    x,
+                    TOP,
+                    held,
+                    needs_strip(name, *pages, *moments),
+                    not args.no_browser,
+                )
+            else:
+                view, shell = stage.view(page, x, TOP, held, bar=name == "browser")
         self.view, self.side = view, side
         steps = [text for text, _, _ in reel.steps]
         size = 15 if len(steps) > 3 else 18
@@ -299,8 +315,8 @@ class Film:
             self.foot = 78 + (size if max(map(len, lines)) > 1 else 0)
         H = math.ceil((view.bottom + self.foot) / 4) * 4
         self.size = (round(W * d), round(H * d))
-        backdrop = args.backdrop or look_.backdrop
-        dark = args.bare or (page.dark and backdrop not in ("tint", "blur"))
+        backdrop = look_.backdrop
+        dark = args.bare or (backdrop != "blur" and dark_ground(backdrop, page))
         self.ink, paper = (PALE, INK) if dark else (INK, WHITE)
         self.y = view.bottom + 20
         if args.bare:
@@ -342,8 +358,7 @@ class Film:
         self.hidden = hidden
         x, y, w, h = Canvas(base, d).frame(view.inside)
         self.window = (x, y, w, h)
-        radius = 0 if args.bare else view.w * 0.133 if phone else 11
-        self.round = corner_mask(w, h, radius * d)
+        self.round = corner_mask(w, h, view.radius * d)
         if view.top:
             self.round.paste(255, (0, 0, w, h // 2))
 
@@ -448,6 +463,8 @@ class Film:
             self.point(on, *at(*along(reel.pointer, t)), size)
         image = self.plates[0].copy()
         image.paste(window, (left, top), self.round)
+        if self.view.camera:
+            paint_camera(Canvas(image, d), self.view.camera)
         for one, sheet, spot in self.overlays:
             alpha = clamp(min((t - one.begin) / 0.25, (one.end - t) / 0.25), 0, 1)
             if alpha:

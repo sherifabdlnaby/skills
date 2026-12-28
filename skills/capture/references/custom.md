@@ -1,8 +1,8 @@
-# Shots without names, and your own drawings
+# Screenshots without names, and your own drawings
 
 `capture` stands for `uv run <capture-skill-dir>/scripts/capture.py`, written in full in each call.
 
-## Shots without names
+## Screenshots without names
 
 Every flag of `shot`, `change` and `film` works, with regions from a sheet:
 
@@ -11,10 +11,10 @@ capture look old.png new.png -o sheet.png
 capture change old.png new.png -o out.png --style ink --sheet sheet.png --point "812,40,96,30:New button"
 ```
 
-- **`--address "app.example.com/members"`** adds the browser bar with that text, and `--phone` a phone frame. Without them the image gets neither.
+- **`--address "app.example.com/members"`** adds the browser bar with that text, and `--frame phone` a phone. Without them the image gets no frame.
 - **Two images from `change`** must have the same size. It finds the changed areas, but can't name them: give a `--point` for each.
-- **Mark the shot, never a finished picture.** An output has its own frame and padding, and marking it again frames it twice.
-- **A soft picture:** the shot was taken at a pixel ratio of 1. Take it at 2 or 3. `--scale 1` or `--scale 2` corrects the ratio that the script reads from the size.
+- **Mark the screenshot, never a finished picture.** An output has its own frame and padding, and marking it again frames it twice.
+- **A soft picture:** the screenshot was taken at a pixel ratio of 1. Take it at 2 or 3. `--scale 1` or `--scale 2` corrects the ratio that the script reads from the size.
 - **A desktop app:** the screenshot tool of the system, e.g. `screencapture -l <window-id> a.png` on macOS.
 
 ## Draw your own marks

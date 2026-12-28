@@ -3,7 +3,7 @@
 For an agent with no browser tool. It needs `node` and Chrome, and starts with an empty profile, so a page behind a sign-in asks for it. `capture` stands for
 `uv run <capture-skill-dir>/scripts/capture.py`, written in full in each call.
 
-One call takes every shot and makes the pictures:
+One call takes every screenshot and makes the pictures:
 
 ```sh
 export CHROME_DEVTOOLS_SESSION_ID=3f7a; D=$(mktemp -d); cp <capture-skill-dir>/scripts/page.js "$D"

@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from PIL import Image
 
 import clips
+from frames import has_camera, must_agree, must_be_bare
 from output import Fail, warn
 from page import Page, read
 from stage import KINDS, must_look, read_mark
@@ -16,6 +17,7 @@ from video import LAST_HOLD, MOVE, Callout, Film, Reel, encoding, finish, readin
 
 PAUSE_KEPT = 0.4
 WIDEST = 2000
+CHECKED = 12
 SPAN = re.compile(r"([\d.]+)-([\d.]+):(.*)", re.S)
 
 
@@ -83,6 +85,8 @@ class Timeline:
 def clip(args) -> None:
     since = time.perf_counter()
     must_look(args)
+    must_agree(args)
+    must_be_bare(args)
     fps = encoding(args).fps
     seconds, told = clips.facts(args.recording)
     wide, tall = clips.size(told)
@@ -99,7 +103,7 @@ def clip(args) -> None:
         part = Span.read(f"{args.part}:", seconds)
         if part.what:
             raise Fail(f"--part {args.part} is no time. Write it as START-END.")
-    args.phone = args.phone or (tall > 1.6 * wide)
+    args.frame = args.frame or ("phone" if tall > 1.6 * wide else None)
     marks = [
         (name, Span.read(spec, seconds))
         for name in KINDS
@@ -109,6 +113,9 @@ def clip(args) -> None:
     zooms = [Span.read(spec, seconds) for spec in args.zoom]
     placed = [*(span for _, span in marks), *zooms]
     times = [part.begin, *(span.middle for span in placed)]
+    if has_camera(args.frame):
+        long = part.end - part.begin
+        times += [part.begin + long * (i + 0.5) / CHECKED for i in range(CHECKED)]
     if clips.noted(args.recording, told) and not args.bare:
         warn(
             f"{args.recording} is a finished clip with its own frame. Use the recording that it was made from, or --bare."
@@ -144,14 +151,15 @@ def clip(args) -> None:
         for state, (mark, (_, span)) in enumerate(zip(drawn, marks), 1)
     ]
     hidden = [first.region(spec)[0] for spec in args.redact]
-    for page in pages:
+    moments = others[len(placed) :]
+    for page in [*pages, *moments]:
         page.redact(hidden)
     middles = [(c.begin + c.end) / 2 for c in reel.callouts]
     middles += [(begin + end) / 2 for _, begin, end in reel.steps]
     middles = middles or [reel.now * (i + 0.5) / 4 for i in range(4)]
     frames = clips.raw(args.recording, fps, size, "rgb24")
     finish(
-        Film(pages, reel, args, hidden),
+        Film(pages, reel, args, hidden, moments),
         args,
         line.screens(frames, size),
         sorted({round(at, 1) for at in middles}),

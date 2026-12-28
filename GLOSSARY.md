@@ -27,6 +27,34 @@ _Avoid_: AI slop, cruft
 A document for a reader who was not in the session, e.g. a PR body.
 _Avoid_: using it for **Human-review-ready**
 
+## Capture
+
+The words of the `capture` skill, for the pictures and clips it makes.
+
+**Screenshot**:
+A picture of a real UI, as a browser, a simulator or the **Owner** took it, before anything is drawn on it.
+_Avoid_: shot, image, mock
+
+**Mark**:
+What points at one part of a **Screenshot** and says in a few words what to see there: an arrow, a brace, brackets or an underline with its text.
+_Avoid_: annotation, callout
+
+**Style**:
+The look of the **Marks** and the texts of a picture, chosen by what the picture is for.
+_Avoid_: theme (a **Screenshot** has a light or a dark one)
+
+**Backdrop**:
+The ground behind a **Screenshot** and its **Frame**, chosen by what the picture is for. It is a choice of its own, beside the **Style**.
+_Avoid_: background (that is a part of the UI), wallpaper
+
+**Frame**:
+What is drawn around a **Screenshot** to show where it lives: a browser window, or hardware such as a phone or a laptop. What it shows is always a real **Screenshot**.
+_Avoid_: device (leaves out the browser), mockup (reads as a UI that does not exist), frame for one picture of a recording (say moment)
+
+**Bare**:
+A picture with no **Backdrop** and no **Frame**.
+_Avoid_: plain, transparent
+
 ## Skill groups
 
 Every skill belongs to one group in the root `README.md`.

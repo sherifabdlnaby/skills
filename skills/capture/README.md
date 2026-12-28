@@ -41,7 +41,7 @@ Each style has its own arrows, braces, brackets and close-ups. Name one in your 
 - **`blueprint`** is for how something works.
 - **`frost`** is for a launch or a changelog.
 
-For a plain screen, ask for `bare`: rounded corners and a shadow, with no backdrop.
+For a plain screen, ask for `bare`: rounded corners and a shadow, with no backdrop, browser or phone around it.
 
 ## The same request, four times
 
@@ -81,7 +81,7 @@ Your agent takes a screenshot after each step, and the script turns them into a 
 
 ### "Show the budget screen before and after"
 
-Phone screens get a phone around them.
+Phone screens get a phone around them. Ask for an iPhone or an Android phone when it matters which. For one picture or a clip, you can also ask for a laptop or a monitor.
 
 <img src="../../assets/capture/phone.webp" alt="A budget app on two phones, before and after. A label points at the row that is over budget." width="720" />
 

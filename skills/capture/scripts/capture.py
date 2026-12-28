@@ -24,6 +24,18 @@ import clips
 import look
 import recording
 import video
+from frames import (
+    FRAMES,
+    HANDHELD,
+    HARDWARE,
+    frame_of,
+    is_narrow,
+    must_agree,
+    must_be_bare,
+    must_fit,
+    needs_strip,
+    screen_width,
+)
 from draw import Box, circle, flattened, undrawable
 from output import Fail, kb, warn, writing
 from page import Page, open_page
@@ -201,10 +213,13 @@ def density_for(css_width: float, shown: float, scale: float) -> float:
 def shot(args: argparse.Namespace) -> None:
     since = time.perf_counter()
     must_look(args)
+    must_agree(args)
+    must_be_bare(args)
     picture_out(args)
     leave_out([args.title, args.subtitle])
     page = open_page(args.source, args.scale, args.address, args.sheet)
-    phone = args.phone or (bool(page.finder) and page.size[0] <= 500)
+    frame = frame_of(args, page)
+    phone = frame in HANDHELD or (not frame and is_narrow(page))
     if phone and (args.title or args.subtitle):
         raise Fail("--title stands above a page, not above a phone. Use --point.")
     marks = read_marks(page, args)
@@ -214,10 +229,13 @@ def shot(args: argparse.Namespace) -> None:
     hidden = [page.region(spec)[0] for spec in args.redact]
     drawing = own_drawing(page, args.draw) if args.draw else None
     page.cut(aims, args.full)
+    must_fit(frame, page)
     zoom = read_zoom(page, args.zoom, phone) if args.zoom else None
     page.redact(hidden)
     wide = WIDTH - 2 * (BARE if args.bare else PAD)
     shown = (290 if zoom else 330) if phone else wide
+    if frame in HARDWARE:
+        shown = screen_width(frame, shown)
     plan = Plan(
         page,
         "phone" if phone else "page",
@@ -226,14 +244,19 @@ def shot(args: argparse.Namespace) -> None:
         title=args.title,
         subtitle=args.subtitle,
         drawing=drawing,
+        frame=frame,
+        strip=needs_strip(frame, page),
+        browser=not args.no_browser,
         bare=args.bare,
         scale=MARK_SIZES[args.marks],
     )
     stage = Stage(density_for(page.size[0], shown, page.scale))
-    look_ = look_of(args.style or "ink", page, args.accent)
-    image, made = stage.draw(plan, look_, args.backdrop, shared_ground(args, page))
+    look_ = look_of(args.style or "ink", page, args.accent, args.backdrop)
+    image, made = stage.draw(plan, look_, shared_ground(args, page))
     save_image(image, args.out, made.spots)
     layout = "phone" if phone else "title" if args.title else "page"
+    if frame in HARDWARE:
+        layout = frame
     if zoom:
         layout += " + loupe" if zoom["round"] else " + inset"
     elif len(marks) >= MANY and not phone:
@@ -330,9 +353,10 @@ def own_drawing(page: Page, path: Path) -> list[dict]:
 def change(args: argparse.Namespace) -> None:
     since = time.perf_counter()
     must_look(args)
+    must_agree(args)
     picture_out(args)
     before, after = both(args)
-    phone = args.phone or (bool(after.finder) and after.size[0] <= 500)
+    frame = frame_of(args, after)
     marks = read_marks(after, args)
     at = after.region(args.at)[0] if args.at else None
     hidden = [r for side in (before, after) for r in secrets(side, args.redact)]
@@ -363,13 +387,23 @@ def change(args: argparse.Namespace) -> None:
     if themes and not at:
         at = Box(0, 0, *after.size)
     told = changes.kin_at(after, [m.region for m in marks])
-    layout = args.layout or best_layout(phone, themes, after, marks, groups, at)
+    layout = args.layout or best_layout(
+        frame in HANDHELD, themes, after, marks, groups, at
+    )
     if themes and not args.names and not marks:
         args.names = ["Dark", "Light"] if before.dark else ["Light", "Dark"]
     more = SIDES[layout](before, after, marks, groups, at, found)
+    for page in (before, after):
+        page.redact(hidden)
+    if layout == "phone":
+        must_fit(frame, after)
+        more["strip"] = needs_strip(frame, before, after)
+    elif frame in HANDHELD:
+        frame = None
     plan = Plan(
         after,
         before=before,
+        frame=frame,
         names=tuple(args.names or ("Before", "After")),
         scale=MARK_SIZES[args.marks],
         **more,
@@ -378,12 +412,8 @@ def change(args: argparse.Namespace) -> None:
     whole = layout in ("phone", "grid", "zoom")
     wide = after.size[0] if whole else plan.crop.w
     density = density_for(wide, shown if whole or plan.stacked else 405, after.scale)
-    for page in (before, after):
-        page.redact(hidden)
-    look_ = look_of(args.style, after, args.accent)
-    image, made = Stage(density).draw(
-        plan, look_, args.backdrop, shared_ground(args, after)
-    )
+    look_ = look_of(args.style, after, args.accent, args.backdrop)
+    image, made = Stage(density).draw(plan, look_, shared_ground(args, after))
     save_image(image, args.out, made.spots)
     what = f"{args.style}, {layout}"
     report(args.out, image, what, made.notes, since, args.look, before, after)
@@ -454,7 +484,7 @@ def subject(marks: list[Mark], groups: list) -> Box:
 
 
 def phone_side(before, after, marks, groups, at, found) -> dict:
-    return {"layout": "pair", "phone": True, "marks": marks}
+    return {"layout": "pair", "marks": marks}
 
 
 def pair_side(stacked: bool):
@@ -707,11 +737,28 @@ def parser() -> argparse.ArgumentParser:
     window.add_argument(
         "--full", action="store_true", help="the whole page, not one window of it"
     )
-    window.add_argument(
-        "--phone",
-        action="store_true",
-        help="a phone frame around an image without a saved page",
-    )
+
+    def inside(names) -> argparse.ArgumentParser:
+        given = argparse.ArgumentParser(add_help=False)
+        given.add_argument(
+            "--frame",
+            choices=names,
+            help="what stands around the screenshot. "
+            + "; ".join(f"{name}: {FRAMES[name]}" for name in names),
+        )
+        given.add_argument(
+            "--phone",
+            action="store_const",
+            const="phone",
+            dest="frame",
+            help="short for --frame phone",
+        )
+        given.add_argument(
+            "--no-browser",
+            action="store_true",
+            help="no browser bar, also not on the screen of a laptop or a monitor",
+        )
+        return given
 
     look = argparse.ArgumentParser(add_help=False)
     look.set_defaults(ground=None)
@@ -735,7 +782,9 @@ def parser() -> argparse.ArgumentParser:
     look.add_argument(
         "--backdrop",
         choices=BACKDROPS,
-        help="another backdrop than the one of the style",
+        help="the ground behind the screenshot and its frame. "
+        + "; ".join(f"{k}: {v}" for k, v in BACKDROPS.items())
+        + ". Default: the one that suits the style",
     )
 
     marks = argparse.ArgumentParser(add_help=False)
@@ -803,12 +852,14 @@ def parser() -> argparse.ArgumentParser:
 
     p = commands.add_parser(
         "shot",
-        parents=[page, seen, window, look, marks, out, check],
+        parents=[page, seen, window, inside(FRAMES), look, marks, out, check],
         help="one page, with marks, a close-up or a title",
     )
     p.add_argument("source", type=picture, metavar="IMAGE")
     p.add_argument(
-        "--bare", action="store_true", help="no backdrop: round corners and a shadow"
+        "--bare",
+        action="store_true",
+        help="no backdrop and no frame: round corners and a shadow",
     )
     p.add_argument(
         "--zoom",
@@ -827,7 +878,17 @@ def parser() -> argparse.ArgumentParser:
 
     p = commands.add_parser(
         "change",
-        parents=[page, seen, window, look, marks, sides, out, check],
+        parents=[
+            page,
+            seen,
+            window,
+            inside((*HANDHELD, "none")),
+            look,
+            marks,
+            sides,
+            out,
+            check,
+        ],
         help="before and after in one picture, laid out for the change it finds",
     )
     p.add_argument(
@@ -854,11 +915,10 @@ def parser() -> argparse.ArgumentParser:
 
     p = commands.add_parser(
         "film",
-        parents=[page, seen, look, out, check, coded],
+        parents=[page, seen, inside(FRAMES), look, out, check, coded],
         help="a clip of a flow, from one screenshot before the first step and one after each step",
     )
     p.set_defaults(bare=False)
-    p.add_argument("--phone", action="store_true", help="a phone frame around it")
     p.add_argument("stills", type=picture, nargs="+", metavar="IMAGE")
     p.add_argument(
         "--do",
@@ -874,7 +934,7 @@ def parser() -> argparse.ArgumentParser:
 
     p = commands.add_parser(
         "clip",
-        parents=[page, seen, look, marks, out, check, coded],
+        parents=[page, seen, inside(FRAMES), look, marks, out, check, coded],
         help="a recording from any tool: framed, marked, captioned, and without its pauses",
     )
     p.add_argument("recording", type=existing)
@@ -897,8 +957,7 @@ def parser() -> argparse.ArgumentParser:
         metavar="START-END",
         help="only these seconds of the recording. All other seconds stay as they are",
     )
-    p.add_argument("--bare", action="store_true", help="no frame and no backdrop")
-    p.add_argument("--phone", action="store_true", help="a phone frame around it")
+    p.add_argument("--bare", action="store_true", help="no backdrop and no frame")
     p.add_argument(
         "--keep-pauses", action="store_true", help="do not cut still moments"
     )
