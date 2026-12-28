@@ -3,8 +3,8 @@
 What each skill costs an agent's context window. The [project README](../README.md) says what each one does.
 
 <p>
-  <img src="https://img.shields.io/badge/All%20SKILL.md-48%2C232%20tokens-2f80ed?style=flat-square" alt="All SKILL.md: 48,232 tokens" />
-  <img src="https://img.shields.io/badge/All%20Markdown-160%2C980%20tokens-2ea44f?style=flat-square" alt="All Markdown: 160,980 tokens" />
+  <img src="https://img.shields.io/badge/All%20SKILL.md-49%2C050%20tokens-2f80ed?style=flat-square" alt="All SKILL.md: 49,050 tokens" />
+  <img src="https://img.shields.io/badge/All%20Markdown-161%2C798%20tokens-2ea44f?style=flat-square" alt="All Markdown: 161,798 tokens" />
 </p>
 
 Token estimates use tiktoken's `o200k_base` encoding. `SKILL.md` is the entry prompt; the total adds every
@@ -15,13 +15,14 @@ than read, so they are left out.
 | ------------------------------------------- | -------: | -------: |
 | [`afk`](afk/)                               |    `527` |    `665` |
 | [`ai-disclosure`](ai-disclosure/)           |  `1,543` |  `1,543` |
-| [`ask-me`](ask-me/)                         |    `775` |    `775` |
+| [`ask-me`](ask-me/)                         |    `827` |    `827` |
 | [`baseline`](baseline/)                     |    `712` |    `712` |
 | [`capture`](capture/)                       |  `4,533` |  `8,091` |
 | [`cicd-fy`](cicd-fy/)                       |  `1,875` | `17,476` |
 | [`coding`](coding/)                         |  `2,838` |  `2,838` |
 | [`fast-feedback-mode`](fast-feedback-mode/) |    `433` |    `433` |
 | [`git`](git/)                               |  `2,090` |  `7,102` |
+| [`interactive-picker`](interactive-picker/) |    `766` |    `766` |
 | [`mise-fy`](mise-fy/)                       |  `2,398` | `47,501` |
 | [`no-comments`](no-comments/)               |    `798` |    `798` |
 | [`no-docs`](no-docs/)                       |  `1,078` |  `1,078` |
@@ -46,7 +47,7 @@ than read, so they are left out.
 | `afk`                | [`SKILL.md`](afk/SKILL.md)                                                                         |   `527` |
 | `afk`                | [`references/soon.md`](afk/references/soon.md)                                                     |   `138` |
 | `ai-disclosure`      | [`SKILL.md`](ai-disclosure/SKILL.md)                                                               | `1,543` |
-| `ask-me`             | [`SKILL.md`](ask-me/SKILL.md)                                                                      |   `775` |
+| `ask-me`             | [`SKILL.md`](ask-me/SKILL.md)                                                                      |   `827` |
 | `baseline`           | [`SKILL.md`](baseline/SKILL.md)                                                                    |   `712` |
 | `capture`            | [`SKILL.md`](capture/SKILL.md)                                                                     | `4,533` |
 | `capture`            | [`references/blocks.md`](capture/references/blocks.md)                                             | `1,133` |
@@ -75,6 +76,7 @@ than read, so they are left out.
 | `git`                | [`references/stacks.md`](git/references/stacks.md)                                                 |   `566` |
 | `git`                | [`references/watch-flags.md`](git/references/watch-flags.md)                                       |   `624` |
 | `git`                | [`references/watch.md`](git/references/watch.md)                                                   |   `705` |
+| `interactive-picker` | [`SKILL.md`](interactive-picker/SKILL.md)                                                          |   `766` |
 | `mise-fy`            | [`SKILL.md`](mise-fy/SKILL.md)                                                                     | `2,398` |
 | `mise-fy`            | [`assets/AGENTS.md`](mise-fy/assets/AGENTS.md)                                                     | `1,484` |
 | `mise-fy`            | [`assets/README.md`](mise-fy/assets/README.md)                                                     | `1,674` |
