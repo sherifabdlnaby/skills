@@ -2,11 +2,13 @@
 .capture { padding: clamp(10px, 3.5vw, 32px); border-radius: 14px; margin-block: 16px; color: var(--capture-text); font: 500 14px/1.45 var(--capture-font); text-align: start; }
 .capture .card { display: grid; gap: 12px; padding: 14px; border-radius: 11px; background: var(--capture-card); box-shadow: 0 0 0 1px rgb(0 0 0 / .12), 0 12px 26px -10px rgb(0 0 0 / .4); }
 .capture h2 { font: 650 17px/1.3 var(--capture-font); text-wrap: balance; }
-.capture p, .capture .note, .capture figcaption, .capture .names { color: var(--capture-muted); }
+.capture p, .capture .hint { color: var(--capture-muted); }
+.capture .note, .capture figcaption, .capture .names { color: var(--capture-text); }
 .capture .bar { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
 .capture fieldset { display: flex; flex-wrap: wrap; gap: 2px; min-width: 0; padding: 3px; border: 0; border-radius: calc(var(--capture-corner) + 3px); background: var(--capture-line); }
 .capture label, .capture button { position: relative; display: inline-flex; align-items: center; justify-content: center; min-height: 28px; padding: 3px 11px; border: 0; border-radius: var(--capture-corner); background: none; color: inherit; font: inherit; cursor: pointer; user-select: none; touch-action: manipulation; }
 .capture .bar button { background: var(--capture-line); }
+.capture :is(button:not([aria-disabled=true]), label):active { opacity: .75; }
 .capture button[aria-disabled=true] { opacity: .45; cursor: default; }
 .capture label input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: inherit; }
 .capture label:has(:checked) { background: var(--capture-accent); color: var(--capture-on-accent); forced-color-adjust: none; }
@@ -16,10 +18,10 @@
 }
 @media (pointer: coarse) { .capture label, .capture button { min-height: 44px; } .capture .scrub { height: 44px; } }
 
-.capture .stage { min-width: 0; overflow: auto; }
+.capture .stage { min-width: 0; overflow: auto; padding: clamp(8px, 2vw, 16px); border-radius: 9px; background: var(--capture-canvas); }
 .capture .shot { position: relative; width: min(100%, var(--wide)); margin-inline: auto; }
 .capture:has([name=size][value=full]:checked) .shot { width: var(--wide); }
-.capture .view { position: relative; overflow: hidden; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--capture-line); }
+.capture .view { position: relative; overflow: hidden; border-radius: 8px; box-shadow: 0 0 0 1px rgb(0 0 0 / .16), 0 6px 18px -6px rgb(0 0 0 / .45); }
 .capture img { display: block; width: 100%; max-width: none; height: auto; }
 
 .capture [data-pick] { display: none; }
@@ -31,7 +33,7 @@
 .capture .pair { position: relative; }
 .capture .after { position: absolute; inset: 0; }
 .capture .names { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
-.capture:has([value=slide]:checked) .after { clip-path: inset(0 0 0 var(--split, 50%)); }
+.capture:has([value=slide]:checked) .after { clip-path: inset(0 0 0 calc(var(--split, 50%) + var(--capture-nudge))); }
 .capture:has([value=fade]:checked) .after { opacity: var(--mix, .5); }
 .capture:has([value=diff]:checked) .after { mix-blend-mode: difference; }
 .capture:has([value=diff]:checked) .pair { isolation: isolate; }
@@ -40,7 +42,7 @@
 .capture:has([value=side]:checked) .after { position: static; }
 .capture:has([value=diff]:checked) .names, .capture:not(:has([value=diff]:checked)) .note { display: none; }
 .capture .range { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
-.capture .handle { position: absolute; inset-block: 0; left: var(--split, 50%); width: 2px; margin-left: -1px; background: var(--mark); box-shadow: 0 0 0 1px var(--on-mark); pointer-events: none; }
+.capture .handle { position: absolute; inset-block: 0; left: calc(var(--split, 50%) + var(--capture-nudge)); width: 2px; margin-left: -1px; background: var(--mark); box-shadow: 0 0 0 1px var(--on-mark); pointer-events: none; }
 .capture .handle::after { content: "\2039\00a0\203A"; position: absolute; top: 50%; left: 50%; display: grid; place-items: center; width: 30px; height: 30px; margin: -15px; border-radius: min(var(--capture-corner), 50%); background: var(--mark); color: var(--on-mark); font: 700 16px/1 system-ui, sans-serif; box-shadow: 0 0 0 1px var(--on-mark), 0 2px 6px rgb(0 0 0 / .4); }
 .capture .range:focus-visible + .handle::after { outline: 3px solid var(--mark); outline-offset: 3px; }
 .capture:not(:has([value=slide]:checked)) .handle, .capture:has(:is([value=side], [value=diff]):checked) .range { display: none; }
@@ -56,7 +58,7 @@
 .capture .notes label { display: flex; }
 
 .capture .lit { position: absolute; border-radius: 6px; box-shadow: 0 0 0 2px var(--mark), 0 0 0 3px var(--on-mark), 0 0 0 9999px rgb(0 0 0 / .5); pointer-events: none; }
-.capture .pin { position: absolute; width: 26px; height: 26px; min-height: 0; margin: -13px; padding: 0; border-radius: min(var(--capture-corner), 13px); background: var(--mark); color: var(--on-mark); font: 700 13px/1 var(--capture-font); box-shadow: 0 0 0 1.5px var(--on-mark), 0 2px 6px rgb(0 0 0 / .4); }
+.capture .pin { position: absolute; isolation: isolate; width: 26px; height: 26px; min-height: 0; margin: -13px; padding: 0; border-radius: min(var(--capture-corner), 13px); background: var(--mark); color: var(--on-mark); font: 700 13px/1 var(--capture-font); box-shadow: 0 0 0 1.5px var(--on-mark), 0 2px 6px rgb(0 0 0 / .4); }
 .capture .pin::after { content: ""; position: absolute; inset: -9px; }
 
 .capture .layer { position: absolute; visibility: hidden; }
@@ -64,3 +66,27 @@
 .capture .scrub { flex: 1 1 160px; min-width: 0; height: 28px; accent-color: var(--capture-accent); cursor: pointer; }
 .capture .play { min-width: 68px; }
 .capture .clock { min-width: 5em; text-align: end; font-variant-numeric: tabular-nums; }
+.capture .start { position: absolute; isolation: isolate; inset: 0; width: 72px; height: 72px; margin: auto; padding: 0; border-radius: 50%; background: var(--mark); box-shadow: 0 0 0 2px var(--on-mark), 0 6px 20px rgb(0 0 0 / .45); }
+.capture .start svg { width: 30px; margin-left: 5px; fill: var(--on-mark); }
+
+.capture .hint { display: inline-flex; gap: 6px; align-items: center; margin-inline-start: auto; }
+.capture .hint:only-child { margin-inline-start: 0; }
+.capture .hint svg { width: 18px; fill: var(--capture-accent); }
+.capture.used .hint, .capture.used .start { visibility: hidden; }
+.capture:has(:is([value=side], [value=diff]):checked) .hint { visibility: hidden; }
+
+@property --capture-nudge { syntax: "<percentage>"; inherits: true; initial-value: 0%; }
+@media (prefers-reduced-motion: no-preference) {
+  .capture label { transition: background-color .14s ease-out, color .14s ease-out; }
+  .capture .shot[data-pick] { animation: capture-in .16s ease-out; }
+  .capture .lit { animation: capture-in .2s ease-out; }
+  .capture:not(.used):has([value=slide]:checked) { animation: capture-nudge 4.5s ease-in-out .8s infinite; }
+  .capture:not(.used) .hint svg { animation: capture-tap 1.8s ease-in-out infinite; }
+  .capture:not(.used) :is(.pin, .start)::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--mark); animation: capture-wave 1.8s ease-out infinite; }
+  .capture:not(.used) button.target::before { content: ""; position: absolute; inset: -9px; border-radius: 15px; border: 5px solid var(--mark); animation: capture-breathe 1.8s ease-in-out infinite; }
+}
+@keyframes capture-in { from { opacity: .3; } }
+@keyframes capture-nudge { 0%, 32%, 100% { --capture-nudge: 0%; } 8% { --capture-nudge: -8%; } 22% { --capture-nudge: 8%; } }
+@keyframes capture-tap { 50% { transform: translate(-2px, -3px); } }
+@keyframes capture-wave { from { opacity: .6; } to { opacity: 0; transform: scale(1.8); } }
+@keyframes capture-breathe { 0%, 100% { opacity: 0; } 50% { opacity: .55; } }

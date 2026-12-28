@@ -1127,11 +1127,12 @@ class Blocks(Case):
             const [compare, states, steps, hotspots, player] = document.querySelectorAll('.capture')
             const seen = (block, what) => [...block.querySelectorAll(what)].map((e, i) => getComputedStyle(e).display == 'none' ? '' : i).join('')
             const press = (block, text) => [...block.querySelectorAll('button, label')].find(e => e.textContent == text).click()
-            const range = compare.querySelector('.range'), told = {}
+            const range = compare.querySelector('.range'), told = {}, hint = e => getComputedStyle(e.querySelector('.hint')).visibility
+            told.hint = [hint(compare)]
             range.value = 20; range.dispatchEvent(new Event('input', { bubbles: true }))
             press(compare, 'Two')
             told.compare = [seen(compare, '.shot'), compare.style.getPropertyValue('--split')]
-            told.untouched = seen(states, '.shot')
+            told.untouched = seen(states, '.shot'); told.hint.push(hint(compare), hint(states))
             press(states, 'C'); told.states = [seen(states, '.shot')]
             press(states, 'All'); told.states.push(seen(states, '.shot'))
             press(steps, 'Next'); steps.querySelectorAll('.target')[1].click(); press(steps, 'Next')
@@ -1148,6 +1149,7 @@ class Blocks(Case):
             {
                 "compare": ["1", "20%"],
                 "untouched": "0",
+                "hint": ["visible", "hidden", "visible"],
                 "states": ["2", "012"],
                 "steps": ["2", "3 of 3"],
                 "hotspots": ["1", ""],

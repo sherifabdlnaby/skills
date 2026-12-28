@@ -27,11 +27,14 @@ from stage import (
     read_mark,
     shared_ground,
 )
-from video import aimed, check_steps, result_of
+from video import POINTER, aimed, check_steps, result_of
 
 HERE = Path(__file__).resolve().parent
 TILES = {"tint": 15, "dots": 15, "grid": 100}
-CARDS = {False: ("#f6f6f7", "#5b6068"), True: ("#26292e", "#adb3bd")}
+CARDS = {
+    False: ("#f6f6f7", "#5b6068", "#d5d8de"),
+    True: ("#26292e", "#adb3bd", "#484c55"),
+}
 FONTS = {
     "sans": 'Inter, system-ui, "Segoe UI", sans-serif',
     "mono": '"IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace',
@@ -41,9 +44,10 @@ AREAS_LISTED = 6
 SAFE_KB = 3000
 FRAMES_KB = 2000
 # The tab for a pull request artifact runs these attributes, and no <script>.
+USED = "this.classList.add('used');"
 SLIDE = "const s=this.form.style;s.setProperty('--split',this.value+'%');s.setProperty('--mix',this.value/100);this.form.querySelectorAll('.range').forEach(r=>r.value=this.value)"
 TURN = "const f=this.form,r=[...f.pick],i=r.findIndex(o=>o.checked)+ +this.dataset.by;if(r[i]){r[i].checked=true;f.oninput()}"
-TURNED = "const r=[...this.pick],i=r.findIndex(o=>o.checked),[b,n]=this.querySelectorAll('.bar button');b.setAttribute('aria-disabled',i==0);n.setAttribute('aria-disabled',i==r.length-1);this.querySelector('output').value=i+1+' of '+r.length"
+TURNED = f"{USED}const r=[...this.pick],i=r.findIndex(o=>o.checked),[b,n]=this.querySelectorAll('.bar button');b.setAttribute('aria-disabled',i==0);n.setAttribute('aria-disabled',i==r.length-1);this.querySelector('output').value=i+1+' of '+r.length"
 PIN = "const n=this.form.pick,o=n[this.textContent];(o.checked?n[0]:o).checked=true"
 STOP = "clearInterval(f.timer);f.timer=0;f.querySelector('.play').textContent='Play';"
 SEEK = f"const f=this.form;{STOP}f.scrub.value=+f.scrub.value+ +this.dataset.by;f.oninput()"
@@ -52,9 +56,10 @@ PLAY = (
     f"f.timer=setInterval(()=>{{a.value=v+Math.floor((performance.now()-t)*f.dataset.fps/1000);f.oninput();if(a.value==a.max){{{STOP}}}}},1000/f.dataset.fps)"
 )
 SHOW = (
-    f"const f=this,a=f.scrub,n=JSON.parse(f.dataset.order)[a.value],t=(a.value/f.dataset.fps).toFixed(2)+' s';if(event){{{STOP}}}"
+    f"{USED}const f=this,a=f.scrub,n=JSON.parse(f.dataset.order)[a.value],t=(a.value/f.dataset.fps).toFixed(2)+' s';if(event){{{STOP}}}"
     "f.querySelectorAll('.layer').forEach((e,i)=>e.classList.toggle('on',i<=n));f.querySelector('.clock').textContent=t;a.setAttribute('aria-valuetext',t)"
 )
+START = "this.form.querySelector('.play').click()"
 RATES = (60, 30, 20, 10, 5)
 FRAME_WIDEST = 1280
 PLAYER_TALLEST = 720
@@ -99,9 +104,13 @@ def backdrop(args, page: Page) -> str:
     return f"url({uri(webp(image, quality=90))}) center/cover"
 
 
+def hint(text: str) -> str:
+    return f'<span class="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="{POINTER}"/></svg>{text}</span>'
+
+
 def block(args, page: Page, kind: str, bar: str, stage: str, below="", **attrs) -> str:
     look = look_of(args.style, page, args.accent)
-    card, muted = CARDS[page.dark]
+    card, muted, canvas = CARDS[page.dark]
     text = css(PALE if page.dark else INK)
     names = {
         "accent": css(look.accent),
@@ -109,6 +118,7 @@ def block(args, page: Page, kind: str, bar: str, stage: str, below="", **attrs) 
         "card": card,
         "text": text,
         "muted": muted,
+        "canvas": canvas,
         "line": f"{text}1f",
         "font": FONTS[look.font],
         "corner": f"{min(look.radius(16), 99):.0f}px",
@@ -118,6 +128,7 @@ def block(args, page: Page, kind: str, bar: str, stage: str, below="", **attrs) 
     head += f"<p>{html.escape(args.caption)}</p>" if args.caption else ""
     top = f"<div>{head}</div>" if head else ""
     top += f'<div class="bar">{bar}</div>' if bar else ""
+    attrs = {"onclick": USED, "oninput": USED, **attrs}
     more = "".join(f' {k}="{html.escape(v)}"' for k, v in attrs.items())
     picks = "\n".join(
         f".capture:has([name=pick][value='{i}']:checked) [data-pick='{i}'] {{ display: block; }}"
@@ -290,6 +301,7 @@ def compare(args) -> None:
         ],
     )
     bar += choice("size", "Size", [("fit", "Fit"), ("full", "Actual size")])
+    bar += hint("Drag the slider")
     text = block(args, kept[0][1], "Before and after", bar, "".join(views))
     written(
         args,
@@ -319,6 +331,7 @@ def states(args) -> None:
     bar = choice(
         "pick", "State", [*((str(i), n) for i, n in enumerate(names)), ("all", "All")]
     )
+    bar += hint("Pick a state")
     text = block(args, pages[0], "States", bar, "".join(views))
     written(args, text, f"{len(pages)} states", since, pages)
 
@@ -355,7 +368,7 @@ def steps(args) -> None:
     bar = (
         f'<button type="button" aria-disabled="true" data-by="-1" onclick="{TURN}">Back</button>'
         f'<button type="button" aria-disabled="false" data-by="1" onclick="{TURN}">Next</button>'
-        f"<output>1 of {len(pages)}</output>"
+        f"<output>1 of {len(pages)}</output>{hint('Click the ring to go on')}"
     )
     text = block(args, pages[0], "Steps", bar, "".join(views), listing("steps", texts), oninput=TURNED)  # fmt: skip
     written(args, text, f"{len(args.do)} steps", since, pages)
@@ -386,7 +399,7 @@ def hotspots(args) -> None:
         pins += f'<button type="button" class="pin" tabindex="-1" aria-hidden="true" style="left:{x / wide:.3%};top:{y / tall:.3%}" onclick="{PIN}">{i + 1}</button>'
     stage = shot(args, page, picture(page, args.title or "Screenshot") + lit, over=pins)
     notes = listing("notes", [m.text for m in marks], first="Whole screen")
-    text = block(args, page, "Notes on a screen", "", stage, notes)
+    text = block(args, page, "Notes on a screen", hint("Click a number"), stage, notes)
     written(args, text, f"{len(marks)} notes", since, [page])
     print("\n".join(f"{i}. '{m.text}' at {where(m.region)}" for i, m in enumerate(marks, 1)))  # fmt: skip
 
@@ -447,7 +460,8 @@ def player(args) -> None:
         for i, (b, data) in enumerate(made)
     )
     name = html.escape(args.title or "Clip")
-    stage = shot(args, page, f'<div role="img" aria-label="{name}" style="aspect-ratio:{size[0]}/{size[1]}">{images}</div>', most=PLAYER_TALLEST * size[0] / size[1])  # fmt: skip
+    start = f'<button type="button" class="start" tabindex="-1" aria-hidden="true" onclick="{START}"><svg viewBox="0 0 24 24"><path d="M4 2 22 12 4 22Z"/></svg></button>'
+    stage = shot(args, page, f'<div role="img" aria-label="{name}" style="aspect-ratio:{size[0]}/{size[1]}">{images}</div>', over=start, most=PLAYER_TALLEST * size[0] / size[1])  # fmt: skip
     bar = (
         f'<button type="button" class="play" onclick="{PLAY}">Play</button>'
         f'<button type="button" data-by="-1" onclick="{SEEK}">&minus;1 frame</button>'
