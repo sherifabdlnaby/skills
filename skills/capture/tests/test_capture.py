@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import html
+import io
 import json
 import os
 import re
@@ -11,6 +12,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from base64 import b64decode
 from pathlib import Path
 
 from PIL import Image, ImageChops, ImageDraw
@@ -167,6 +169,39 @@ class Case(unittest.TestCase):
         self.assertEqual(done.returncode, 0, done.stderr)
         with Image.open(out) as image:
             return image.copy(), done.stdout
+
+    def recording(self, size: str = "640x360") -> Path:
+        """Red for four seconds, and then blue for one."""
+        path = self.dir / "in.mp4"
+        subprocess.run(
+            [
+                *(clips.ffmpeg(), "-v", "error", "-y"),
+                *("-f", "lavfi", "-i", f"color=c=0xdc1e1e:s={size}:d=4:r=30"),
+                *("-f", "lavfi", "-i", f"color=c=0x1e3cdc:s={size}:d=1:r=30"),
+                *(
+                    "-filter_complex",
+                    "[0][1]concat=n=2",
+                    "-pix_fmt",
+                    "yuv420p",
+                    str(path),
+                ),
+            ],
+            check=True,
+        )
+        return path
+
+    def in_chrome(self, source: Path) -> dict:
+        """What the page wrote as JSON into the element `found`."""
+        done = subprocess.run(
+            [CHROME, "--headless=new", f"--user-data-dir={self.dir / 'profile'}", "--no-first-run", "--window-size=1040,640", "--allow-file-access-from-files",
+             "--virtual-time-budget=9000", "--dump-dom", source.as_uri()],
+            capture_output=True, text=True, check=False, timeout=60,
+        )  # fmt: skip
+        return json.loads(
+            html.unescape(
+                re.search(r"<pre id=\"found\">(.*)</pre>", done.stdout, re.S)[1]
+            )
+        )
 
     def refused(self, *args, name="out.png") -> str:
         out = self.dir / name
@@ -813,14 +848,6 @@ class Change(Case):
         one, other = self.image("a.png", {}), self.image("b.png", {}, size=(900, 640))
         self.assertIn("1040x640", self.refused("change", one, other, "--style", "ink"))
 
-    def test_the_slider_page_reports_the_share_that_changed(self) -> None:
-        one = self.image("a.png", {(100, 100, 104, 64): BLUE})
-        other = self.image("b.png", {(100, 100, 104, 64): RED})
-        out = self.dir / "out.html"
-        done = self.run_it("compare", one, other, "-o", out)
-        self.assertIn("1.0% changed", done.stdout)
-        self.assertEqual(out.read_text().count("data:image/webp;base64,"), 2)
-
 
 class Film(Case):
     def test_a_flow_is_filmed_to_its_result_with_its_steps(self) -> None:
@@ -894,27 +921,6 @@ class Film(Case):
 
 
 class Clip(Case):
-    """The recording is red for four seconds, and then blue for one."""
-
-    def recording(self, size: str = "640x360") -> Path:
-        path = self.dir / "in.mp4"
-        subprocess.run(
-            [
-                *(clips.ffmpeg(), "-v", "error", "-y"),
-                *("-f", "lavfi", "-i", f"color=c=0xdc1e1e:s={size}:d=4:r=30"),
-                *("-f", "lavfi", "-i", f"color=c=0x1e3cdc:s={size}:d=1:r=30"),
-                *(
-                    "-filter_complex",
-                    "[0][1]concat=n=2",
-                    "-pix_fmt",
-                    "yuv420p",
-                    str(path),
-                ),
-            ],
-            check=True,
-        )
-        return path
-
     def test_pauses_are_cut_unless_they_are_kept(self) -> None:
         source, out = self.recording(), self.dir / "out.mp4"
         self.run_it("clip", source, "-o", out, "--bare")
@@ -1033,6 +1039,125 @@ class Clip(Case):
         self.assertEqual(clips.size(clips.facts(self.dir / "b.gif")[1])[0], 320)
 
 
+def held(page: Path) -> list[Image.Image]:
+    """The pictures in an HTML block, without its backdrop."""
+    found = re.findall(
+        r'<img[^>]* src="data:image/webp;base64,([^"]+)"', page.read_text()
+    )
+    return [Image.open(io.BytesIO(b64decode(one))) for one in found]
+
+
+class Blocks(Case):
+    def block(self, *args, name="out.html") -> tuple[Path, str]:
+        done = self.run_it(*args, "--style", "ink", "-o", self.dir / name)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        return self.dir / name, done.stdout
+
+    def test_compare_reports_the_share_that_changed(self) -> None:
+        one = self.image("a.png", {(100, 100, 104, 64): BLUE})
+        other = self.image("b.png", {(100, 100, 104, 64): RED})
+        page, said = self.block("compare", one, other)
+        self.assertIn("1.0% changed", said)
+        self.assertEqual(len(held(page)), 2)
+
+    def test_a_change_of_a_few_shades_of_blue_is_not_called_identical(self) -> None:
+        one = self.image("a.png", {(100, 100, 300, 300): (30, 60, 220)})
+        other = self.image("b.png", {(100, 100, 300, 300): (30, 60, 224)})
+        page, said = self.block("compare", one, other)
+        self.assertNotIn("identical", said)
+        self.assertEqual(len(held(page)), 2)
+
+    def test_a_pair_that_did_not_change_is_named_and_left_out(self) -> None:
+        one, other = self.shot("a.png", team()), self.shot("b.png", team("Store"))
+        page, said = self.block(
+            "compare", one, other, one, one, "--states", "Light,Dark"
+        )
+        self.assertIn("identical in Dark", said)
+        self.assertEqual(len(held(page)), 2)
+
+    def test_screens_without_a_name_each_are_refused(self) -> None:
+        one, other = self.shot("a.png", team()), self.shot("b.png", team("Store"))
+        for args in (
+            ("states", one, other),
+            ("states", one, other, "--names", "Light"),
+            ("compare", one, other, one, other),
+        ):
+            with self.subTest(args):
+                said = self.refused(*args, "--style", "ink", name="no.html")
+                self.assertIn("name", said)
+
+    def test_private_data_is_covered_in_every_screen_that_has_it(self) -> None:
+        one, other = self.shot("a.png", team()), self.shot("b.png", team("Store"))
+        page, _ = self.block(
+            "states", one, other, "--names", "A,B", "--redact", "#save"
+        )
+        for image in held(page):
+            self.assertFalse(holds(image, BLUE))
+
+    def test_a_player_holds_one_picture_for_each_change(self) -> None:
+        page, _ = self.block("player", self.recording())
+        first, *_, last = held(page)
+        self.assertTrue(near(first, RED))
+        self.assertTrue(near(last, BLUE))
+        self.assertLess(len(held(page)), 5)
+
+    def test_a_part_of_a_recording_leaves_the_rest_out(self) -> None:
+        page, _ = self.block("player", self.recording(), "--part", "1-3")
+        self.assertFalse(any(near(image, BLUE) for image in held(page)))
+
+    @unittest.skipUnless(CHROME, "needs Chrome")
+    def test_joined_blocks_work_apart_and_need_no_script(self) -> None:
+        """https://github.com/orgs/community/discussions/214960: the tab of a pull request puts the page in with innerHTML, so a <script> of its own never runs."""
+        shots = [self.shot(f"{i}.png", team(f"Save {i}")) for i in range(3)]
+        made = [
+            self.block(*args, name=f"{args[0]}.html")[0].read_text()
+            for args in (
+                ("compare", *shots[:2], *shots[1:], "--states", "One,Two"),
+                ("states", *shots, "--names", "A,B,C"),
+                ("steps", *shots, "--do", "click #save:Go", "--do", "click #save:On"),
+                ("hotspots", shots[0], "--point", "#save:Saves", "--point", "#title:Name"),
+                ("player", self.recording()),
+            )
+        ]  # fmt: skip
+        page = self.write(
+            "page.html",
+            "<!doctype html><script>addEventListener('load', async () => {"
+            f"document.body.innerHTML = {json.dumps(''.join(made)).replace('</', '<\\/')};"
+            """
+            const [compare, states, steps, hotspots, player] = document.querySelectorAll('.capture')
+            const seen = (block, what) => [...block.querySelectorAll(what)].map((e, i) => getComputedStyle(e).display == 'none' ? '' : i).join('')
+            const press = (block, text) => [...block.querySelectorAll('button, label')].find(e => e.textContent == text).click()
+            const range = compare.querySelector('.range'), told = {}, hint = e => getComputedStyle(e.querySelector('.hint')).visibility
+            told.hint = [hint(compare)]
+            range.value = 20; range.dispatchEvent(new Event('input', { bubbles: true }))
+            press(compare, 'Two')
+            told.compare = [seen(compare, '.shot'), compare.style.getPropertyValue('--split')]
+            told.untouched = seen(states, '.shot'); told.hint.push(hint(compare), hint(states))
+            press(states, 'C'); told.states = [seen(states, '.shot')]
+            press(states, 'All'); told.states.push(seen(states, '.shot'))
+            press(steps, 'Next'); steps.querySelectorAll('.target')[1].click(); press(steps, 'Next')
+            told.steps = [seen(steps, '.shot'), steps.querySelector('output').value]
+            hotspots.querySelectorAll('.pin')[1].click(); told.hotspots = [seen(hotspots, '.lit')]
+            hotspots.querySelectorAll('.pin')[1].click(); told.hotspots.push(seen(hotspots, '.lit'))
+            press(player, '+1 frame'); told.player = [player.querySelector('.clock').textContent]
+            player.scrub.value = 270; player.oninput(); told.player.push(player.querySelectorAll('.layer:not(.on)').length)
+            document.documentElement.innerHTML = '<pre id=found></pre>'; document.getElementById('found').textContent = JSON.stringify(told)
+            })</script><body>""",
+        )
+        self.assertEqual(
+            self.in_chrome(page),
+            {
+                "compare": ["1", "20%"],
+                "untouched": "0",
+                "hint": ["visible", "hidden", "visible"],
+                "states": ["2", "012"],
+                "steps": ["2", "3 of 3"],
+                "hotspots": ["1", ""],
+                "player": ["0.02 s", 0],
+            },
+        )
+
+
 class Writes(Case):
     def test_a_command_writes_only_the_files_that_it_is_told_to(self) -> None:
         one, other = self.shot("a.png", team()), self.shot("b.png", team("Store"))
@@ -1044,7 +1169,10 @@ class Writes(Case):
                 {"2.png", "2l.png"},
             ),
             (("change", one, other, "--style", "ink", "-o", "3.png"), {"3.png"}),
-            (("compare", one, other, "-o", "4.html"), {"4.html"}),
+            (
+                ("compare", one, other, "--style", "ink", "-o", "4.html"),
+                {"4.html"},
+            ),
             ((*clip, "-o", "5.mp4"), {"5.mp4"}),
             (("clip", "5.mp4", "-o", "6.gif", "--bare"), {"6.gif"}),
             (("look", "1.png", "-o", "7.png"), {"7.png"}),
@@ -1261,16 +1389,7 @@ class SavedPage(Case):
             f"<!doctype html><title>Team</title>{head}<body style='margin:0'>{body}<script>addEventListener('load', () => ({script})().then(found => {{"
             "document.documentElement.innerHTML = '<pre id=found></pre>'; document.getElementById('found').textContent = JSON.stringify(found) }))</script>",
         )
-        done = subprocess.run(
-            [CHROME, "--headless=new", f"--user-data-dir={self.dir / 'profile'}", "--no-first-run", "--window-size=1040,640", "--allow-file-access-from-files",
-             "--virtual-time-budget=9000", "--dump-dom", source.as_uri()],
-            capture_output=True, text=True, check=False, timeout=60,
-        )  # fmt: skip
-        return json.loads(
-            html.unescape(
-                re.search(r"<pre id=\"found\">(.*)</pre>", done.stdout, re.S)[1]
-            )
-        )
+        return self.in_chrome(source)
 
     def every(self, e: dict) -> list[dict]:
         kids = [k for k in e.get("kids", []) if isinstance(k, dict)]

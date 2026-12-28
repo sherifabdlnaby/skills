@@ -2,7 +2,7 @@ import math
 import re
 from dataclasses import dataclass
 
-from PIL import ImageChops, ImageStat
+from PIL import Image, ImageChops, ImageStat
 
 from draw import Box
 from find import Element, matches
@@ -118,11 +118,14 @@ def twin(page: Page, e: Told) -> Twin:
     return Twin(was, near.look if near else None)
 
 
+def apart(one: Image.Image, other: Image.Image) -> Image.Image:
+    """How far each pixel is from the other, in the color channel that differs most."""
+    red, green, blue = ImageChops.difference(one, other).split()
+    return ImageChops.lighter(ImageChops.lighter(red, green), blue)
+
+
 def areas(before: Page, after: Page) -> list[Box]:
-    bands = ImageChops.difference(before.image, after.image).split()
-    mask = ImageChops.lighter(ImageChops.lighter(bands[0], bands[1]), bands[2]).point(
-        lambda v: 255 if v > SEEN else 0
-    )
+    mask = apart(before.image, after.image).point(lambda v: 255 if v > SEEN else 0)
     step = round(CELL * after.scale)
     cells = mask.reduce(step)
     lit = cells.load()

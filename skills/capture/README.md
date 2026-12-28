@@ -85,6 +85,22 @@ Phone screens get a phone around them. Ask for an iPhone or an Android phone whe
 
 <img src="../../assets/capture/phone.webp" alt="A budget app on two phones, before and after. A label points at the row that is over budget." width="720" />
 
+### "Put a before and after slider on the PR"
+
+It makes an HTML page to click, in the same styles. Your agent can publish it on the Artifacts tab of the pull request, join it with a page of its own, or give you the file.
+
+<img src="../../assets/capture/slider.webp" alt="A page with a slider over the deployments screen, the old version on the left and the new one on the right, and buttons for side by side, fade and difference." width="720" />
+
+It can also show the states of a screen, a flow step by step, notes on a screen, or a clip frame by frame:
+
+<img src="../../assets/capture/blocks.webp" alt="Four HTML pages: a before and after slider with a button for each screen, a flow with a ring around the next click, a screen where the picked note lights up its part, and a player with frame buttons." width="720" />
+
+**Try them** on the Artifacts tab of [the pull request that added them](https://github.com/sherifabdlnaby/skills/pull/232), as a reviewer sees them:
+[before and after](https://github.com/sherifabdlnaby/skills/pull/232/artifacts/3), [before and after for each state](https://github.com/sherifabdlnaby/skills/pull/232/artifacts/2),
+[states](https://github.com/sherifabdlnaby/skills/pull/232/artifacts/6), [steps](https://github.com/sherifabdlnaby/skills/pull/232/artifacts/7),
+[hotspots](https://github.com/sherifabdlnaby/skills/pull/232/artifacts/4), [player](https://github.com/sherifabdlnaby/skills/pull/232/artifacts/5), and
+[all of them joined in one page](https://github.com/sherifabdlnaby/skills/pull/232/artifacts/1). The tab is a GitHub preview feature.
+
 ## Details
 
 <details>
@@ -92,7 +108,9 @@ Phone screens get a phone around them. Ask for an iPhone or an Android phone whe
 
 - **Point at things:** labels with arrows, braces, brackets, underlines and close-ups. The script looks for empty parts of the page to put them in, and warns when one covers text.
 - **Find things by name:** when a browser or a simulator lists what is on the screen, the agent asks for "Save" and the script finds it.
-- **Compare:** a before and after picture, or a web page with a slider.
+- **Compare:** a before and after picture.
+- **Make a page to click:** a before and after slider, the states of one screen, a flow step by step, notes on a screen, or a clip frame by frame. Each is one HTML file, and your agent can join them
+  with its own.
 - **Film a flow from screenshots:** a moving pointer, clicks, typing, zoom and step texts. The screens are real, and the script draws the pointer, the typing and the time between them.
 - **Clean up a recording:** the same frame and style, without the pauses, and with labels, zoom and step texts.
 - **Export for the web:** `.png`, `.webp`, `.mp4` at 60 frames a second, and `.gif` with sharp text and smooth gradients.

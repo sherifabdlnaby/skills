@@ -285,3 +285,40 @@ def read(
     if page.banner:
         page.note("the cookie banner is not in the picture.")
     return page
+
+
+def level(before: Page, after: Page) -> None:
+    """Pages of different heights: give the shorter one its own background below its end."""
+    if before.image.width != after.image.width or not (before.tall or after.tall):
+        return
+    height = max(before.image.height, after.image.height)
+    for page in (before, after):
+        if page.image.height < height:
+            taller = Image.new(
+                "RGB",
+                (page.image.width, height),
+                page.image.getpixel((0, page.image.height - 1)),
+            )
+            taller.paste(page.image, (0, 0))
+            page.image = taller
+
+
+def secrets(page: Page, specs: list[str]) -> list[Box]:
+    found = []
+    for spec in specs:
+        try:
+            found.append(page.region(spec)[0])
+        except Fail:
+            continue
+    return found
+
+
+def same_size(before: Page, after: Page) -> None:
+    if before.image.size != after.image.size:
+        raise Fail(
+            f"Before is {before.image.width}x{before.image.height} and after is {after.image.width}x{after.image.height}. Take both in the same window, and pass --scale with the pixel ratio of a .png."
+        )
+
+
+def where(region: Box) -> str:
+    return ",".join(f"{v:.0f}" for v in region)

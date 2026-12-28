@@ -2,10 +2,10 @@
 name: capture
 description: >
   Load before you show a person how a UI looks, what changed in it, or how to do something in it: for a PR, an issue, a bug report, a README, docs, a chat or an email, also for one quick screenshot, and
-  when nobody says "screenshot". It turns any screenshots or screen recording, that you take or that you got, into marked pictures or a clip in a finished look, with one command. Load it before you open those
+  when nobody says "screenshot". It turns any screenshots or screen recording, that you take or that you got, into marked pictures, a clip or an interactive HTML page in a finished look, with one command. Load it before you open those
   files: it shows them to you for a tenth of the tokens. Not for checking your own UI work, a diagram, or a chart.
 license: MIT
-argument-hint: "[shot|change|film|compare|clip|look|batch]"
+argument-hint: "[shot|change|film|clip|compare|states|steps|hotspots|player|look|batch]"
 metadata:
   author: sherifabdlnaby
   version: "1.0.0"
@@ -13,8 +13,8 @@ metadata:
 
 # capture
 
-Screenshots or a recording in, finished pictures or a clip out. It does not matter which tool took them. Pick the row and the style, run it, read the lines it prints. Assume `uv` is installed; do not
-probe for it, and never open the scripts.
+Screenshots or a recording in, finished pictures, a clip or HTML out. It does not matter which tool took them. Pick the row and the style, run it, read the lines it prints. Assume `uv` is installed;
+do not probe for it, and never open the scripts.
 
 `capture` below stands for `uv run <this-skill-dir>/scripts/capture.py`. Write it in full in each call: a shell variable that holds the whole command does not split in zsh.
 
@@ -40,6 +40,7 @@ It writes only the files that you name with `-o` and `--look`.
 - **Backdrop:** the ground behind the screenshot and its frame. You choose it apart from the style, by its use and never by a look: [Pick the backdrop](#pick-the-backdrop).
 - **Frame:** what is drawn around the screenshot, a browser or hardware. A page that was saved in a browser gets a browser bar, and a narrow one a phone, by themselves:
   [Pick the frame](#pick-the-frame).
+- **Block:** an `.html` file that a reader can click through. It opens on its own, and joins with your own HTML.
 - **Bare:** only the screenshot, with round corners and a shadow: no backdrop and no frame.
 
 ## Get the screenshots
@@ -85,7 +86,8 @@ Use the browser you have, with its session. Start the app when it does not run. 
 
 ## Pick the command
 
-`a.png` stands for `DIR/a.png`. Every command below ends with `--look` and a new path that you write out, with no variable in it, and you read that file in the same message: [Check it](#check-it).
+`a.png` stands for `DIR/a.png`. Every command in this table ends with `--look` and a new path that you write out, with no variable in it, and you read that file in the same message:
+[Check it](#check-it).
 
 | You want to show                                                       | Run                                                                                                                       |
 | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
@@ -129,6 +131,21 @@ END
 - **A line that fails does not stop the others.** Run only that one again.
 - **Each picture has its own backdrop.** `--shared-backdrop` gives all of them the one of the first, for pictures that stand next to each other.
 - **Make the picture that carries the point first.** Extra screens are `--bare`.
+
+### HTML that the reader can click
+
+Show the change in the way that is clearest for its reader. A picture, a clip, a table, a page that you write yourself, or no page at all can each be the best one. When one of these blocks happens to
+fit, it costs you one line in place of a page of HTML and CSS:
+
+| Block                                                     | The reader                                                |
+| --------------------------------------------------------- | --------------------------------------------------------- |
+| `capture compare old.png new.png -o x.html --style ink`   | Drags a slider over before and after, also for each state |
+| `capture states a.png b.png --names "Light,Dark" ...`     | Switches one screen between its states                    |
+| `capture steps 0.png 1.png --do "click text=New:..." ...` | Goes through a flow at their own speed                    |
+| `capture hotspots a.png --point "text=Seats:..." ...`     | Picks a note, and its part of the screen lights up        |
+| `capture player rec.mp4 ...`                              | Steps through a clip frame by frame                       |
+
+`cat intro.html x.html y.html > page.html` joins blocks with HTML of your own, and yours can use their colors. Flags, joining, and what a PR allows: [`blocks.md`](references/blocks.md).
 
 ## Pick the style
 
@@ -175,19 +192,21 @@ Leave `--backdrop` out and the picture gets the one that suits its style. Name o
 - **Done is the first picture that is right.** Add nothing that nobody asked for, and do not read the output again.
 - **`--look` writes the check picture**, and without the flag there is none. A read in the same message can't expand `$DIR`, so a path with a variable in it costs one more turn.
 - **Read that sheet once, and never the output as well.** It has the whole picture small and each marked spot sharp. Check that each arrow points at the right thing.
+- **A block has no `--look`.** Open it in your browser tool. With no browser, check the regions that the command prints.
 - **A `warning`** names the text and the fix. The file is written either way.
 
 ## Deliver it
 
 - **A PR:** the **git** skill owns the upload and the place in the body. Write to a temp folder and never commit the file.
-- **More than the PR body takes:** a pull request artifact, with the **gh-pr-artifact** skill.
+- **More than the PR body takes, or a page to click:** a pull request artifact, with the **gh-pr-artifact** skill. Many pictures and clips go in a Markdown one, where videos play. HTML goes in as
+  [`blocks.md`](references/blocks.md#publish-it-on-a-pull-request) says.
 - **`.png` or `.webp`, and `.mp4` for motion.** Name the output `.gif` only where a video does not play.
 
 ## Router
 
 - **A desktop app, a soft picture, or a drawing that the flags can't make** -> [`custom.md`](references/custom.md)
 - **Every step and choice for a clip, a recording, or a GIF** -> [`film.md`](references/film.md)
-- **A page with a slider and a pixel difference view** -> [`compare.md`](references/compare.md)
+- **An HTML page: a slider, states, a flow, notes, a player, or your own** -> [`blocks.md`](references/blocks.md)
 
 ## On failure
 

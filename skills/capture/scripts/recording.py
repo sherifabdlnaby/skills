@@ -46,6 +46,13 @@ class Span:
             )
         return cls(begin, end, timed[3])
 
+    @classmethod
+    def part(cls, spec: str | None, seconds: float) -> "Span":
+        found = cls.read(f"{spec}:" if spec else "", seconds)
+        if found.what:
+            raise Fail(f"--part {spec} is no time. Write it as START-END.")
+        return found
+
 
 class Timeline:
     """Which frame of the recording each frame of the clip shows."""
@@ -98,11 +105,7 @@ def clip(args) -> None:
         page.sheet, page.strict = args.sheet, False
         return page
 
-    part = Span(0, seconds, "")
-    if args.part:
-        part = Span.read(f"{args.part}:", seconds)
-        if part.what:
-            raise Fail(f"--part {args.part} is no time. Write it as START-END.")
+    part = Span.part(args.part, seconds)
     args.frame = args.frame or ("phone" if tall > 1.6 * wide else None)
     marks = [
         (name, Span.read(spec, seconds))

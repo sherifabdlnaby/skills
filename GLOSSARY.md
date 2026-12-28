@@ -51,6 +51,10 @@ _Avoid_: background (that is a part of the UI), wallpaper
 What is drawn around a **Screenshot** to show where it lives: a browser window, or hardware such as a phone or a laptop. What it shows is always a real **Screenshot**.
 _Avoid_: device (leaves out the browser), mockup (reads as a UI that does not exist), frame for one picture of a recording (say moment)
 
+**Block**:
+An HTML file that a reader can click through, such as a before and after slider. It opens on its own, and joins with other HTML.
+_Avoid_: widget, component, page (that is the UI in a **Screenshot**, or what the blocks are joined into)
+
 **Bare**:
 A picture with no **Backdrop** and no **Frame**.
 _Avoid_: plain, transparent
