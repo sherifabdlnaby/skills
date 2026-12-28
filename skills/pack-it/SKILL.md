@@ -34,4 +34,12 @@ All of this holds, read from the live PR on its latest commit:
 
 ## Report
 
-End with the PR as a link, what needs me, what you decided for me, and each line of the list with its proof.
+Give the PR as a link, what needs me, what you decided for me, and each line of the list with its proof. Then end with this, as the last thing in the message:
+
+```markdown
+## 📦 Packed ✅
+
+[<PR title>](<PR URL>): <what the PR does, in one or two short sentences>.
+```
+
+It is my cue that the PR is ready, so write it only when every line of the list holds or I waived it: never on a progress update, and never when blocked.
