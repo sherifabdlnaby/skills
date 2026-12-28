@@ -84,10 +84,20 @@
   .capture:not(.used):has([value=slide]:checked) { animation: capture-nudge 4.5s ease-in-out .8s infinite; }
   .capture:not(.used) .hint svg { animation: capture-tap 1.8s ease-in-out infinite; }
   .capture:not(.used) :is(.pin, .start)::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--mark); animation: capture-wave 1.8s ease-out infinite; }
-  .capture:not(.used) button.target::before { content: ""; position: absolute; inset: -9px; border-radius: 15px; border: 5px solid var(--mark); animation: capture-breathe 1.8s ease-in-out infinite; }
+  .capture :is(label, .bar button, .target, .lit, .handle)::before { content: ""; position: absolute; inset: 0; border-radius: inherit; opacity: 0; pointer-events: none; }
+  .capture:not(.used) :is(label:not(:has(:checked)), .bar button:not([aria-disabled=true]))::before { background: var(--capture-accent); animation: capture-offer 2.4s ease-in-out infinite; }
+  .capture label:nth-child(2)::before, .capture li:nth-child(2) label::before { animation-delay: .15s; }
+  .capture label:nth-child(3)::before, .capture li:nth-child(3) label::before { animation-delay: .3s; }
+  .capture label:nth-child(n + 4)::before, .capture li:nth-child(n + 4) label::before { animation-delay: .45s; }
+  .capture label:has(:checked)::before { inset: -3px; border: 3px solid var(--capture-accent); border-radius: calc(var(--capture-corner) + 3px); animation: capture-breathe 1.8s ease-in-out 3; }
+  .capture ol label:has(:checked)::before { border-radius: calc(min(var(--capture-corner), 14px) + 3px); }
+  .capture :is(.target, .lit)::before { inset: -9px; border: 5px solid var(--mark); border-radius: 15px; animation: capture-breathe 1.8s ease-in-out 3; }
+  .capture:not(.used) :is(label:has(:checked), .target)::before { animation-iteration-count: infinite; }
+  .capture:not(.used) .handle::before { inset: 50% auto auto 50%; width: 30px; height: 30px; margin: -15px; border-radius: min(var(--capture-corner), 50%); background: var(--mark); animation: capture-wave 1.8s ease-out infinite; }
 }
 @keyframes capture-in { from { opacity: .3; } }
 @keyframes capture-nudge { 0%, 32%, 100% { --capture-nudge: 0%; } 8% { --capture-nudge: -8%; } 22% { --capture-nudge: 8%; } }
 @keyframes capture-tap { 50% { transform: translate(-2px, -3px); } }
 @keyframes capture-wave { from { opacity: .6; } to { opacity: 0; transform: scale(1.8); } }
+@keyframes capture-offer { 0%, 100% { opacity: 0; } 50% { opacity: .2; } }
 @keyframes capture-breathe { 0%, 100% { opacity: 0; } 50% { opacity: .55; } }

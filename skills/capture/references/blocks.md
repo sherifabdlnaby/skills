@@ -17,7 +17,8 @@ capture player DIR/rec.mp4 -o flicker.html --style ink --part 2-4
 - **A `hotspots` note is a sentence**, not the four words of a mark. The note that the reader picks lights up its part of the screen.
 - **`player` shows a recording or an `.mp4` of `film` or `clip`** frame by frame. It has no sound. When 60 frames a second do not fit, it shows fewer and says so: `--part` with fewer seconds
   keeps more. An `.mp4` that is only there to be watched is smaller and sharper on its own.
-- **A block shows where to click by moving**, until the reader first uses it: the slider sways, the ring and the numbers pulse. It holds still for a reader whose system asks for less motion.
+- **A block shows what to click by moving.** Until the reader first uses it, everything that they can pick breathes and the slider sways. After that, only what they pick breathes, a few times. It
+  holds still for a reader whose system asks for less motion.
 
 ## Before and after, pixel for pixel
 
