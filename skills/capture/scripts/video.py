@@ -114,6 +114,21 @@ def aimed(page: Page, line: str) -> tuple[str, Box | None, str]:
     raise Fail(f"'{line}' is not a step. Write one of: {STEPS}.")
 
 
+def check_steps(command: str, stills: list[str], lines: list[str]) -> None:
+    if len(lines) != len(stills) - 1:
+        raise Fail(
+            f"{len(stills)} screenshots and {len(lines)} steps. Give one screenshot before the first step and one after each step: "
+            f"{command} 0.png 1.png 2.png --do 'click text=New:Click New' --do 'type text=Name:Type a name'. Steps: {STEPS}."
+        )
+
+
+def result_of(page: Page, spec: str) -> tuple[Box, str]:
+    region, text = page.region(spec, labelled=True)
+    if not text:
+        raise Fail(f"--result '{spec}' has no text. Write it as REGION:TEXT.")
+    return region, text
+
+
 def act(pages: list[Page], lines: list[str], zoomed: bool) -> Reel:
     width, height = pages[0].size
     reel = Reel((width, height))
@@ -161,11 +176,7 @@ def film(args) -> None:
     must_look(args)
     must_agree(args)
     how = encoding(args)
-    if len(args.do) != len(args.stills) - 1:
-        raise Fail(
-            f"{len(args.stills)} screenshots and {len(args.do)} steps. Give one screenshot before the first step and one after each step: "
-            f"film 0.png 1.png 2.png --do 'click text=New:Click New' --do 'type text=Name:Type a name'. Steps: {STEPS}."
-        )
+    check_steps("film", args.stills, args.do)
     pages = [
         open_page(path, args.scale, args.address, args.sheet) for path in args.stills
     ]
@@ -186,11 +197,7 @@ def film(args) -> None:
     reel = act(pages, lines, zoomed=not marked)
     last = len(pages) - 1
     if marked:
-        region, text = pages[-1].region(args.result, labelled=True)
-        if not text:
-            raise Fail(
-                f"--result '{args.result}' has no text. Write it as REGION:TEXT."
-            )
+        region, text = result_of(pages[-1], args.result)
         if len(reel.steps) == 1 and reel.clicks:
             verb, box, told = aimed(pages[0], args.do[0])
             reel.callouts.append(

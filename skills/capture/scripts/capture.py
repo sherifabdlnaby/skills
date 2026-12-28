@@ -6,19 +6,16 @@
 """Pictures and clips that show one thing at a glance, from screenshots that you take in your own browser."""
 
 import argparse
-import html
-import io
 import re
 import shlex
 import sys
 import time
 import xml.etree.ElementTree as ET
-from base64 import b64encode
 from pathlib import Path
-from string import Template
 
-from PIL import Image, ImageChops
+from PIL import Image
 
+import blocks
 import changes
 import clips
 import look
@@ -37,8 +34,8 @@ from frames import (
     screen_width,
 )
 from draw import Box, circle, flattened, undrawable
-from output import Fail, kb, warn, writing
-from page import Page, open_page
+from output import Fail, kb, tell, warn, writing
+from page import Page, level, open_page, same_size, secrets, where
 from stage import (
     BACKDROPS,
     BARE,
@@ -122,11 +119,6 @@ def leave_out(texts: list[str | None]) -> None:
     lost = "".join(undrawable(text) for text in texts if text)
     if lost:
         warn(f"the picture leaves out {lost}: no font here has it. Use words.")
-
-
-def tell(notes: list[str]) -> None:
-    for text in dict.fromkeys(notes):
-        print(f"note: {text}")
 
 
 def quoted(texts: list[str]) -> str:
@@ -428,39 +420,6 @@ def both(args: argparse.Namespace) -> tuple[Page, Page]:
     return before, after
 
 
-def level(before: Page, after: Page) -> None:
-    """Pages of different heights: give the shorter one its own background below its end."""
-    if before.image.width != after.image.width or not (before.tall or after.tall):
-        return
-    height = max(before.image.height, after.image.height)
-    for page in (before, after):
-        if page.image.height < height:
-            taller = Image.new(
-                "RGB",
-                (page.image.width, height),
-                page.image.getpixel((0, page.image.height - 1)),
-            )
-            taller.paste(page.image, (0, 0))
-            page.image = taller
-
-
-def secrets(page: Page, specs: list[str]) -> list[Box]:
-    found = []
-    for spec in specs:
-        try:
-            found.append(page.region(spec)[0])
-        except Fail:
-            continue
-    return found
-
-
-def same_size(before: Page, after: Page) -> None:
-    if before.image.size != after.image.size:
-        raise Fail(
-            f"Before is {before.image.width}x{before.image.height} and after is {after.image.width}x{after.image.height}. Take both in the same window, and pass --scale with the pixel ratio of a .png."
-        )
-
-
 def best_layout(
     phone: bool, themes: bool, after: Page, marks: list, groups: list, at: Box | None
 ) -> str:
@@ -556,67 +515,8 @@ def unnamed(marks: list[Mark], groups: list, told: set[str], layout: str) -> Non
         )
 
 
-def where(region: Box) -> str:
-    return ",".join(f"{v:.0f}" for v in region)
-
-
 def described(group) -> str:
     return f"{group.selector or 'area'} at {where(group.region)} ({group.text})"
-
-
-def compare(args: argparse.Namespace) -> None:
-    since = time.perf_counter()
-    if args.out.suffix != ".html":
-        raise Fail(f"{args.out.name}: write a .html file.")
-    before, after = both(args)
-    at = after.region(args.at)[0] if args.at else None
-    level(before, after)
-    same_size(before, after)
-    sides = [before.image, after.image]
-    if at:
-        box = [round(v * after.scale) for v in (at.x, at.y, at.right, at.bottom)]
-        sides = [side.crop(box) for side in sides]
-    mask = ImageChops.difference(*sides).convert("L").point(lambda v: 255 if v else 0)
-    share = 1 - mask.histogram()[0] / (mask.width * mask.height)
-    if not share:
-        print(
-            f"Before and after are identical: every pixel matches ({mask.width}x{mask.height}). No page is written. For a change with no visible effect, this line is the proof."
-        )
-        return
-    found = changes.areas(before, after)
-    if at:
-        found = [area for area in found if area.meets(at)]
-
-    def lossless(image: Image.Image) -> str:
-        out = io.BytesIO()
-        image.save(out, "WEBP", lossless=True, method=4)
-        return b64encode(out.getvalue()).decode()
-
-    summary = f"{share:.1%} of the pixels changed. {mask.width}x{mask.height} pixels, lossless."
-    page = Template((HERE / "compare.html").read_text()).substitute(
-        title=html.escape(args.title),
-        summary=html.escape(f"{args.caption} {summary}" if args.caption else summary),
-        before=lossless(sides[0]),
-        after=lossless(sides[1]),
-        before_label=html.escape(args.before_label),
-        after_label=html.escape(args.after_label),
-        width=round(mask.width / after.scale),
-    )
-    with writing(args.out) as tmp:
-        tmp.write_text(page, encoding="utf-8")
-    print(
-        f"{args.out}  {mask.width}x{mask.height}  {share:.1%} changed  {kb(args.out):.0f} KB  {time.perf_counter() - since:.1f} s"
-    )
-    tell(before.notes + after.notes)
-    print(
-        "changed areas (X,Y,W,H): "
-        + "  ".join(where(a) for a in found[:REGIONS_LISTED])
-        + (
-            f"  and {len(found) - REGIONS_LISTED} more"
-            if len(found) > REGIONS_LISTED
-            else ""
-        )
-    )
 
 
 def look_at(args: argparse.Namespace) -> None:
@@ -696,9 +596,16 @@ def picture(text: str) -> str:
     return str(existing(text))
 
 
-def two_names(text: str) -> list[str]:
+def name_list(text: str) -> list[str]:
     names = [name.strip() for name in text.split(",")]
-    if len(names) != 2 or not all(names):
+    if not all(names):
+        raise argparse.ArgumentTypeError(f"{text} has an empty name. Write it as A,B")
+    return names
+
+
+def two_names(text: str) -> list[str]:
+    names = name_list(text)
+    if len(names) != 2:
         raise argparse.ArgumentTypeError(f"{text} is not two names. Write it as A,B")
     return names
 
@@ -760,34 +667,43 @@ def parser() -> argparse.ArgumentParser:
         )
         return given
 
-    look = argparse.ArgumentParser(add_help=False)
-    look.set_defaults(ground=None)
-    look.add_argument(
+    theme = argparse.ArgumentParser(add_help=False)
+    theme.set_defaults(ground=None)
+    theme.add_argument(
         "--style",
         choices=STYLES,
         help="; ".join(f"{k}: {v}" for k, v in STYLES.items()),
     )
-    look.add_argument(
-        "--marks",
-        choices=MARK_SIZES,
-        default="M",
-        help="size of labels and arrows (default M)",
-    )
-    look.add_argument(
+    theme.add_argument(
         "--accent",
         type=color,
         metavar="#RRGGBB",
         help="color of the marks, when black and white get lost on the page",
     )
-    look.add_argument(
+    theme.add_argument(
         "--backdrop",
         choices=BACKDROPS,
         help="the ground behind the screenshot and its frame. "
         + "; ".join(f"{k}: {v}" for k, v in BACKDROPS.items())
         + ". Default: the one that suits the style",
     )
+    look = argparse.ArgumentParser(add_help=False, parents=[theme])
+    look.add_argument(
+        "--marks",
+        choices=MARK_SIZES,
+        default="M",
+        help="size of labels and arrows (default M)",
+    )
 
-    marks = argparse.ArgumentParser(add_help=False)
+    private = argparse.ArgumentParser(add_help=False)
+    private.add_argument(
+        "--redact",
+        action="append",
+        default=[],
+        metavar="REGION",
+        help="cover private data",
+    )
+    marks = argparse.ArgumentParser(add_help=False, parents=[private])
     marks.add_argument(
         "--point",
         action="append",
@@ -816,13 +732,6 @@ def parser() -> argparse.ArgumentParser:
         metavar="REGION:TEXT",
         help="a line under a word or a number",
     )
-    marks.add_argument(
-        "--redact",
-        action="append",
-        default=[],
-        metavar="REGION",
-        help="cover private data",
-    )
 
     out = argparse.ArgumentParser(add_help=False)
     out.add_argument("-o", "--out", type=output, required=True)
@@ -846,6 +755,11 @@ def parser() -> argparse.ArgumentParser:
     sides.add_argument(
         "--at", metavar="REGION", help="look only at this part of the page"
     )
+
+    headed = argparse.ArgumentParser(add_help=False)
+    headed.add_argument("--title", help="a headline above it")
+    headed.add_argument("--caption", help="one sentence under the headline")
+    block = [page, seen, theme, private, headed, out]
 
     whole = Commands(prog="capture", description=__doc__)
     commands = whole.add_subparsers(required=True, metavar="COMMAND")
@@ -904,14 +818,79 @@ def parser() -> argparse.ArgumentParser:
 
     p = commands.add_parser(
         "compare",
-        parents=[page, seen, sides, out],
-        help="before and after as a web page with a slider and a pixel difference view",
+        parents=block,
+        help="HTML: before and after with a slider, side by side, fade, and a pixel difference view",
     )
-    p.add_argument("--title", default="Before and after")
-    p.add_argument("--caption", help="one sentence that states the change")
+    p.add_argument(
+        "images",
+        type=picture,
+        nargs="+",
+        metavar="IMAGE",
+        help="before and after, and more such pairs for more states",
+    )
+    p.add_argument(
+        "--states",
+        type=name_list,
+        metavar="A,B,...",
+        help="a name for each pair, when there are more than one",
+    )
+    p.add_argument("--at", metavar="REGION", help="look only at this part of the page")
     p.add_argument("--before-label", default="Before")
     p.add_argument("--after-label", default="After")
-    p.set_defaults(run=compare)
+    p.set_defaults(run=blocks.compare)
+
+    p = commands.add_parser(
+        "states",
+        parents=[*block, window],
+        help="HTML: one screen in several states, with a button for each",
+    )
+    p.add_argument("images", type=picture, nargs="+", metavar="IMAGE")
+    p.add_argument(
+        "--names", type=name_list, metavar="A,B,...", help="a name for each screenshot"
+    )
+    p.set_defaults(run=blocks.states)
+
+    p = commands.add_parser(
+        "steps",
+        parents=block,
+        help="HTML: a flow to click through, from the screenshots and the --do steps of `film`",
+    )
+    p.add_argument("images", type=picture, nargs="+", metavar="IMAGE")
+    p.add_argument(
+        "--do",
+        action="append",
+        default=[],
+        metavar="STEP",
+        help=f"what leads from one screenshot to the next: {video.STEPS}",
+    )
+    p.add_argument(
+        "--result", metavar="REGION:TEXT", help="mark what the last step changed"
+    )
+    p.set_defaults(run=blocks.steps)
+
+    p = commands.add_parser(
+        "hotspots",
+        parents=[*block, window],
+        help="HTML: one screen with numbered notes, each lights up its part",
+    )
+    p.add_argument("image", type=picture, metavar="IMAGE")
+    p.add_argument(
+        "--point",
+        action="append",
+        default=[],
+        metavar="REGION:TEXT",
+        help="a part of the page, and what to say about it: a sentence is fine",
+    )
+    p.set_defaults(run=blocks.hotspots)
+
+    p = commands.add_parser(
+        "player",
+        parents=block,
+        help="HTML: a clip or a recording to play, scrub, and step through by frame",
+    )
+    p.add_argument("recording", type=existing)
+    p.add_argument("--part", metavar="START-END", help="only these seconds of it")
+    p.set_defaults(run=blocks.player)
 
     p = commands.add_parser(
         "film",

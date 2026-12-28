@@ -16,6 +16,11 @@ def warn(text: str) -> None:
     print(f"warning: {text}")
 
 
+def tell(notes: list[str]) -> None:
+    for text in dict.fromkeys(notes):
+        print(f"note: {text}")
+
+
 @contextmanager
 def writing(out: Path) -> Iterator[Path]:
     """A path beside `out` that becomes `out` when all went well, and leaves nothing behind when not."""
