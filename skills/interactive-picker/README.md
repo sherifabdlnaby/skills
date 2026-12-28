@@ -1,15 +1,15 @@
 # interactive-picker
 
-![Auto][trigger-auto] ![726 tokens][tokens-skill]
+![Auto][trigger-auto] ![766 tokens][tokens-skill]
 
 When a choice is hard to make from a list of words, your agent builds a small page where you can try it. You play with the options, add notes, and give your pick back to the agent as text.
 
 [All skills](../) | [SKILL.md](SKILL.md)
 
-<img src="../../assets/interactive-picker/style.webp" alt="A page for choosing the look of a booking card. Your card, with a green button, stands beside a kept look with a yellow button. Below are plain controls for color, font, corners, spacing and buttons, and a note on the accent color: a bit darker." />
+<img src="../../assets/interactive-picker/style.webp" alt="A dark page for choosing the look of a booking card. The card is light, with a wine red button. Under it is a kept look, dark blue with a yellow button. Beside them are controls for colors, font, sizes, corners and buttons, and a note on the colors: a bit darker." />
 
-An agent made this page for "Our booking card looks bland. I want a new look for it." It opened on the look the agent recommends. In the picture, someone has kept the yellow look to compare, changed
-the accent to green, and asked for it "a bit darker".
+An agent made this page for "Our booking card looks bland. I want a new look for it." It opened on the look the agent recommends. In the picture, someone has kept the dark blue look to compare,
+switched to wine red, and asked for it "a bit darker".
 
 ## Install
 
@@ -29,28 +29,27 @@ You can also say "let me play with it", or call it:
 
 "We have two weeks for the next release. What do we do now, what comes next, and what do we drop?"
 
-<img src="../../assets/interactive-picker/tickets.webp" alt="A board with the columns Now, Next and Drop. Now uses 8 of 8 days. Each ticket shows the agent's pick and its reason, and one has the note: Start with this one." />
+<img src="../../assets/interactive-picker/tickets.webp" alt="A board with the columns Now, Next and Drop. Now takes 8 of 10 days. Each ticket has a reason and a number of days, and one has the note: Start with this one." />
 
-Each ticket says where the agent would put it, and why. Drag it somewhere else, and the page counts the days again. The days are the agent's guesses, and you can change them.
+The board opens on the agent's plan, with a reason on each ticket. Drag one somewhere else, and the page counts the days again. The days are the agent's guesses, and you can change them.
 
 The agent gets the plan as text, with your notes and what you changed. This is part of it:
 
 ```text
-Now, in this order (8 of 8 days used):
+Now:
 1. BK-127 The date picker opens behind the menu on iPhone (1 day)
 2. BK-134 A double tap on Book makes two bookings (3 days)
    Note: Start with this one
 3. BK-112 Guests can move a booking to another day (3 days)
 4. BK-133 Export bookings to a spreadsheet (1 day)
 
-Changed from the recommendation:
-- BK-118 moved from Now to Next
-- BK-133 moved from Next to Now
+Changed from your recommendation: BK-118 from Now to Next; BK-133 from Next to Now.
 ```
 
 ## How you answer
 
-The agent designs each page for the choice, with plain controls. Every page lets you write a note on an item, add an option the agent missed, and copy your answer to paste in the chat.
+The agent designs each page for the choice, in the style of the app you chat in when that app shares one. Every page lets you write a note on an item, add an option the agent missed, and copy your
+answer to paste in the chat.
 
 Claude Code can also add a Send button, which gives your answer to the agent in one click.
 
@@ -76,4 +75,4 @@ A page does not save your choice. Copy or send it before you reload.
 </details>
 
 [trigger-auto]: https://img.shields.io/badge/auto-2ea44f?style=flat-square&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMTMgMiAzIDE0aDlsLTEgOCAxMC0xMmgtOXoiLz48L3N2Zz4%3D
-[tokens-skill]: https://img.shields.io/badge/tokens-726-57606a?style=flat-square&labelColor=24292f&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48Y2lyY2xlIGN4PSI4IiBjeT0iOCIgcj0iNiIvPjxwYXRoIGQ9Ik0xOC4wOSAxMC4zN0E2IDYgMCAxIDEgMTAuMzQgMTgiLz48cGF0aCBkPSJNNyA2aDF2NCIvPjwvc3ZnPg%3D%3D
+[tokens-skill]: https://img.shields.io/badge/tokens-766-57606a?style=flat-square&labelColor=24292f&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48Y2lyY2xlIGN4PSI4IiBjeT0iOCIgcj0iNiIvPjxwYXRoIGQ9Ik0xOC4wOSAxMC4zN0E2IDYgMCAxIDEgMTAuMzQgMTgiLz48cGF0aCBkPSJNNyA2aDF2NCIvPjwvc3ZnPg%3D%3D

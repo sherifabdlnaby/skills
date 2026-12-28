@@ -15,12 +15,13 @@ metadata:
 
 **The page is yours to design.** Fit the controls to the choice, use the real content, and show the effect of each change at once.
 
-**Function over looks.** Use stock browser controls and only the CSS that the layout needs. Spend the effort on what helps the user choose. Only the thing they choose must look real.
+**Function over looks.** Follow the harness's own styling: its theme variables and fonts, in a few rules that all controls share. When it has none, use a small neutral set. Do no design work beyond
+that, and spend the effort on what helps the user choose. Only the thing they choose gets a look of its own.
 
 ## Always
 
-- **A "Copy answer" button.** The answer is short text with names and exact values, clear without the page. A chat frame can block the clipboard API: fall back to `document.execCommand("copy")`, then
-  open the answer and select it.
+- **A "Copy answer" button.** The answer is short text with names and exact values, clear without the page. A chat frame can block form submits and the clipboard API: use plain buttons, and fall back
+  to `document.execCommand("copy")`, then open the answer and select it.
 - **The answer stays folded**: one line that opens on a click (e.g. `<details>`). The space belongs to the choice.
 - **Room for the user's own words**: a note on anything they can pick or move, a way to add an option you did not think of, and a note on the whole. Keep the small notes behind a button.
 - **Your guesses, on the page**, when the choice rests on them, e.g. how long a ticket takes. Let the user change them.
