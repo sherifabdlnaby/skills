@@ -16,6 +16,9 @@ it in your reply. A question that needs an answer you do not have yet waits for 
 pick first, marked `(Recommended)`. The user can always answer in their own words; Cursor takes only the options you give, so add one for that. With no such tool, number the questions in your reply,
 put your pick under each, and end your turn.
 
+**A choice that the user must see or try** (something visual, many combinations, an order) goes through the **interactive-picker** skill. When that skill is not installed, stay in the question tool
+and offer the few best combinations as options.
+
 **Look facts up yourself.** Ask the user only for decisions: what the code, tools, or docs can answer is your job.
 
 ## The user reads before they decide
