@@ -13,7 +13,9 @@ metadata:
 
 **Text is enough? Use the question tool.** A few options that words describe well need no page.
 
-**The page is yours to design.** Fit the controls to the choice, use the real content, and show the effect of each change at once. Load the **ui** skill first, when it is installed.
+**The page is yours to design.** Fit the controls to the choice, use the real content, and show the effect of each change at once.
+
+**Function over looks.** Use stock browser controls and only the CSS that the layout needs. Spend the effort on what helps the user choose. Only the thing they choose must look real.
 
 ## Always
 
@@ -34,21 +36,14 @@ Take what helps this choice, and leave out the rest:
 
 ## Show it
 
-- **In the chat**, with the harness's tool for HTML (e.g. `html_render` in T3 Code). Its rules for size, theme and background win.
-- **No such tool**: write a file with its own light and dark colors, and open it in the user's browser.
+- **In the chat**, when the harness has an HTML tool. Its rules win.
+- **Else as a file** that you open in the user's browser.
 - **One file, nothing loaded from outside.** It saves nothing: a reload loses the choice.
 
 ## Send, an extra beside Copy
 
-One click, no paste. Add it only when the end of a background command wakes you, and the user is on this computer.
-
-- **Pick a random port and token first**, and write both into the page and into a small listener.
-- **Start the listener in the background, then show the page.** It listens on `127.0.0.1` in threads (a browser can hold an idle connection open), accepts one POST of plain text on `/<token>`,
-  answers with `Access-Control-Allow-Origin: *`, prints the text, and exits. After an hour it exits by itself.
-- **It fails to start**: try another port once, then leave Send out.
-- **The user clicks and nothing answers**: the page says so and points to Copy. After a Send that worked, a later change goes through Copy too.
-- **It ends without an answer**: that is no choice. Do not ask again; the user can still paste.
-- **The answer comes by paste**: stop it.
+Add it when the end of a background command wakes you. Before you show the page, start a one-shot listener in the background: threaded, on `127.0.0.1`, open to any origin, on a random port and a
+secret path that you write into the page. It prints the one answer that the page posts and exits, or gives up after an hour. When any of it fails, the page points to Copy. No answer is not a choice.
 
 ## Unattended
 
@@ -56,5 +51,4 @@ Build no page. Take your pick, and name it in the final report as an open call.
 
 ## Compatibility
 
-Needs: for Send, a runtime that can serve HTTP on this computer, e.g. Python or Node.
-Hosts: Claude Code in T3 Code yes, with Send. Others: a file in the browser, with Copy.
+Needs: a way to show HTML in the chat, or a browser. Optional: Python or Node, for Send.

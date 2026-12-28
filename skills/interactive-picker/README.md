@@ -1,15 +1,15 @@
 # interactive-picker
 
-![Auto][trigger-auto] ![868 tokens][tokens-skill]
+![Auto][trigger-auto] ![726 tokens][tokens-skill]
 
 When a choice is hard to make from a list of words, your agent builds a small page where you can try it. You play with the options, add notes, and give your pick back to the agent as text.
 
 [All skills](../) | [SKILL.md](SKILL.md)
 
-<img src="../../assets/interactive-picker/style.webp" alt="A page for choosing the look of a booking card. The card is red with a large 19:30. Under it are five looks to start from and one kept look. Beside it are controls for color, font, corners and spacing, and a note on the color: a bit darker." />
+<img src="../../assets/interactive-picker/style.webp" alt="A page for choosing the look of a booking card. Your card, with a green button, stands beside a kept look with a yellow button. Below are plain controls for color, font, corners, spacing and buttons, and a note on the accent color: a bit darker." />
 
-An agent made this page for "Our booking card looks bland. I want a new look for it." It had this skill and the [`ui`](../ui/README.md) skill, which this one uses when you have it. The page opened on
-the look the agent recommends. In the picture, someone has kept the yellow look for later, switched to red, and asked for it "a bit darker".
+An agent made this page for "Our booking card looks bland. I want a new look for it." It opened on the look the agent recommends. In the picture, someone has kept the yellow look to compare, changed
+the accent to green, and asked for it "a bit darker".
 
 ## Install
 
@@ -29,27 +29,28 @@ You can also say "let me play with it", or call it:
 
 "We have two weeks for the next release. What do we do now, what comes next, and what do we drop?"
 
-<img src="../../assets/interactive-picker/tickets.webp" alt="A page with tickets in the groups Now and Next. A bar shows that the tickets in Now take 8 of 10 days. Two tickets say which group they were in before, and one has the note: CSV is enough." />
+<img src="../../assets/interactive-picker/tickets.webp" alt="A board with the columns Now, Next and Drop. Now uses 8 of 8 days. Each ticket shows the agent's pick and its reason, and one has the note: Start with this one." />
 
-Drag a ticket, and the bar shows what still fits in the two weeks. The days are the agent's estimate, and you can change them. The agent gets the plan as text, with your notes and what you changed.
-This is part of it:
+Each ticket says where the agent would put it, and why. Drag it somewhere else, and the page counts the days again. The days are the agent's guesses, and you can change them.
+
+The agent gets the plan as text, with your notes and what you changed. This is part of it:
 
 ```text
-Now, 8 of 10 days
-1. BK-134 A double tap on Book makes two bookings
-2. BK-127 The date picker opens behind the menu on iPhone
-3. BK-112 Guests can move a booking to another day
-4. BK-133 Export bookings to a spreadsheet
-   Note: CSV is enough
+Now, in this order (8 of 8 days used):
+1. BK-127 The date picker opens behind the menu on iPhone (1 day)
+2. BK-134 A double tap on Book makes two bookings (3 days)
+   Note: Start with this one
+3. BK-112 Guests can move a booking to another day (3 days)
+4. BK-133 Export bookings to a spreadsheet (1 day)
 
-Changed from your recommendation
-- BK-133 from Next to Now
-- BK-118 from Now to Next
+Changed from the recommendation:
+- BK-118 moved from Now to Next
+- BK-133 moved from Next to Now
 ```
 
 ## How you answer
 
-There is no template, so each page looks different. Every page lets you write a note on an item, add an option the agent missed, and copy your answer to paste in the chat.
+The agent designs each page for the choice, with plain controls. Every page lets you write a note on an item, add an option the agent missed, and copy your answer to paste in the chat.
 
 Claude Code can also add a Send button, which gives your answer to the agent in one click.
 
@@ -75,4 +76,4 @@ A page does not save your choice. Copy or send it before you reload.
 </details>
 
 [trigger-auto]: https://img.shields.io/badge/auto-2ea44f?style=flat-square&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMTMgMiAzIDE0aDlsLTEgOCAxMC0xMmgtOXoiLz48L3N2Zz4%3D
-[tokens-skill]: https://img.shields.io/badge/tokens-868-57606a?style=flat-square&labelColor=24292f&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48Y2lyY2xlIGN4PSI4IiBjeT0iOCIgcj0iNiIvPjxwYXRoIGQ9Ik0xOC4wOSAxMC4zN0E2IDYgMCAxIDEgMTAuMzQgMTgiLz48cGF0aCBkPSJNNyA2aDF2NCIvPjwvc3ZnPg%3D%3D
+[tokens-skill]: https://img.shields.io/badge/tokens-726-57606a?style=flat-square&labelColor=24292f&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48Y2lyY2xlIGN4PSI4IiBjeT0iOCIgcj0iNiIvPjxwYXRoIGQ9Ik0xOC4wOSAxMC4zN0E2IDYgMCAxIDEgMTAuMzQgMTgiLz48cGF0aCBkPSJNNyA2aDF2NCIvPjwvc3ZnPg%3D%3D
