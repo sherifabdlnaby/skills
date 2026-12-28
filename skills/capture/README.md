@@ -87,10 +87,16 @@ Phone screens get a phone around them. Ask for an iPhone or an Android phone whe
 
 ### "Put a before and after slider on the PR"
 
-It makes an HTML page in the same styles, for the Artifacts tab of the pull request or to open on its own. It can also show the states of a screen, a flow step by step, notes on a screen, or a clip
-frame by frame.
+It makes an HTML page to click, in the same styles. Your agent can publish it on the Artifacts tab of the pull request, join it with a page of its own, or give you the file.
 
 <img src="../../assets/capture/slider.webp" alt="A page with a slider over the deployments screen, the old version on the left and the new one on the right, and buttons for side by side, fade and difference." width="720" />
+
+It can also show the states of a screen, a flow step by step, notes on a screen, or a clip frame by frame:
+
+<img src="../../assets/capture/blocks.webp" alt="Four HTML pages: a before and after slider with a button for each screen, a flow with a ring around the next click, a screen where the picked note lights up its part, and a player with frame buttons." width="720" />
+
+**Try them:** [the pull request that added them](https://github.com/sherifabdlnaby/skills/pull/232) has all of them
+[on its Artifacts tab](https://github.com/sherifabdlnaby/skills/pull/232/artifacts/1), as a reviewer sees them. The tab is a GitHub preview feature.
 
 ## Details
 

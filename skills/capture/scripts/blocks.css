@@ -73,7 +73,8 @@
 .capture .hint:only-child { margin-inline-start: 0; }
 .capture .hint svg { width: 18px; fill: var(--capture-accent); }
 .capture.used .hint:not(:only-child), .capture.used .start { visibility: hidden; }
-.capture:has(:is([value=side], [value=diff]):checked) .hint { visibility: hidden; }
+.capture .names .hint { margin: 0; color: inherit; }
+.capture:has([value=side]:checked) .hint { display: none; }
 
 @property --capture-nudge { syntax: "<percentage>"; inherits: true; initial-value: 0%; }
 @media (prefers-reduced-motion: no-preference) {

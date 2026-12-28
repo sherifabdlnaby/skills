@@ -264,7 +264,7 @@ def compare(args) -> None:
                 f"Before and after are identical{f' in {name}' if name else ''}: every pixel matches ({mask.width}x{mask.height}). {'It is left out of the page' if count > 1 else 'No page is written'}. For a change with no visible effect, this line is the proof."
             )
             continue
-        labels = f'<div class="names"><span>{html.escape(args.before_label)}</span><span>{html.escape(args.after_label)}</span></div>'
+        labels = f'<div class="names"><span>{html.escape(args.before_label)}</span>{hint("Drag to compare")}<span>{html.escape(args.after_label)}</span></div>'
         note = f'<p class="note">Black is identical. Any color is a changed pixel: {share:.1%} of them.</p>'
         inside = f'<div class="pair">{picture(before, args.before_label)}<div class="after">{picture(after, args.after_label)}</div></div>'
         inside += f'<input class="range" type="range" min="0" max="100" step="0.1" value="50" aria-label="Move between before and after" oninput="{SLIDE}"><div class="handle"></div>'
@@ -301,7 +301,6 @@ def compare(args) -> None:
         ],
     )
     bar += choice("size", "Size", [("fit", "Fit"), ("full", "Actual size")])
-    bar += hint("Drag the slider")
     text = block(args, kept[0][1], "Before and after", bar, "".join(views))
     written(
         args,
