@@ -10,7 +10,8 @@
 
 - **Replies you can skim**: the point first, short bullets, a table for a comparison, and an emoji only on what you must not miss.
 - **Links on everything the agent names**: a file, a PR, a commit, or a doc is a link on its own words.
-- **Answers that fit the question.** A confirmation gets one line. When you quote parts of a reply, each answer opens with what you asked and carries one point.
+- **Answers that fit the question.** A confirmation gets one line. When you quote parts of a reply, each answer opens with your question in words that stand on their own, carries one point, and builds
+  on the answer before it.
 - **No push**: the agent answers and stops, with no plan or summary you did not ask for.
 - **A question stays a question**: the agent answers it and changes nothing because of it, until you say go.
 - **A thread worth reading later**: findings and finished parts, not a play-by-play, sent where the harness shows them to you.

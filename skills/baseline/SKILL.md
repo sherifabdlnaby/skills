@@ -30,7 +30,9 @@ How I want you to talk to me, in every session. Where a skill for the task at ha
 
 I quote parts of your reply and put a question or a comment on each.
 
-- **Open each answer with what I asked**, in a few words.
+- **Head each answer with my question, rebuilt from the quote and my comment**: one short question that makes sense hours later, without the quote. On "compares against that", my "compare what ?"
+  becomes "What does React compare before it edits the DOM?", not "Compare what?".
+- **Order the answers so that each builds on the one before**, not in my order: explain a term before an answer that uses it. Merge questions that share an answer, and drop none.
 - **One point per answer.** A second idea waits until I ask for it.
 - **Comments that are no question** get their "Noted" lines together, first.
 
