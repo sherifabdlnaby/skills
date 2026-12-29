@@ -99,7 +99,8 @@ What the rules below serve:
 Docs, `README.md`, CLI help, errors, UI text. Every rule here is loose:
 
 - `W1` **Write for the stranger**, who has the file and the project, not this session and not the version before. Present tense; history belongs in the commit message, and history is every word
-  about the old state: "moved", "now", "no longer", "still", the old name or value, the steps to move off it.
+  about the old state: "moved", "now", "no longer", "still", the old name or value, the steps to move off it. The user's feedback is history too: write
+  what is true, and deny only what the stranger would assume. Told "too much about wedding cakes", write "Sourdough, baked daily", not "More than just wedding cakes" or "No wedding cakes".
 - `D2` **Write what the reader would get wrong without it**: a limit, a side effect, an irreversible step. Not how it works below.
 - `D5` **Rewrite, don't append**: find every sentence that states the old fact, and rewrite or remove it. The new fact takes the old one's place, so a changed fact leaves the text no longer than it
   was.
