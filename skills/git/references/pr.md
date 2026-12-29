@@ -155,7 +155,8 @@ seven `<!-- pr:x -->` markers (or a reasoned `pr:no-*` opt-out for `surfaces` / 
 - **Human Message:** a top section above `---` carrying the user's own words verbatim, included only when they hand you one.
 - **Problem:** orient once in 2 to 3 short sentences: what this area does, what is broken or missing, its impact, and root cause when non-obvious. Each needs its source. A change the user asked for
   states the request, and its reason only when they gave one.
-- **Changes:** open with one sentence naming what changed and the outcome, then group bullets by product area (never a code layer). End with `---`.
+- **Changes:** open with one sentence naming what changed and the outcome, then group bullets by product area (never a code layer). Each is a change from the base branch, not a step on the way: no
+  dropped attempt, no fix to a bug this PR introduced. End with `---`.
 - **Surfaces:** folded under `🧩 Surfaces`. For multi-surface repos (clients, adapters, platforms, entry points), list each surface as `done` or give the real reason it was untouched (never bare
   `N/A` or `follow-up`). On a single-surface repo or change, omit the fold and write `<!-- pr:no-surfaces: <reason> -->`.
 - **Not in this change:** 1 to 3 bullets, folded under `🚧 Not in this change`, fencing off adjacent bugs, follow-ups, or deliberate omissions so reviewers do not ask why they were skipped.
