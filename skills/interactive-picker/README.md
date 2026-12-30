@@ -6,10 +6,16 @@ When a choice is hard to make from a list of words, your agent builds a small pa
 
 [All skills](../) | [SKILL.md](SKILL.md)
 
-<img src="../../assets/interactive-picker/style.webp" alt="A dark page for choosing the look of a booking card. The card is light, with a wine red button. Under it is a kept look, dark blue with a yellow button. Beside them are controls for colors, font, sizes, corners and buttons, and a note on the colors: a bit darker." />
+<img src="../../assets/interactive-picker/hero.webp" alt="The same booking card picker in T3 Code, Claude Desktop and Cursor, each in the look of its app. Numbers on the T3 Code page mark the presets with the agent's pick, the live card, the note buttons, Keep to compare, the field for your own words, and the Copy and Send buttons." />
 
-An agent made this page for "Our booking card looks bland. I want a new look for it." It opened on the look the agent recommends. In the picture, someone has kept the dark blue look to compare,
-switched to wine red, and asked for it "a bit darker".
+Three agents made these pages so that someone could pick the look of a booking card. The agent designs the page for each choice, so the controls differ.
+
+## Where it works
+
+| App                                  | Where the page opens              |
+| ------------------------------------ | --------------------------------- |
+| T3 Code, Claude Desktop, Cursor      | In the chat. Tested in all three. |
+| Terminal agents (TUI) and other apps | In your browser, as an HTML file  |
 
 ## Install
 
@@ -52,8 +58,6 @@ The agent designs each page for the choice, in the style of the app you chat in 
 answer to paste in the chat.
 
 Claude Code can also add a Send button, which gives your answer to the agent in one click.
-
-In T3 Code the page opens in the chat. In other apps it opens in your browser.
 
 ## Details
 
