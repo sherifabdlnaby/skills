@@ -54,8 +54,8 @@ Changed from your recommendation: BK-118 from Now to Next; BK-133 from Next to N
 
 ## How you answer
 
-The agent designs each page for the choice, in the style of the app you chat in when that app shares one. Every page lets you write a note on an item, add an option the agent missed, and copy your
-answer to paste in the chat.
+The agent designs each page for the choice, in the style of the app you chat in when that app shares one. The skill asks for a place to write notes, a
+way to add an option the agent missed, and a button that copies your answer to paste in the chat. When a page lacks one of these, ask your agent to add it.
 
 Claude Code can also add a Send button, which gives your answer to the agent in one click.
 
