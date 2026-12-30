@@ -6,7 +6,7 @@ When a choice is hard to make from a list of words, your agent builds a small pa
 
 [All skills](../) | [SKILL.md](SKILL.md)
 
-<img src="../../assets/interactive-picker/hero.webp" alt="The same booking card picker in T3 Code, Claude Desktop and Cursor, each in the look of its app. Numbers on the T3 Code page mark the presets with the agent's pick, the live card, the note buttons, Keep to compare, the field for your own words, and the Copy and Send buttons." />
+<img src="../../assets/interactive-picker/hero.webp" alt="The same booking card picker in T3 Code, Claude Desktop and Cursor, each in the look of its app. Arrows on the T3 Code page point at the presets with the agent's pick, the live card, the note buttons, Keep to compare, the field for your own words, and the Copy and Send buttons." />
 
 Three agents made these pages so that someone could pick the look of a booking card. The agent designs the page for each choice, so the controls differ.
 
