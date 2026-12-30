@@ -6,7 +6,7 @@ Your agent builds a small page where you try the options, then gets your choice 
 
 [All skills](../) | [SKILL.md](SKILL.md)
 
-<img src="../../assets/interactive-picker/hero.webp" alt="The same booking card picker in T3 Code, Claude Desktop and Cursor, each in the look of its app. Arrows on the T3 Code page point at the presets with the agent's pick, the live card, the note buttons, Keep to compare, the field for your own words, and the Copy and Send buttons." />
+<img src="../../assets/interactive-picker/hero.webp" alt="The same booking card picker in T3 Code, Claude Desktop and Cursor, each in the look of its app. Labels with arrows on the T3 Code page: Choose a preset, Add a note to a setting, Live preview, Save to compare, Add a note for the whole card, Copy or send your answer." />
 
 **Tested on T3 Code, Claude Desktop and Cursor**, where the page opens in the chat. Terminal agents and other apps get an HTML file that opens in your browser.
 
