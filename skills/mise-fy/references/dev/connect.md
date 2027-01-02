@@ -64,7 +64,7 @@ another repo.
   the CA only on macOS: on Linux it takes `--cacert <file>`. `[env]` takes only a variable that adds to the trust roots (`NODE_EXTRA_CA_CERTS`, or `NODE_USE_SYSTEM_CA = "1"` on Node 22.23 and 24). One
   that replaces them (`SSL_CERT_FILE`, `REQUESTS_CA_BUNDLE`) goes in the `env` of the one task that calls a name. (why: in `[env]`, `mise install` and `uv sync` then trust only the proxy's CA and fail
   with "UnknownIssuer".)
-- **Python 3.13+ rejects the proxy's certificates** ("Missing Authority Key Identifier", pitchfork 2.38), with any CA variable. The client turns the strict flag off for `*.localhost` hosts and
+- **Python 3.13+ rejects the proxy's certificates** ("Missing Authority Key Identifier", pitchfork 2.42), with any CA variable. The client turns the strict flag off for `*.localhost` hosts and
   keeps the certificate check on (`ctx.verify_flags &= ~ssl.VERIFY_X509_STRICT`; `requests` takes the context from an `HTTPAdapter` that passes it as `ssl_context` in `init_poolmanager`). This is
   a change to app code: tell the user.
 - **Linux Chrome reads its own CA database.** A person who wants the lock there runs, by hand: `certutil -d sql:$HOME/.pki/nssdb -A -t C,, -n pitchfork -i <CA file>`.

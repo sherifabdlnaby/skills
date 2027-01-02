@@ -22,6 +22,7 @@ gets a 3–4 word comment on its line. Don't author `.tool-versions`, idiomatic 
   The lockfile also backs CI toolchain auditing and SBOMs ([SBOM and supply-chain layers](ci.md#sbom-and-supply-chain-layers)).
 - **An existing `mise.lock` is rewritten** by plain installs, `mise use` and the first-run installs of `mise run`/`mise x`; only locked mode (`--locked`, `MISE_LOCKED=1`) leaves it alone. A
   diff after `mise install` belongs in the commit.
+- **Locked mode stops on a tool that `mise.lock` lacks** (2026.12.22+): `mise run`, `mise x`, `mise env` and the shims fail, where an older mise took the program from `PATH`. Fix: `mise lock`.
 - **The `mise-lock` commit gate** ([assets/.config/hk.pkl](../assets/.config/hk.pkl)) runs `mise lock --check` (2026.11.10+): offline, it fails a `[tools]` change without `mise lock`, for every
   target platform. From 2026.11.12 a platform a tool has no build for goes under `unsupported_platforms`; an older mise fails `--check` on it and drops the list, so keep `min_version` ≥ 2026.11.12
   when it is present.

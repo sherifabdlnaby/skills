@@ -16,7 +16,7 @@ Before you plan, read every reference below that matches the goal (at least one)
 `which`. Trust your own knowledge for the rest, and open online docs only when a page links them for a key or flag it doesn't show; experimental features (`[daemons]`, secrets) are thin in your
 training. `--help` and the current docs win over a page.
 
-**Versions.** Checked against mise 2026.12.20, hk 2.19.0, pitchfork 2.41.0, fnox 1.55.0 and ast-grep 0.51.4 on 2026-12-27. To update this line, read the newer release notes for the changes in
+**Versions.** Checked against mise 2026.12.23, hk 2.20.0, pitchfork 2.42.0, fnox 1.60.0 and ast-grep 0.51.4 on 2027-01-02. To update this line, read the newer release notes for the changes in
 [`references/dev/upstream.md`](references/dev/upstream.md).
 
 ## Doctrine

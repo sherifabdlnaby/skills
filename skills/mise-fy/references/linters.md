@@ -37,6 +37,8 @@ Each one is a commit gate while the whole commit hook stays under about 5 second
 Builtins: newlines, trailing_whitespace, mixed_line_ending, byte_order_marker, check_added_large_files, check_case_conflict, check_merge_conflict, check_symlinks, destroyed_symlinks,
 check_executables_have_shebangs, detect_private_key.
 
+With `detect_private_key` or `betterleaks`, set `min_hk_version = "2.20.0"`: an older hk takes a file that starts with `-----BEGIN` for binary, so the step never sees a PEM key and passes.
+
 ### lychee
 
 Local links only, over the whole tree, in `commitGates`:

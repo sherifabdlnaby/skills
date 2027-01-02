@@ -72,5 +72,5 @@ from commit to push. When a push still does not fit, keep its gates, and tell th
   `mise.lock`.
 - **`Builtins.hk_validate`** (hk 2.14.0+) lints `hk.pkl` itself; the asset mounts it. A misspelled property or a glob that never matches otherwise checks nothing, green. hk 2.19.0+ evaluates
   `hk.pkl` with Pkl's own scoping: call a function value with `.apply(...)` (`lint.apply("eslint")`), pass a method as a lambda (`.map((n) -> ext(n))`), and amend an inherited property without
-  `local`.
+  `local`. From hk 2.20.0 a `Mapping`'s `default` skips an entry written as `new Step { … }`: that step then has no command and passes, with only a warning. Write `["name"] { … }`.
 - **Never prefix a string to a builtin command** (`"X=1 " + Builtins.pinact.fix`): `hk validate` hangs.
