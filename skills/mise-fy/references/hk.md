@@ -66,11 +66,11 @@ from commit to push. When a push still does not fit, keep its gates, and tell th
 - **Pre-push runs `mise run check --pr`, not the push gates on hk's range.** hk's pre-push range holds only the commits new to the remote branch (the whole branch only on its first push), so a
   commit that skipped its hooks passes every later push. A hook cannot set its own range: `--from-ref` is a flag of the command that `hk install` writes, and `HK_FROM_REF` does nothing. `--pr`
   needs the default branch: hk reads `origin/HEAD`, or the root `default_branch` (`"origin/main"`) where a clone has none.
-- **Leave `cache` off** (hk 2.13.0+, checked on 2.18.0). The key holds the step's rendered command and the contents of its files, not its config file or the tool's version, so a changed linter
+- **Leave `cache` off** (hk 2.13.0+, checked on 2.20.0). The key holds the step's rendered command and the contents of its files, not its config file or the tool's version, so a changed linter
   config or a new linter release keeps an old pass. `cache_inputs` replaces the files' contents in the key, it does not add to it: listing only the config passes a file whose content changed.
   The key also holds the file list, so a pre-push on a growing branch misses it on every push. Turn it on only for a slow step, with `cache_inputs` = the step's own globs, its config files and
-  `mise.lock`.
+  `mise.lock`. With `cache_scope = "repository"` (hk 2.20.0+) the worktrees of a repo share that step's passes; leave it out when the result depends on a git-ignored file or on the branch.
 - **`Builtins.hk_validate`** (hk 2.14.0+) lints `hk.pkl` itself; the asset mounts it. A misspelled property or a glob that never matches otherwise checks nothing, green. hk 2.19.0+ evaluates
   `hk.pkl` with Pkl's own scoping: call a function value with `.apply(...)` (`lint.apply("eslint")`), pass a method as a lambda (`.map((n) -> ext(n))`), and amend an inherited property without
-  `local`.
+  `local`. From hk 2.20.0 a `Mapping`'s `default` skips an entry written as `new Step { … }`: that step then has no command and passes, with only a warning. Write `["name"] { … }`.
 - **Never prefix a string to a builtin command** (`"X=1 " + Builtins.pinact.fix`): `hk validate` hangs.
