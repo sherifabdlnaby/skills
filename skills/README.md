@@ -3,8 +3,8 @@
 What each skill costs an agent's context window. The [project README](../README.md) says what each one does.
 
 <p>
-  <img src="https://img.shields.io/badge/All%20SKILL.md-49%2C216%20tokens-2f80ed?style=flat-square" alt="All SKILL.md: 49,216 tokens" />
-  <img src="https://img.shields.io/badge/All%20Markdown-162%2C044%20tokens-2ea44f?style=flat-square" alt="All Markdown: 162,044 tokens" />
+  <img src="https://img.shields.io/badge/All%20SKILL.md-49%2C217%20tokens-2f80ed?style=flat-square" alt="All SKILL.md: 49,217 tokens" />
+  <img src="https://img.shields.io/badge/All%20Markdown-162%2C064%20tokens-2ea44f?style=flat-square" alt="All Markdown: 162,064 tokens" />
 </p>
 
 Token estimates use tiktoken's `o200k_base` encoding. `SKILL.md` is the entry prompt; the total adds every
@@ -38,7 +38,7 @@ than read, so they are left out.
 | [`ui`](ui/)                                 |  `2,035` | `21,263` |
 | [`wait-what`](wait-what/)                   |    `186` |    `186` |
 | [`watch-pr`](watch-pr/)                     |    `454` |    `454` |
-| [`vendor/`](vendor/README.md) (8 skills)    | `17,193` | `36,430` |
+| [`vendor/`](vendor/README.md) (8 skills)    | `17,194` | `36,450` |
 
 ### Files
 

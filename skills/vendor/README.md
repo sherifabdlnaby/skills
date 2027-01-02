@@ -7,8 +7,8 @@ names the frontmatter keys that [`skills-overrides.json`](../../skills-overrides
 agent loads the skill when we want it to.
 
 <p>
-  <img src="https://img.shields.io/badge/All%20SKILL.md-17%2C193%20tokens-2f80ed?style=flat-square" alt="All SKILL.md: 17,193 tokens" />
-  <img src="https://img.shields.io/badge/All%20Markdown-36%2C430%20tokens-2ea44f?style=flat-square" alt="All Markdown: 36,430 tokens" />
+  <img src="https://img.shields.io/badge/All%20SKILL.md-17%2C194%20tokens-2f80ed?style=flat-square" alt="All SKILL.md: 17,194 tokens" />
+  <img src="https://img.shields.io/badge/All%20Markdown-36%2C450%20tokens-2ea44f?style=flat-square" alt="All Markdown: 36,450 tokens" />
 </p>
 
 Token estimates use tiktoken's `o200k_base` encoding. `SKILL.md` is the entry prompt; the total adds every
@@ -22,7 +22,7 @@ than read, so they are left out.
 | [`domain-modeling`](domain-modeling/)     | [mattpocock/skills](https://github.com/mattpocock/skills/tree/HEAD/skills/engineering/domain-modeling)     | none                                      |    `867` |  `2,133` |
 | [`gh-pr-artifact`](gh-pr-artifact/)       | [github/gh-pr-artifact](https://github.com/github/gh-pr-artifact/tree/HEAD/skills/gh-pr-artifact)          | none                                      |  `3,485` |  `3,485` |
 | [`gh-stack`](gh-stack/)                   | [github/gh-stack](https://github.com/github/gh-stack/tree/HEAD/skills/gh-stack)                            | none                                      |  `2,282` |  `8,014` |
-| [`humanizer`](humanizer/)                 | [blader/humanizer](https://github.com/blader/humanizer)                                                    | `disable-model-invocation`, `description` |  `4,736` | `14,221` |
+| [`humanizer`](humanizer/)                 | [blader/humanizer](https://github.com/blader/humanizer)                                                    | `disable-model-invocation`, `description` |  `4,737` | `14,241` |
 | [`my-cracked-friend`](my-cracked-friend/) | [altryne/vstack](https://github.com/altryne/vstack/tree/HEAD/skills/my-cracked-friend)                     | none                                      |     `97` |     `97` |
 | [`show-me`](show-me/)                     | [humanlayer/skills](https://github.com/humanlayer/skills/tree/HEAD/plugins/show-me/skills/show-me)         | `disable-model-invocation`, `description` |    `764` |    `764` |
 
@@ -42,9 +42,9 @@ than read, so they are left out.
 | `gh-stack`          | [`references/stack-design.md`](gh-stack/references/stack-design.md)       |   `946` |
 | `gh-stack`          | [`references/troubleshooting.md`](gh-stack/references/troubleshooting.md) | `2,087` |
 | `humanizer`         | [`AGENTS.md`](humanizer/AGENTS.md)                                        |   `777` |
-| `humanizer`         | [`CHANGELOG.md`](humanizer/CHANGELOG.md)                                  | `2,642` |
-| `humanizer`         | [`SKILL.md`](humanizer/SKILL.md)                                          | `4,736` |
-| `humanizer`         | [`skills/humanizer/SKILL.md`](humanizer/skills/humanizer/SKILL.md)        | `4,788` |
+| `humanizer`         | [`CHANGELOG.md`](humanizer/CHANGELOG.md)                                  | `2,660` |
+| `humanizer`         | [`SKILL.md`](humanizer/SKILL.md)                                          | `4,737` |
+| `humanizer`         | [`skills/humanizer/SKILL.md`](humanizer/skills/humanizer/SKILL.md)        | `4,789` |
 | `humanizer`         | [`tests/edits.md`](humanizer/tests/edits.md)                              | `1,278` |
 | `my-cracked-friend` | [`SKILL.md`](my-cracked-friend/SKILL.md)                                  |    `97` |
 | `show-me`           | [`SKILL.md`](show-me/SKILL.md)                                            |   `764` |
