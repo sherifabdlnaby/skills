@@ -6,7 +6,7 @@
   uses it): `[env]` resolves in written order, and entries with `tools = true` come after all the others.
 - **Table form only for an option**, e.g. `_.path = { path = "~/bin", position = "append" }` puts the entry after mise's tools so it can't shadow them.
 - **Redact secrets:** `{ value = "…", redact = true }`, or the root key `redactions = ["*_TOKEN"]` above the first table (under `[env]` it rejects the whole file). It hides the
-  value in task output. From 2026.12.22 a coding agent's mise plugin keeps the `[env]` values in a plain file between commands, and does not when one of them is marked: mark every secret.
+  value in task output. From 2026.12.22 a coding agent's mise plugin keeps the `[env]` values in an unencrypted file between commands, and does not when one of them is marked: mark every secret.
 - **Shell expansion works in values:** `"prefix/${VAR:-default}/suffix"`, and bare `$VAR`.
 - **`{ required = true }`** fails loud when unset; `{ required = "how to set it" }` prints that hint in the error.
 - **`{ default = "…" }`** applies when the variable is unset **or empty**, takes a string or integer, and can't be combined with `value`, `required` or `age`. In `[vars]` it reads the process
