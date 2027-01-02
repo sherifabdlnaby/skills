@@ -56,7 +56,10 @@ a fast `doctor:<name>` task ([`dev.md`](dev.md#the-doctor-checks)).
 
 - **Raw commands** (`docker info`, `nc -z host port`, `uname`), not mise tools: a missing tool downloads before the fail-fast, and project deps don't exist yet.
 - **Chain with `depends`** (Compose needs the engine) so a blocked check doesn't fail twice with a misleading hint.
-- **`run`, `description`, `hint` are templates:** `{{ vars.x }}` works; wrap literal braces (`docker info --format '{{.ServerVersion}}'`) in `{% raw %}…{% endraw %}`.
+- **A check that only some people need takes `skip_if`** (`min_version = "2026.12.21"`): exit 0 skips it and the checks that depend on it. The login of an optional store:
+  `skip_if = "! grep -q '^USE_VAULT=1' .env.local 2>/dev/null"`. (why: a failed check leaves no stamp, so it stops `dev` for everyone.)
+  [Docs](https://mise.jdx.dev/configuration/project-diagnostics.html#skip-a-check-that-does-not-apply).
+- **`run`, `skip_if`, `description`, `hint` are templates:** `{{ vars.x }}` works; wrap literal braces (`docker info --format '{{.ServerVersion}}'`) in `{% raw %}…{% endraw %}`.
 
 #### Setup stamp
 
